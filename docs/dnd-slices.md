@@ -16625,6 +16625,9 @@ of the player's choice.
   is allowed. **Limit: repeatable origin feats.** A feat taken already is not offered again, which holds back Skilled,
   which the 2024 rules let a character take again (a human who took Skilled by Versatile cannot take it at the
   background). That is weaker than printed, never stronger; it waits on a feat's "repeatable" being read.
+- **Second validation.** A background's card names a feat only where the background gives one: its summary's
+  "an Origin feat", like its detail's line, is left out for a background with no feat and no feat question, which the
+  card promised before.
 - **Tests.** Rules: `BackgroundTest` (three or six; six kept), `AnyAbilityBackgroundTest` (4: thirty and twenty
   increases, +2 CHA +1 STR taken on the sheet, a wizard's recommended +2 INT +1 CON, a build raising abilities a
   background of three would not allow), `RecommendedBackgroundTest` (2: the soldier listed first stays the fighter's

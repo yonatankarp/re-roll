@@ -85,20 +85,30 @@ class BackgroundsTest {
     }
 
     @Test
-    fun `a background asking for an origin feat, and one allowing any in place of its own, are each read so`() {
+    fun `a background asking for an origin feat is read with the question`() {
         // Given
-        val expected = Pair(listOf("wanderer"), true)
+        val expected = listOf("wanderer")
 
         // When
-        val asking = readOf<BackgroundEntry>(
+        val actual = readOf<BackgroundEntry>(
             file, "a:background/x",
             "{ id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], choices: [{ kind: feat, id: wanderer, category: origin }] }",
-        )
-        val allowing = readOf<BackgroundEntry>(
+        ).questions.filterIsInstance<OriginQuestion.OriginFeat>().map { it.id }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background allowing any origin feat in place of its own is read so`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = readOf<BackgroundEntry>(
             file, "a:background/x",
             "{ featOr: origin, id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], feat: 'srd52:feat/alert' }",
-        )
-        val actual = Pair(asking.questions.filterIsInstance<OriginQuestion.OriginFeat>().map { it.id }, allowing.anyOriginFeat)
+        ).anyOriginFeat
 
         // Then
         assertEquals(expected, actual)
@@ -143,14 +153,23 @@ class BackgroundsTest {
     @Test
     fun `a feat of another category in place of its own and a choice of tools are told`() {
         // Given
-        val expected = Triple(listOf(NotPlayedYet("featOr", "darkGift"), NotPlayedYet("choices.0", "tools")), false, emptyList<OriginQuestion>())
+        val expected = listOf(NotPlayedYet("featOr", "darkGift"), NotPlayedYet("choices.0", "tools"))
 
         // When
-        val background = readOf<BackgroundEntry>(
-            file, "a:background/x",
-            "{ featOr: darkGift, id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], choices: [{ kind: tools }] }",
-        )
-        val actual = Triple(background.notPlayed, background.anyOriginFeat, background.questions)
+        val actual = readOf<BackgroundEntry>(file, "a:background/x", DARK_GIFT_AND_TOOLS).notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a feat of another category in place of its own and a choice of tools ask nothing`() {
+        // Given
+        val expected = false to emptyList<OriginQuestion>()
+
+        // When
+        val background = readOf<BackgroundEntry>(file, "a:background/x", DARK_GIFT_AND_TOOLS)
+        val actual = background.anyOriginFeat to background.questions
 
         // Then
         assertEquals(expected, actual)
@@ -236,5 +255,11 @@ class BackgroundsTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    private companion object {
+        /** A background allowing a dark gift in place of its own feat and asking for a choice of tools, neither played yet. */
+        const val DARK_GIFT_AND_TOOLS =
+            "{ featOr: darkGift, id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], choices: [{ kind: tools }] }"
     }
 }

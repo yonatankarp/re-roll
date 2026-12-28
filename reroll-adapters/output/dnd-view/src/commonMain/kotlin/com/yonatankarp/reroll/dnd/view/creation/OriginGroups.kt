@@ -128,8 +128,10 @@ internal class OriginGroups(private val rulebook: Rulebook, private val names: N
         val any = background.abilities.size == Ability.entries.size
         val abilities = Ability.entries.filter { it in background.abilities }
         val feat = background.feat
-        val summary = (if (any) "Any abilities" else abilities.joinToString(", ") { it.short }) + " · " +
-            (feat?.let { names.nameOf(it.id.content) } ?: "an Origin feat")
+        val summary = listOfNotNull(
+            if (any) "Any abilities" else abilities.joinToString(", ") { it.short },
+            feat?.let { names.nameOf(it.id.content) } ?: "an Origin feat".takeIf { background.givesAFeat },
+        ).joinToString(" · ")
         val detail = listOfNotNull(
             "Abilities: ${if (any) "any" else abilities.joinToString(", ") { it.words }}",
             "Skills: ${background.skills.joinToString(", ") { it.words }}",

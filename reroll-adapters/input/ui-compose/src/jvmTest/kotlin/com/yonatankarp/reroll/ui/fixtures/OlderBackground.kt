@@ -49,7 +49,7 @@ fun theWanderersRaises(): Creation = with(RecordedView.of("creation-abilities").
             "Wanderer raises", null, Creation.Group.Layout.Segmented,
             listOf(
                 chip("increase:int:2,con:1", "+2 and +1", selected = true, recommended = true),
-                chip("increase:con:1,dex:1,int:1", "+1 to three"),
+                chip("increase:dex:1,con:1,int:1", "+1 to three"),
             ),
             folded = false,
         ),

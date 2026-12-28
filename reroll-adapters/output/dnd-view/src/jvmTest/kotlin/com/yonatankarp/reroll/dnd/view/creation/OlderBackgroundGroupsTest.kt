@@ -31,7 +31,12 @@ class OlderBackgroundGroupsTest {
         choices = listOf(OriginChoice.Feat("feat", listOf(SAVAGE_ATTACKER, SKILLED))),
     )
 
-    private val rulebook = aRulebookWithCompanions(backgrounds = listOf(wanderer))
+    /** A background of three abilities that gives no feat and asks for none. */
+    private val drifter = Background(
+        srdBackground("drifter"), setOf(Ability.Strength, Ability.Dexterity, Ability.Constitution), setOf(Skill.Stealth), null,
+    )
+
+    private val rulebook = aRulebookWithCompanions(backgrounds = listOf(wanderer, drifter))
 
     private val rules = DndSystem(rulebook)
 
@@ -63,13 +68,13 @@ class OlderBackgroundGroupsTest {
     }
 
     @Test
-    fun `the +2 pressed on the ability holding the +1 trades the two`() {
+    fun `with +2 and +1 taken, its shape chip keeps it and is recommended, and +1 to three answers the class's three`() {
         // Given
-        val expected = "increase:dex:2,str:1"
+        val expected = listOf("increase:str:2,dex:1" to true, "increase:dex:1,str:1,con:1" to false)
 
         // When
         val (shown, _) = shownAfter("at:abilities")
-        val actual = shown.group("+2 to").choices.single { it.label == "DEX" }.option.value
+        val actual = shown.group(RAISES).choices.map { it.option.value to it.recommended }
 
         // Then
         assertEquals(expected, actual)
@@ -177,6 +182,33 @@ class OlderBackgroundGroupsTest {
     }
 
     @Test
+    fun `its card is summed up as any abilities and an origin feat`() {
+        // Given
+        val expected = "Any abilities · an Origin feat"
+
+        // When
+        val (shown, _) = shownAfter("at:background")
+        val actual = shown?.groups.orEmpty().flatMap { it.choices }.single { it.label == WANDERER }.summary
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background that gives no feat claims none on its card`() {
+        // Given
+        val expected = "STR, DEX, CON" to emptyList<String>()
+
+        // When
+        val (shown, _) = shownAfter("at:background")
+        val card = shown?.groups.orEmpty().flatMap { it.choices }.single { it.label == DRIFTER }
+        val actual = card.summary to card.detail.orEmpty().lines().filter { it.startsWith("Feat") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `its feat is picked under its own name, skilled recommended`() {
         // Given
         val expected = 2 to listOf("Skilled")
@@ -195,5 +227,8 @@ class OlderBackgroundGroupsTest {
         const val WANDERER = "srd52:background/wanderer"
 
         const val RAISES = "$WANDERER raises"
+
+        /** What the sheet calls the drifter, which no shipped words name. */
+        const val DRIFTER = "srd52:background/drifter"
     }
 }

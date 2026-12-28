@@ -24,6 +24,9 @@ class BackgroundOriginFeatTest {
 
     private val rules = DndSystem(aRulebookMakingHeroes(backgrounds = listOf(wanderer)))
 
+    /** The rules with humans, whose Versatile takes Alert, the first origin feat it offers. */
+    private val humans = DndSystem(aRulebookMakingHeroes(species = listOf(HUMAN), backgrounds = listOf(wanderer)))
+
     @Test
     fun `its feat is asked under its own name and the skilled feat picked there asks its skills after`() {
         // Given
@@ -37,14 +40,24 @@ class BackgroundOriginFeatTest {
     }
 
     @Test
-    fun `a human's own choices come first, and its background offers skilled once the human took alert`() {
+    fun `a human's own choices are asked before its background's`() {
         // Given
-        val expected = listOf("human-skills", "human-feat", "wanderer-feat", "skilled-skills") to listOf(SKILLED.id.content.toString())
-        val humans = DndSystem(aRulebookMakingHeroes(species = listOf(HUMAN), backgrounds = listOf(wanderer)))
+        val expected = listOf("human-skills", "human-feat", "wanderer-feat", "skilled-skills")
 
         // When
-        val sheet = theSheetAfter(readyHero(FIGHTER), rules = humans)
-        val actual = sheet.hero.originPicks.keys.toList() to sheet.hero.originPicks.getValue("wanderer-feat")
+        val actual = theSheetAfter(readyHero(FIGHTER), rules = humans).hero.originPicks.keys.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background offers no feat the human took already`() {
+        // Given
+        val expected = listOf(SKILLED.id.content.toString())
+
+        // When
+        val actual = theSheetAfter(readyHero(FIGHTER), rules = humans).hero.originPicks.getValue("wanderer-feat")
 
         // Then
         assertEquals(expected, actual)
