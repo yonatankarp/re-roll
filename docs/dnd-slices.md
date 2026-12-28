@@ -16642,3 +16642,23 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
   Gargantuan one; a size unknown passes nothing by size (weaker than printed). Still not played, and told here: several
   Tiny creatures sharing one square (four to a square), the Prone condition for ending a turn in another's space (no move
   ends there), and a creature larger than one square.
+
+## Priced starting gear (books #34)
+
+- **Why.** Starting gear counted an item with no price as free (D25b's "no price counts as free"), so a book's
+  priceless martial weapon from another age, out-hitting every printed one, became the strongest starting weapon of
+  every hero and companion trained in martial weapons: stronger than printed. Now an item with no price is never
+  starting gear (`startingGear`'s `affordable`: a price, and at most Chain Mail's), and never a starting
+  Spellcasting Focus (`Rulebook.firstFocus`). A weapon or armour with no item entry at all has no price either, so it is
+  passed over too. What a class or background names (its tools) still comes as named, priced or not. The companions'
+  kit, the player's sheet and the policies' Weapon Mastery picks all read `startingGear`, so all three follow.
+- **Shops** were already safe: stock with neither its own price nor the item's is refused as a content mistake
+  ("has no cost; give it a price in the stock"), never sold for nothing. The equipment format has no era key, and its
+  `category` and `rarity` change nothing in play, so nothing else marks gear unfit.
+- Shipped content is unchanged in play: every srd52 weapon, armour and focus has a price.
+- Tests: `StartingGearTest` (a priceless 6d8 martial weapon passed over for the battleaxe; the same priced at
+  7500 cp taken; a class's priceless tool still given), `StartingFocusTest` (a priceless holy symbol listed first passed
+  over; its fixture now prices the SRD gear, since unpriced gear is no longer taken).
+- Mutation: 7 mutants, 6 killed (no price as free, the price bound strict, the bound reversed, tools held to a price,
+  the focus's price check dropped and reversed). The survivor drops `listed(id)`: the one test of an unlisted item
+  gives it no price, so the price check alone now passes it over; equivalent for that fixture.

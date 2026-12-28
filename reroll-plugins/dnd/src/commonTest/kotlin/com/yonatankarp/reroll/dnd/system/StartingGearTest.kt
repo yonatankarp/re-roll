@@ -1,16 +1,20 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.abilityScores
+import com.yonatankarp.reroll.dnd.character.ACOLYTE
 import com.yonatankarp.reroll.dnd.character.CLERIC
 import com.yonatankarp.reroll.dnd.character.FIGHTER
 import com.yonatankarp.reroll.dnd.character.ROGUE
 import com.yonatankarp.reroll.dnd.character.WIZARD
 import com.yonatankarp.reroll.dnd.character.characterClass
 import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.equipment.WeaponTraining
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -224,4 +228,77 @@ class StartingGearTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a strong fighter passes over a martial weapon with no price, however hard it hits, for the battleaxe`() {
+        // Given
+        val priceless = Weapon(
+            Weapon.Category.Martial,
+            Weapon.BaseDamage.Rolled(DiceExpression.of("6d8"), DamageType.Force),
+            emptySet(),
+            null,
+            Weapon.Mastery.Graze,
+        )
+        val rulebook = aRulebookWith(mapOf(PRICELESS_WEAPON to priceless), mapOf(PRICELESS_WEAPON to Item("Priceless Rifle", null, null)))
+        val expected = listOf("battleaxe", "heavy-crossbow", "chain-mail", "shield").map(::srdItem)
+
+        // When
+        val actual = rulebook.startingGear(FIGHTER, strong)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a strong fighter takes the same martial weapon once it is priced within chain mail's price`() {
+        // Given
+        val priced = Weapon(
+            Weapon.Category.Martial,
+            Weapon.BaseDamage.Rolled(DiceExpression.of("6d8"), DamageType.Force),
+            emptySet(),
+            null,
+            Weapon.Mastery.Graze,
+        )
+        val rulebook = aRulebookWith(mapOf(PRICELESS_WEAPON to priced), mapOf(PRICELESS_WEAPON to Item("Priced Rifle", Coins.of(7500), null)))
+        val expected = listOf(PRICELESS_WEAPON) + listOf("heavy-crossbow", "chain-mail", "shield").map(::srdItem)
+
+        // When
+        val actual = rulebook.startingGear(FIGHTER, strong)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a class that names a tool with no price still starts with it`() {
+        // Given
+        val tool = requireNotNull(ContentId.parse("test:item/priceless-kit"))
+        val rulebook = aRulebookWith(emptyMap(), mapOf(tool to Item("Priceless Kit", null, null)))
+        val tinker = characterClass("test:class/tinker", tools = listOf(tool))
+        val expected = listOf(tool, srdItem("calligrapher-s-supplies"))
+
+        // When
+        val actual = rulebook.startingTools(tinker, ACOLYTE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /** Every SRD weapon and armour at its price, with [weapons] beside them and [items] beside their prices. */
+    private fun aRulebookWith(weapons: Map<ContentId, Weapon>, items: Map<ContentId, Item>): Rulebook = when (
+        val result = Rulebook.of(
+            listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD),
+            EVERY_SRD_ARMOUR,
+            EVERY_SRD_WEAPON + weapons,
+            SRD_SHIELDS,
+            SRD_MONSTERS,
+            SRD_PRICES + items,
+            classes = listOf(CLERIC, FIGHTER, ROGUE, WIZARD),
+        )
+    ) {
+        is Rulebook.Result.Built -> result.rulebook
+        is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
+    }
 }
+
+private val PRICELESS_WEAPON = requireNotNull(ContentId.parse("test:item/priceless-rifle"))

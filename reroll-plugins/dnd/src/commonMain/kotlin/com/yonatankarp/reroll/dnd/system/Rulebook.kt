@@ -112,10 +112,11 @@ class Rulebook private constructor(
 
     /**
      * The first item the content lists that is a Spellcasting Focus of [kind], the kind's own entry, as a class names it
-     * (a Holy Symbol), before the forms its table lists (an Amulet, of the `focus` category); null when it lists none.
+     * (a Holy Symbol), before the forms its table lists (an Amulet, of the `focus` category), one with no price never;
+     * null when it lists none.
      */
     internal fun firstFocus(kind: Item.Focus): ContentId? {
-        val foci = items.entries.filter { (id, item) -> item.focus == kind && listed(id) }
+        val foci = items.entries.filter { (id, item) -> item.focus == kind && item.cost != null && listed(id) }
         return (foci.firstOrNull { it.value.category != Item.Category.Focus } ?: foci.firstOrNull())?.key
     }
 

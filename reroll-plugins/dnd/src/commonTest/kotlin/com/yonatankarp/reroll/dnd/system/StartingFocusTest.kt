@@ -14,14 +14,15 @@ import kotlin.test.assertEquals
 
 // A new character of a casting class sets out with a Spellcasting Focus of the kind its class casts with: the first such
 // item the content lists. The content here lists a rope, an orb (an Arcane Focus) left out of its lists, then two Holy
-// Symbols, the painted one first. A kind's own entry, as a class names it, goes before the forms its table lists.
+// Symbols, the painted one first, beside the SRD's priced weapons, armour and tools. A kind's own entry, as a class
+// names it, goes before the forms its table lists, and one with no price is never a starting focus.
 
 private val ROPE = requireNotNull(ContentId.parse("test:item/rope"))
 private val ORB = requireNotNull(ContentId.parse("test:item/orb"))
 private val PAINTED = requireNotNull(ContentId.parse("test:item/painted-symbol"))
 private val SILVER = requireNotNull(ContentId.parse("test:item/silver-symbol"))
 
-private val ITEMS = mapOf(
+private val ITEMS = SRD_PRICES + mapOf(
     ROPE to Item("Rope", Coins.of(100), null),
     ORB to Item("Orb", Coins.of(2_000), null, focus = Item.Focus.Arcane),
     PAINTED to Item("Painted symbol", Coins.of(500), null, focus = Item.Focus.Holy),
@@ -34,6 +35,8 @@ private val RULEBOOK: Rulebook = when (
     is Rulebook.Result.Built -> result.rulebook
     is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
 }
+
+private val PRICELESS = requireNotNull(ContentId.parse("test:item/priceless-symbol"))
 
 private val AMULET = requireNotNull(ContentId.parse("test:item/amulet"))
 private val HOLY_SYMBOL = requireNotNull(ContentId.parse("test:item/holy-symbol"))
@@ -102,6 +105,21 @@ class StartingFocusTest {
 
         // When
         val actual = RULEBOOK.startingKit(CLERIC, ACOLYTE, strong)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cleric passes over a holy symbol with no price for the first priced one`() {
+        // Given
+        val items = mapOf(PRICELESS to Item("Priceless symbol", null, null, focus = Item.Focus.Holy)) + ITEMS
+        val rulebook = Rulebook.of(listOf(SRD_CLERIC), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS, items = items)
+            .let { (it as Rulebook.Result.Built).rulebook }
+        val expected = PAINTED
+
+        // When
+        val actual = rulebook.startingFocus(CLERIC)
 
         // Then
         assertEquals(expected, actual)
