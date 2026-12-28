@@ -41,7 +41,7 @@ class RecordedAfreshTest {
 
     private companion object {
         // Every case records the same: the d6 cases, and the D&D cases this game plays as the earlier game recorded them
-        // or has recorded afresh (the command cases and, since #416's black-box drift, the bot cases, whose earlier
+        // or has recorded afresh (the command cases and, since #464, the bot cases, all of whose earlier
         // recordings are kept under testing/blackbox/earlier as DndBlackBoxPartsTest's oracle). A case pinned would
         // hold the line it first differs at (the case's head is 9 lines, then a step a line, the start's first).
         val PINNED: Map<String, String?> = mapOf(

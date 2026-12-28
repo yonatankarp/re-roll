@@ -109,7 +109,7 @@ interface Session {
     /**
      * The options of the scene waited on that the player takes from a row of a sheet rather than among its choices,
      * such as changing gear, drinking a potion or casting a spell between fights, each in the words the rule system
-     * draws it in, in the order offered; none for the rule system's decisions.
+     * draws it in; none for the rule system's decisions.
      */
     val actions: List<ChoiceGroup.Choice> get() = emptyList()
 

@@ -87,9 +87,12 @@ internal const val EARLIER = "earlier"
 /** Whether the earlier game's recording of this case is kept apart under [EARLIER]. */
 internal fun Listed.keptEarlier(): Boolean = blackbox.resolve("$EARLIER/$pack/$adventure/$name.json").exists()
 
-/** Each case of [pack] kept as a file, by the folder of its adventure and its name, whatever the corpus lists. */
-internal fun keptCases(pack: String): List<Pair<String, String>> =
-    blackbox.resolve("cases/$pack").listDirectoryEntries().sorted().flatMap { adventure ->
+/**
+ * Each case of [pack] kept as a file in [folder] of the black box, by the folder of its adventure and its name,
+ * whatever the corpus lists.
+ */
+internal fun keptCases(pack: String, folder: String = "cases"): List<Pair<String, String>> =
+    blackbox.resolve("$folder/$pack").listDirectoryEntries().sorted().flatMap { adventure ->
         adventure.listDirectoryEntries().sorted().map { adventure.name to it.name.removeSuffix(".json") }
     }
 

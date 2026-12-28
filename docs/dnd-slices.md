@@ -5368,7 +5368,7 @@ D30c, parity (as measured, 2026-12-08).
      (Command for Shield of Faith).
   5. "Create a new character", the guided builder D26a1 dropped, which the recorded character list holds (18 options
      against 17 here), so most draws land on another character.
-     Since #416's black-box drift the D&D bot cases are recorded afresh as this game's runs, and the earlier game's
+     Since #464 the D&D bot cases are recorded afresh as this game's runs, and the earlier game's
      recordings are kept under `testing/blackbox/earlier/` as the oracle `DndBlackBoxPartsTest` compares with
      (`blackbox.md`, section 4).
 - Hard loses 4.5%, as gaps 1 and 3 leave the companions weaker.
