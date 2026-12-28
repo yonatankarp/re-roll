@@ -108,8 +108,8 @@ What the player can observe after the command, in two parts:
   names, so they are part of the contract. Each is labelled in the words the system's view draws it in, the scene's
   rests and the actions a sheet's row answers (a cast between fights, a change of gear) among them, else by the
   rules' own label: a cast between fights, which the rules label by its ids, reads "Tobin: cast Cure Wounds" (the
-  session's `actions` carry the view's words since `claude/blackbox-drift`; before, such a cast read
-  "Cast srd52:spell/cure-wounds").
+  session's `actions` carry the view's words since #416's black-box drift; before, from #312 D43a on, such a cast
+  read "Cast srd52:spell/cure-wounds").
 - **`shown`** is what the system's UI and the shell draw around it: the words for a system's events, the ending's
   title, the sheets, the board's turn order, the treasure card. The Kotlin game draws it only once it has a UI layer.
 - `told` is reset by `load` and `restart` (the screen after either tells nothing new) and is empty after a command
@@ -228,11 +228,22 @@ line after the case's indented head, so a diff names the step that changed.
   status is `dying` or null, with dying, stable or dead among the details (`differences.json`, `combatant-status`).
 - `RecordedAfreshTest`, in `check`, records every case afresh and holds each to its file byte for byte. Every d6
   case, its bot runs too, records the same, and so do the D&D `answer-forms` and `not-a-choice`, which proves the
-  recorder faithful to the format and the inputs. The other D&D cases are still the earlier game's: the Kotlin bot
-  picks another hero at the first decision, or the game shows a fight's first turn, a rest's card or a companion's
-  spell between fights otherwise, so the test pins the first line each differs at. They are recorded afresh only on
-  purpose, by a change of play that needs them so, which then explains each case it changes and updates the pins
-  and the parts the D&D runner pins (`DndBlackBoxPartsTest`).
+  recorder faithful to the format and the inputs. The D&D bot cases are still the earlier game's, kept as the
+  oracle `DndBlackBoxPartsTest` replays: the Kotlin bot picks another hero at the first decision, since the earlier
+  game's choice of hero held a hidden "Create a new character" its bot drew among (18 options against 17 here,
+  `dnd-slices.md` D30c, gap 5), so the test pins line 11 of each. They are recorded afresh only on purpose, by a
+  change of play that needs them so, which then explains each case it changes and updates the pins and the parts
+  the D&D runner pins (`DndBlackBoxPartsTest`).
+- Recorded afresh on purpose (#416, black-box drift): the D&D command cases, whose commands are the corpus's and so
+  unchanged, from the first step each differed at. `map-move` and `save-load-in-combat` at the fight's first turn
+  (line 15): the companions are made and fight as this game makes them (D26a1, D30d: the barbarian companion swings
+  its Battleaxe and knocks the chief Prone where the earlier one shot its Heavy Crossbow), the turn offers no Ready
+  and no Help on a check (D31, #308 R9c), a feature's small print is its rules text (D29d), the options come in this
+  game's order, the prompt names the actor by its id, and a dead fighter's status is null (`combatant-status`).
+  `rest-and-sheet` at the short rest (line 12): the rest taken is shown as a card above the choices (#284, Rested).
+  `restart` after the restart (line 14): a companion's Mage Armor is offered between the scene's choices
+  (`cast-between-fights`, #312 D43a), in the view's words. Each agreed with the earlier game on every part
+  `DndBlackBoxPartsTest` compares up to that step, and `rest-and-sheet` and `restart` to their last.
 
 ## 5. Drift on `main`
 
