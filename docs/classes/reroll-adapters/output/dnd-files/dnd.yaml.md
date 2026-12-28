@@ -218,6 +218,7 @@ classDiagram
         +library: List#lt;String#gt;
         +name: String
         +ownRules: Boolean
+        +prerequisite: Feat.Prerequisite
         +questions: List#lt;OriginQuestion#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
@@ -501,6 +502,10 @@ classDiagram
     }
     class `MonsterTrait.MagicResistance` {
         <<data object>>
+    }
+    class `MonsterTrait.MovesThrough` {
+        <<data>>
+        +passage: Passage
     }
     class `MonsterTrait.Resists` {
         <<data>>
@@ -961,6 +966,7 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.ImmuneTo`
     `MonsterTrait` <|.. `MonsterTrait.LightSensitive`
     `MonsterTrait` <|.. `MonsterTrait.MagicResistance`
+    `MonsterTrait` <|.. `MonsterTrait.MovesThrough`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
     `OriginQuestion` <|.. `OriginQuestion.Asked`

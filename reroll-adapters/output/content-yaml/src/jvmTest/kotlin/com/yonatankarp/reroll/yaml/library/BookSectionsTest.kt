@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.yaml.library
 import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.Storage
 import com.yonatankarp.reroll.yaml.plugin.aStorage
+import org.junit.jupiter.api.Assumptions.assumeFalse
+import kotlin.io.path.isReadable
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -63,7 +65,10 @@ class BookSectionsTest {
             file("books/library/ob/0001-murk.md", "## Murk\n")
             file("books/library/ob/ids.json", """{"ids": ["0001-murk"], "aliases": {}}""")
         }
-        check(storage.folder.resolve("books/library/ob/ids.json").toFile().setReadable(false))
+        val record = storage.folder.resolve("books/library/ob/ids.json")
+        record.toFile().setReadable(false)
+        // Windows keeps no such permission, and root reads past it: there the record stays readable, and nothing is tested.
+        assumeFalse(record.isReadable(), "the record stays readable on this system")
         val asked = listOf("ob/0001-murk", "hb/0001-gloom")
         val expected = listOf(null, "hb/0002-gloom")
 
