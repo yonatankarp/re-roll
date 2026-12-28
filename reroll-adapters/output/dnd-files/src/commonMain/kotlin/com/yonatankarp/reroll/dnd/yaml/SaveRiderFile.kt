@@ -26,9 +26,11 @@ private fun Keys.fled(): Rider? {
     return Rider.FleesWithItsReaction.takeIf { away && !other }
 }
 
-// A push of a whole number of feet, at least 5, straight away from the caster, of a creature no larger than its `maxSize`
-// where one is written; a pull, a push limited by the caster's size, from an object or picked as an option, is told.
-private fun Keys.pushed(): Rider? {
+/**
+ * A push of a whole number of feet, at least 5, straight away from the caster, of a creature no larger than its `maxSize`
+ * where one is written; a pull, a push limited by the caster's size, from an object or picked as an option, is told.
+ */
+internal fun Keys.pushed(): Rider.PushedAway? {
     val feet = required("feet", Values.whole(least = PUSH_LEAST))
     val away = required("direction", Values.oneOf(mapOf("away" to Unit), setOf("toward", "random")))
     val largest = optional("maxSize", Values.oneOf(Words.sizeOf))
@@ -41,10 +43,20 @@ private fun Keys.pushed(): Rider? {
 
 private const val PUSH_LEAST = 5
 
-private val FAIL_MODIFIER: Reads<(Lasts) -> Rider?> = kinded(mapOf("disadvantage" to { hampered() }), KnownKinds.modifiers)
+private val FAIL_MODIFIER: Reads<(Lasts) -> Rider?> = kinded(
+    mapOf(
+        "disadvantage" to {
+            if (hampersOnce()) { lasts -> Rider.DisadvantageOnItsNextAttack.takeIf { lasts == ITS_NEXT_TURN_END } } else null
+        },
+    ),
+    KnownKinds.modifiers,
+)
 
-// Disadvantage on its next attack roll alone; on any other roll, on every attack, or only on some, it is told.
-private fun Keys.hampered(): ((Lasts) -> Rider?)? {
+/**
+ * Whether a `disadvantage` modifier is on the creature's next attack roll alone (`on: attacks`, `once`), as the rules play
+ * it; on any other roll, on every attack, or only on some, it is told.
+ */
+internal fun Keys.hampersOnce(): Boolean {
     val attacks = required("on", Values.oneOf(mapOf("attacks" to Unit), setOf("saves", "checks", "attacksAgainst")))
     val once = optional("once", Values.trueOrFalse) == true
     val other = tells {
@@ -52,9 +64,5 @@ private fun Keys.hampered(): ((Lasts) -> Rider?)? {
         notPlayedWhenTrue("spells", "casterOnly", "ranged", "spellAttacks", "weapon", "concentration", "casterSpells", "opportunity")
     }
     if (attacks != null && !once) tellWhole("disadvantage")
-    return if (attacks != null && once && !other) {
-        { lasts -> Rider.DisadvantageOnItsNextAttack.takeIf { lasts == ITS_NEXT_TURN_END } }
-    } else {
-        null
-    }
+    return attacks != null && once && !other
 }

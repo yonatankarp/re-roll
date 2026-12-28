@@ -767,6 +767,7 @@ flowchart BT
             package_dnd_grid_battlemap --> package_dnd_dice
             package_dnd_grid_battlemap --> package_dnd_grid
             package_dnd_grid_battlemap --> package_dnd_grid_ground
+            package_dnd_grid_ground --> package_dnd_creature_size
             package_dnd_grid_ground --> package_dnd_grid
             package_dnd_health --> package_dnd_dice
             package_dnd_monster --> package_dnd_ability
@@ -1696,7 +1697,7 @@ dnd.fog -> dnd.grid, dnd.grid.ground, dnd.sight, dnd.state, kernel.actor
 dnd.formula -> dnd.ability, dnd.dice, kernel.content, kernel.dice
 dnd.grid.area -> dnd.grid
 dnd.grid.battlemap -> dnd.ability, dnd.check, dnd.damage, dnd.dice, dnd.grid, dnd.grid.ground, kernel.actor
-dnd.grid.ground -> dnd.grid
+dnd.grid.ground -> dnd.creature.size, dnd.grid
 dnd.health -> dnd.dice
 dnd.monster -> dnd.ability, dnd.action, dnd.check, dnd.condition, dnd.creature, dnd.creature.size, dnd.creature.type,
                dnd.damage, dnd.dice, dnd.feature, dnd.formula, dnd.grid.area, dnd.grid.ground, dnd.health,
@@ -1730,7 +1731,7 @@ dnd.view -> application.port.input.shown, application.port.output, dnd.state, dn
             run.log, run.turn
 dnd.view.board -> application.port.input.picture, application.port.input.shown, dnd.condition, dnd.grid,
                   dnd.grid.battlemap, dnd.grid.ground, dnd.health, dnd.sight, dnd.state, dnd.system, dnd.view.choice,
-                  dnd.view.sheet, dnd.view.words, kernel.actor, kernel.decision, run.turn
+                  dnd.view.sheet, dnd.view.words, kernel.actor, kernel.content, kernel.decision, run.turn
 dnd.view.card -> application.port.input.shown, dnd.character, dnd.rest, dnd.state, dnd.system, dnd.treasure,
                  dnd.view.creation, dnd.view.words, kernel.actor, kernel.event, run.log, run.turn
 dnd.view.choice -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.condition, dnd.damage,
@@ -1799,8 +1800,8 @@ importer.world -> importer.page, importer.value, yaml.library
 importer.yaml -> importer.json, importer.page, importer.value
 installed -> application.port.input.library, application.port.input.picture, application.port.output,
              application.usecase, dnd.ability, dnd.check, dnd.condition, dnd.creature.type, dnd.encounter, dnd.equipment,
-             dnd.rulebook, dnd.save, dnd.state, dnd.system, dnd.view, dnd.view.words, dnd.yaml, json.save, kernel.check,
-             kernel.content, kernel.decision, kernel.encounter, kernel.event, kernel.frame, kernel.library,
+             dnd.rulebook, dnd.save, dnd.state, dnd.system, dnd.view, dnd.view.words, dnd.yaml, json.save, kernel.actor,
+             kernel.check, kernel.content, kernel.decision, kernel.encounter, kernel.event, kernel.frame, kernel.library,
              kernel.plugin, kernel.system, save.system, story.adventure, story.scene, yaml.adventure, yaml.art,
              yaml.check, yaml.content, yaml.library, yaml.plugin, yaml.run
 json.save -> application.port.input.play, application.port.output, kernel.decision, kernel.event, kernel.frame,

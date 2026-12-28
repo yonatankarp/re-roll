@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.dnd.view.words`, in `reroll-adapters/outp
 classDiagram
     class `ContentWords` {
         <<interface>>
+        +borrowsNoPicture(fighter: ActorId)* Boolean
         +casting(entry: ContentId)* ContentWords.Casting?
         +classPicture(characterClass: ContentId, species: ContentId?)* PicturePath?
         +inPlay(entry: ContentId)* InPlay?
@@ -39,9 +40,11 @@ classDiagram
         +heroOf(pregen: Pregen.Id) String?
         +kindOf(build: CharacterBuild) String
         +nameOf(entry: ContentId) String
+        +nounOf(actor: ActorId, id: KnownAction.Id, state: DndState) String
         +objectOf(id: MapObject.Id, state: DndState) String
         +of(id: ActorId, state: DndState) String
         +printedOf(actor: ActorId, place: Int, state: DndState) String?
+        +shortOf(id: ActorId, state: DndState) String
         +sourceOf(source: ActiveEffect.Source) String
         +unseen(id: ActorId, state: DndState) Boolean
     }

@@ -16570,3 +16570,147 @@ moves.
   NPC's presence would have shown whether or not the party had come to it. With the notes form the drawer has nothing
   to read, so only the DM's side is handed anything new. A box to be read there is linked from the scene.
 - **Not reached.** An NPC's `motive` and what it `knows` (secrets) go nowhere by it.
+
+## #314 B: a stat block's hit leaves what its `onHit` prints
+
+Approved by the owner on 2026-12-27 (item B on #314). A monster's attack that hits now leaves the effects its stat
+block's `onHit` prints, after its damage, in the order printed, each on the creature as the effects before it left it.
+
+- **Model.** `Monster.Action.onHit`, a list of `Monster.Action.OnHit`: `KnockedProne(largest)`, `Afflicted(condition,
+  lasts)` (any condition but Prone and Grappled, until the start or the end of the monster's next turn or the end of the
+  target's own), `PushedAway(feet, largest)`, `OpenToTheNextAttack(lasts)`, `HampersItsNextAttack(lasts)` and
+  `DamageAtItsTurnEnd(dice, type)`. An action that grapples on a hit holds no other `onHit` (it is read apart, as before).
+- **Play** (`HitEffects.kt`, `leftOnAHit`, called from `Hit.kt` after the damage, the stabilizing and the grapple). The
+  events are those the game had: `EffectAdded` for a condition or a modifier, from the action's printed place
+  (`Source.ofPrinted`), and `Moved` for a push (`pushedAlong`, as a failed save's push). Prone is not given to a creature
+  Prone already; a condition is not given to a creature immune to it; a creature larger than a printed `maxSize` is
+  neither knocked Prone nor pushed. Disadvantage on the target's next attack and Advantage on the next attack against it
+  last to the moment printed, as a save action's condition does (`untilAMoment`, shared with `MonsterSaves.kt`); damage at
+  the end of the target's turn lasts until the end of the monster's next turn, as Melf's Acid Arrow cast as a spell does.
+- **Decided here, each weaker than or the same as printed:**
+  - Prone from a hit lasts until the creature stands up, as Prone always does; the `minutes` written beside it (the
+    ettin's and the balor's lists among them) is not kept, since Prone has no time of its own.
+  - No effect is left on a creature the hit drops to 0 Hit Points or kills, as a Topple leaves none.
+  - A condition is given again where the creature has it already (from another effect), as a spell's condition is; only
+    Prone, which cannot be had twice, is skipped.
+- **Read** (`MonsterOnHitFile.kt`). A list plays only whole: one effect not played, or written otherwise, tells the list as
+  `onHit` (`NotPlayedYet`) and the attack plays with none of it, never a part. The shared readers of a failed save's push
+  and Disadvantage (`SaveRiderFile`'s `pushed`, `hampersOnce`) and of a spell attack's Advantage and lingering damage
+  (`OnHitFile`'s `opensOnce`, `lingering`) are reused, not copied.
+- **Counts** (`checkPack` over the shipped plugins, `RE_ROLL_ROOTS=plugins`). `onHit` told: 59 before, 13 after (46 hit
+  lists play); pieces not played in all: 2326 before, 2280 after. The 13 left, each holding something the rules do not
+  play: pulls toward (the balor's Flame Whip, with its Prone; the merrow's two Harpoons; the shambling mound's Charged
+  Tendril), no Reactions (the balor's Lightning Blade; the ice devil's two Ice Spears, with their lowered speed), no
+  healing ended with a poison (the bearded devil's Beard, the bone devil's Infernal Sting), marks (the darkmantle, the
+  incubus, the stirge) and a poison for a minute (the otyugh's Bite).
+- **Tactics.** No tactic weighs a monster's hit effects: a stat block's attacks are ranked by cover, hit points and
+  routine, and its threat counts damage alone, so there was nothing to feed. A tactic that weighs them is owed.
+- **Words.** No log line is new: a condition reads by its name, a push as the move it is, and a modifier from a printed
+  action as "affected by an effect", as a save action's has. Better words wait on the UI track's slice 6.
+- The shipped adventures' monsters (the goblin warriors, the commoners, the ambush's chief) print no `onHit`, so no
+  recorded view, black-box case or defeat band changes.
+
+## #344 (#314 item I): a feat is offered only to a character who meets its prerequisite
+
+- **Read.** A feat's `prerequisite` is read into `Feat.Prerequisite` (`FeatFile`'s `PREREQUISITE`), no longer told:
+  `level` (a character level, 1 to 20), `abilities` with `min` (a score of at least `min` in any one of them, the two
+  written together or the feat refused), and `spellcasting: true` (Spellcasting or Pact Magic, the owner's ruling on
+  #344). `armor` and `campaign` are told as not played yet, and a prerequisite with either reads as
+  `Feat.Prerequisite.Unchecked`, which no character meets. Any other key refuses the feat, as an unknown key does
+  anywhere, so it is never offered and checkPack reports it. The nine SRD feats that print one carry it: Ability Score
+  Improvement and Grappler (level 4, Grappler also Strength or Dexterity 13) and the seven Epic Boons (level 19, Spell
+  Recall also Spellcasting). The data was already written; the reader now reads it.
+- **Played.** `CharacterBuild.mayTake(feat)`: the prerequisite met at the character level, with the ability scores as
+  they stand (the background's increase counted), casting where any class taken has a spellcasting ability (a
+  Warlock's Pact Magic too), and, where the feat writes `requires`, one of them had: the species, a feature (traits and
+  lineages among them) or a feat taken. Both places a feat is offered filter by it: a Fighting Style feat's choice
+  (`LevelChoices.offered`, at a class's level and in a variant's ask) and an origin feat's (`OriginOffers.offered`,
+  the Human's Versatile). The SRD's Fighting Style feats require the Fighting Style feature of the Fighter, Paladin or
+  Ranger, which the class asking the choice grants, so every shipped offer is as before.
+- **Why.** Before this, `Feat.requires` and the prerequisite were read by nothing, so a book's feat could be offered
+  to a character who could not take it (stronger than printed). General feats and Epic Boons are still offered by no
+  choice (D44); their filter is in place and tested through the rulebook's `Feats.ofCategory`.
+- **Grants.** A background's feat is granted, not chosen, so its prerequisite is not checked (the books' dragonmark and
+  dark-gift grants name only a `campaign`, which the background's own setting meets).
+- **Shortcuts** (`shortcut:` in `FeatFile`): armor training and a campaign are not checked, so a feat needing either is
+  never offered (weaker than printed); a subclass's spellcasting (an Eldritch Knight's) counts only through its class's
+  spellcasting ability, which no SRD class lacks; prerequisites the data cannot write yet (two abilities at once,
+  tool or weapon proficiency, "no other dragonmark feat") are not expressible and wait for keys of their own (#344).
+- **NotPlayedYet.** `prerequisite` is no longer told for any feat: checkPack over the shipped plugins
+  (`RE_ROLL_ROOTS=plugins`) tells 2317 pieces, from 2326, the nine shipped `prerequisite` keys; 0 issues before and
+  after. A book feat's `armor` and `campaign` are told in their place, at `prerequisite.armor` and
+  `prerequisite.campaign`.
+- **Tests.** `FeatPrerequisiteTest` (6), `FeatOffersTest` (8), `FeatPrerequisiteReadTest` (7),
+  `rulebook/ShippedFeatPrerequisitesTest` (3); `FeatsTest`'s tell of Grappler's prerequisite now finds none.
+
+## #285: a cube's caught creatures take Total Cover from its point of origin
+
+Rules text, `sources/srd52/text/08-rules-glossary.txt`: a Cube's point of origin lies anywhere on a face of the Cube;
+an area's effect reaches only what has no Total Cover from that point. The owner's choice (2026-12-27, item A): a cube
+spreads from a corner of the caster's (or breather's) own square on the face the cube touches, picked once for the
+cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005b) already spread from their one point.
+
+- **Built** (`Area.pointsOfOrigin`, which replaces `pointOfOrigin`). A sphere, cone or line still has its one point. A
+  cube from its caster has the caster's square's corners on the face it touches: two along a side, one on a diagonal.
+  A cube aimed away from its caster (a stat block's cube round the foe, a cube of rough ground) has no corner of the
+  caster's square on it, so it takes the points of its face toward the caster nearest the caster's corners (the
+  caster's corners moved onto the cube's outline): two where the caster's row or column runs into the face, the cube's
+  corner where the caster is off on a diagonal. A cube round its caster's own square takes the points of each of its
+  four faces straight across from that square's corners, never a point inside it (the validator's 20-foot cube round
+  its maker caught 7 from an inside corner, where no point of a face catches more than 6); a point a cube spilling
+  past the map's edge has off the map is dropped (`onTheMap`, the edges kept), and a cube with every point off the
+  map (one larger than the map both ways round its caster) catches no one, so it never spreads from inside.
+- **Picked once** (`fromTheBest`, in `Areas.kt`). Of the points, the one whose catch scores best for the caster is
+  taken, scored as an aim is (each foe 1, each of its own side 2 against; a hero's on the creatures its side knows of),
+  the first of equals first. The same picks it for a stat block's area (`caughtAiming`), where `areaAiming` now lays a
+  sphere or cube from the monster's square (its squares are the same; only the cube's points read it).
+- **Cover from a point** (`Terrain.cover`). The walls looked at were those in the box from the square an area spreads
+  from to the creature. A cube's point can lie outside that box (round the foe), so the box now also spans the squares
+  round the point (one square it touches: the box runs in whole rows and columns, so either does). A hero's cube from
+  itself and a cube of rough ground pass the caster's square as that square, so a wall on the square aimed at is in the
+  way; before, the square aimed at was left out of the walls looked at.
+- **What it changes.** Thunderwave behind a wall along the face its cube touches the wizard on no longer catches the
+  goblin past the wall (`ThunderwaveCastTest`, the test that a wall between the wizard and the cube spared nothing is
+  turned round). A stat block's cube spares a creature walled off inside the cube from the face toward the breather
+  (`MonsterAreaSaveTest`; the test that a cube spread from the foe is replaced). A cube of rough ground (Entangle)
+  spread from the square aimed at and now spreads from its face toward the caster, so a creature walled off from that
+  face is spared though the square aimed at sees it (`EntangleCastTest`); aimed round its caster it catches no more
+  than the best point of a face would. A hero's cube from itself plays weaker
+  or the same: its point is one of the corners of the square aimed at, of which the old reckoning took the best for
+  each creature apart. A stat block's cube spreads from its face rather than the foe's square, as printed, which can
+  reach a creature the foe's square did not.
+- **Shortcut.** A cube takes only the points of its faces straight across from its caster's corners, not any point of
+  any face, which the rules allow (weaker: every point is one the rules allow, and the caster picks among fewer).
+
+## #285 and #295 (D, E): moving through spaces
+
+- **Halfling Nimbleness and Air Form** (`Passage`, read from a `moveThrough` passive of a species' trait or a stat
+  block): `creatures: larger` passes the space of a creature of a larger size than the mover's own, and `creatures: any`
+  any creature's. Neither size known is needed for `larger`; where either is unknown it passes nothing (weaker than
+  printed). The rest of "Moving around Other Creatures" still holds: a foe's space passed is Difficult Terrain, and no
+  move ends in another's space.
+- **Told.** `open` (others may enter its space, a swarm's "vice versa") and `terrain` (no extra cost on difficult
+  terrain) are not played; a passive writing either true is told and left out whole, so a swarm passes no one rather
+  than passing without being passed. A passage held only while something is so (`while`, `whileAspect`, as a
+  subclass feature that passes walls in some form or light writes it) is told and left out whole too: the rules would
+  otherwise play it always, which is stronger than printed.
+- **Incorporeal Movement** (`walls: true, costly: true` beside `creatures: any`; the ghost, the specter, the
+  will-o'-wisp and the wraith): it passes walls as well as creatures, and every wall and every creature's space it
+  passes, an ally's and a Tiny one's too, is Difficult Terrain, as "as if they were Difficult Terrain" prints. Two
+  weaker-than-printed shortcuts: it never ends a move inside a wall, since the Force damage for ending a turn inside an
+  object is not played, so it can't end its turn there unharmed; and it makes no Long Jump, so it never leaps through a
+  wall as over difficult terrain. It cuts a wall's corner freely, having passed the wall itself.
+- **Burrowers told.** `walls: true` without `creatures` is Earth Glide's or Tunneler's burrowing through earth and rock
+  by a Burrow Speed the rules do not play, so it is told (`walls`) and the passive left out (the earth elemental, the
+  xorn, the ankheg and the purple worm).
+- **Amorphous and the Forms** (`squeeze: true`; the black pudding, the gray ooze, the ochre jelly and the shadow alone,
+  the air, fire and water elementals and the invisible stalker beside `creatures: any`): "through a space as narrow as
+  1 inch without expending extra movement" is played as `Terrain.reachable`'s `squeeze`, cutting the corner where two
+  walls meet, at no extra cost. The map has no other narrow gap, so nothing more is needed. A passage with neither
+  creatures nor squeeze is told whole (`moveThrough`).
+- **By size** (#295 E, "Moving around Other Creatures"): any creature passes a Tiny creature's space, which is not
+  Difficult Terrain, and the space of one two sizes larger or smaller than itself, which is for a foe. "Two sizes" is
+  read as at least two, as the 2014 rules spelled it ("at least two sizes"), so a Medium creature passes a Huge or a
+  Gargantuan one; a size unknown passes nothing by size (weaker than printed). Still not played, and told here: several
+  Tiny creatures sharing one square (four to a square), the Prone condition for ending a turn in another's space (no move
+  ends there), and a creature larger than one square.

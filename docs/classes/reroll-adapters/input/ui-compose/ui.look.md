@@ -46,6 +46,7 @@ classDiagram
         +deepWater: Color
         +difficult: Color
         +dim: Color
+        +dot: Dp
         +friendHealth: Color
         +grid(onMap: Boolean) Color
         +gridLine: Dp
@@ -73,6 +74,8 @@ classDiagram
         +reach: Color
         +reachEdge: Color
         +remembered: Color
+        +ripple: Color
+        +rippleHeight: Dp
         +risky: Color
         +riskyRoute: Color
         +route: Color
@@ -88,6 +91,8 @@ classDiagram
         +slip: Color
         +spot: Color
         +spotEdge: Color
+        +stipple: Dp
+        +stippled: Color
         +swatch: Dp
         +tokenRing: Dp
         +turnMark: Dp
@@ -121,11 +126,20 @@ classDiagram
         +NUMBER_FROM: Float
         +NUMBER_SHARE: Float
         +SET_ASIDE_ALPHA: Float
+        +flight: Dp
+        +gained: Dice.Pill
+        +glowWidth: Dp
+        +harm: Dice.Pill
         +highest: Dice.Body
+        +lost: Dice.Pill
         +lowest: Dice.Body
+        +perfect: Dice.Pill
+        +pillWidth: Dp
         +plain: Dice.Body
+        +ringWidth: Dp
         +setAside: Dp
         +thrown: Dp
+        +told: Dice.Pill
     }
     class `Dice.Body` {
         <<data>>
@@ -133,6 +147,18 @@ classDiagram
         +light: Color
         +numbers: Color
         +shade: Color
+    }
+    class `Dice.Halo` {
+        <<data>>
+        +glow: Color
+        +ring: Color
+    }
+    class `Dice.Pill` {
+        <<data>>
+        +halo: Dice.Halo?
+        +mark: Color
+        +rim: Color
+        +words: Color
     }
     class `Faces` {
         +body: FontFamily
@@ -177,6 +203,7 @@ classDiagram
         Return
         Rest
         Party
+        Silhouette
         Journal
         Save
         Menu
@@ -419,5 +446,6 @@ classDiagram
     }
     `Key` <|.. `Key.Drawn`
     `Key` <|.. `Key.Typed`
+    `Dice.Pill` --> `Dice.Halo` : halo
     `Key.Drawn` --> `Glyph` : glyph
 ```

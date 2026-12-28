@@ -46,4 +46,22 @@ class LinksIndexTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // The hound's own section, not the earlier one that mentions it; the pup, with none of its own, the one that states it.
+    @Test
+    fun `a link leads to the section told as an entry, else to one that states it beside another`() {
+        // Given
+        val headings = listOf(
+            Placed("0001-a.md", 2, "Hounds", entities = listOf("a:monster-family/hounds")),
+            Placed("0002-b.md", 3, "Kennel Rules", entities = listOf("a:lookup/kennel", "a:monster/hound", "a:monster/pup")),
+            Placed("0003-c.md", 3, "Hound", entities = listOf("a:monster/hound")),
+        )
+        val expected = listOf(LinkRef(null, "0003-c.md", "Hound", Rel.Member), LinkRef(null, "0002-b.md", "Kennel Rules", Rel.Member))
+
+        // When
+        val actual = linksIndex(headings, mapOf("a:monster-family/hounds" to listOf("a:monster/hound", "a:monster/pup"))).getValue("0001-a.md").toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
