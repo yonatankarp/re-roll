@@ -27,6 +27,7 @@ import com.yonatankarp.reroll.ui.fixtures.largerBy
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.titleOf
+import com.yonatankarp.reroll.ui.table.YOURS
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -128,7 +129,7 @@ class PlayerFiguresTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         ontoTheRoad()
-        val expected = mapOf("Ash, $FALLEN" to 2, ashsFigures to 0)
+        val expected = mapOf("Ash, $FALLEN" to 1, "Ash, $YOURS, $FALLEN" to 1, ashsFigures to 0)
 
         // When
         take("Take the hill path", THE_AMBUSH_READS)

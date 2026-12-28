@@ -16,12 +16,13 @@ import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.table.Page
+import com.yonatankarp.reroll.ui.table.YOURS
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The fight on the road as recorded from seed bot-6, Lys down and the wizard Corin Vale hurt on his
-// turn: the bar tells his hit points as the turn order does; and walked up to the fight from the road, the bar names
-// the hero whose turn the turn order shows.
+// turn: the bar tells his hit points as his seat does; and walked up to the fight from the road, the bar names the hero
+// whose seat says it is their turn.
 @OptIn(ExperimentalTestApi::class)
 class HurtHeroBarTest {
     private val theFight = theOldRoadOn(Page.of(aWalkInTheFight("combat-dying")))
@@ -34,19 +35,16 @@ class HurtHeroBarTest {
             .flatMap { it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
             .mapNotNull { Regex("Corin Vale, HP (\\d+/\\d+)").find(it)?.groupValues?.get(1) }
 
-    /** The hit points the turn order tells of the hero, whose turn it is, written "now/most". */
-    private fun ComposeUiTest.toldByTheTurnOrder(): String {
-        val config = onNode(theirTurn).fetchSemanticsNode().config
-        val words = config.getOrNull(SemanticsProperties.Text)?.map { it.text }.orEmpty() + config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
-        val (now, most) = words.firstNotNullOf { Regex("HP (\\d+) of (\\d+)").find(it) }.destructured
-        return "$now/$most"
-    }
+    /** The hit points the seat of the hero, whose turn it is, tells, written "now/most". */
+    private fun ComposeUiTest.toldByTheirSeat(): String =
+        onNode(theirTurn).fetchSemanticsNode().config[SemanticsProperties.ContentDescription]
+            .firstNotNullOf { Regex("HP (\\d+/\\d+)").find(it)?.groupValues?.get(1) }
 
     @Test
-    fun `on a desktop the bar tells the hurt hero's hit points as the turn order does`() = inADesktopWindow {
+    fun `on a desktop the bar tells the hurt hero's hit points as their seat does`() = inADesktopWindow {
         // Given
         setContent { aPlay(theFight) }
-        val expected = toldByTheTurnOrder()
+        val expected = toldByTheirSeat()
 
         // When
         val actual = readForTheHero()
@@ -56,10 +54,10 @@ class HurtHeroBarTest {
     }
 
     @Test
-    fun `on a phone the bar tells the hurt hero's hit points as the turn order does`() = onAPhone {
+    fun `on a phone the bar tells the hurt hero's hit points as their seat does`() = onAPhone {
         // Given
         setContent { aPlay(theFight, WidthClass.Phone) }
-        val expected = toldByTheTurnOrder()
+        val expected = toldByTheirSeat()
 
         // When
         val actual = readForTheHero()
@@ -69,17 +67,17 @@ class HurtHeroBarTest {
     }
 
     @Test
-    fun `walked up to the fight the bar names the hero the turn order shows, with the same hit points`() = inADesktopWindow {
+    fun `walked up to the fight the bar names the hero whose seat has the turn, with the same hit points`() = inADesktopWindow {
         // Given
         val walk = (aWalkUpToTheFight().answer(UP_THE_HILL) as Answered.Next).session
         setContent { aPlay(theOldRoadOn(Page.of(walk))) }
-        val config = onNode(theirTurn).fetchSemanticsNode().config
-        val expected = config[SemanticsProperties.Text].map { it.text }.let { (name, hp) -> "$name, ${hp.replace(" of ", "/")}" }
+        val seat = onNode(theirTurn).fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single()
+        val expected = seat.replace(", $YOURS", "").replace(Regex(", \\w+ in turn"), "")
 
         // When
         val actual = onAllNodes(hasContentDescription("HP ", substring = true)).fetchSemanticsNodes()
             .flatMap { it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
-            .filter { Regex(", HP \\d+/\\d+").containsMatchIn(it) }
+            .filter { Regex(", HP \\d+/\\d+").containsMatchIn(it) && !it.contains(" in turn") }
             .map { it.substringBefore(", AC") }
 
         // Then

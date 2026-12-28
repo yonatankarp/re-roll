@@ -191,13 +191,13 @@ class RecordedViewTest {
         // Given
         val halfCover = HALF_COVER
         val expected = listOf(
-            Combat.Fighter(ActorId("companion-2"), "Bram", Combat.Side.Ally, acting = false, listOf("HP 11 of 11"), Combat.Square(5, 6), null, reach = 1, health = 1f),
+            Combat.Fighter(ActorId("companion-2"), "Bram", Combat.Side.Ally, acting = false, listOf("HP 11 of 11"), Combat.Square(5, 6), PicturePath.of("plugins/rules/srd52/assets/cleric.webp"), reach = 1, health = 1f),
             Combat.Fighter(
-                ActorId("companion-1"), "Tobin", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Bless"), Combat.Square(9, 6), null,
+                ActorId("companion-1"), "Tobin", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Bless"), Combat.Square(9, 6), PicturePath.of("plugins/rules/srd52/assets/paladin.webp"),
                 reach = 1, cover = halfCover, health = 1f,
             ),
             Combat.Fighter(
-                ActorId("companion-3"), "Oren", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Hunter’s Mark"), Combat.Square(4, 5), null,
+                ActorId("companion-3"), "Oren", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Hunter’s Mark"), Combat.Square(4, 5), PicturePath.of("plugins/rules/srd52/assets/ranger.webp"),
                 options("spell:srd52:spell/mage-armor|companion-3", "tactic:help|companion-3"), reach = 1, health = 1f,
             ),
             Combat.Fighter(
@@ -219,7 +219,7 @@ class RecordedViewTest {
                 armour = "Armor Class 17, with half cover",
             ),
             Combat.Fighter(
-                ActorId.PLAYER, "Corin Vale", Combat.Side.Ally, acting = true, listOf("HP 8 of 8"), Combat.Square(5, 4), null,
+                ActorId.PLAYER, "Corin Vale", Combat.Side.Ally, acting = true, listOf("HP 8 of 8"), Combat.Square(5, 4), PicturePath.of("plugins/rules/srd52/assets/wizard.webp"),
                 options(
                     "item:srd52:item/spell-scroll-magic-missile|pick", "item:srd52:item/spell-scroll-magic-missile|all", "spell:srd52:spell/light|player",
                     "spell:srd52:spell/magic-missile|pick", "spell:srd52:spell/magic-missile|all", "spell:srd52:spell/sleep|aim",
