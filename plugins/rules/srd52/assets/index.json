@@ -1,0 +1,14 @@
+[
+  {"file": "barbarian.webp", "classes": ["srd52:class/barbarian"]},
+  {"file": "bard.webp", "classes": ["srd52:class/bard"]},
+  {"file": "cleric.webp", "classes": ["srd52:class/cleric"]},
+  {"file": "druid.webp", "classes": ["srd52:class/druid"]},
+  {"file": "fighter.webp", "classes": ["srd52:class/fighter"]},
+  {"file": "monk.webp", "classes": ["srd52:class/monk"]},
+  {"file": "paladin.webp", "classes": ["srd52:class/paladin"]},
+  {"file": "ranger.webp", "classes": ["srd52:class/ranger"]},
+  {"file": "rogue.webp", "classes": ["srd52:class/rogue"]},
+  {"file": "sorcerer.webp", "classes": ["srd52:class/sorcerer"]},
+  {"file": "warlock.webp", "classes": ["srd52:class/warlock"]},
+  {"file": "wizard.webp", "classes": ["srd52:class/wizard"]}
+]

@@ -41,6 +41,10 @@ class TokenRingTest {
         id, name, side, acting, details, square, picture, aimedAt, reach, cover, whyNot, chosen, health = 1f, conditions, kind,
     )
 
+    private fun Combat.Fighter.acting(): Combat.Fighter = Combat.Fighter(
+        id, name, side, acting = true, details, square, picture, aimedAt, reach, cover, whyNot, chosen, health, conditions, kind,
+    )
+
     private fun ComposeUiTest.ringOf(still: Boolean = true, fighter: () -> Combat.Fighter) {
         setContent { BookTheme(still = still) { Token(fighter(), null, TOKEN, Modifier.testTag(TAG)) } }
     }
@@ -74,14 +78,49 @@ class TokenRingTest {
     }
 
     @Test
-    fun `a friend's ring shows what they have left in gold and nowhere in the foes' red`() = inADesktopWindow {
+    fun `a companion's ring shows what they have left in parchment, neither the player's gold nor the foes' red`() = inADesktopWindow {
         // Given
         ringOf { bram }
+        val expected = listOf(true, false, false)
+
+        // When
+        val drawn = ringDrawn()
+        val actual = listOf(
+            drawn.healthAt(QUARTER, Scheme.Light.parchment),
+            drawn.healthAt(QUARTER, Scheme.Light.gold),
+            listOf(QUARTER, HALF, THREE_QUARTERS).any { drawn.healthAt(it) },
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the player's own ring shows what they have left in gold`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme(still = true) { Token(bram, null, TOKEN, Modifier.testTag(TAG), own = true) } }
         val expected = true to false
 
         // When
         val drawn = ringDrawn()
-        val actual = drawn.healthAt(QUARTER, Scheme.Light.gold) to listOf(QUARTER, HALF, THREE_QUARTERS).any { drawn.healthAt(it) }
+        val actual = drawn.healthAt(QUARTER, Scheme.Light.gold) to drawn.healthAt(QUARTER, Scheme.Light.parchment)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the one whose turn it is wears an ink ring outside, never gold`() = inADesktopWindow {
+        // Given
+        val acting = bram.acting()
+        setContent { BookTheme(still = true) { Token(acting, null, TOKEN, Modifier.testTag(TAG), own = true) } }
+        val expected = true to false
+
+        // When
+        val drawn = ringDrawn()
+        val middle = drawn.width / 2
+        val outer = (0 until OUTER).map { drawn[middle, it] }
+        val actual = outer.any { it.near(Scheme.Light.ink) } to outer.any { it.near(Scheme.Light.gold) || it.near(Scheme.Light.gilt) }
 
         // Then
         assertEquals(expected, actual)
@@ -160,6 +199,9 @@ class TokenRingTest {
         const val BRAM = "Bram"
         const val TAG = "token"
         val TOKEN = 96.dp
+
+        /** How far in from the token's edge the ring of its turn is drawn, in pixels. */
+        const val OUTER = 4
 
         /** How far in from the token's edge the ring is looked for, in pixels. */
         const val BAND = 14

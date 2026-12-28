@@ -17,8 +17,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The goblin chief's attack on the road hitting the wizard Corin Vale while the player is asked whether to cast Shield:
-// the wizard's token ringed, on the board and in the turn order, and the chief's, which makes the attack, and Oren's,
-// who stands by, ringed in neither; once the offer is answered, no token ringed.
+// the wizard's token on the board ringed, and neither the chief's, which makes the attack, on the board or at its edge,
+// nor Oren's, who stands by; once the offer is answered, no token ringed.
 @OptIn(ExperimentalTestApi::class)
 class ShieldOfferRingsTest {
     @Test
@@ -48,26 +48,13 @@ class ShieldOfferRingsTest {
     }
 
     @Test
-    fun `while shield is asked the wizard's token in the turn order is ringed`() = inADesktopWindow {
-        // Given
-        setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight(combat = theChiefsHitOn(ActorId.PLAYER))))) }
-        val expected = true
-
-        // When
-        val actual = ringedInTheTurnOrder(WIZARD)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `while shield is asked the chief's token in the turn order is not ringed`() = inADesktopWindow {
+    fun `while shield is asked the chief's token at the board's edge is not ringed`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight(combat = theChiefsHitOn(ActorId.PLAYER))))) }
         val expected = false
 
         // When
-        val actual = ringedInTheTurnOrder(CHIEF)
+        val actual = ringedAtTheEdge(CHIEF)
 
         // Then
         assertEquals(expected, actual)
@@ -103,11 +90,11 @@ class ShieldOfferRingsTest {
 
     /** Whether the token on the board of the fighter named [name] is drawn ringed. */
     private fun ComposeUiTest.ringedOnTheBoard(name: String): Boolean =
-        // A token on the board, not its place in the turn order, says whether it is picked.
+        // A token on the board, not its place at the board's edge, says whether it is picked.
         ringed(SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected) and hasContentDescription(name, substring = true))
 
-    /** Whether the token in the turn order of the fighter named [name] is drawn ringed. */
-    private fun ComposeUiTest.ringedInTheTurnOrder(name: String): Boolean =
+    /** Whether the token in the column at the board's edge of the fighter named [name] is drawn ringed. */
+    private fun ComposeUiTest.ringedAtTheEdge(name: String): Boolean =
         ringed(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected) and hasContentDescription(name, substring = true))
 
     /** Whether the one token [token] matches is drawn ringed. */
