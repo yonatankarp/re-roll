@@ -36,6 +36,7 @@ classDiagram
         +story: StoryFiles#lt;E, P, C, N#gt;
     }
     class `LibraryWords` {
+        +borrowsNoPicture(fighter: ActorId) Boolean
         +casting(entry: ContentId) ContentWords.Casting?
         +classPicture(characterClass: ContentId, species: ContentId?) PicturePath?
         +inPlay(entry: ContentId) InPlay?

@@ -20,6 +20,7 @@ import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
+import com.yonatankarp.reroll.dnd.grid.ground.Passage
 import com.yonatankarp.reroll.dnd.health.bloodiedAt
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
@@ -45,6 +46,7 @@ import com.yonatankarp.reroll.dnd.grid.area.Area.Shape as GridShape
  * are taken right after other creatures' turns. With [magicResistance] it has Advantage on saves against
  * spells. Its [parries] raise its Armor Class with its Reaction against an attack that hits it, and its [damageCuts]
  * cut the damage of one. Its [challenge] rating, null where it prints none, is kept to be read, and plays nothing yet.
+ * Its [passage], where it prints one, lets it move through other creatures' spaces, as an air elemental's Air Form.
  */
 class Monster(
     private val armorClass: Int,
@@ -74,6 +76,7 @@ class Monster(
     val legendary: Legendary? = null,
     val magicResistance: Boolean = false,
     val challenge: Challenge? = null,
+    val passage: Passage? = null,
 ) {
     val speeds: Map<Movement, Int> = speeds.toMap()
 
@@ -111,7 +114,7 @@ class Monster(
         require(hp >= 1) { "A monster has at least 1 Hit Point, not $hp" }
         require(multiattack >= 1) { "A Multiattack makes at least 1 attack, not $multiattack" }
         require(holdBreath == null || holdBreath >= 1) { "A creature holds its breath a minute or more, not $holdBreath" }
-        require(rampage == null || action(rampage.attack)?.uses == null && action(rampage.attack) != null) {
+        require(rampage == null || (action(rampage.attack)?.uses == null && action(rampage.attack) != null)) {
             "A Rampage makes an attack the stat block plays every turn"
         }
         require(legendary == null || legendary.played.all { (_, it) -> (action(it.makes) ?: saveAction(it.makes)) != null && usesAt(it.makes) == null }) {
@@ -165,7 +168,7 @@ class Monster(
         printed.mapIndexed { place, it -> if ((it is SaveAction || it is SureAction) && place in places) Told(it.name, attackWithTheAction = false) else it },
         text, initiative, speed, damageResponse, advantageDamage, bonusTactics, creatureType, saves, conditionImmunities,
         lightSensitivity, rampage, immuneToExhaustion, speeds, size, breathesWater, holdBreath, waterSusceptible,
-        legendaryResistance, legendary?.leavingOut(places), magicResistance = magicResistance, challenge = challenge,
+        legendaryResistance, legendary?.leavingOut(places), magicResistance = magicResistance, challenge = challenge, passage = passage,
     )
 
     /** Whether it is legendary: it prints Legendary Resistance or Legendary Actions. */
@@ -490,7 +493,7 @@ class Monster(
             require(
                 this.afflicts.all { tied ->
                     val root = tied.endsWith?.let { root -> this.afflicts.find { it.condition == root } }
-                    tied.endsWith == null || root != null && root.condition != tied.condition && (root.failedBy ?: 0) <= (tied.failedBy ?: 0)
+                    tied.endsWith == null || (root != null && root.condition != tied.condition && (root.failedBy ?: 0) <= (tied.failedBy ?: 0))
                 },
             ) { "A condition a failed save gives ends only with another it gives on every such failure" }
         }
@@ -558,8 +561,9 @@ class Monster(
      * from spells makes it, and how many [projectiles] its spell attack throws, each its own attack roll, as Scorching
      * Ray's rays are (1 for one attack), the [burst] a spell attack's shard goes off in, hit or miss, where it prints
      * one (null for none), and the damage a hit deals in place of the attack's on an [occasional] moment its stat block
-     * prints (null for one that prints none), and whether it is made only at a creature the monster can see ([seen]). An
-     * attack that grapples may deal no damage, its hit grappling in place of it.
+     * prints (null for one that prints none), and whether it is made only at a creature the monster can see ([seen]), and
+     * what else a hit of it leaves on its target, after its damage, in the order its stat block prints ([onHit]; none for
+     * one that leaves nothing). An attack that grapples may deal no damage, its hit grappling in place of it.
      */
     class Action(
         override val name: String,
@@ -574,8 +578,11 @@ class Monster(
         val burst: Burst? = null,
         val occasional: Occasional? = null,
         val seen: Boolean = false,
+        onHit: List<OnHit> = emptyList(),
     ) : Printed {
         val unbloodiedDamage: List<Damage>? = unbloodiedDamage?.toList()
+
+        val onHit: List<OnHit> = onHit.toList()
 
         init {
             require(name.isNotEmpty()) { "An action has a name" }
@@ -586,6 +593,61 @@ class Monster(
             require(projectiles >= 1) { "An attack throws at least one projectile, not $projectiles" }
             require(spell || projectiles == 1) { "Only a spell attack throws several projectiles" }
             require(spell || burst == null) { "Only a spell attack bursts" }
+            require(grapple == null || this.onHit.isEmpty()) { "A hit that grapples leaves nothing else but what the grapple holds" }
+        }
+
+        /**
+         * What a hit leaves on its target besides its damage, each given after the damage is dealt, in its printed order,
+         * and none of them to a creature immune to it.
+         */
+        sealed interface OnHit {
+            /** The target is knocked Prone, only where it is no larger than the [largest] size printed, if one is. */
+            data class KnockedProne(val largest: Size? = null) : OnHit
+
+            /**
+             * The target has [condition] for as long as it [lasts]: until the start or the end of the monster's next
+             * turn, or the end of the target's own next turn. Neither Prone, which [KnockedProne] gives, nor Grappled,
+             * which a [Grapple] gives.
+             */
+            data class Afflicted(val condition: Condition, val lasts: Lasting) : OnHit {
+                init {
+                    require(condition != Condition.Prone && condition != Condition.Grappled) { "A hit gives $condition otherwise" }
+                    require(lasts !is Lasting.Minutes) { "A condition a hit gives lasts until a turn starts or ends, not $lasts" }
+                }
+            }
+
+            /**
+             * The target is pushed [feet] straight away from the monster, only where it is no larger than the [largest]
+             * size printed, if one is.
+             */
+            data class PushedAway(val feet: Int, val largest: Size? = null) : OnHit {
+                init {
+                    require(feet >= 1) { "A push moves a creature at least 1 foot, not $feet" }
+                }
+            }
+
+            /**
+             * The next attack roll against the target has Advantage, whoever makes it, if made before the moment it
+             * [lasts] to: the start or the end of the monster's next turn, or the end of the target's own next turn.
+             */
+            data class OpenToTheNextAttack(val lasts: Lasting) : OnHit {
+                init {
+                    require(lasts !is Lasting.Minutes) { "Advantage a hit gives lasts until a turn starts or ends, not $lasts" }
+                }
+            }
+
+            /**
+             * The target's next attack roll has Disadvantage, if made before the moment it [lasts] to: the start or the
+             * end of the monster's next turn, or the end of the target's own next turn.
+             */
+            data class HampersItsNextAttack(val lasts: Lasting) : OnHit {
+                init {
+                    require(lasts !is Lasting.Minutes) { "Disadvantage a hit gives lasts until a turn starts or ends, not $lasts" }
+                }
+            }
+
+            /** At the end of the target's next turn, before the monster's next turn ends, it takes [dice] of [type], once. */
+            data class DamageAtItsTurnEnd(val dice: DiceExpression, val type: DamageType) : OnHit
         }
 
         /**
