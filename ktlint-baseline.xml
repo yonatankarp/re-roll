@@ -106,7 +106,7 @@
         <error line="78" column="24" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/system/PartyPolicy.kt">
-        <error line="94" column="39" source="standard:mixed-condition-operators" />
+        <error line="98" column="39" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/system/SavingThrow.kt">
         <error line="54" column="24" source="standard:mixed-condition-operators" />
