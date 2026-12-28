@@ -18,7 +18,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // within 60 feet, 2d6 Psychic, half on a success) it can use every turn, and a Spark at monster:2 (Recharge 5-6:
 // Dexterity save DC 15, one creature it sees within 30 feet, 2d6 Lightning and 1d6 Thunder, none on a success).
 // The spell saver is the same with its Lash a spell its Spellcasting casts, the legendary saver the same with
-// Legendary Resistance (3/Day), and the deaf saver the same with its Lash and Spark at one creature within their feet,
+// Legendary Resistance (3/Day), and the sightless saver the same with its Lash and Spark at one creature within their feet,
 // seen or not, as the SRD lion's Roar. Nothing here reads the other fixture files.
 
 /** The id of the stat block made up to force saves. */

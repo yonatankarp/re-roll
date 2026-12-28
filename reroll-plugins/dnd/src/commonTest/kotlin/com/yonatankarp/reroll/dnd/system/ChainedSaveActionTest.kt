@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -29,10 +30,10 @@ private val CHAIN_AT_THE_FIGHTER = Option.Id("monster:1|player")
 private val BOLT_AT_THE_NEAR_ALLY = Option.Id("monster:0|${ALLY_2.value}")
 private val SEVEN_LIGHTNING = mapOf(DamageType.Lightning to 7)
 
-private fun theChainer() = fighter(CHAINER, Actor.Side.Enemy, hp = 30, statBlock = A_CHAINER)
+private fun theChainer(statBlock: ContentId) = fighter(CHAINER, Actor.Side.Enemy, hp = 30, statBlock = statBlock)
 
-private fun theChainerFacing(fighter: Actor = thePlayer(SRD_FIGHTER), nearAlly: Actor = anAlly(ALLY_2)): DndState =
-    anArena(theChainer() to Square(5, 1), fighter to Square(5, 9), anAlly(ALLY) to Square(7, 9), nearAlly to Square(3, 3))
+private fun theChainerFacing(fighter: Actor = thePlayer(SRD_FIGHTER), nearAlly: Actor = anAlly(ALLY_2), statBlock: ContentId = A_CHAINER): DndState =
+    anArena(theChainer(statBlock) to Square(5, 1), fighter to Square(5, 9), anAlly(ALLY) to Square(7, 9), nearAlly to Square(3, 3))
 
 // The events of the chainer's [answer], on dice showing [faces].
 private fun DndState.answering(answer: Option.Id, vararg faces: Int): Played =
@@ -101,6 +102,27 @@ class ChainedSaveActionTest {
         // When
         val unseen = anAlly(ALLY_2).copy(effects = listOf(given(Condition.Invisible, ALLY_2)))
         val actual = theChainerFacing(nearAlly = unseen).answering(BOLT_AT_THE_FIGHTER, 3, 4, 2, 2).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a foe the sightless chainer cannot see is caught by its bolt, as the nearest`() {
+        // Given
+        val unseen = anAlly(ALLY_2).copy(effects = listOf(given(Condition.Invisible, ALLY_2)))
+        val fighter = dexterityOf(thePlayer(SRD_FIGHTER))
+        val ally = dexterityOf(unseen)
+        val expected = listOf(
+            THE_ACTION_SPENT,
+            own(aSave(PLAYER, Ability.Dexterity, 13, 2, 2 + fighter)),
+            own(DndEvent.Damaged(PLAYER, 7, false, false, DamageType.Lightning)),
+            own(aSave(ALLY_2, Ability.Dexterity, 13, 20, 20 + ally)),
+            own(DndEvent.Damaged(ALLY_2, 3, false, false, DamageType.Lightning)),
+        )
+
+        // When
+        val actual = theChainerFacing(nearAlly = unseen, statBlock = A_SIGHTLESS_CHAINER).answering(BOLT_AT_THE_FIGHTER, 3, 4, 2, 20).events
 
         // Then
         assertEquals(expected, actual)
