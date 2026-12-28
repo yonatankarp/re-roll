@@ -232,6 +232,7 @@ classDiagram
         +feet: Int
         +name: String
         +save: Monster.Save
+        +seen: Boolean
         +spell: Boolean
         +uses: Monster.Action.Uses?
         +within: Int?
