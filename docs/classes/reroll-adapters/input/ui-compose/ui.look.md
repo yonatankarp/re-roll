@@ -46,6 +46,7 @@ classDiagram
         +deepWater: Color
         +difficult: Color
         +dim: Color
+        +dot: Dp
         +friendHealth: Color
         +grid(onMap: Boolean) Color
         +gridLine: Dp
@@ -73,6 +74,8 @@ classDiagram
         +reach: Color
         +reachEdge: Color
         +remembered: Color
+        +ripple: Color
+        +rippleHeight: Dp
         +risky: Color
         +riskyRoute: Color
         +route: Color
@@ -88,6 +91,8 @@ classDiagram
         +slip: Color
         +spot: Color
         +spotEdge: Color
+        +stipple: Dp
+        +stippled: Color
         +swatch: Dp
         +tokenRing: Dp
         +turnMark: Dp

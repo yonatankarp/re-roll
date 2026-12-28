@@ -3171,8 +3171,8 @@ U9b-5, below.
 - **A foe's armour class** (`table.AimedAt`): under "Aimed at <name>", in the system's words.
 - **The legend** (`board.Legend`), on a desktop's panel under the turn's head: each mark the board has now, drawn as it
   is on a square (the board's own drawing over one square) with its words: the squares that give a foe an Opportunity
-  Attack, difficult terrain, half and three-quarters cover, water, dim light and darkness. A phone's sheet keeps its
-  room for the actions.
+  Attack, difficult terrain, half and three-quarters cover, water, bright light (since #391, below), dim light and
+  darkness. A phone's sheet keeps its room for the actions.
 - **The slip of a square** (`board.slipBelow`, `slipAt`): over the square pointed at or tapped once, or under it where
   over it the frame's top would cut it off, or where over it it would cover a token and under it covers none and fits.
   The touch zoom row (`zoomRowAt`) keeps clear of the slip where it stands, over or under, in place of the square above.
@@ -3184,8 +3184,8 @@ U9b-5, below.
     button, but one card on both keeps the keys alike.
   - **Confirm takes End turn's place on the sheet** while a square is tapped once, so the sheet's foot holds one step.
   - **The legend is on the panel**, as the mocks draw it, not under the zoom buttons; it is left off a phone's sheet,
-    as the phone's mock leaves it, and lists no lit squares; water comes before dim light
-    and darkness, as the ground's kinds are listed. It names no reach or cover of a named thing ("Ash can reach", "Dead
+    as the phone's mock leaves it; water comes before the light, as the ground's kinds are listed. The old legend
+    listed no lit squares; since #391 it names them "Bright light", beside dim light. It names no reach or cover of a named thing ("Ash can reach", "Dead
     horses: half cover"), which the view does not give.
   - **A square's slip goes under it where over it would cover a token**.
   - **The movement bar shows what is left**, not also the cost of the route pointed at as the mocks' hatched part does.
@@ -6093,6 +6093,41 @@ On lane85b's port (`Combat.Board.Spot.shorter: Way?`), owner-approved shape; no 
   the dark ring in the dark and none by day, the legend's dotted sample), `ZoomRowPlaceTest` (the row clear of the
   button), `ContrastTest` (the dots at 3:1 beside them by day and in the dark), and `PlayFightHolderTest`'s walk of the
   shorter way.
+
+### #391 terrain and light: shallow water and dim light drawn apart, and bright light in the legend
+
+From #391's "Board terrain and light" bullets (the #390 review); ui-compose only, no new view member.
+
+- **Water and dim light told apart by pattern** (`board/Squares.kt`, `look/Battle.kt`). Both were a grey-looking wash,
+  shallow water `Battle.water` and dim light `Battle.dim`, so on a phone or in greyscale they read alike. Each keeps
+  its wash and gains a pattern of its own:
+  - **Shallow water** is crossed by wavy ripples (`Scheme.ripple`), `Battle.hatch` apart, rising and falling
+    `Battle.rippleHeight`, each a hatch long: the party's deep blue on the day's parchment, lifted halfway to the ink on
+    the night's, where the deep blue would sink. Their waves are in step from the board's left edge, so a row of water
+    squares ripples as one line and the waves stay put as the board is panned. Like the hatch, they keep their size on
+    the screen as the board zooms.
+  - **Dim light** is stippled with dots (`Battle.stipple` apart, `Battle.dot` across, each row set off by half) in the
+    page's ink (`Scheme.stippled`), so they read on the day's and the night's parchment.
+  - Lines across for water and dots for dim tell them apart without colour, in greyscale too, on the bare parchment
+    and over a battle map; the legend's swatch is the same drawing over one square. Deep water, darkness and bright
+    light keep their washes, which differ in strength from these.
+- **Bright light in the legend** (`board/Legend.kt`). A light's `Lit` squares are named "Bright light" (`LIT`), only
+  while the board has them. The light is listed brightest first, so bright light stands beside dim light, then
+  darkness; the other marks keep the ground's order.
+- **Tests**: `WaterAndDimSquareTest` (7) draws each square alone at 4x and reads its pixels: water's marks, in
+  greyscale, are six ripples, each running the whole square and rising and falling; panned by part of a wave, the
+  square draws the same; its ripples stand out from the wash by WCAG's 3:1 for a graphical object on the day's and the
+  night's parchment. Dim light's marks are dots, at least 72, each narrower than the space between them, each row set
+  off by half from the one above, together covering under a quarter of the square, which reads as its soft shade. `LegendTest` (8, 2 more): bright light named with lit squares and not before, and the
+  order water, bright light, dim light. Mutants, each killed: no ripples, no stipple, ripples for dim, stipple for water,
+  ripples half across, waves tied to the screen, flat ripples, rows of dots aligned, fat dots, a faint ripple, the
+  night's ripple not lifted, bright light never named, always named, and the ground's plain order.
+- **Pictures** (`FightPicturesTest`): `fight-light-and-water-desktop` and `-phone`, the wizard's Light on a bare grid
+  with a strip of dim light down its east edge and a pool of shallow water past it. No shipped map has water or dim
+  light yet, so the fixture (`theLightBesideDimAndWater`) adds those squares to the recorded `combat-lit` board. The
+  phone's is fitted whole, as it opens zoomed on the hero; a phone's sheet has no legend, as before. Changed, for the
+  legend's "Bright light" alone: `fight-lit-desktop` and `fight-no-attack-left-desktop`. No other golden has water
+  or dim light.
 
 ## 7. Ownership and parallel work
 

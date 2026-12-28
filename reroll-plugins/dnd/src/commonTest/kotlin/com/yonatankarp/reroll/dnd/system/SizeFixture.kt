@@ -21,10 +21,13 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // smaller creature with escape DC 15, and whose Claw (+8, 5 feet, 1d4 Slashing) grapples any size with escape DC 13.
 
 /** The id of the goblin warrior made up at [size], or with no size written where it is null. */
-fun aGoblinSized(size: Size?): ContentId = testMonster("${size?.name?.lowercase() ?: "unsized"}-goblin")
+fun aGoblinSized(size: Size?): ContentId = sizedMonster("${size?.name?.lowercase() ?: "unsized"}-goblin")
 
 /** The id of the Large grappler whose Bite holds only a Medium or smaller creature. */
-val A_SIZED_GRAPPLER: ContentId = testMonster("sized-grappler")
+val A_SIZED_GRAPPLER: ContentId = sizedMonster("sized-grappler")
+
+// A test monster's id, made here so that this file may be read before the arena's rulebook, which holds these monsters.
+private fun sizedMonster(name: String) = requireNotNull(ContentId.parse("test:monster/$name"))
 
 private fun aGoblinWarrior(size: Size?) = Monster(
     15, 10, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,
