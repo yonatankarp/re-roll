@@ -63,7 +63,7 @@ class MoveBySizeTest {
         val expected = emptyList<String>()
 
         // When
-        val actual = aField(*foesOfSize(Size.Huge, ROUND_THE_FIGHTER)).withPlayer { it.copy(build = A_NIMBLE_HALFLING_OF_NO_SIZE) }.passesOf()
+        val actual = aField(*foesOfSize(Size.Huge, ROUND_THE_FIGHTER)).withPlayer { it.copy(build = A_FIGHTER_OF_NO_SIZE) }.passesOf()
 
         // Then
         assertEquals(expected, actual)
@@ -76,7 +76,7 @@ class MoveBySizeTest {
 
         // When
         val actual = aField(*foesOfSize(Size.Tiny, ROUND_THE_FIGHTER))
-            .withPlayer { it.copy(build = A_NIMBLE_HALFLING_OF_NO_SIZE) }.disengaged().passesOf()
+            .withPlayer { it.copy(build = A_FIGHTER_OF_NO_SIZE) }.disengaged().passesOf()
 
         // Then
         assertEquals(expected, actual)

@@ -30,7 +30,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // size, the SRD's ape (Medium) as a foe to pass, a monster made up as a goblin warrior's 30-foot walk that may pass
 // any creature's space, one made up with a ghost's Incorporeal Movement, one with an ooze's Amorphous and one of each
 // size with no passage, on maps drawn
-// as rows of codes: # a wall, ~ difficult terrain, G a goblin standing, F the fighter standing and . open ground.
+// as rows of codes: # a wall, ~ difficult terrain, G a goblin standing, T a Tiny monster beside it, F the fighter standing and . open ground.
 
 /** The SRD's ape, a Medium foe. */
 val SRD_APE: ContentId = requireNotNull(ContentId.parse("srd52:monster/ape"))
@@ -85,6 +85,9 @@ val A_NIMBLE_HALFLING: CharacterBuild = fighterPregen(1, HALFLING).built()
 val A_NIMBLE_HALFLING_OF_NO_SIZE: CharacterBuild =
     fighterPregen(1, Species(srdSpecies("sizeless-halfling"), 30, listOf(HALFLING_NIMBLENESS))).built()
 
+/** The fighter pregen as a human made up with no size and no trait that passes others' spaces. */
+val A_FIGHTER_OF_NO_SIZE: CharacterBuild = fighterPregen(1, Species(srdSpecies("sizeless-human"), 30)).built()
+
 /** The eight squares round the fighter's 4,7 on the field. */
 val ROUND_THE_FIGHTER = listOf(3 to 6, 4 to 6, 5 to 6, 3 to 7, 5 to 7, 3 to 8, 4 to 8, 5 to 8).map { (x, y) -> Square(x, y) }
 
@@ -120,7 +123,7 @@ fun DndState.passesOf(actor: ActorId = ActorId.PLAYER): List<String> =
     actors.getValue(actor).squaresToMove(this, MOVE_THROUGH_RULEBOOK).map { it.reach.text() }
 
 /** The id of the mover on a walled map, the incorporeal unless the test says otherwise. */
-val INCORPOREAL = ActorId("incorporeal")
+val MOVER = ActorId("mover")
 
 /**
  * A fight on the map whose [rows] of codes run from the top, with the [mover] (the incorporeal unless given) on the
@@ -128,10 +131,11 @@ val INCORPOREAL = ActorId("incorporeal")
  */
 fun aWalledMap(vararg rows: String, at: Square = Square(0, 0), mover: ContentId = AN_INCORPOREAL): DndState {
     fun squares(code: Char) = rows.withIndex().flatMap { (y, row) -> row.withIndex().filter { it.value == code }.map { Square(it.index, y) } }
-    val walker = fighter(INCORPOREAL, Actor.Side.Enemy, statBlock = mover, effects = listOf(tookThe(Tactic.Disengage, by = INCORPOREAL)))
+    val walker = fighter(MOVER, Actor.Side.Enemy, statBlock = mover, effects = listOf(tookThe(Tactic.Disengage, by = MOVER)))
     val goblins = squares('G').mapIndexed { n, square -> goblin(ActorId("goblin-$n")) to square }
+    val tiny = squares('T').mapIndexed { n, square -> fighter(ActorId("tiny-$n"), Actor.Side.Enemy, statBlock = OF_SIZE.getValue(Size.Tiny)) to square }
     val fighters = squares('F').mapIndexed { n, square -> fighter(ActorId("fighter-$n")) to square }
-    val standing = listOf(walker to at) + goblins + fighters
+    val standing = listOf(walker to at) + goblins + tiny + fighters
     val width = rows.first().length
     val terrain = Terrain(GridSize(width, rows.size), Walls(squares('#').toSet(), emptySet()), squares('~').toSet(), emptySet(), emptySet())
     val combat = Combat(
@@ -147,9 +151,9 @@ fun aWalledStrip(codes: String, at: Int = 0, mover: ContentId = AN_INCORPOREAL):
 
 /** Where the mover on a walled map can move, each square written as "x,y/feet/path". */
 fun DndState.mapPassesOf(): List<String> =
-    actors.getValue(INCORPOREAL).squaresToMove(this, MOVE_THROUGH_RULEBOOK).map { it.reach.text() }
+    actors.getValue(MOVER).squaresToMove(this, MOVE_THROUGH_RULEBOOK).map { it.reach.text() }
 
-/** Where the incorporeal can move on a strip, each square as its column and the feet it costs, "x/feet", left to right. */
+/** Where the mover can move on a strip, each square as its column and the feet it costs, "x/feet", left to right. */
 fun DndState.stripPassesOf(): List<String> =
-    actors.getValue(INCORPOREAL).squaresToMove(this, MOVE_THROUGH_RULEBOOK).map { it.reach }.sortedBy { it.square.x }
+    actors.getValue(MOVER).squaresToMove(this, MOVE_THROUGH_RULEBOOK).map { it.reach }.sortedBy { it.square.x }
         .map { "${it.square.x}/${it.feet}" }

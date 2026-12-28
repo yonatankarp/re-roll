@@ -153,4 +153,16 @@ class MoveThroughTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an incorporeal monster passes a tiny creature's space as difficult terrain`() {
+        // Given: 10 feet into the Tiny monster's square on 1, then 5 a square
+        val expected = listOf("2/15", "3/20", "4/25", "5/30")
+
+        // When
+        val actual = aWalledStrip(".T....").stripPassesOf()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
