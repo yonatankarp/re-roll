@@ -169,7 +169,7 @@ class DndState(
         is DndEvent.ConditionPending -> copy(pending = pending + event.pending).also { actorNamedBy(event) }
         is DndEvent.EnvironmentEntered -> copy(ambient = event.effects)
         // The surprise and the conditions the story left were for this fight, so they are spent as the fight begins, but
-        // those left on a member set apart and not in it, which wait for its own next fight.
+        // those left on a living member set apart and not in it, which wait for its own next fight.
         is DndEvent.CombatStarted -> {
             val fielded = event.monsters.map { it.id }
             if (fielded.distinct() != fielded || fielded.any(actors::containsKey)) {
@@ -177,7 +177,7 @@ class DndState(
             }
             copy(
                 surprise = null,
-                pending = pending.filter { it.actor in apart && it.actor !in event.order },
+                pending = pending.filter { it.actor in apart && it.actor !in event.order && actors[it.actor]?.isDead == false },
                 actors = actors.values.toList() + event.monsters,
                 combat = Combat(
                     encounter = event.encounter,
@@ -371,6 +371,8 @@ class DndState(
     private fun ended(): DndState = copy(
         retreats = combat?.let { retreats - it.encounter } ?: retreats,
         actors = gatheredUp().filter { it.side == Actor.Side.Party }.map {
+            // A member set apart and not in the fight keeps its death saves, its Concentration and its effects.
+            if (it.id in apart && combat?.order?.contains(it.id) == false) return@map it
             it.copy(
                 hp = if (it.isDown && !it.isDead && combat?.order.orEmpty().contains(it.id)) 1 else it.hp,
                 deathSaves = if (it.isDead) it.deathSaves else Actor.DeathSaves.None,

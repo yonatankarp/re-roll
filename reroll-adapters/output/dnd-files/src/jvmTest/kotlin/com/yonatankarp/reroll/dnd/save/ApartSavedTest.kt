@@ -39,10 +39,10 @@ class ApartSavedTest {
     @Test
     fun `those apart are written by their ids in the order set apart`() {
         // Given
-        val expected = JsonArray(listOf(JsonPrimitive("ally"), JsonPrimitive("player")))
+        val expected = JsonArray(listOf(JsonPrimitive("player"), JsonPrimitive("ally")))
 
         // When
-        val actual = apartWrittenFor(DndState(listOf(THE_DYING_CLERIC, THE_THIEF), apart = setOf(THE_ROGUE, ActorId.PLAYER)))
+        val actual = apartWrittenFor(DndState(listOf(THE_DYING_CLERIC, THE_THIEF), apart = setOf(ActorId.PLAYER, THE_ROGUE)))
 
         // Then
         assertEquals(expected, actual)
@@ -76,7 +76,7 @@ class ApartSavedTest {
     @Test
     fun `those apart read back in the order set apart, so the save is written again as it was`() {
         // Given
-        val written = dndJsonSaves.write(aSaveHolding(state = DndState(listOf(THE_DYING_CLERIC, THE_THIEF), apart = setOf(THE_ROGUE, ActorId.PLAYER))))
+        val written = dndJsonSaves.write(aSaveHolding(state = DndState(listOf(THE_DYING_CLERIC, THE_THIEF), apart = setOf(ActorId.PLAYER, THE_ROGUE))))
         val expected = written.text
 
         // When

@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.gold
@@ -146,6 +147,56 @@ class ApartAtRestTest {
         // When
         val actual = aRunAs(SRD_FIGHTER).withPlayerAt(3).joinedBy(aLevel1ClericCompanion(hp = 2)).withApart(PLAYER)
             .castsBetweenFights(SRD_RULEBOOK).map { it.targets }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lone player's character set apart is the party, and begins a rest`() {
+        // Given
+        val expected = setOf(PLAYER)
+
+        // When
+        val actual = aRunAs(SRD_FIGHTER).withPlayerAt(3).withApart(PLAYER).restStart().members.keys
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the camp shows a lone player's character set apart as it would one not apart`() {
+        // Given
+        val alone = aRunAs(SRD_FIGHTER).withPlayerAt(3)
+        val expected = alone.restPreview(Rest.Short, SRD_RULEBOOK)
+
+        // When
+        val actual = alone.withApart(PLAYER).restPreview(Rest.Short, SRD_RULEBOOK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `gold for each member counts a lone player's character set apart`() {
+        // Given: 5 gold pieces, and 10 for the fighter alone
+        val expected = listOf(Occurrence.Own(DndEvent.TreasureFound(PLAYER, gold(15), emptyList(), emptyList())))
+
+        // When
+        val actual = aRunAs(SRD_FIGHTER).withApart(PLAYER).applying(DndEffect.Treasure(gold(5), emptyList(), goldEach = gold(10))).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hurt cleric ally set apart while the fighter is dead casts on itself as it would not apart`() {
+        // Given
+        val dead = aRunAs(SRD_FIGHTER).withPlayer { it.copy(hp = 0, deathSaves = Actor.DeathSaves(0, 3)) }.joinedBy(aLevel1ClericCompanion(hp = 2))
+        val expected = dead.castsBetweenFights(SRD_RULEBOOK).map { it.targets }
+
+        // When
+        val actual = dead.withApart(ALLY).castsBetweenFights(SRD_RULEBOOK).map { it.targets }
 
         // Then
         assertEquals(expected, actual)

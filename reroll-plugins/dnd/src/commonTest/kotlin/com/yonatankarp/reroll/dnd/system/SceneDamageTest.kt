@@ -342,4 +342,17 @@ class SceneDamageTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `the player's character set apart with no companion is the party, and caught by the party's damage`() {
+        // Given
+        val run = aRunAs(SRD_FIGHTER).withApart(PLAYER)
+        val expected = listOf(hurt(PLAYER, 11, DamageType.Fire))
+
+        // When
+        val actual = run.dealt(damage("2d6", DamageType.Fire, whom = SceneDamage.Whom.Party), 6, 5)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

@@ -16588,13 +16588,17 @@ moves.
   `"apart": [actorId…]` on the dnd5.5e state record, written only when someone is apart and read as no one when the key
   is absent; a save naming someone not of the party is malformed at the state. The first golden save is unchanged; the
   golden save of every kind grew by the state's `apart`, the two effects and the two events, as additions.
+- **Away from the party.** When every living member is apart, those apart are the party and none is away from it
+  (`away`): they fight, are caught by the party's damage, rest, count for gold and cast between fights as if none were
+  apart, as before this slice, since a party with no one in it would lose its fights unfought and rest as no one. A
+  party of one whose hero is set apart plays as it did. What follows holds for a member away.
 - **What it does.** Until it rejoins, a member apart:
-  - is not placed in a fight (`fielded`): the party's living members not apart take the starts and roll Initiative.
-    When every living member is apart, all of them are fielded, as before this slice, since a fight with no one of the
-    party in it would be lost unfought. A condition the story left on a member apart waits for its own next fight (one left on a dead member is
-    dropped as the fight starts, as before); a member apart who was Stable at 0 Hit Points does not get up after a fight it was not in. Alert swaps only among
-    those fielded, and the share of damage a fight weighs counts only the party in its order, so a member apart lends
-    a player low on Hit Points none of its own;
+  - is not placed in a fight (`fielded`): the party's living members not apart take the starts and roll Initiative. A
+    condition the story left on a living member apart waits for its own next fight (one left on a dead member, apart
+    or not, is dropped as the fight starts, as before). A fight it was not in leaves it as it was: one Stable at 0 Hit
+    Points does not get up, one dying keeps its death saves, and it keeps its Concentration and its effects. Alert
+    swaps only among those fielded, and the share of damage a fight weighs counts only the party in its order, so a
+    member apart lends a player low on Hit Points none of its own;
   - is not caught by a scene's damage aimed at the party. Damage aimed at the player's character still catches it
     apart, as it still plays the scene (a trap in the vault it is shut in);
   - begins no rest: it spends no Hit Die, heals nothing and regains nothing, and the camp's preview leaves it out. The
