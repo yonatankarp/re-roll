@@ -4,12 +4,16 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.material3.Text
+import androidx.navigation.compose.composable
+import com.yonatankarp.reroll.ui.audio.SoundSettings
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.openTheMenu
 import com.yonatankarp.reroll.ui.fixtures.settled
+import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.preferences.Preferences
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -54,5 +58,33 @@ class OddsInWordsSwitchTest {
 
         // Then
         actual.assertIsOff()
+    }
+
+    @Test
+    fun `odds in words kept off reaches every screen in the frame`() = inADesktopWindow {
+        // Given
+        val expected = false
+        var seen = true
+        setContent {
+            BookTheme(false) {
+                Frame(Route.Saves, TextSize.Regular, {}, SoundSettings(), {}, oddsInWords = false) {
+                    composable<Route.Saves> {
+                        seen = LocalOddsInWords.current
+                        Text(SHOWN)
+                    }
+                }
+            }
+        }
+
+        // When
+        settled()
+        val actual = seen
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private companion object {
+        const val SHOWN = "Saves"
     }
 }

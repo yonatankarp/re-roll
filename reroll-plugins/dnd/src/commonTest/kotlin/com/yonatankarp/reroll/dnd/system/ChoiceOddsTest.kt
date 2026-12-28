@@ -166,6 +166,36 @@ class ChoiceOddsTest {
     }
 
     @Test
+    fun `escaping the cleric's grapple takes the fighter's Athletics, +5 against her 11 on 15 faces in 20`() {
+        // Given
+        val fight = anArena(
+            thePlayer(SRD_FIGHTER, listOf(grappledBy(ALLY))) to Square(5, 5),
+            aCompanion(pregen = SRD_CLERIC) to Square(5, 4),
+        )
+        val expected = Odds.Likely
+        val escape = TurnChoice.Escape(ALLY, ActiveEffect.Source.of("tactic:grapple"), Dc.of(11), present = true)
+
+        // When
+        val actual = fight.oddsOfThe(PLAYER, escape)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `escaping the goblin while another holds the fighter has no odds`() {
+        // Given
+        val fight = theFighterBeside(effects = listOf(grappledBy(ALLY)))
+        val escape = TurnChoice.Escape(GOBLIN, ActiveEffect.Source.of("tactic:grapple"), Dc.of(9), present = true)
+
+        // When
+        val actual = fight.oddsOfThe(PLAYER, escape)
+
+        // Then
+        assertNull(actual)
+    }
+
+    @Test
     fun `escaping a grapple the fighter is not held by has no odds`() {
         // Given
         val fight = theFighterBeside()
