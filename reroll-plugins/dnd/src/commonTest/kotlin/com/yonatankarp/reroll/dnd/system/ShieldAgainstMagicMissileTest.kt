@@ -50,6 +50,10 @@ private val LETTING_IT_PASS: (Decision<DndFrame, DndResume>, DndState) -> Option
 private fun Played.damageTo(actor: ActorId): Int =
     events.filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }.filterIsInstance<DndEvent.Damaged>().filter { it.actor == actor }.sumOf { it.amount }
 
+/** What was told stopped by a ward, in order. */
+private fun Played.warded(): List<DndEvent.Warded> =
+    events.filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }.filterIsInstance<DndEvent.Warded>()
+
 /** A wizard of the other side, as the player's own build at level 3, on 5,5. */
 private fun aRivalWizard(budget: Actor.Budget = Actor.Budget.Whole) = asACompanion(aWizard(3), RIVAL, Actor.Side.Enemy).copy(budget = budget)
 
@@ -232,6 +236,83 @@ class ShieldAgainstMagicMissileTest {
         // When
         val gone = theMenderFacing(thePlayer(SRD_FIGHTER))
         val actual = ARENA_RULES.runFrame(DndFrame.SureDone(MENDER, KnownAction.Id.Printed(1), ALLY), gone, noDice()).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `shield cast at the bolt is told stopping magic missile, once`() {
+        // Given
+        val expected = listOf(DndEvent.Warded(PLAYER, MAGIC_MISSILE.id))
+
+        // When
+        val actual = theMenderFacing().bolted(BOLT_AT_THE_WIZARD, 1, 1, 1, answering = TAKING_THE_REACTION).warded()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a bolt let pass is told stopped by no ward`() {
+        // Given
+        val expected = emptyList<DndEvent.Warded>()
+
+        // When
+        val actual = theMenderFacing().bolted(BOLT_AT_THE_WIZARD, 1, 2, 3, answering = LETTING_IT_PASS).warded()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a second bolt at the shielded wizard is told stopped by its ward, once`() {
+        // Given
+        val expected = listOf(DndEvent.Warded(PLAYER, MAGIC_MISSILE.id))
+
+        // When
+        val shielded = aWizard(1).copy(effects = listOf(shieldFrom()), budget = REACTION_SPENT)
+        val actual = theMenderFacing(shielded).bolted(BOLT_AT_THE_WIZARD, 1, 2, 3).warded()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the wizard's two darts at a rival who casts shield are told stopped once, and the goblin's not at all`() {
+        // Given
+        val expected = listOf(DndEvent.Warded(RIVAL, MAGIC_MISSILE.id))
+
+        // When
+        val actual = theRivalAndAGoblin().played(DARTS_AT_THE_RIVAL_AND_THE_GOBLIN, 3).warded()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the wizard's darts at a rival already shielded are told stopped once as they are cast`() {
+        // Given
+        val expected = listOf(DndEvent.Warded(RIVAL, MAGIC_MISSILE.id))
+
+        // When
+        val shielded = aRivalWizard(REACTION_SPENT).copy(effects = listOf(shieldFrom(RIVAL)))
+        val fight = anArena(aWizard(1) to Square(5, 9), shielded to Square(5, 5), aGoblin() to Square(7, 5))
+        val actual = fight.played(DARTS_AT_THE_RIVAL_AND_THE_GOBLIN, 3).warded()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `darts at a rival down under its shield are told stopped by no ward`() {
+        // Given
+        val expected = emptyList<DndEvent.Warded>()
+
+        // When
+        val downed = aRivalWizard(REACTION_SPENT).copy(effects = listOf(shieldFrom(RIVAL)), hp = 0)
+        val fight = anArena(aWizard(1) to Square(5, 9), downed to Square(5, 5), aGoblin() to Square(7, 5))
+        val actual = fight.played(DARTS_AT_THE_RIVAL_AND_THE_GOBLIN, 3).warded()
 
         // Then
         assertEquals(expected, actual)

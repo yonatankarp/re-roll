@@ -712,6 +712,11 @@ classDiagram
     class `DndEvent.TurnAdvanced` {
         <<data object>>
     }
+    class `DndEvent.Warded` {
+        <<data>>
+        +spell: Spell.Id
+        +target: ActorId
+    }
     class `DndEvent.WeaponThrown` {
         <<data>>
         +at: Square
@@ -1060,6 +1065,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.TimePassed`
     `DndEvent` <|.. `DndEvent.ToActor`
     `DndEvent` <|.. `DndEvent.TurnAdvanced`
+    `DndEvent` <|.. `DndEvent.Warded`
     `DndEvent` <|.. `DndEvent.WeaponThrown`
     `DndEvent` <|.. `DndEvent.XpAwarded`
     `Modifier.ImmuneAfterSave.Of` <|.. `Modifier.ImmuneAfterSave.Of.Giver`

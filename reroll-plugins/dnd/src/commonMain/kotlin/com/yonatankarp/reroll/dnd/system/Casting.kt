@@ -368,7 +368,7 @@ internal fun DndState.cast(
                 )
             }
         }
-        is Automatic.Darts -> spellCast(paid, wardsOffered(caster, spell, chosenTargets(), rulebook) + aims.map { DndFrame.Dart(caster, spell, it) })
+        is Automatic.Darts -> spellCast(paid + wardedAlready(spell, chosenTargets(), rulebook), wardsOffered(caster, spell, chosenTargets(), rulebook) + aims.map { DndFrame.Dart(caster, spell, it) })
         is Automatic.Gives -> {
             val struck = when (val gift = resolves.gift) {
                 is Automatic.Healing -> chosenTargets().flatMap { healedBy(casting, gift, levels, slot, it, rulebook, dice) }

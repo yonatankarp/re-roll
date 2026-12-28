@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
@@ -42,6 +43,14 @@ internal fun DndState.wardsOffered(caster: ActorId, spell: Spell.Id, targets: Li
         .map { DndFrame.OfferReaction(Trigger.Targeted(it, caster, spell)) }
 
 /**
+ * A [DndEvent.Warded] for each of [targets], in the order first aimed at, that a ward cast before already keeps
+ * [spell] off ([untouchedBy]), told as the spell is cast; one down is left to the spell, which passes it by.
+ */
+internal fun DndState.wardedAlready(spell: Spell.Id, targets: List<ActorId>, rulebook: Rulebook): List<Occurrence<DndEvent>> =
+    targets.distinct().filter { target -> actors[target]?.let { !it.isDown && it.untouchedBy(spell, rulebook) } == true }
+        .map { Occurrence.Own(DndEvent.Warded(it, spell)) }
+
+/**
  * [trigger]'s offer made, if its target may still ward itself now ([wardAgainst]): the player is asked, anyone else
  * casts it at once.
  */
@@ -61,13 +70,13 @@ internal fun DndState.wardOffered(trigger: Trigger.Targeted, rulebook: Rulebook)
 }
 
 /**
- * [trigger]'s ward cast ([wardCast]), while its target may still cast it; otherwise the spell is let pass. Nothing comes
+ * [trigger]'s ward cast ([wardCast]) and told stopping the spell, while its target may still cast it; otherwise the spell is let pass. Nothing comes
  * after: the spell's darts or its sure action land next, doing it no damage.
  */
 internal fun DndState.warded(reactor: ActorId, reaction: Reaction, trigger: Trigger.Targeted, rulebook: Rulebook): Stepped {
     val warding = actors[reactor]?.takeIf { it.id == trigger.target }
     val ward = warding?.wardAgainst(trigger.spell, rulebook)?.takeIf { it == reaction } ?: return SystemResult()
-    return SystemResult(events = warding.wardCast(ward, rulebook).map { Occurrence.Own(it) })
+    return SystemResult(events = (warding.wardCast(ward, rulebook) + DndEvent.Warded(warding.id, trigger.spell)).map { Occurrence.Own(it) })
 }
 
 /**

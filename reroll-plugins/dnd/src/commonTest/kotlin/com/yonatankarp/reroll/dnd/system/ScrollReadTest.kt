@@ -215,6 +215,22 @@ class ScrollReadTest {
     }
 
     @Test
+    fun `darts read at a rival wizard already shielded are told stopped once as the scroll is read`() {
+        // Given
+        val rival = asACompanion(aWizard(3), ActorId("rival"), Actor.Side.Enemy)
+        val shielded = rival.copy(effects = listOf(shieldFrom(rival.id)), budget = REACTION_SPENT)
+        val fight = anArena(carrying(aWizard(1), SrdItems.dagger, A_SCROLL) to Square(5, 5), shielded to Square(5, 4))
+        val expected = listOf(DndEvent.Warded(rival.id, MAGIC_MISSILE_ID))
+
+        // When
+        val played = fight.played(DndFrame.ReadAt(PLAYER, A_SCROLL, List(3) { rival.id }), 1, 2, 3, rules = SCROLL_RULES)
+        val actual = played.events.filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }.filterIsInstance<DndEvent.Warded>()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a level 1 wizard reading a level 2 scroll checks intelligence against 12 first, and on a 9 reads it`() {
         // Given
         val fight = theWizardWith(carrying(aWizard(1), A_LEVEL_2_SCROLL))

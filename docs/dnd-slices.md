@@ -16575,7 +16575,7 @@ moves.
 
 The shape of the #285 comment of 2026-12-26 (8087279903), approved with the owner's choices (Q1: a sure action names its
 spell, `spell: <id>`; Q2: the prompt says "<Spell> targets you."; Q3: a stat block's own Shield stays told; Q4: a log
-line when Shield stops the spell, held, see below).
+line when Shield stops the spell, its event approved in #314's comment 8134110527, its words held, see below).
 
 - **Read.** A Reaction spell's trigger keeps the spell it names under `targetedBySpell` (`Spell.Trigger.targetedBy`),
   no longer told; Shield's is Magic Missile. A stat block's sure action names the spell it casts as its id
@@ -16595,19 +16595,22 @@ line when Shield stops the spell, held, see below).
   (Reaction, slot, +5 Armor Class until the caster's next turn). A dart or a sure action's damage at a creature that has
   the effect of its own spell answering the spell (`untouchedBy`) deals nothing, so a second Magic Missile before its
   next turn deals 0 too, as the spell prints; a Shield cast on a hit wards against Magic Missile as well.
+- **Told** (`DndEvent.Warded`, the target and the spell). Once for each target whose ward stops a spell, however many
+  darts were aimed at it: with the ward's cast when it is raised against the spell (`warded`), or as the spell is cast,
+  darts or a scroll's or a stat block's sure spell of damage, at a target already warded (`wardedAlready`); none for
+  one let pass, nor for one down, which the spell passes by.
 - **Saved** (additions only, `formatVersion` 1): the trigger `{ "is": "targeted", "target", "source", "spell" }` in
   `offerReaction`, `react`, `letPass` and the `reactionOffer` resume, and the frame `dnd5.5e:sureDone` (`actor`,
   `action`, `target`). `every-dnd-kind.json` gains 89 lines and changes none; `every-dnd-kind-as-first-saved.json` is
-  untouched.
+  untouched. The event `dnd5.5e:warded` (`target`, `spell`) adds 5 more lines.
 - **Weaker than printed, or held.**
   - `shortcut:` a spell cast with darts by a creature with a build is named in the prompt by its id's name, as the rules
     hold no spell's name; a stat block's is named by its printed action, "Magic Missile".
-  - The log line "Shield stops the Magic Missile." (Q4) is held: no event tells that a dart dealt nothing, so it needs a
-    new event kind, a save shape the approval does not settle, and its words would go in `OwnLines.kt`.
+  - The log line "Shield stops the Magic Missile." (Q4) is held: `DndEvent.Warded` has no words yet (`OwnLines` gives
+    it none, nor the rolls or the board's cues), until the UI track's slice 6 lands in `OwnLines.kt`.
   - A stat block's own Shield (`targetedBySpell` in a monster's Reaction) stays told (Q3).
 - **Removed shortcuts.** `MonsterSureActions.kt`'s "Shield's no damage from Magic Missile is told", and `CastFile.kt`'s
   `notPlayed("targetedBySpell")`.
-
 
 ## #285: a cube's caught creatures take Total Cover from its point of origin
 

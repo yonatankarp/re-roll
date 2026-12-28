@@ -10521,6 +10521,11 @@
                     "searcher": "player"
                 },
                 {
+                    "kind": "dnd5.5e:warded",
+                    "target": "ally",
+                    "spell": "srd52:spell/magic-missile"
+                },
+                {
                     "kind": "dnd5.5e:dieRolled",
                     "actor": "player",
                     "what": "hitDie",

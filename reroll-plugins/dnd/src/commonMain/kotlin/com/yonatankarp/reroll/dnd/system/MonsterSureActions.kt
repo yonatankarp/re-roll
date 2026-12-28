@@ -99,7 +99,9 @@ internal fun DndState.sureActed(actor: ActorId, choice: TurnChoice.Use, rulebook
         val done = DndFrame.SureDone(actor, KnownAction.Id.Printed(place), choice.target)
         return SystemResult<DndEvent, DndFrame, DndResume>(events = paid, next = (warded + done).map { Next.Run(it) }).thenDoneActing(actor)
     }
-    return SystemResult<DndEvent, DndFrame, DndResume>(events = paid + afterOwn(paid).sureDone(monster, place, action, choice.target, rulebook, dice))
+    val already = action.spell?.takeIf { action.does is Monster.SureAction.Does.Deals }
+        ?.let { spell -> wardedAlready(spell, listOf(choice.target), rulebook) }.orEmpty()
+    return SystemResult<DndEvent, DndFrame, DndResume>(events = paid + already + afterOwn(paid).sureDone(monster, place, action, choice.target, rulebook, dice))
         .thenDoneActing(actor)
 }
 

@@ -221,6 +221,7 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
 ) + DndEvent.AttackLost.Why.entries.map { why -> DndEvent.AttackLost(PLAYER, KnownAction.Id.Thrown(srdItem("dagger")), THE_GOBLIN, why) } +
     DndEvent.Retreated(THE_REARGUARD, THE_RETREAT) +
     DndEvent.SearchedBlind(PLAYER) +
+    DndEvent.Warded(THE_ROGUE, MAGIC_MISSILE.id) +
     DndEvent.DieRolled(PLAYER, DndEvent.DieRolled.What.HitDie, 10, 7, 2, 9) +
     DndEvent.EffectAdded(
         THE_GOBLIN,

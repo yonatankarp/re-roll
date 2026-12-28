@@ -89,7 +89,7 @@ internal fun DndState.read(
     }
     val darts = (wardsOffered(reader, spell.id, targets, rulebook) + aims.map { DndFrame.Dart(reader, spell.id, it) }).map { Next.Run(it) }
     return SystemResult(
-        events = checked?.events.orEmpty() + reading.givenAway().map { Occurrence.Own(it) },
+        events = checked?.events.orEmpty() + reading.givenAway().map { Occurrence.Own(it) } + wardedAlready(spell.id, targets, rulebook),
         next = darts + Next.Run(DndFrame.UsedUp(reader, scroll)),
     )
 }

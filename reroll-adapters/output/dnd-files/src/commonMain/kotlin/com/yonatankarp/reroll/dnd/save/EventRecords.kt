@@ -164,6 +164,9 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             "face" to event.face.stored, "bonus" to event.bonus.stored, "total" to event.total.stored,
         )
         is DndEvent.SearchedBlind -> Kinded("searchedBlind", fieldsOf("searcher" to event.searcher.value.stored).fields)
+        is DndEvent.Warded -> Kinded(
+            "warded", fieldsOf("target" to event.target.value.stored, "spell" to event.spell.toString().stored).fields,
+        )
         is DndEvent.AttackLost -> Kinded(
             "attackLost",
             fieldsOf(
@@ -366,6 +369,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             )
         },
         "searchedBlind" to { fields -> DndEvent.SearchedBlind(fields.value("searcher", ::storedActorId)) },
+        "warded" to { fields -> DndEvent.Warded(fields.value("target", ::storedActorId), fields.value("spell", ::spellId)) },
         "itemPickedUp" to { fields -> DndEvent.ItemPickedUp(fields.actor(), fields.whole("place")) },
         "objectDamaged" to { fields ->
             DndEvent.ObjectDamaged(fields.objectId(), fields.value("by", ::storedActorId), fields.whole("amount"))

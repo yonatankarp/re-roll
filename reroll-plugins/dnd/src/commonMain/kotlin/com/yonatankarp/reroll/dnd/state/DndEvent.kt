@@ -583,6 +583,12 @@ sealed interface DndEvent : SystemEvent {
     data class SearchedBlind(val searcher: ActorId) : DndEvent
 
     /**
+     * [target]'s ward, a spell it cast that answers [spell], stopped that spell: none of it reached [target]. It changes
+     * nothing.
+     */
+    data class Warded(val target: ActorId, val spell: Spell.Id) : DndEvent
+
+    /**
      * [attacker]'s attack with its [action] at [target] was lost, not made, for the reason [why]: nothing is rolled or spent
      * for it. It changes nothing.
      */
