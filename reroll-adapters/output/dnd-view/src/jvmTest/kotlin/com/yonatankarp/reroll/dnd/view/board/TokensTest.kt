@@ -50,6 +50,22 @@ class TokensTest {
     }
 
     @Test
+    fun `a goblin that borrows no picture has no token and no kind, while the others of its kind keep theirs`() {
+        // Given
+        val goblins = THE_ROADSIDE.actors.values.filter { it.monster != null }
+        val unlike = goblins.first().id
+        val words = WordsOf(SHIPPED_NAMES, tokens = SHIPPED_TOKENS, borrowingNone = setOf(unlike))
+        val picture = PicturePath.of(WARRIOR)
+        val expected = goblins.associate { it.id to if (it.id == unlike) null to null else picture to Combat.Fighter.Kind("Goblin Warrior", picture) }
+
+        // When
+        val actual = goblins.associate { it.id to (words.tokenOf(it) to words.kindOf(it)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a monster the content draws no picture for has no token and no kind`() {
         // Given
         val goblin = THE_ROADSIDE.actors.values.first { it.monster != null }

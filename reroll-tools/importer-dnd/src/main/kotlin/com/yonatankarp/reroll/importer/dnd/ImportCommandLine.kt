@@ -456,8 +456,14 @@ class ImportCommandLine(
     }
 
     // The world step: lore, rulings, the glossary's and the other text kinds drafted from the books' libraries, with
-    // their indexes of links, kinds and rulings.
+    // their indexes of links, kinds and rulings. Without the shipped rules beside the books, whose entries the books'
+    // headings and rulings are linked to, it would write indexes that silently lack them, so it writes nothing.
     private fun world(invocation: Invocation): Int {
+        val shipped = invocation.books.absoluteFile.resolveSibling("plugins/rules/$SRD/plugin.yaml")
+        if (!shipped.isFile) {
+            err.appendLine("Can't find the shipped rules at $shipped: the world step needs the plugins folder beside the books folder")
+            return 1
+        }
         out.appendLine(writeWorld(invocation.books) { err.appendLine(it) })
         return 0
     }
