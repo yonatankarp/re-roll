@@ -35,3 +35,7 @@ Each option has `<option>.svg` (the 1024 master on macOS's grid: an 824 tile at 
 - C1 · Flat: flat fills and one soft shadow under the seal.
 - C2 · Between: flat tones, with the rim lit at the top left and shaded at the bottom right, the stamp's wall cut in, and one highlight.
 - C3 · Subtle depth: C2 with soft two-tone gradients on the wax and the floor, and a soft highlight.
+
+## d20 takes (game-icons.net)
+
+`d20.py <repository> <out-folder>` draws three takes on game-icons.net's "Dice twenty faces twenty" by Delapouite (CC BY 3.0). The source SVG and its `credits.json` are in `reroll-app/desktop/icons/sources/`. The takes are D1, a vermilion d20 on parchment; D2, a gilt d20 on leather; and D3, a parchment d20 on a vermilion seal. `wire_icons.py <master.svg> <32-mark.svg> <16-mark.svg> <repository>` builds the .icns, .ico, .png and window icons once a take is chosen. Nothing is wired yet.
