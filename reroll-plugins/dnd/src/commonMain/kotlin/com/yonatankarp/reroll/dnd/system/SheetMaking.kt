@@ -122,13 +122,13 @@ internal fun Rulebook.completed(draft: Draft, method: ScoreMethod, at: Sheet.Sec
     while (true) {
         val ahead = nextOriginPick(answers.drop(classAnswers.size)) { answering(classAnswers + it) } ?: break
         val feats = listOfNotNull(background.feat) + originPicks.values.flatten().mapNotNull { it.feat }
-        val slot = originKey(ahead.choice, species, feats)
+        val slot = originKey(ahead.choice, species, background, feats)
         val taken = originPicks[slot].orEmpty()
         // An origin choice never offers what it took, so the first wanted on offer is one not taken yet.
         val pick = draft.originPicks[slot]?.firstOrNull { it in ahead.picks } ?: recommendedOrigin(ahead, characterClass)
         originPicks[slot] = taken + pick
         if (slot !in originOffers) originOffers[slot] = ahead.picks
-        if (slot !in originOwners) originOwners[slot] = originOwner(ahead.choice, species, feats)
+        if (slot !in originOwners) originOwners[slot] = originOwner(ahead.choice, species, background, feats)
         answers += pick.answer
     }
     return Sheet(
@@ -232,10 +232,20 @@ private fun AbilityScores.with(vararg changed: Pair<Ability, Int>): AbilityScore
     )
 }
 
-/** The increases the background allows: +2 to one of its abilities and +1 to another, in its order, then +1 to each. */
-fun Background.increases(): List<Map<Ability, Int>> =
-    abilities.flatMap { first -> abilities.filter { it != first }.map { second -> mapOf(first to 2, second to 1) } } +
-        listOf(abilities.associateWith { 1 })
+/**
+ * The increases the background allows: +2 to one of its abilities and +1 to another, in its order, then +1 to each of
+ * three of them, in its order: one way for a background of three, twenty for one whose increase goes to any ability.
+ */
+fun Background.increases(): List<Map<Ability, Int>> {
+    val listed = abilities.toList()
+    val pairs = listed.flatMap { first -> listed.filter { it != first }.map { second -> mapOf(first to 2, second to 1) } }
+    val threes = listed.indices.flatMap { first ->
+        (first + 1 until listed.size).flatMap { second ->
+            (second + 1 until listed.size).map { third -> listOf(listed[first], listed[second], listed[third]).associateWith { 1 } }
+        }
+    }
+    return pairs + threes
+}
 
 /** [sheet] with each pick the recommended one, the species, class, background and scores kept. */
 fun Rulebook.recommendedPicks(sheet: Sheet): Sheet =
