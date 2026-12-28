@@ -180,6 +180,12 @@ class CharacterBuild private constructor(
         /** An increase is +1 or +2 to one ability. */
         data class IncreaseOutOfRange(val ability: Ability, val amount: Int) : Finding
 
+        /**
+         * The background's increase adds up to [total], more than a background allows: +2 to one ability and +1 to
+         * another, or +1 to three, each 3 in all.
+         */
+        data class IncreaseBeyondBackground(val total: Int) : Finding
+
         /** A rolled Hit Die face on the first level, which always takes the die's maximum, or one the die can't show. */
         data class HitDieFace(val index: Int, val face: Int) : Finding
     }
@@ -472,7 +478,10 @@ class CharacterBuild private constructor(
     }
 
     companion object {
-        /** The build, or everything wrong with it: the level count, then the background's increase, then each level. */
+        /**
+         * The build, or everything wrong with it: the level count, then the background's increase (its amounts, its
+         * shape once they are in range, then its abilities), then each level.
+         */
         fun of(
             baseAbilities: AbilityScores,
             species: Species,
@@ -483,7 +492,9 @@ class CharacterBuild private constructor(
             val findings = buildList {
                 if (levels.isEmpty()) add(Finding.NoLevels)
                 if (levels.size > MAX_LEVELS) add(Finding.TooManyLevels(levels.size))
-                addAll(outOfRange(backgroundIncrease))
+                val outOfRange = outOfRange(backgroundIncrease)
+                addAll(outOfRange)
+                if (outOfRange.isEmpty()) beyondBackground(backgroundIncrease)?.let(::add)
                 Ability.entries.filter { it in backgroundIncrease && it !in background.abilities }
                     .forEach { add(Finding.IncreaseOutsideBackground(it)) }
                 val reached = mutableMapOf<CharacterClass.Id, Int>()
@@ -514,6 +525,16 @@ private fun outOfRange(increase: Map<Ability, Int>): List<CharacterBuild.Finding
     Ability.entries.mapNotNull { ability ->
         increase[ability]?.takeIf { it !in 1..2 }?.let { CharacterBuild.Finding.IncreaseOutOfRange(ability, it) }
     }
+
+/**
+ * What is wrong with a background's increase of +1s and +2s that no printed shape allows: more than 3 in all, which
+ * +2 to two abilities always is. Less is allowed, as one who takes less than the background gives.
+ */
+private fun beyondBackground(increase: Map<Ability, Int>): CharacterBuild.Finding? =
+    increase.values.sum().takeIf { it > MOST_RAISED }?.let(CharacterBuild.Finding::IncreaseBeyondBackground)
+
+/** What a background's increase adds up to at most: +2 and +1, or +1 to three. */
+private const val MOST_RAISED = 3
 
 /** A level's ability increases, each with its cap. */
 private fun increases(entry: CharacterBuild.LevelEntry): List<Pair<Map<Ability, Int>, Int>> =

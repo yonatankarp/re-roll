@@ -22,7 +22,9 @@ classDiagram
     }
     class `Background` {
         +abilities: Set#lt;Ability#gt;
+        +choices: List#lt;OriginChoice#gt;
         +feat: Feat?
+        +givesAFeat: Boolean
         +id: ContentId
         +skills: Set#lt;Skill#gt;
         +tool: ContentId?
@@ -175,6 +177,10 @@ classDiagram
         <<data>>
         +face: Int
         +index: Int
+    }
+    class `CharacterBuild.Finding.IncreaseBeyondBackground` {
+        <<data>>
+        +total: Int
     }
     class `CharacterBuild.Finding.IncreaseOutOfRange` {
         <<data>>
@@ -431,6 +437,7 @@ classDiagram
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Variant`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.WeaponMastery`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.HitDieFace`
+    `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.IncreaseBeyondBackground`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.IncreaseOutOfRange`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.IncreaseOutsideBackground`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.NoLevelData`

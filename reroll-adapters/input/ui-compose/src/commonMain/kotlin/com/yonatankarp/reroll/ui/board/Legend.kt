@@ -43,9 +43,11 @@ fun Legend(board: Combat.Board, acting: String?, modifier: Modifier = Modifier) 
         else -> SAFE to Combat.Board(1, 1, null, emptySet(), emptyList(), emptySet())
     }
     val shorter = SHORTER.takeIf { board.spots.any { it.shorter != null } }?.let { it to Combat.Board(1, 1, null, emptySet(), emptyList(), emptySet()) }
+    // The light read brightest first: bright light beside dim light, then darkness.
+    val kinds = Combat.Board.Ground.Kind.entries.sortedBy { it == Combat.Board.Ground.Kind.Dim || it == Combat.Board.Ground.Kind.Dark }
     val shown = listOfNotNull(reaching) + listOfNotNull(risky) + listOfNotNull(shorter) +
-        Combat.Board.Ground.Kind.entries.filter { kind -> board.ground.any { it.kind == kind } }.mapNotNull { kind ->
-            kind.said?.let { it to Combat.Board(1, 1, null, emptySet(), listOf(Combat.Board.Ground(here, kind)), emptySet()) }
+        kinds.filter { kind -> board.ground.any { it.kind == kind } }.map { kind ->
+            kind.said to Combat.Board(1, 1, null, emptySet(), listOf(Combat.Board.Ground(here, kind)), emptySet())
         }
     FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Sizes.apart), verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
         val scheme = Palette
@@ -67,8 +69,8 @@ fun Legend(board: Combat.Board, acting: String?, modifier: Modifier = Modifier) 
 /** The tag a swatch in the legend is found by in tests, before the words beside it. */
 internal const val SWATCH = "swatch: "
 
-/** What a square's ground is called in the legend, none for the light a source casts, which shows for itself. */
-private val Combat.Board.Ground.Kind.said: String?
+/** What a square's ground is called in the legend. */
+private val Combat.Board.Ground.Kind.said: String
     get() = when (this) {
         Combat.Board.Ground.Kind.Difficult -> "Difficult terrain"
         Combat.Board.Ground.Kind.HalfCover -> "Half cover"
@@ -77,7 +79,7 @@ private val Combat.Board.Ground.Kind.said: String?
         Combat.Board.Ground.Kind.DeepWater -> "Deep water"
         Combat.Board.Ground.Kind.Dim -> "Dim light"
         Combat.Board.Ground.Kind.Dark -> "Darkness"
-        Combat.Board.Ground.Kind.Lit -> null
+        Combat.Board.Ground.Kind.Lit -> LIT
     }
 
 /** A square that answers as [this] does, moved to [square] with no route, to be drawn alone. */
@@ -85,6 +87,9 @@ private fun Combat.Board.Spot.copied(square: Combat.Square) = Combat.Board.Spot(
 
 /** What follows the name of the one whose turn it is in the legend, beside the squares they can walk to. */
 internal const val CAN_REACH = " can reach"
+
+/** What the squares a light such as a torch or a spell casts bright light on are called in the legend. */
+internal const val LIT = "Bright light"
 
 /** What the squares in reach that give no foe an Opportunity Attack are called in the legend, where they are marked. */
 internal const val SAFE = "Safe from Opportunity Attacks"
