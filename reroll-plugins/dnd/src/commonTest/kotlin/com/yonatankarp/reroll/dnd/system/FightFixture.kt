@@ -61,8 +61,8 @@ val ROADSIDE_FIGHT = encounterOf(
     DndEncounter.Fielded(GOBLIN_WARRIOR, 2),
 )
 
-/** The gate shut across the road's south-east gap, as the shipped roadside map writes it. */
-val ROADSIDE_GATE = MapObject(
+/** The gate shut across the road's south-east gap, as both shipped fights' maps write it. */
+val ROAD_GATE = MapObject(
     MapObject.Id("gate"), setOf(Square(11, 10), Square(12, 10)), 15, 18, emptySet(), emptySet(), emptySet(), null, true,
     name = "the gate", door = MapObject.Door.Closed,
 )
@@ -70,7 +70,7 @@ val ROADSIDE_GATE = MapObject(
 /** [ROADSIDE_FIGHT] as it ships, its gate shut; the engine's tests fight the road without it. */
 val ROADSIDE_FIGHT_AS_SHIPPED = encounterOf(
     "roadside",
-    battlemapOf(ROAD, squares(2 to 4, 2 to 5, 2 to 6, 3 to 5), squares(9 to 4, 9 to 6, 10 to 5), ROAD_PICTURE, listOf(ROADSIDE_GATE)),
+    battlemapOf(ROAD, squares(2 to 4, 2 to 5, 2 to 6, 3 to 5), squares(9 to 4, 9 to 6, 10 to 5), ROAD_PICTURE, listOf(ROAD_GATE)),
     DndEncounter.Fielded(GOBLIN_WARRIOR, 2),
 )
 
@@ -84,6 +84,15 @@ val REARGUARD_LOOT = DndEncounter.Loot(
 val REARGUARD_FIGHT = encounterOf(
     "rearguard",
     battlemapOf(ROAD, squares(5 to 4, 5 to 5, 5 to 6, 4 to 5), squares(10 to 2, 10 to 7, 11 to 4), ROAD_PICTURE),
+    DndEncounter.Fielded(GOBLIN_WARRIOR, 1),
+    DndEncounter.Fielded(GOBLIN_CHIEF, 1),
+    loot = REARGUARD_LOOT,
+)
+
+/** [REARGUARD_FIGHT] as it ships, its gate shut as on the roadside; the engine's tests fight the road without it. */
+val REARGUARD_FIGHT_AS_SHIPPED = encounterOf(
+    "rearguard",
+    battlemapOf(ROAD, squares(5 to 4, 5 to 5, 5 to 6, 4 to 5), squares(10 to 2, 10 to 7, 11 to 4), ROAD_PICTURE, listOf(ROAD_GATE)),
     DndEncounter.Fielded(GOBLIN_WARRIOR, 1),
     DndEncounter.Fielded(GOBLIN_CHIEF, 1),
     loot = REARGUARD_LOOT,
