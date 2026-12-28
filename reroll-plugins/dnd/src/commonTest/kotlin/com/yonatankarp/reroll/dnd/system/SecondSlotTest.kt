@@ -74,13 +74,28 @@ class SecondSlotTest {
     }
 
     @Test
-    fun `the cast spends its own slot and then the second`() {
+    fun `the cast spends its own level 1 slot and then the second level 2 one`() {
         // Given
-        val expected = listOf(DndEvent.ResourceSpent(PLAYER, A_LEVEL_1_SLOT, 1), DndEvent.ResourceSpent(PLAYER, A_LEVEL_1_SLOT, 1))
+        val expected = listOf(DndEvent.ResourceSpent(PLAYER, A_LEVEL_1_SLOT, 1), DndEvent.ResourceSpent(PLAYER, A_LEVEL_2_SLOT, 1))
 
         // When
-        val actual = aWizardKnowing(A_TWO_SLOT_WARD).applying(DndEffect.CastBetween(PLAYER, A_TWO_SLOT_WARD.id, ritual = false))
+        val actual = aWizardKnowing(A_WARD_SPENDING_A_LEVEL_2_SLOT, level = 3)
+            .applying(DndEffect.CastBetween(PLAYER, A_WARD_SPENDING_A_LEVEL_2_SLOT.id, ritual = false))
             .ownEvents().filterIsInstance<DndEvent.ResourceSpent>()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with one level 2 slot left the ward spending a level 2 slot spends a level 1 slot and that last level 2 one`() {
+        // Given
+        val expected = 1 to 2
+
+        // When
+        val cast = aWizardKnowing(A_WARD_SPENDING_A_LEVEL_2_SLOT, level = 3, spent = slotsSpent(2 to 1))
+            .afterCasting(A_WARD_SPENDING_A_LEVEL_2_SLOT)
+        val actual = cast.player.spent[A_LEVEL_1_SLOT] to cast.player.spent[A_LEVEL_2_SLOT]
 
         // Then
         assertEquals(expected, actual)
