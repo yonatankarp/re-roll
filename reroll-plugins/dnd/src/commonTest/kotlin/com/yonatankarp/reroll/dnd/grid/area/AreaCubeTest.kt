@@ -377,4 +377,55 @@ class AreaCubeTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // A cube's point of origin lies on one of its faces (SRD 5.2.1 Rules Glossary, Area of Effect); the game takes the
+    // caster's own square's corners on the face the cube touches (owner ruling 2026-12-27), one picked for the cast.
+    @Test
+    fun `a cube from its caster spreads from the corners of the caster's square it touches, two along a side and one on a diagonal`() {
+        // Given: the caster on 5,5, whose square runs from 5 to 6 across and down
+        val caster = Square(5, 5)
+        val table = listOf(
+            Direction.North to listOf(5.0 to 5.0, 6.0 to 5.0),
+            Direction.NorthEast to listOf(6.0 to 5.0),
+        )
+        val expected = table.map { (_, points) -> points }
+
+        // When
+        val actual = table.map { (toward, _) -> Area.fromSelf(Cube(15), caster, toward).pointsOfOrigin }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cube aimed away from its caster spreads from the points of its face toward the caster nearest the caster's corners`() {
+        // Given: the caster on 1,3; a cube 10 feet across round 10,1 spans 10 to 12 across and 1 to 3 down, one round
+        // 10,3 spans 3 to 5 down
+        val caster = Square(1, 3)
+        val table = listOf(
+            Square(10, 1) to listOf(10.0 to 3.0),
+            Square(10, 3) to listOf(10.0 to 3.0, 10.0 to 4.0),
+        )
+        val expected = table.map { (_, points) -> points }
+
+        // When
+        val actual = table.map { (aim, _) -> Area.aimedAt(Cube(10), caster, aim).pointsOfOrigin }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cube round its caster's own square spreads from the points of its faces straight across from that square's corners`() {
+        // Given: a cube 20 feet across round 5,5 spans 4 to 8 across and down, and the caster's square 5 to 6; the
+        // corners in turn (north-west, north-east, south-west, south-east), each to the west, east, north and south face
+        val caster = Square(5, 5)
+        val expected = listOf(4.0 to 5.0, 8.0 to 5.0, 5.0 to 4.0, 5.0 to 8.0, 6.0 to 4.0, 6.0 to 8.0, 4.0 to 6.0, 8.0 to 6.0)
+
+        // When
+        val actual = Area.aimedAt(Cube(20), caster, caster).pointsOfOrigin
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
