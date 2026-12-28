@@ -222,8 +222,10 @@ fun Play(
                             seats = { order ->
                                 page?.party?.takeIf { it.isNotEmpty() }?.let { Seats(it, page.closing?.fallen == true, screen.pieces, compact = width != WidthClass.Desktop, turns = order) }
                             },
+                            over = { tokens, controls -> ThrownDice(screen.thrown, intents::putAwayTheDice, Modifier.fillMaxSize(), tokens, controls) },
                         )
-                        ThrownDice(screen.thrown, intents::putAwayTheDice, Modifier.align(Alignment.Center))
+                        // A fight with no board has no tokens to keep clear of.
+                        if (fight.board == null) ThrownDice(screen.thrown, intents::putAwayTheDice, Modifier.align(Alignment.Center))
                     }
                 },
                 actions = leafContent,
@@ -483,6 +485,12 @@ private fun ColumnScope.Leaf(
                             choices = { listing(headed) },
                         )
                     }
+                }
+            } else if (page.lines.isEmpty() && screen.fromTheBook.isEmpty()) {
+                // A scene that reads as nothing, with nothing told, keeps no room for lines: its choices come under its title.
+                Column(Modifier.weight(1f).fillMaxWidth().then(turning), verticalArrangement = Arrangement.spacedBy(Sizes.margin)) {
+                    refusal()
+                    listing(false)
                 }
             } else {
                 StoryAndChoices(

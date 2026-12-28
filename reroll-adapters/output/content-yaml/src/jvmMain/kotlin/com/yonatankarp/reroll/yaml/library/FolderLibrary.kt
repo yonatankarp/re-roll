@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.yaml.library
 
 import com.yonatankarp.reroll.application.port.input.library.LibraryBook
 import com.yonatankarp.reroll.application.port.input.library.ShelvedBook
+import com.yonatankarp.reroll.application.port.input.library.notesBesideBoxes
 import com.yonatankarp.reroll.application.port.input.library.readAloudBoxes
 import com.yonatankarp.reroll.application.port.output.LibrarySource
 import com.yonatankarp.reroll.yaml.plugin.FileText
@@ -58,24 +59,30 @@ class FolderLibrary(private val storage: Folders, private val roots: List<String
      * What [section] reads, the same lookup, for a caller that does not suspend: the pack check. An [anchor] that ends in
      * a box fragment, `box=N` or `box=N-M` after a `#` (or alone), reads only those read-aloud boxes of its part, counted
      * from 1, N to M inclusive, each as written and nothing around them; or null where the fragment is malformed or the
-     * part has fewer boxes.
+     * part has fewer boxes. One that ends in `notes` in the fragment's place reads the part without its read-aloud boxes;
+     * or null where that leaves no notes.
      */
     internal fun text(book: String, file: String, anchor: String?): String? {
-        val (heading, fragment) = boxFragment(anchor)
+        val (heading, fragment) = fragmentApart(anchor)
         val part = whole(book, file, heading) ?: return null
-        if (fragment == null) return part
+        if (fragment.isEmpty()) return part
+        if (fragment == NOTES) return notesBesideBoxes(part)
         val boxes = boxesOf(fragment) ?: return null
         return readAloudBoxes(part).map { it.joinToString("\n") }.takeIf { boxes.last <= it.size }?.subList(boxes.first - 1, boxes.last)?.joinToString("\n\n")
     }
 
     /**
-     * Why the box fragment [anchor] ends in names no read-aloud box of its part, for the pack check: malformed, or past the
-     * part's last box; null where it names none, the part cannot be read, or every box it names is there.
+     * Why the fragment [anchor] ends in names nothing of its part, for the pack check: a box fragment malformed, or past the
+     * part's last box, or the notes of a part that has none; null where it has no fragment, the part cannot be read, or
+     * what it names is there.
      */
-    internal fun boxFault(book: String, file: String, anchor: String?): String? {
-        val (heading, fragment) = boxFragment(anchor)
-        fragment ?: return null
-        val boxes = boxesOf(fragment) ?: return "its box fragment \"box=$fragment\" is not box=N or box=N-M, N from 1 and M no less"
+    internal fun fragmentFault(book: String, file: String, anchor: String?): String? {
+        val (heading, fragment) = fragmentApart(anchor)
+        if (fragment.isEmpty()) return null
+        if (fragment == NOTES) {
+            return whole(book, file, heading)?.let { if (notesBesideBoxes(it) == null) "its section has no notes beside its read-aloud boxes" else null }
+        }
+        val boxes = boxesOf(fragment) ?: return "its box fragment \"${fragment.removePrefix("#")}\" is not box=N or box=N-M, N from 1 and M no less"
         val count = whole(book, file, heading)?.let { readAloudBoxes(it).size } ?: return null
         return if (boxes.last > count) "its section has no read-aloud box numbered ${boxes.last}, only $count" else null
     }
@@ -169,23 +176,20 @@ private fun partOf(book: String, file: String, anchor: String, markdown: String)
     return lines.subList(written[at], end?.let(written::get) ?: lines.size).joinToString("\n").trimEnd()
 }
 
-// [anchor] without the box fragment written at its end, and the fragment's value after `box=`, or null where it has
-// none. The anchor is a link's part after its first `#`, so a link to a whole file's boxes has the fragment alone.
-private fun boxFragment(anchor: String?): Pair<String?, String?> {
-    val (heading, boxes) = boxesApart("#${anchor ?: return null to null}")
-    return heading.removePrefix("#").ifEmpty { null } to boxes.takeIf { it.isNotEmpty() }?.removePrefix(BOX)
+// [anchor] without the fragment written at its end, and that fragment, or "" where it has none. The anchor is a link's
+// part after its first `#`, so a link to a whole file's boxes or notes has the fragment alone.
+private fun fragmentApart(anchor: String?): Pair<String?, String> {
+    val (heading, fragment) = boxesApart("#${anchor ?: return null to ""}")
+    return heading.removePrefix("#").ifEmpty { null } to fragment
 }
 
-// The boxes a fragment's value names, 1-based and inclusive, or null where it is not `N` or `N-M` with 1 <= N <= M.
+// The boxes a box fragment names, 1-based and inclusive, or null where it is not `#box=N` or `#box=N-M` with 1 <= N <= M.
 private fun boxesOf(fragment: String): IntRange? {
-    val match = BOXES.matchEntire(fragment) ?: return null
+    val match = BOXES.matchEntire(fragment.removePrefix(BOX)) ?: return null
     val first = match.groupValues[1].toIntOrNull() ?: return null
     val last = match.groupValues[2].ifEmpty { match.groupValues[1] }.toIntOrNull() ?: return null
     return (first..last).takeIf { first <= last }
 }
-
-/** What starts a link's box fragment. */
-internal const val BOX = "#box="
 
 private val BOXES = Regex("""([1-9][0-9]{0,8})(?:-([1-9][0-9]{0,8}))?""")
 

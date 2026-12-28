@@ -52,7 +52,38 @@ A scene has an `id`, `text` and `choices`, and a scene with no choices is an end
       effects: [{ kind: goto, scene: courtyard }]
 ```
 
+`textVariants` lists other texts, each with a `when`; the first whose condition holds is read in place of `text`.
+
+Every scene and every one of its `textVariants` must write its `text`, but may leave it empty, as `text: ''`. The scene then shows its title and its choices alone, and nothing is read aloud or kept in the journal. An empty variant whose `when` holds means empty too: it does not fall back to the scene's own text. A text of spaces alone is refused, as a slip.
+
 The story effects are `goto`, `setFlag`, `advanceClock`, `adjustAttitude`, `adjustResource`, `startEncounter` and `reveal`. The D&D system adds its own, such as `dnd5.5e:treasure`, `dnd5.5e:levelUp`, `dnd5.5e:shortRest` and `dnd5.5e:longRest`. A `when` condition hides a choice until it holds.
+
+### The book sections a DM needs
+
+A scene, an encounter or an NPC may link the sections of a book in the library that a DM runs it from, with `library`:
+
+```yaml
+- id: gate
+  text: The gate is shut and the guard is asleep.
+  library:
+    - my-book/0012-the-keep#gate          # the heading and all under it, for the DM; its read-aloud boxes are offered to the player
+    - my-book/0012-the-keep#hall#box=2    # only its second read-aloud box (#box=2-4 for a range)
+    - my-book/0012-the-keep#hall#notes    # only the DM's notes: the same part without its read-aloud boxes
+```
+
+Without a heading, `my-book/0012-the-keep#box=1` and `my-book/0012-the-keep#notes` read the whole file's boxes or notes. The player is only ever shown the boxes the library marks to be read aloud, so a `#notes` link shows the player nothing. `checkPack` reports a link that leads to no section, a box the section does not have, and the notes of a section that has none.
+
+### Who is there
+
+A scene may list the NPCs who are there with `present`, by their ids in `npcs.yaml`:
+
+```yaml
+- id: gate
+  text: The gate is shut and the guard is asleep.
+  present: [gate-guard]
+```
+
+It gives the DM the notes of the sections those NPCs link, for an NPC no choice of the scene names. Notes the DM already gets from another link of the scene, to the section whole or to one that holds it, are not given twice. No rule reads it, and the player is shown nothing by it, not even those sections' read-aloud boxes: link a box from the scene (`#box=1`) where it should be read. `checkPack` reports an id the adventure has no NPC for.
 
 ## Encounters and monsters
 

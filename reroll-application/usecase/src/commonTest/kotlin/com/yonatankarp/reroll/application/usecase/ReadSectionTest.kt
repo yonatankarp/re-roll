@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.application.usecase
 
 import com.yonatankarp.reroll.application.fixtures.Bookcase
 import com.yonatankarp.reroll.application.port.input.library.SectionText
+import com.yonatankarp.reroll.application.port.input.library.notesBesideBoxes
 import com.yonatankarp.reroll.application.port.input.library.readAloudBeyond
 import com.yonatankarp.reroll.application.port.input.library.readAloudBoxes
 import kotlin.coroutines.Continuation
@@ -116,6 +117,34 @@ class ReadAloudBoxesTest {
 
         // When
         val actual = readAloudBoxes(markdown)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the notes are every line no box holds, so nothing in them is read aloud`() {
+        // Given
+        val markdown = "## Gate\n\n> [!read-aloud]   \n> A door.\nNotes.\n> [!read-aloud]\n> A hall.\n\n" +
+            "> A sidebar.\n> [!read-aloud]\n> Still the sidebar.\n"
+        val expected = "## Gate\n\nNotes.\n\n> A sidebar.\n> [!read-aloud]\n> Still the sidebar." to emptyList<List<String>>()
+
+        // When
+        val notes = notesBesideBoxes(markdown)
+        val actual = notes to readAloudBoxes(notes.orEmpty())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a part with only headings and rules beside its boxes has no notes`() {
+        // Given
+        val markdown = "## Gate\n\n> [!read-aloud]\n> A door.\n\n---\n\n### Bars\n"
+        val expected: String? = null
+
+        // When
+        val actual = notesBesideBoxes(markdown)
 
         // Then
         assertEquals(expected, actual)

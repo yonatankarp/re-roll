@@ -83,7 +83,7 @@ data class Walk(
 
     override val scene: String get() = stop.scene
 
-    override val standsIn: Scene.Id? get() = null
+    override val standsIn: Scene.Id? get() = stop.standsIn
 
     override val visited: Set<Scene.Id> get() = emptySet()
 

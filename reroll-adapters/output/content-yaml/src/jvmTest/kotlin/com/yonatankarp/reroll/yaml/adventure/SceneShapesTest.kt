@@ -14,20 +14,20 @@ class SceneShapesTest {
         val storage = anAdventureWith(
             "scenes.yaml",
             "- { id: start, text: S }\n" +
-                "- { id: Start, text: '', title: '', textVariants: [{ text: x }], ambience: loud, rest: 1, " +
+                "- { id: Start, text: ' ', title: '', textVariants: [{ text: x }], ambience: loud, rest: 1, " +
                 "art: '../x', y: 2, b: 3 }\n" +
                 "- x\n- [1]\n- { id: art, text: A, art: 'assets/../x' }\n" +
                 "- { id: fine, text: F, title: T, art: assets/a.png, ambience: cave, rest: false }\n" +
                 "- { id: bare, text: B, art: 'assets/' }\n- { id: colon, text: C, art: 'assets/a:b' }\n" +
                 "- { id: dot, text: D, art: 'assets/./x' }\n" +
-                "- { id: said, text: S, textVariants: [{ when: { kind: flag, flag: f }, text: '' }] }\n" +
+                "- { id: said, text: S, textVariants: [{ when: { kind: flag, flag: f }, text: ' ' }] }\n" +
                 "- { id: slash, text: B, art: 'assets/a\\b' }\n",
         )
         val expected = inAdventure(
             "scenes.yaml",
             "1.id: must be lowercase words with dashes",
             "1.title: must be at least 1 character long",
-            "1.text: must be at least 1 character long",
+            "1.text: must not be blank",
             "1.textVariants.0.when: not written in any way allowed here",
             "1.art: must be a relative path inside assets/",
             "1.art: must not contain . or .. segments",
@@ -41,11 +41,49 @@ class SceneShapesTest {
             "6.art: must be a relative path inside assets/",
             "7.art: must be a relative path inside assets/",
             "8.art: must not contain . or .. segments",
-            "9.textVariants.0.text: must be at least 1 character long",
+            "9.textVariants.0.text: must not be blank",
             "10.art: must be a relative path inside assets/",
             "scene \"fine\": missing asset \"assets/a.png\"",
             "scene \"fine\" is unreachable",
         )
+
+        // When
+        val actual = storage.read().issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a scene and its other texts may be written with an empty text`() {
+        // Given
+        val storage = anAdventureWith(
+            "scenes.yaml",
+            "- { id: start, text: '', textVariants: [{ when: { kind: flag, flag: f }, text: '' }] }\n",
+        )
+        val expected = emptyList<Any>()
+
+        // When
+        val actual = storage.read().issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a text left out or written as nothing is refused though an empty one is not`() {
+        // Given
+        val storage = anAdventureWith(
+            "scenes.yaml",
+            "- { id: start }\n- { id: b, text: ~ }\n- { id: c, text: S, textVariants: [{ when: { kind: flag, flag: f } }] }\n",
+        )
+        val expected = inAdventure(
+            "scenes.yaml",
+            "0.text: missing, expected text",
+            "1.text: expected text, found null",
+            "2.textVariants.0.text: missing, expected text",
+        ) + inAdventure("adventure.yaml", "unknown scene \"start\"") +
+            inAdventure("scenes.yaml", "no reachable ending: at least one scene must have no choices")
 
         // When
         val actual = storage.read().issues()

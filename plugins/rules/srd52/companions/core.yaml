@@ -352,6 +352,7 @@
             creatures: 1
             range: 10
             side: enemy
+            seen: true
           resolution:
             kind: save
             ability: con

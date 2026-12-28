@@ -29,6 +29,24 @@ fun readAloudBoxes(markdown: String): List<List<String>> {
 }
 
 /**
+ * [markdown] without its read-aloud boxes, those [readAloudBoxes] gives: the notes for the DM printed around them, the
+ * rest as written; or null where only headings are left.
+ */
+fun notesBesideBoxes(markdown: String): String? {
+    var quoting = false
+    var boxed = false
+    val notes = markdown.split("\n").filterNot { line ->
+        val quoted = line.startsWith(">")
+        if (quoted && !quoting) boxed = line.trimEnd() == READ_ALOUD_MARK
+        quoting = quoted
+        quoted && boxed
+    }
+    return notes.joinToString("\n").trimEnd().takeIf { notes.any { line -> !HEADING_LINE.containsMatchIn(line) && line.any(Char::isLetterOrDigit) } }
+}
+
+private val HEADING_LINE = Regex("^#{1,6}\\s")
+
+/**
  * [boxes] as read aloud, or none where every one is already in [shown], the scene's own text, word for word once runs of
  * spaces and curly or straight quote marks are set alike: a drawer that only repeats what the page shows adds nothing.
  */

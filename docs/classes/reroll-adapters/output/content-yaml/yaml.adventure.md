@@ -155,6 +155,7 @@ classDiagram
         +choices: List#lt;ChoiceDraft#gt;
         +id: Scene.Id
         +library: List#lt;String#gt;
+        +present: List#lt;Npc.Id#gt;
         +rest: Boolean
         +scene: Function2#lt;Yaml?, String, Got#lt;SceneDraft#gt;#gt;$
         +text: String

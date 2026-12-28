@@ -32,6 +32,7 @@ Each line says how the owner decided. Slices below cite them by number.
 
   No green, and no AC. *(owner chose option C, then "no green")*
 - **D5 · The total rises out of the roll.** The die lands on its natural number, the bonus flies in, and the face counts up to the total, with "13 + 6" small beside it. *(owner asked for it)*
+  - *Changed by the owner, 2026-12-27, on slice 4's pictures:* the die keeps its natural number; the bonus flies in and the sum beside the die counts up to the total ("13 + 6 = 19"), which the pill then carries. A d20 face showing the total read as a die that cannot be.
 - **D6 · Hidden AC and DC.** Only the character's own numbers show. Never a foe's AC or a check's DC, disguised or not ("needs 7" is a leak). *(owner, via coordinator)*
 - **D7 · Announced targets at dramatic moments.** The DM says "You need a 15." when the moment calls for it. Engine rules pick the moments, and the adventure data can also mark a check to announce (an id-level flag, never book text). *(owner)*
 - **D8 · Odds in words:** "likely", "even odds" or "a long shot", with an "Odds in words" switch under Settings › At the table, on by default. *(owner, via coordinator)*

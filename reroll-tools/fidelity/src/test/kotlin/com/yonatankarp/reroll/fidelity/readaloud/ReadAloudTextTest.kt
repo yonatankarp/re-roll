@@ -22,6 +22,21 @@ class ReadAloudTextTest {
         assertEquals(expected, actual)
     }
 
+    // The boxes the importer marks in the library, whatever their class or element, and none it takes for a sidebar.
+    @Test
+    fun `every box the library marks as read aloud is counted and a sidebar is not`() {
+        // Given
+        val page = """<h4 id="Gate">Gate</h4><aside class="text--rules-sidebar"><p>Rule.</p></aside>""" +
+            """<aside id="FenTimelineAside"><p>Years.</p></aside><aside id="GateAside"><p>Reeds part.</p></aside><div class="read-aloud-text"><p>Bells.</p></div><p>More.</p>"""
+        val expected = listOf("Reeds part.", "Bells.")
+
+        // When
+        val actual = listOf(0, 1).map { readAloudText(page, ReadAloudSource("Gate", listOf(it), null)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a paragraph is trimmed of a byte order mark and keeps a file separator, which is not whitespace to it`() {
         // Given

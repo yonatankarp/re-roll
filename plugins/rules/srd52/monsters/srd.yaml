@@ -113,6 +113,7 @@
           creatures: 1
           range: 30
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -1755,6 +1756,7 @@
           creatures: 1
           range: 5
           side: enemy
+          seen: true
           maxSize: large
         resolution:
           kind: save
@@ -2341,6 +2343,7 @@
             creatures: 1
             range: 120
             side: enemy
+            seen: true
           resolution:
             kind: save
             ability: dex
@@ -2620,6 +2623,7 @@
             creatures: 1
             range: 120
             side: enemy
+            seen: true
           resolution:
             kind: save
             ability: dex
@@ -4024,6 +4028,7 @@
             creatures: 1
             range: 120
             side: enemy
+            seen: true
           resolution:
             kind: save
             ability: dex
@@ -4227,6 +4232,7 @@
             creatures: 1
             range: 120
             side: enemy
+            seen: true
           resolution:
             kind: save
             ability: dex
@@ -5041,6 +5047,7 @@
           creatures: 1
           range: 10
           side: enemy
+          seen: true
           maxSize: medium
         resolution:
           kind: save
@@ -5504,6 +5511,7 @@
           creatures: 1
           range: 60
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: dex
@@ -5541,6 +5549,7 @@
           creatures: 1
           range: 30
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -6173,6 +6182,7 @@
           creatures: 1
           range: 60
           side: enemy
+          seen: true
           maxSize: huge
         resolution:
           kind: save
@@ -6665,6 +6675,7 @@
           creatures: 1
           range: 120
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -6741,6 +6752,7 @@
             creatures: 1
             range: 90
             side: enemy
+            seen: true
           resolution:
             kind: save
             ability: cha
@@ -6897,6 +6909,7 @@
           creatures: 1
           range: 120
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -6973,6 +6986,7 @@
             creatures: 1
             range: 120
             side: enemy
+            seen: true
           resolution:
             kind: save
             ability: cha
@@ -7119,6 +7133,7 @@
           creatures: 1
           range: 5
           side: enemy
+          seen: true
           maxSize: medium
         resolution:
           kind: save
@@ -7523,6 +7538,7 @@
           creatures: 1
           range: 60
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -7590,6 +7606,7 @@
           creatures: 1
           range: 60
           side: enemy
+          seen: true
           creatureTypes:
             - humanoid
         resolution:
@@ -9013,6 +9030,7 @@
           creatures: 1
           range: 30
           side: enemy
+          seen: true
           creatureTypes:
             - beast
         resolution:
@@ -9040,6 +9058,7 @@
           creatures: 1
           range: 30
           side: enemy
+          seen: true
         oneTarget: true
         resolution:
           kind: save
@@ -9496,6 +9515,7 @@
           creatures: 1
           range: 120
           side: enemy
+          seen: true
         oneTarget: true
         resolution:
           kind: save
@@ -9638,6 +9658,7 @@
           creatures: 1
           range: 30
           side: enemy
+          seen: true
           maxSize: large
         resolution:
           kind: save
@@ -10868,6 +10889,7 @@
           creatures: 1
           range: 5
           side: enemy
+          seen: true
           creatureTypes:
             - humanoid
         resolution:
@@ -11342,6 +11364,7 @@
           creatures: 1
           range: 5
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: str
@@ -12070,6 +12093,7 @@
             creatures: 1
             range: 120
             side: enemy
+            seen: true
           resolution:
             kind: save
             ability: cha
@@ -12335,6 +12359,7 @@
             creatures: 1
             range: 120
             side: enemy
+            seen: true
           resolution:
             kind: save
             ability: cha
@@ -12893,6 +12918,7 @@
           creatures: 1
           range: 120
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -13075,6 +13101,7 @@
           creatures: 1
           range: 120
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -13099,6 +13126,7 @@
           creatures: 1
           range: 30
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -13622,6 +13650,7 @@
           creatures: 1
           range: 60
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: con
@@ -14797,6 +14826,7 @@
           creatures: 1
           range: 10
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: dex
@@ -15415,6 +15445,7 @@
           creatures: 1
           range: 60
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -16056,6 +16087,7 @@
           creatures: 1
           range: 120
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: dex
@@ -16214,6 +16246,7 @@
           creatures: 1
           range: 5
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -16561,6 +16594,7 @@
           creatures: 4
           range: 150
           side: enemy
+          seen: true
           within: 30
         resolution:
           kind: save
@@ -16586,6 +16620,7 @@
           creatures: 1
           range: 60
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: con
@@ -16628,6 +16663,7 @@
           creatures: 1
           range: 60
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: con
@@ -16972,6 +17008,7 @@
           creatures: 1
           range: 60
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: con
@@ -17216,6 +17253,7 @@
           creatures: 1
           range: 60
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: con
@@ -17514,6 +17552,7 @@
           creatures: 1
           range: 5
           side: enemy
+          seen: true
           maxSize: medium
         resolution:
           kind: save
@@ -18805,6 +18844,7 @@
           creatures: 1
           range: 60
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -18942,6 +18982,7 @@
           creatures: 1
           range: 60
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -18976,6 +19017,7 @@
           creatures: 1
           range: 60
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: con
@@ -19109,6 +19151,7 @@
             creatures: 2
             range: 60
             side: enemy
+            seen: true
           resolution:
             kind: save
             ability: wis
@@ -19444,6 +19487,7 @@
           creatures: 1
           range: 120
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -20005,6 +20049,7 @@
           creatures: 2
           range: 30
           side: enemy
+          seen: true
           creatureTypes:
             - humanoid
         resolution:
@@ -20586,6 +20631,7 @@
           creatures: 1
           range: 30
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -20692,6 +20738,7 @@
           creatures: 1
           range: 30
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -21590,6 +21637,7 @@
           creatures: 1
           range: 5
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: con
@@ -22418,6 +22466,7 @@
           creatures: 2
           range: 60
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -22544,6 +22593,7 @@
             creatures: 2
             range: 60
             side: enemy
+            seen: true
           resolution:
             kind: save
             ability: wis
@@ -22717,6 +22767,7 @@
           creatures: 2
           range: 60
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -22843,6 +22894,7 @@
             creatures: 2
             range: 60
             side: enemy
+            seen: true
           resolution:
             kind: save
             ability: wis
@@ -23499,6 +23551,7 @@
           creatures: 1
           range: 10
           side: enemy
+          seen: true
           maxSize: large
         resolution:
           kind: save
@@ -23603,6 +23656,7 @@
           creatures: 1
           range: 90
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -24526,6 +24580,7 @@
           creatures: 1
           range: 90
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -24654,6 +24709,7 @@
             creatures: 1
             range: 90
             side: enemy
+            seen: true
           resolution:
             kind: save
             ability: wis
@@ -24813,6 +24869,7 @@
           creatures: 1
           range: 90
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: wis
@@ -24941,6 +24998,7 @@
             creatures: 1
             range: 90
             side: enemy
+            seen: true
           resolution:
             kind: save
             ability: wis
@@ -25233,6 +25291,7 @@
           creatures: 1
           range: 600
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: dex
@@ -25335,6 +25394,7 @@
             creatures: 1
             range: 120
             side: enemy
+            seen: true
           resolution:
             kind: save
             ability: con
@@ -25769,6 +25829,7 @@
             creatures: 1
             range: 120
             side: enemy
+            seen: true
           resolution:
             kind: save
             ability: con
@@ -25942,6 +26003,7 @@
             creatures: 1
             range: 120
             side: enemy
+            seen: true
           resolution:
             kind: save
             ability: con
@@ -26083,6 +26145,7 @@
           creatures: 2
           range: 60
           side: enemy
+          seen: true
           creatureTypes:
             - humanoid
         resolution:
@@ -26928,6 +26991,7 @@
           creatures: 1
           range: 60
           side: enemy
+          seen: true
           creatureTypes:
             - humanoid
         resolution:
@@ -28390,6 +28454,7 @@
           creatures: 1
           range: 30
           side: enemy
+          seen: true
           creatureTypes:
             - humanoid
         resolution:
@@ -28469,6 +28534,7 @@
             creatures: 1
             range: 60
             side: enemy
+            seen: true
           resolution:
             kind: save
             ability: wis
@@ -30898,6 +30964,7 @@
           creatures: 1
           range: 5
           side: enemy
+          seen: true
           downed: true
         resolution:
           kind: save
@@ -32378,6 +32445,7 @@
           creatures: 1
           range: 5
           side: enemy
+          seen: true
           maxSize: medium
         resolution:
           kind: save
@@ -33419,6 +33487,7 @@
           creatures: 1
           range: 10
           side: enemy
+          seen: true
           maxSize: large
         resolution:
           kind: save
@@ -34592,6 +34661,7 @@
           creatures: 1
           range: 60
           side: enemy
+          seen: true
         resolution:
           kind: save
           ability: dex

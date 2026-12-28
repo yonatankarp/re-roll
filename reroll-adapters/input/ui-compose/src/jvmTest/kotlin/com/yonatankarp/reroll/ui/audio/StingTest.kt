@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCampAfter
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheFind
 import com.yonatankarp.reroll.ui.fixtures.aWalkIntoTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
+import com.yonatankarp.reroll.ui.fixtures.aWalkThroughTheQuietHouse
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -37,6 +38,19 @@ class StingTest {
 
         // When
         val actual = Sting.between(road, road.walkedTo("fight"), begun = false)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a page turns as the story goes from one scene that reads as nothing to another`() {
+        // Given
+        val porch = aWalkThroughTheQuietHouse()
+        val expected = listOf(Sting.Page)
+
+        // When
+        val actual = Sting.between(porch, porch.walkedTo("cellar"), begun = false)
 
         // Then
         assertEquals(expected, actual)

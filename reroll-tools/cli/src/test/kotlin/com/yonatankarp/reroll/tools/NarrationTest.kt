@@ -277,4 +277,52 @@ class NarrationTest {
         assertEquals(expectedUsage, actualUsage)
         assertEquals(expectedWritten, actualWritten)
     }
+
+    @Test
+    fun `an empty text is neither read nor counted`() {
+        // Given
+        root.resolve("scenes.yaml").writeText(
+            "- id: a\n  text: ''\n  textVariants:\n    - when: { kind: flag, flag: f }\n      text: Third.\n" +
+                "- id: b\n  text: Second.\n  textVariants:\n    - when: { kind: flag, flag: f }\n      text: ''\n",
+        )
+        val expected = listOf("af_heart: Third.", "af_heart: Second.") to listOf("x, af_heart: 2 to read, 0 unchanged, 0 stale")
+
+        // When
+        narrate("x")
+        val actual = read.toList() to counts()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the clips of texts that were all emptied are removed`() {
+        // Given
+        narrate("x")
+        root.resolve("scenes.yaml").writeText("- id: a\n  text: ''\n")
+        val expected = 0 to emptySet<String>()
+
+        // When
+        val actual = narrate("x") to clips().keys
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `another voice's Ogg clip is kept and stays listed`() {
+        // Given
+        val other = "bm_george/0b.ogg"
+        folder.resolve("bm_george").createDirectories()
+        folder.resolve(other).writeText("OggS OpusHead")
+        folder.resolve("index.yaml").writeText("version: 1\nclips:\n  $other: {scene: a, voice: bm_george, seconds: 1, model: $olderModel}\n")
+        val expected = true to true
+
+        // When
+        narrate("x")
+        val actual = folder.resolve(other).exists() to (other in clips())
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

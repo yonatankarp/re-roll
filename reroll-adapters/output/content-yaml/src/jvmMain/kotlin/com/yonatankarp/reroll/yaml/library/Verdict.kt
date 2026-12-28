@@ -7,9 +7,12 @@ sealed interface Verdict {
     /** The kind of the entity linked, `structural`, or the kind the heading should have. */
     val kind: String
 
-    /** Linked to the [entity], of its [kind]. */
-    data class Linked(override val heading: Heading, val entity: Entity) : Verdict {
+    /** Linked to the [entity], of its [kind], and to the [others] where it states several entries' rules. */
+    data class Linked(override val heading: Heading, val entity: Entity, val others: List<Entity> = emptyList()) : Verdict {
         override val kind: String get() = entity.kind
+
+        /** Every entity the heading is linked to, the [entity] first. */
+        val entities: List<Entity> get() = listOf(entity) + others
     }
 
     /** No entity: the heading is part of the book's structure. */

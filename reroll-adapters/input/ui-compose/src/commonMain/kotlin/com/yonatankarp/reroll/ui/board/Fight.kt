@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.board
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -10,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -30,7 +32,8 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * the last answer play out over the board, unless they are [waiting] for the player's own dice, from the one [playing], or
  * the first where none has begun, each told to [onCue] by its place as it begins, until they are put away ([onCuesDone]);
  * until then each fighter stands as it did in the fight [held] before the answer, changing as each cue plays. The
- * player's [own] token on the board wears its own colour of health.
+ * player's [own] token on the board wears its own colour of health. What lies
+ * [over] the board, such as the player's dice, is told where its tokens and its zooms stand.
  */
 @Composable
 fun Fight(
@@ -52,6 +55,7 @@ fun Fight(
     own: ActorId? = null,
     seated: Set<ActorId> = emptySet(),
     seats: @Composable (List<Combat.Fighter>) -> Unit = {},
+    over: @Composable BoxScope.(tokens: List<Rect>, controls: List<Rect>) -> Unit = { _, _ -> },
 ) {
     // While the cues wait for the player's dice, none has played.
     val fighters = standing(held, combat, cues, playing.takeUnless { waiting } ?: NONE_PLAYED)
@@ -66,6 +70,7 @@ fun Fight(
                     onPlaying = onCue,
                     onCuesDone = onCuesDone,
                     own = own,
+                    over = over,
                 )
             }
             TurnColumn(fighters, seated, pictures, compact = touched, Modifier.fillMaxHeight())

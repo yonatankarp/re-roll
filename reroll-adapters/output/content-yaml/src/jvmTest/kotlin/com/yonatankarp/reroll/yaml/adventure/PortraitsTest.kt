@@ -51,6 +51,66 @@ class PortraitsTest {
     }
 
     @Test
+    fun `an npc listed as borrowing no picture is shown by none of their monster's, while another still is`() {
+        // Given
+        val index = """[{"file": "ghost.webp", "monster": "a:foe/ghost"}, {"file": "wolf.webp", "monster": "a:foe/wolf"},
+            {"noBorrowedPicture": ["a:npc/ada"]}]"""
+        val expected = mapOf("a:npc/bo" to "$A/assets/wolf.webp")
+
+        // When
+        val actual = read(index).portraitsByName()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an npc listed as borrowing no picture is still shown by the one an index names them in`() {
+        // Given
+        val index = """[{"noBorrowedPicture": ["a:npc/ada"]}, {"file": "ghost.webp", "monster": "a:foe/ghost"}, {"file": "ada.webp", "people": ["a:npc/ada"]}]"""
+        val expected = mapOf("a:npc/ada" to "$A/assets/ada.webp")
+
+        // When
+        val actual = read(index).portraitsByName()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's index cannot keep an adventure's npc from their monster's picture`() {
+        // Given
+        val book = """[{"file": "ghost.webp", "monster": "a:foe/ghost"}, {"noBorrowedPicture": ["a:npc/ada"]}]"""
+        val expected = mapOf("a:npc/ada" to "plugins/assets/tome/ghost.webp")
+
+        // When
+        val actual = read { file("plugins/assets/tome/index.json", book) }.portraitsByName()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adventure the played one requires cannot list who borrows no picture in it`() {
+        // Given
+        val prequel = """[{"noBorrowedPicture": ["a:npc/ada", "bridge:ghost-1"]}]"""
+        val expected = mapOf("a:npc/ada" to "$A/assets/ghost.webp") to emptySet<String>()
+
+        // When
+        val content = read("""[{"file": "ghost.webp", "monster": "a:foe/ghost"}]""") {
+            d6Plugin(A, requires = listOf("b"))
+            d6Plugin("plugins/adventures/b")
+            file("plugins/adventures/b/adventure.yaml", "title: T\nstartScene: start\n")
+            file("plugins/adventures/b/scenes.yaml", "- { id: start, text: S }\n")
+            file("plugins/adventures/b/assets/index.json", prequel)
+        }
+        val actual = content.portraitsByName() to content.borrowingNone
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `with no art at all nobody has a portrait`() {
         // Given
         val expected = emptyMap<String, String>()

@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.yaml.check
 
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.art.bookIndexes
+import com.yonatankarp.reroll.yaml.art.borrowingNone
 import com.yonatankarp.reroll.yaml.art.entriesOf
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.plugin.Folders
@@ -26,14 +27,14 @@ internal class BookArtCheck(private val storage: Folders, roots: List<String>) {
 
     /**
      * What is wrong with each index: it is a list of pictures, each a file beside it; what each shows a run loads, its
-     * people each of the [npcs] or content loaded, as a pregen, and the heroes it shows of classes and species loaded; and
-     * no id is in two of its entries.
+     * people each of the [npcs] or content loaded, as a pregen, and the heroes it shows of classes and species loaded; no
+     * id is in two of its entries; and it lists nobody as borrowing no picture, which only an adventure's index does.
      */
     fun findings(npcs: Set<String>): List<PackFinding> = indexes.flatMap { (file, entries) ->
         val folder = file.substringBeforeLast('/')
         val book = folder.substringAfterLast('/')
         if (entries == null) return@flatMap listOf(PackFinding.BookIndexNotAList(book, file))
-        shownTwice(book, file, entries) + entries.flatMap { entry ->
+        borrowingNone(yamlAt(storage, file)).take(1).map { PackFinding.BookIndexBorrowers(book, file) } + shownTwice(book, file, entries) + entries.flatMap { entry ->
             val picture = requireNotNull(entry["file"]?.text())
             val found = mutableListOf<PackFinding>()
             // Only a file in the index's own folder, or one under it, is beside it.

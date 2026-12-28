@@ -108,7 +108,7 @@ class SystemPartsTest {
         // Given
         val storage = anAdventure(
             mapOf(
-                "scenes.yaml" to "- id: start\n  text: ''\n  textVariants: [{ when: { kind: system, predicate: 'd6:hasLuck', " +
+                "scenes.yaml" to "- id: start\n  text: ' '\n  textVariants: [{ when: { kind: system, predicate: 'd6:hasLuck', " +
                     "args: { atLeast: 1 } }, text: T }]\n  choices:\n    - { label: Roll, check: { risk: low }, results: " +
                     "{ notMiss: [{ kind: system, effect: 'd6:gainLuck', args: { amount: 1 } }], miss: [$TO_END] } }\n" +
                     "- id: end\n  text: E\n  choices:\n    - { label: Go, when: { kind: system, predicate: 'd6:hasLuck', " +
@@ -123,7 +123,7 @@ class SystemPartsTest {
         val story = D6Story()
         val expected = inAdventure(
             "scenes.yaml",
-            "0.text: must be at least 1 character long",
+            "0.text: must not be blank",
             "1.choices.0: unknown key \"x\"",
         ) + inAdventure("factions.yaml", "f: 0.name: must be at least 1 character long") +
             inAdventure("beats.yaml", "0.weight: must be more than 0") +

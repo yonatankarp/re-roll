@@ -4,8 +4,8 @@ import com.yonatankarp.reroll.application.port.input.shown.Line
 
 /**
  * This screen as plain text, for a player at a terminal: each line told, a scene set apart; the player's figures; the
- * ending; the prompt, unless it is a scene's text just told; and the choices, numbered from 1, those that end the
- * adventure early said so.
+ * ending; the prompt, unless it is a scene's text just told or empty; and the choices, numbered from 1,
+ * those that end the adventure early said so.
  */
 fun Screen.text(): String {
     val out = mutableListOf<String>()
@@ -19,7 +19,7 @@ fun Screen.text(): String {
         out += "\n${player.title}: ${player.summary.joinToString(", ") { "${it.label} ${it.value}" }}"
     }
     ended?.let { out += "\nThe end${ending?.let { name -> ": $name" }.orEmpty()} (${it.word})." }
-    if (prompt != null && log.none { it.kind == Line.Kind.Scene && it.text == prompt }) out += "\n$prompt"
+    if (!prompt.isNullOrEmpty() && log.none { it.kind == Line.Kind.Scene && it.text == prompt }) out += "\n$prompt"
     choices.forEachIndexed { index, choice ->
         out += "  ${index + 1}. ${choice.label}${if (choice.id in endsEarly) " (ends the adventure)" else ""}"
     }

@@ -133,17 +133,18 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         bookArt.hold(content)
         if (scanned.isNotEmpty()) continue
         val adventure = content.adventures[id]
+        var fighters = emptySet<String>()
         if (plugin.folder == KindFolder.Adventures && adventure != null) {
             val linked = when (val run = bound(id, adventure, content)) {
                 is RunBound.Refused -> {
                     run.issues.forEach { tell(PackFinding.Refused(it)) }
                     continue
                 }
-                is RunBound.Linking -> run.linked
+                is RunBound.Linking -> run.linked.also { fighters = run.fighters }
             }
             linksToNoSection(id, plugin.root, content.links[id].orEmpty(), linked, sections, library).forEach(::tell)
         }
-        artOf(storage, plugin, content, ids, npcs).forEach(::tell)
+        artOf(storage, plugin, content, ids, npcs, fighters).forEach(::tell)
         val heldUnread = selected.order.flatMap { unreadIds[it.id].orEmpty() }.toSet()
         referencesOf(storage, met.plugin(id) ?: plugin, content, heldUnread, references).forEach(::tell)
         shippedReferencesOf(storage, plugin, content, system.contentKinds.keys).forEach(::tell)
@@ -158,7 +159,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
 
 // Each heading a scene of the adventure [id] at [root] links for its DM, as the rule system's [linked] gives them, its
 // NPCs', encounters' and the system's own among them, that the game cannot open: led nowhere by its book's record,
-// printed by no heading of its file, a box fragment naming no read-aloud box of it, or with no text to read.
+// printed by no heading of its file, a fragment naming no read-aloud box or no notes of it, or with no text to read.
 private fun <C : Check> linksToNoSection(
     id: PluginId,
     root: String,
@@ -172,11 +173,11 @@ private fun <C : Check> linksToNoSection(
             val at = sections.resolve(link)
             val heading = at?.let(sections::heading)
             val section = heading?.let { BookSection(at.substringBefore('/'), at.substringAfter('/'), it) }
-            val boxFault = section?.let { library.boxFault(it.book, it.file, it.anchor) }
+            val fragmentFault = section?.let { library.fragmentFault(it.book, it.file, it.anchor) }
             val why = when {
                 at == null -> "no book's record of section ids leads it to a heading"
                 section == null -> "its book's file prints no heading of it"
-                boxFault != null -> boxFault
+                fragmentFault != null -> fragmentFault
                 library.text(section.book, section.file, section.anchor) == null -> "its book's library cannot read its section"
                 else -> return@mapNotNull null
             }

@@ -23,7 +23,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.withStyle
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.ui.dice.mark
-import com.yonatankarp.reroll.ui.dice.said
+import com.yonatankarp.reroll.ui.dice.readOut
 import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
@@ -68,7 +68,7 @@ internal fun RoundHead(round: Int, modifier: Modifier = Modifier) {
 private fun RollRow(roll: Roll) {
     val outcome = roll.mark
     Row(
-        Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = roll.said },
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = roll.readOut },
         horizontalArrangement = Arrangement.spacedBy(Sizes.near),
     ) {
         roll.kept?.let { Kept(it) }
