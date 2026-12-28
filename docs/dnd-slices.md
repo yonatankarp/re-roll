@@ -16730,8 +16730,10 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
   `category` and `rarity` change nothing in play, so nothing else marks gear unfit.
 - Shipped content is unchanged in play: every srd52 weapon and armour has a price.
 - Tests: `StartingGearTest` (a priceless 6d8 martial weapon passed over for the battleaxe; the same priced at
-  7500 cp taken; a class's priceless tool still given), `StartingFocusTest` (a priceless holy symbol listed first is
-  still the cleric's; its fixture now prices the SRD gear, since unpriced gear is no longer taken).
-- Mutation: 6 mutants, 5 killed (no price as free, the price bound strict, the bound reversed, tools held to a
-  price, the focus held to a price, which also fails the recorded glade's bard). The survivor drops `listed(id)`: the one test of an unlisted item
-  gives it no price, so the price check alone now passes it over; equivalent for that fixture.
+  7500 cp taken; a priceless shield listed before the SRD's passed over; plate armour found only by its id passed over
+  though priced within the cap; a class's and a background's priceless tools still given), `StartingFocusTest` (a
+  priceless holy symbol listed first is still the cleric's; its fixture now prices the SRD gear, since unpriced gear is
+  no longer taken).
+- Mutation: 8 mutants, all killed after the validator's round: no price as free, the price bound strict, the bound
+  reversed, the class's and the background's tools held to a price, the focus held to a price (which also fails the
+  recorded glade's bard), the shield's price check dropped, and `listed` dropped.

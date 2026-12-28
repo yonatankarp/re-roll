@@ -29,12 +29,15 @@ private val ITEMS = SRD_PRICES + mapOf(
     SILVER to Item("Silver symbol", Coins.of(2_500), null, focus = Item.Focus.Holy),
 )
 
-private val RULEBOOK: Rulebook = when (
-    val result = Rulebook.of(listOf(SRD_CLERIC), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS, items = ITEMS, unlisted = setOf(ORB))
+/** A cleric's rulebook with [items], the orb left out of its lists. */
+private fun aRulebookWith(items: Map<ContentId, Item>): Rulebook = when (
+    val result = Rulebook.of(listOf(SRD_CLERIC), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS, items = items, unlisted = setOf(ORB))
 ) {
     is Rulebook.Result.Built -> result.rulebook
     is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
 }
+
+private val RULEBOOK: Rulebook = aRulebookWith(ITEMS)
 
 private val PRICELESS = requireNotNull(ContentId.parse("test:item/priceless-symbol"))
 
@@ -114,8 +117,7 @@ class StartingFocusTest {
     fun `a cleric starts with the holy symbol the content lists first though it has no price`() {
         // Given
         val items = mapOf(PRICELESS to Item("Priceless symbol", null, null, focus = Item.Focus.Holy)) + ITEMS
-        val rulebook = Rulebook.of(listOf(SRD_CLERIC), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS, items = items)
-            .let { (it as Rulebook.Result.Built).rulebook }
+        val rulebook = aRulebookWith(items)
         val expected = PRICELESS
 
         // When
