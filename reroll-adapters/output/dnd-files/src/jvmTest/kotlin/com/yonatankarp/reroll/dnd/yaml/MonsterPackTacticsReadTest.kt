@@ -7,14 +7,24 @@ import kotlin.test.assertEquals
 // A stat block's Pack Tactics is read from its passives and plays, telling nothing; one that prints none has none.
 class MonsterPackTacticsReadTest {
     @Test
-    fun `pack tactics is read and tells nothing while a stat block without it has none`() {
+    fun `pack tactics is read and tells nothing`() {
         // Given
-        val expected = listOf(true to emptyList<NotPlayedYet>(), false to emptyList())
+        val expected = true to emptyList<NotPlayedYet>()
 
         // When
-        val actual = listOf("passives: [{ kind: packTactics }]", "passives: []").map { passives ->
-            aMonsterWith(passives).let { it.monster.packTactics to it.notPlayed }
-        }
+        val actual = aMonsterWith("passives: [{ kind: packTactics }]").let { it.monster.packTactics to it.notPlayed }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a stat block without pack tactics has none`() {
+        // Given
+        val expected = false
+
+        // When
+        val actual = aMonsterWith("passives: []").monster.packTactics
 
         // Then
         assertEquals(expected, actual)

@@ -63,15 +63,21 @@ internal enum class EdgeRule(val gives: Edge) {
     },
 
     /**
-     * The attacker's stat block has Pack Tactics, and one of its allies in the fight, other than the target, stands within
-     * 5 feet of the target and is not Incapacitated (nor at 0 Hit Points, which leaves it Unconscious).
+     * The attacker's stat block has Pack Tactics (its form's, if it has taken one), and one of its allies in the fight,
+     * other than the target, stands within 5 feet of the target and is not Incapacitated (nor at 0 Hit Points, which
+     * leaves it Unconscious). Both need a square: a creature with none is beside no one here, though elsewhere it is 0
+     * feet from all. shortcut: a character never has it, even in a beast's Wild Shape that prints it, weaker than printed;
+     * upgrade when a character in a form takes the form's traits.
      */
     PackTactics(Edge.Advantage) {
-        override fun exact(roll: Roll): Boolean = roll.attacker.build == null && roll.attacker.statBlock(roll.rulebook).packTactics &&
-            roll.attacker.alliesOf(roll.state).any {
+        override fun exact(roll: Roll): Boolean {
+            if (roll.attacker.build != null || !roll.attacker.statBlock(roll.rulebook).packTactics) return false
+            if (roll.state.squareOf(roll.target) == null) return false
+            return roll.attacker.alliesOf(roll.state).any {
                 it.id != roll.target.id && !it.isIncapacitated && !it.isUnconscious && roll.state.squareOf(it) != null &&
                     roll.state.feetBetween(it, roll.target) <= BESIDE
             }
+        }
     },
 
     /** The spell is one an effect favours the attacker's class's spells with, as Innate Sorcery does. */

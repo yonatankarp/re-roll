@@ -5,8 +5,10 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -171,6 +173,50 @@ class PackTacticsTest {
 
         // When
         val actual = fight.likelyEdge(wolf, fight.actors.getValue(PLAYER), bite, ARENA_RULEBOOK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a wolf bites the fighter plainly while its goblin stands beside the wolf but 10 feet from the fighter`() {
+        // Given
+        val expected = BITTEN_PLAINLY
+
+        // When
+        val actual = theWolfAtTheFighter(aGoblin() to Square(5, 3)).bitten(3, 15)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a wolf bites the fighter plainly while the fighter has no square, wherever its goblin stands`() {
+        // Given
+        val expected = BITTEN_PLAINLY
+
+        // When
+        val actual = theWolfAtTheFighter(aGoblin() to Square(9, 9)).withoutSquare(PLAYER).bitten(3, 15)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin in a wolf's form bites the fighter with advantage while another goblin stands beside the fighter`() {
+        // Given
+        val inAWolfsForm = ActiveEffect(
+            ActiveEffect.Source.of("test:form"), PLAYER, ActiveEffect.What.Changes(Modifier.Form(Monster.Id(SRD_WOLF), emptySet())),
+            ActiveEffect.Lasts.UntilEnded,
+        )
+        val fight = anArena(
+            aGoblin(effects = listOf(inAWolfsForm)) to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5),
+            aGoblin(GOBLIN_2) to Square(4, 5),
+        )
+        val expected = Attacked(listOf(reported(GOBLIN, BITE, 15, 19, PLAYER, 19, A_HIT, setAside = 3)), listOf(3, 15))
+
+        // When
+        val actual = attacked(fight, GOBLIN, BITE, PLAYER, 3, 15)
 
         // Then
         assertEquals(expected, actual)
