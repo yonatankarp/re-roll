@@ -121,6 +121,7 @@ internal class Fights(
         val maxHp = actor.maxHp(rulebook)
         val ally = actor.side == Actor.Side.Party
         val looks = if (ally) "HP ${actor.hp} of $maxHp" else Wounds.of(actor.hp, maxHp).name
+        val picture = words.tokenOf(actor)
         return Combat.Fighter(
             id = actor.id,
             name = names.of(actor.id, state),
@@ -128,7 +129,7 @@ internal class Fights(
             acting = actor.id == fight.current,
             details = listOf(looks) + sheets.standing(actor),
             square = fight.placement.positions[actor.id]?.let { Combat.Square(it.x, it.y) },
-            picture = words.tokenOf(actor),
+            picture = picture,
             aimedAt = aimed.aimedAt,
             reach = actor.takeUnless { it.isDown }?.let(reads::meleeReach)?.let { it / FEET_A_SQUARE }?.takeIf { it > 0 },
             cover = cover.shield,
@@ -140,6 +141,7 @@ internal class Fights(
             kind = words.kindOf(actor),
             dying = actor.isDown && !actor.isDead && !actor.isStable,
             strike = aimed.strike,
+            silhouette = picture == null && words.borrowsNoPicture(actor.id),
         )
     }
 }

@@ -45,4 +45,42 @@ class RollTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a roll comes to its die and what was added to it`() {
+        // Given
+        val expected = 19
+
+        // When
+        val actual = Roll("Corin Vale", "Throw Dagger → Goblin Chief", "13 + 6 = 19 vs AC 17", Roll.Outcome.Hit, Roll.Kept(20, 13), bonus = 6).total
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a roll that tells nothing added tells no total`() {
+        // Given
+        val expected: Int? = null
+
+        // When
+        val actual = Roll("Corin Vale", "Perception check", "17 + 3 = 20 vs DC 12", Roll.Outcome.Success, Roll.Kept(20, 17)).total
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `nothing is added where no die counted`() {
+        // Given
+        val expected = "Only a die that counted has a bonus added to it"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> {
+            Roll("Goblin Chief", "Damage taken", "4 piercing", Roll.Outcome.None, bonus = 2)
+        }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

@@ -5,17 +5,17 @@ package com.yonatankarp.reroll.importer.dnd
 // with a stat block below it, and another book's family.
 fun ashfallHeadings(): List<Placed> = listOf(
     Placed("0001-bestiary.md", 1, "Bestiary"),
-    Placed("0002-cinder-hounds.md", 2, "Cinder Hounds", entity = "ashfall:monster-family/cinder-hounds"),
-    Placed("0003-cinder-hound.md", 3, "Cinder Hound", entity = "ashfall:monster/cinder-hound"),
-    Placed("0004-elder-cinder-hound.md", 3, "Elder Cinder Hound", entity = "ashfall:monster/elder-cinder-hound"),
-    Placed("0005-cinder-hound-lair.md", 3, "Cinder Hound Lair", entity = "ashfall:lair/cinder-hound-lair"),
-    Placed("0006-ash-spirits.md", 2, "Ash Spirits", "Soot Wraith\n  Embers (all)  \nUnknown\nSoot Wraith\n", "ashfall:monster-family/ash-spirits"),
-    Placed("0007-embers.md", 2, "Embers", entity = "ashfall:monster-family/embers"),
-    Placed("0007-embers.md", 3, "Ember Imp", entity = "ashfall:monster/ember-imp"),
-    Placed("0008-the-grey-matrons-lair.md", 2, "The Grey Matron’s Lair", entity = "ashfall:lair/grey-matrons-lair"),
-    Placed("0009-ruins.md", 2, "Ruins", entity = "ashfall:lair/ruins"),
-    Placed("0009-ruins.md", 3, "Ash Crawler", entity = "ashfall:monster/ash-crawler"),
-    Placed("0010-borrowed.md", 2, "Borrowed Family", entity = "srd52:monster-family/borrowed"),
+    Placed("0002-cinder-hounds.md", 2, "Cinder Hounds", entities = listOf("ashfall:monster-family/cinder-hounds")),
+    Placed("0003-cinder-hound.md", 3, "Cinder Hound", entities = listOf("ashfall:monster/cinder-hound")),
+    Placed("0004-elder-cinder-hound.md", 3, "Elder Cinder Hound", entities = listOf("ashfall:monster/elder-cinder-hound")),
+    Placed("0005-cinder-hound-lair.md", 3, "Cinder Hound Lair", entities = listOf("ashfall:lair/cinder-hound-lair")),
+    Placed("0006-ash-spirits.md", 2, "Ash Spirits", "Soot Wraith\n  Embers (all)  \nUnknown\nSoot Wraith\n", listOf("ashfall:monster-family/ash-spirits")),
+    Placed("0007-embers.md", 2, "Embers", entities = listOf("ashfall:monster-family/embers")),
+    Placed("0007-embers.md", 3, "Ember Imp", entities = listOf("ashfall:monster/ember-imp")),
+    Placed("0008-the-grey-matrons-lair.md", 2, "The Grey Matron’s Lair", entities = listOf("ashfall:lair/grey-matrons-lair")),
+    Placed("0009-ruins.md", 2, "Ruins", entities = listOf("ashfall:lair/ruins")),
+    Placed("0009-ruins.md", 3, "Ash Crawler", entities = listOf("ashfall:monster/ash-crawler")),
+    Placed("0010-borrowed.md", 2, "Borrowed Family", entities = listOf("srd52:monster-family/borrowed")),
 )
 
 // The elder hound prints in-lair numbers; the SRD's Soot Wraith is found by name; the Grey Matron is a person and a

@@ -167,18 +167,18 @@ private fun worldPass(books: File, warn: (String) -> Unit): Pass {
         val world = worldOf(book, record)
         // A heading linked to another edition's entity is its reprint's reference text, not lore of its own.
         val shown = coverage.verdicts.map { verdict ->
-            if (verdict is Verdict.Linked && index.byId[verdict.entity.id]?.edition != edition) {
-                Verdict.Linked(verdict.heading, verdict.entity.copy(kind = "reprint"))
-            } else {
-                verdict
-            }
+            if (verdict !is Verdict.Linked) return@map verdict
+            val told = verdict.entities.map { if (index.byId[it.id]?.edition != edition) it.copy(kind = "reprint") else it }
+            Verdict.Linked(verdict.heading, told.first(), told.drop(1))
         }
         val taken = record?.files.orEmpty().toSet() + catalog[world]?.files.orEmpty()
         val (drafts, homeless) = draftWorld(book, titles[book] ?: Value.Text(book), shown, taken, WORLD_TEXT_KINDS, world)
         val drafted = drafts.associate { it.entry.library.firstOrNull() to it.entry.id }
         val placed = coverage.verdicts.map { verdict ->
             val heading = verdict.heading
-            Placed(heading.file, heading.level, heading.text, heading.body, drafted[heading.id] ?: (verdict as? Verdict.Linked)?.entity?.id)
+            val linked = (verdict as? Verdict.Linked)?.entities.orEmpty().map { it.id }
+            // An entry drafted stands for the one the heading was told as, never for those linked beside it.
+            Placed(heading.file, heading.level, heading.text, heading.body, drafted[heading.id]?.let { listOf(it) + linked.drop(1) } ?: linked)
         }
         val seen = setOf(book) + record?.requires.orEmpty()
         val visible = { id: String -> pluginOf(id) in seen }
@@ -213,12 +213,13 @@ private fun worldPass(books: File, warn: (String) -> Unit): Pass {
             for (id in ids) if (":monster-family/" in family && pluginOf(id) == pluginOf(family)) familiesOf[id] = familiesOf[id].orEmpty() + family
         }
     }
-    // The heading each entity's own book describes it under, as coverage links it.
+    // The heading each entity's own book describes it under, as coverage links it: one told as it before one that
+    // states it beside another entity, which may come earlier in the book.
     val sectionOf = mutableMapOf<String, Heading>()
     for (coverage in report.books) {
-        for (verdict in coverage.verdicts.filterIsInstance<Verdict.Linked>()) {
-            val entity = verdict.entity.id
-            if ((index.byId[entity]?.book ?: pluginOf(entity)) == verdict.heading.book) sectionOf.putIfAbsent(entity, verdict.heading)
+        val linked = coverage.verdicts.filterIsInstance<Verdict.Linked>()
+        for ((entity, heading) in linked.map { it.entity to it.heading } + linked.flatMap { verdict -> verdict.others.map { it to verdict.heading } }) {
+            if (entity.ofBook == heading.book) sectionOf.putIfAbsent(entity.id, heading)
         }
     }
     val counts = linkedMapOf<String, Int>()
@@ -251,23 +252,21 @@ private fun worldPass(books: File, warn: (String) -> Unit): Pass {
         skipped.keys.forEach(links::remove)
         for (entry in links.entries) entry.setValue(entry.value.map { skipped[it] ?: it }.filter(plan.visible).distinct())
         val indexed = LinkedHashMap(links)
-        for (entity in plan.placed.mapNotNull { it.entity }.filter { pluginOf(it) != book }) {
+        for (entity in plan.placed.flatMap { it.entities }.filter { pluginOf(it) != book }) {
             for (family in (listOf(entity) + originals(entity)).flatMap { familiesOf[it].orEmpty() }) {
                 indexed[family] = (indexed[family].orEmpty() + entity).distinct()
             }
         }
-        val related = linksIndex(
-            plan.placed.map { if (it.entity in skipped) Placed(it.file, it.level, it.text, it.body) else it },
-            indexed,
-        ) { id -> sectionOf[id]?.takeIf { it.book != book }?.let { Elsewhere(it.book, it.file, it.text) } }
+        val related = linksIndex(plan.placed, indexed) { id -> sectionOf[id]?.takeIf { it.book != book }?.let { Elsewhere(it.book, it.file, it.text) } }
         if (related.isNotEmpty()) write("$library/links.json", linksJson(related))
         for ((id, ids) in links) if (ids.isEmpty()) warn("$id: no stat blocks found")
 
         // The sections that are an environment, downtime or character option entity, and which.
         val kinds = linkedMapOf<String, MutableList<ShownSection>>()
         for (heading in plan.placed) {
-            val kind = heading.entity?.let(::idKind) ?: continue
-            if (kind in SHOWN_KINDS) kinds.getOrPut(heading.file) { mutableListOf() } += ShownSection(heading.text, kind)
+            for (kind in heading.entities.map(::idKind).distinct().filter { it in SHOWN_KINDS }) {
+                kinds.getOrPut(heading.file) { mutableListOf() } += ShownSection(heading.text, kind)
+            }
         }
         if (kinds.isNotEmpty()) write("$library/kinds.json", kindsJson(kinds))
 
