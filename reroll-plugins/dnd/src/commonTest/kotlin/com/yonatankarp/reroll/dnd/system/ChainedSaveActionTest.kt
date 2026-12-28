@@ -30,7 +30,7 @@ private val CHAIN_AT_THE_FIGHTER = Option.Id("monster:1|player")
 private val BOLT_AT_THE_NEAR_ALLY = Option.Id("monster:0|${ALLY_2.value}")
 private val SEVEN_LIGHTNING = mapOf(DamageType.Lightning to 7)
 
-private fun theChainer(statBlock: ContentId) = fighter(CHAINER, Actor.Side.Enemy, hp = 30, statBlock = statBlock)
+private fun theChainer(statBlock: ContentId = A_CHAINER) = fighter(CHAINER, Actor.Side.Enemy, hp = 30, statBlock = statBlock)
 
 private fun theChainerFacing(fighter: Actor = thePlayer(SRD_FIGHTER), nearAlly: Actor = anAlly(ALLY_2), statBlock: ContentId = A_CHAINER): DndState =
     anArena(theChainer(statBlock) to Square(5, 1), fighter to Square(5, 9), anAlly(ALLY) to Square(7, 9), nearAlly to Square(3, 3))
