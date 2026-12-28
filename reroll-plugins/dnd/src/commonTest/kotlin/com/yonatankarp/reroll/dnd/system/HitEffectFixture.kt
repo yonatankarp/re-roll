@@ -26,7 +26,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // 3 Piercing) gives the next attack roll against the target before the start of the worg's next turn Advantage; the fire
 // giant, of its actions only its Hammer Throw (+11, 240 feet, 3d10 + 7 Bludgeoning and 1d8 Fire), which pushes the target
 // 15 feet away and then gives its next attack roll Disadvantage; and the adult black dragon, of its actions only its Melf's
-// Acid Arrow (+9, 90 feet, 5d4 Acid), which deals 3d4 Acid at the end of the target's next turn. Beside them a Small goblin warrior made up immune to Prone, to be hit by them. Nothing here
+// Acid Arrow (+9, 90 feet, 5d4 Acid), which deals 3d4 Acid at the end of the target's next turn. Beside them a Small goblin warrior made up immune to Prone, to be hit by them, and a satyr made up whose Hooves push 5 feet and then 5 feet again. Nothing here
 // reads the other fixture files.
 
 /** The id of the SRD's wolf. */
@@ -61,6 +61,9 @@ val SRD_ADULT_BLACK_DRAGON: ContentId = requireNotNull(ContentId.parse("srd52:mo
 
 /** The id of the Small goblin warrior made up immune to Prone. */
 val A_SMALL_GOBLIN_IMMUNE_TO_PRONE: ContentId = requireNotNull(ContentId.parse("test:monster/small-goblin-immune-to-prone"))
+
+/** The id of the satyr made up whose Hooves push 5 feet, then 5 feet again. */
+val A_SATYR_KICKING_TWICE: ContentId = requireNotNull(ContentId.parse("test:monster/satyr-kicking-twice"))
 
 /** The stat blocks whose hits leave effects, and the goblin they are tried on, by their ids. */
 val HIT_EFFECTERS: Map<Monster.Id, Monster> = mapOf(
@@ -100,6 +103,10 @@ val HIT_EFFECTERS: Map<Monster.Id, Monster> = mapOf(
     Monster.Id(SRD_SATYR) to aBeast(
         13, 31, abilityScores(12, 16, 11, 12, 10, 14), 2, Size.Medium, CreatureType.Fey,
         action("Hooves", 5, 5, printed("1d4", 3, DamageType.Bludgeoning)).leaving(OnHit.PushedAway(10, Size.Medium)),
+    ),
+    Monster.Id(A_SATYR_KICKING_TWICE) to aBeast(
+        13, 31, abilityScores(12, 16, 11, 12, 10, 14), 2, Size.Medium, CreatureType.Fey,
+        action("Hooves", 5, 5, printed("1d4", 3, DamageType.Bludgeoning)).leaving(OnHit.PushedAway(5), OnHit.PushedAway(5)),
     ),
     Monster.Id(SRD_ETTIN) to aBeast(
         12, 85, abilityScores(21, 8, 17, 6, 10, 8), 2, Size.Large, CreatureType.Giant,

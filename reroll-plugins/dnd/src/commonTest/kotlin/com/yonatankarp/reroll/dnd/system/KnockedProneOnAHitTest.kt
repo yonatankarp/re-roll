@@ -114,4 +114,19 @@ class KnockedProneOnAHitTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a bite whose damage drops its target leaves it without the prone`() {
+        // Given
+        val fight = theWolfBeside(thePlayer(SRD_FIGHTER, hp = 3))
+        val expected = emptyList<DndEvent>()
+
+        // When
+        val actual = fight.played(requireNotNull(ARENA_RULES.nextDecision(fight)).answered(Option.Id("monster:0|${PLAYER.value}")), 19, 1)
+            .events.mapNotNull { (it as? Occurrence.Own)?.event }
+            .filter { it == DndEvent.EffectAdded(PLAYER, PRONE_FROM_THE_BITE) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

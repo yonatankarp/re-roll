@@ -386,6 +386,18 @@ class MonsterOnHitReadTest {
     }
 
     @Test
+    fun `advantage on the next attack against the target for a minute is told whole`() {
+        // Given
+        val expected = TOLD_WHOLE to listOf(emptyList<OnHit>())
+
+        // When
+        val actual = aBiteLeaving("{ kind: modifier, modifier: { kind: advantage, on: attacksAgainst, once: true }, duration: { minutes: 1 } }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `disadvantage on the target's next attack for a minute is told whole`() {
         // Given
         val expected = TOLD_WHOLE to listOf(emptyList<OnHit>())

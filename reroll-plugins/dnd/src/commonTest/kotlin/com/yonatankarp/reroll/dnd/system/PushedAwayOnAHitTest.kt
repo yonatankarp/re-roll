@@ -64,4 +64,21 @@ class PushedAwayOnAHitTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a second push on the same hit goes on from where the first left its target`() {
+        // Given
+        val kicker = fighter(SATYR, Actor.Side.Enemy, hp = 31, statBlock = A_SATYR_KICKING_TWICE)
+        val fight = anArena(kicker to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5))
+        val expected = listOf(
+            DndEvent.Moved(PLAYER, Square(5, 6), 0, listOf(Square(5, 5), Square(5, 6))),
+            DndEvent.Moved(PLAYER, Square(5, 7), 0, listOf(Square(5, 6), Square(5, 7))),
+        )
+
+        // When
+        val actual = fight.kicked(PLAYER)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
