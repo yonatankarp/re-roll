@@ -8,8 +8,9 @@ import kotlin.test.assertEquals
 // first step where it differs, which each test pins with what it waits on (the log with the first line that differs). After that step a run plays on dice and
 // choices of its own, so what differs later follows from it until shown otherwise. The hero and the companions go by
 // the names the recorded run gave them, so every part is compared as it was recorded. What the D&D track owes is
-// listed on #237. The command cases map-move, save-load-in-combat, rest-and-sheet and restart are recorded by this game
-// since #416's black-box drift (blackbox.md, section 4), so they agree throughout; the bot cases are the recorded game's.
+// listed on #237. The bot cases are the earlier game's recordings, kept under testing/blackbox/earlier since this game
+// recorded them afresh (#416's black-box drift, blackbox.md, section 4); the command cases map-move,
+// save-load-in-combat, rest-and-sheet and restart are recorded by this game since then, so they agree throughout.
 class DndBlackBoxPartsTest {
     private fun <T> pins(part: (Compared) -> T?): Map<String, T?> = comparedCases.associate { it.name to part(it) }
 

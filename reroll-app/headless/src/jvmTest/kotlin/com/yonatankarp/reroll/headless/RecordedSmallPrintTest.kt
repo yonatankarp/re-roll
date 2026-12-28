@@ -34,7 +34,7 @@ class RecordedSmallPrintTest {
     @Test
     fun `the wizards level 2 skill pick, reached by the tactics from the story runs first turn, is drawn as recorded`() {
         // Given
-        val watched = watchedCases.single { it.case.listed.pack == "dnd" && it.case.listed.name == "smart-story-bot-0" }
+        val watched = earlierDndCases.single { it.case.listed.name == "smart-story-bot-0" }
         val recorded = watched.case.steps.map { (_, step) -> step.screen }.first(::isASkillPick)
         val expected = recorded.drawn()
 
@@ -94,7 +94,7 @@ class RecordedSmallPrintTest {
  * level's choice is keyed by what it asks.
  */
 private fun reachedAsRecorded(chosen: (Screen) -> Boolean): List<Triple<String, Screen, Session>> =
-    watchedCases.filter { it.case.listed.pack == "dnd" }.flatMap { watched ->
+    earlierDndCases.flatMap { watched ->
         watched.case.steps.mapIndexedNotNull { step, (_, recorded) ->
             val session = watched.played[step].second
             recorded.screen.takeIf { chosen(it) && session != null && it.standsAt(session) }

@@ -226,14 +226,18 @@ line after the case's indented head, so a diff names the step that changed.
   combatant's name, side, whether it is its turn, its details and its status) under `shown`, as the earlier game's
   goldens hold them. The Kotlin fight tells apart from its words only that a fighter is dying, so a Kotlin recording's
   status is `dying` or null, with dying, stable or dead among the details (`differences.json`, `combatant-status`).
-- `RecordedAfreshTest`, in `check`, records every case afresh and holds each to its file byte for byte. Every d6
-  case, its bot runs too, records the same, and so do the D&D `answer-forms` and `not-a-choice`, which proves the
-  recorder faithful to the format and the inputs. The D&D bot cases are still the earlier game's, kept as the
-  oracle `DndBlackBoxPartsTest` replays: the Kotlin bot picks another hero at the first decision, since the earlier
-  game's choice of hero held a hidden "Create a new character" its bot drew among (18 options against 17 here,
-  `dnd-slices.md` D30c, gap 5), so the test pins line 11 of each. They are recorded afresh only on purpose, by a
-  change of play that needs them so, which then explains each case it changes and updates the pins and the parts
-  the D&D runner pins (`DndBlackBoxPartsTest`).
+- `RecordedAfreshTest`, in `check`, records every case afresh and holds each to its file byte for byte. Every case
+  records the same: the d6 cases, their bot runs too, the D&D `answer-forms` and `not-a-choice`, still as the earlier
+  game recorded them, which proves the recorder faithful to the format and the inputs, and the D&D cases this game has
+  recorded afresh on purpose (below). `--check` is clean. A case that records otherwise is recorded afresh only on
+  purpose, by a change of play that needs it so, which then explains each case it changes here.
+- The earlier game's recordings of the D&D cases recorded afresh are kept under `testing/blackbox/earlier/`, laid out
+  as `cases/` is (`earlier/dnd/<adventure>/<case>.json`), and no recorder or `--check` reads them. They are the oracle
+  for whole D&D runs: `DndBlackBoxPartsTest` plays each D&D case's commands as the earlier game recorded them (its
+  file under `earlier/` where there is one, its own file otherwise) and compares the log, small print, party and death
+  with the earlier game's, step by step, pinning where each first differs; `RecordedSmallPrintTest` and `DndTallyTest`
+  read the same recordings. So `cases/` is the Kotlin game's own recording, its regression suite, and `earlier/` the
+  earlier game's, kept so the Kotlin runs are still compared with a game that is not this one.
 - Recorded afresh on purpose (#416, black-box drift): the D&D command cases, whose commands are the corpus's and so
   unchanged, from the first step each differed at. `map-move` and `save-load-in-combat` at the fight's first turn
   (line 15): the companions are made and fight as this game makes them (D26a1, D30d: the barbarian companion swings
@@ -244,11 +248,22 @@ line after the case's indented head, so a diff names the step that changed.
   `restart` after the restart (line 14): a companion's Mage Armor is offered between the scene's choices
   (`cast-between-fights`, #312 D43a), in the view's words. Each agreed with the earlier game on every part
   `DndBlackBoxPartsTest` compares up to that step, and `rest-and-sheet` and `restart` to their last.
+- Recorded afresh on purpose (#416, black-box drift, option B): the eleven D&D bot cases (goblin-ambush
+  `smart-story-bot-0`, `smart-normal-bot-0`, `smart-hard-bot-0`, `smart-normal-bot-1`, `random-story-bot-1`,
+  `random-normal-bot-2`, `random-hard-bot-45`, `random-normal-bot-21`; haunted-house `smart-normal-bot-0`,
+  `random-story-bot-1`, `random-hard-bot-2`), as the Kotlin bot's runs from the same seeds and settings. Each differed
+  from line 11, the first answer: the earlier game's choice of hero held a hidden "Create a new character" its bot drew
+  among (18 options against 17 here, since D26b, `dnd-slices.md` D30c, gap 5), so the same `<seed>:bot` dice pick
+  another hero here and the run is one of its own from there. The bot and its dice are the same, so nothing had
+  regressed, and a case that stays the earlier game's would keep `--check` failing and hide any new drift behind it.
+  Their earlier recordings were moved, as they were, to `earlier/`, so the comparison with the earlier game, the only
+  independent oracle for whole D&D runs, is kept with its pins unchanged.
 
 ## 5. Drift on `main`
 
 The goldens are fixed, so they do not drift: the Kotlin runner reads `corpus.json` and `cases/` and
-compares the Kotlin game's screens against them.
+compares the Kotlin game's screens against them, and the D&D comparison with the earlier game reads `earlier/` where
+a case has been recorded afresh.
 
 ## 6. Book adventures (not run here)
 
