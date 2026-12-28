@@ -1,5 +1,9 @@
 package com.yonatankarp.reroll.importer.world
 
+import com.yonatankarp.reroll.importer.value.Value
+import com.yonatankarp.reroll.yaml.library.Entity
+import com.yonatankarp.reroll.yaml.library.Heading
+import com.yonatankarp.reroll.yaml.library.Verdict
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -37,6 +41,41 @@ class DraftWorldTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an area sits in the place its heading above states beside another entry`() {
+        // Given
+        val verdicts = listOf(linked("Mill", 2, "bk:faction/millers", "bk:place/mill"), Verdict.Missing(aHeading("Loft", 3), "area"))
+        val expected = listOf("bk:area/mill-loft" to "bk:place/mill")
+
+        // When
+        val actual = draftWorld("bk", Value.Text("Book"), verdicts, emptySet()).drafts.map { it.entry.id to it.entry.place }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The mill is held already; the mire's own entry is of another kind, so its place is still its own to draft.
+    @Test
+    fun `a heading told as another book's lore is drafted unless the book's own of that kind is linked beside it`() {
+        // Given
+        val verdicts = listOf(linked("Mill", 2, "oth:place/mill", "bk:place/mill"), linked("Mire", 2, "oth:place/mire", "bk:faction/mire"))
+        val expected = listOf("bk:place/mire")
+
+        // When
+        val actual = draftWorld("bk", Value.Text("Book"), verdicts, emptySet()).drafts.map { it.entry.id }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private fun aHeading(text: String, level: Int) = Heading("bk/0001-x#$text", "bk", "0001-x.md", level, text, "")
+
+    // A heading linked to the entities of [ids], in order.
+    private fun linked(text: String, level: Int, vararg ids: String): Verdict {
+        val entities = ids.map { Entity(id = it, plugin = it.substringBefore(':'), kind = it.substringAfter(':').substringBefore('/'), name = text, edition = "new") }
+        return Verdict.Linked(aHeading(text, level), entities.first(), entities.drop(1))
     }
 
     // A kind in brackets, a variant's word, a price and a free one taken off; a kind no system names left out; a

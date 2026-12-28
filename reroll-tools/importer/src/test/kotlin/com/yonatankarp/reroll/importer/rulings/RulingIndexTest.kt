@@ -1,5 +1,9 @@
 package com.yonatankarp.reroll.importer.rulings
 
+import com.yonatankarp.reroll.application.port.input.library.RulingRef
+import com.yonatankarp.reroll.yaml.library.Entity
+import com.yonatankarp.reroll.yaml.library.Heading
+import com.yonatankarp.reroll.yaml.library.Verdict
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -13,6 +17,25 @@ class RulingIndexTest {
 
         // When
         val actual = RulingCases.written(rulingIndex(shelf.rulings, shelf.verdicts, shelf.same))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a ruling is listed beside a section for whichever of its entities, or their copies, it rules on`() {
+        // Given
+        val heading = Heading("hb/0003-wards#wards", "hb", "0003-wards.md", 2, "Wards", "")
+        val entities = listOf("hb:rule-term/ward", "srd:rule-term/veil").map { Entity(id = it, plugin = "hb", kind = "rule-term", name = it, edition = "new") }
+        val questions = listOf("Ward?" to "hb:rule-term/ward", "Veil?" to "hb:rule-term/veil")
+        val asked = questions.map { (text, _) -> Verdict.Missing(Heading("sa/0001-q#$text", "sa", "0001-q.md", 3, text, ""), "ruling") }
+        val rulings = questions.map { (text, about) -> Ruling("sa", listOf("sa/0001-q#$text"), listOf(about)) }
+        val expected = mapOf("sa" to mapOf("hb/0003-wards.md" to listOf(RulingRef("sa", "0001-q.md", "Ward?"), RulingRef("sa", "0001-q.md", "Veil?"))))
+
+        // When
+        val actual = rulingIndex(rulings, asked + Verdict.Linked(heading, entities.first(), entities.drop(1))) { id ->
+            listOf("hb:rule-term/veil").filter { id == "srd:rule-term/veil" }
+        }
 
         // Then
         assertEquals(expected, actual)

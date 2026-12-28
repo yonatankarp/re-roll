@@ -12,6 +12,9 @@ private val lessThan = JsRegex("<", "g")
 private val greaterThan = JsRegex(">", "g")
 private val bold = JsRegex("""\*\*([^*]+?)\*\*""", "g")
 private val italics = JsRegex("""\*([^*\s][^*]*?)\*""", "g")
+
+// A footnote's mark opens its cell with a star that no emphasis closes: "*Half for a *Hush* potion".
+private val cellItalics = JsRegex("""\*([^*\s](?:[^*]*?[^*\s])?)\*""", "g")
 private val outerPipes = JsRegex("""^\|\s?|\s?\|$""", "g")
 private val cellBorder = JsRegex("""\s?(?<!\\)\|\s?""")
 private val escapedPipe = JsRegex("""\\\|""", "g")
@@ -25,11 +28,11 @@ private val boldLine = JsRegex("""^\*\*([^*]+)\*\*$""")
 private fun escapeHtml(text: String): String =
     greaterThan.replace(lessThan.replace(ampersand.replace(text, "&amp;"), "&lt;"), "&gt;")
 
-private fun inline(text: String): String =
-    italics.replace(bold.replace(escapeHtml(text), "<strong>$1</strong>"), "<em>$1</em>")
+private fun inline(text: String, emphasis: JsRegex = italics): String =
+    emphasis.replace(bold.replace(escapeHtml(text), "<strong>$1</strong>"), "<em>$1</em>")
 
 private fun cellsOf(line: String): List<String> =
-    cellBorder.split(outerPipes.replace(line, "")).map { it.orEmpty() }.map { inline(escapedPipe.replace(it, "|")) }
+    cellBorder.split(outerPipes.replace(line, "")).map { it.orEmpty() }.map { inline(escapedPipe.replace(it, "|"), cellItalics) }
 
 /**
  * A book's page again from its library's [sections], for a book whose saved page is gone: its headings (the first of

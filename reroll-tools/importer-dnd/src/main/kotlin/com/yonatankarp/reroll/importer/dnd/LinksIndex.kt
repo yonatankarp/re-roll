@@ -20,10 +20,12 @@ fun linksIndex(headings: List<Placed>, links: Map<String, List<String>>, elsewhe
         if (refs.none { it.book == ref.book && it.file == ref.file && it.rel == ref.rel }) refs += ref
     }
 
-    // The first heading naming it after [from], as a book may name a stat block in an example before it.
+    // The first heading told as it after [from], as a book may name a stat block in an example before it, else the first
+    // told as it anywhere, else one that states it beside what it is told as.
     fun find(id: String, from: Int = 0): Int {
-        val at = headings.indices.firstOrNull { it >= from && headings[it].entity == id }
-        return at ?: headings.indexOfFirst { it.entity == id }
+        fun first(names: (Placed) -> Boolean) =
+            headings.indices.firstOrNull { it >= from && names(headings[it]) } ?: headings.indexOfFirst(names).takeIf { it >= 0 }
+        return first { it.entities.firstOrNull() == id } ?: first { id in it.entities } ?: -1
     }
     for ((id, others) in links) {
         val at = find(id)
