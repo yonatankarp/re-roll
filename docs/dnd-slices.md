@@ -16593,13 +16593,15 @@ not its stat block prints "can see" (recorded above as weaker than printed where
   a save (the kraken's Storm Bolt, the mummy lord's Glare, the copper and green dragons' Mind Spike) makes one printed
   with `seen`, so none changes. No not-played count changes.
 - **Not changed.** No event, frame, save record or view.
-- **Tests.** `MonsterSaveActionTest` (a save printing no sight is offered at an Invisible foe). `LegendarySpellsTest` (a Mind Needle printing no sight jolts a fighter the drake cannot see). `MonsterAreaSaveTest`
+- **Tests.** `MonsterSaveActionTest` (a save printing no sight is offered at an Invisible foe). `ChainedSaveActionTest`
+  (a bolt at two foes printing no sight catches an Invisible one). `LegendarySpellsTest` (a Mind Needle printing no sight jolts a fighter the drake cannot see). `MonsterAreaSaveTest`
   (no area is aimed at an Invisible foe). `MonsterSaveActionReadTest` (`seen: true` reads seen; false or none does not).
   `ShippedSaveSightTest` (the shipped mummy glares at a fighter it sees, not at an Invisible one; the shipped lion roars
   at an Invisible one). The fixtures' saves printed "it sees" now write `seen = true`.
 - **Mutation.** 8 mutants, each killed: sight asked always (the old rule), the area's sight dropped, sight never asked,
   `seen` inverted, Total Cover dropped (the existing cover test), `seen` read false, read true, and not carried onto
-  `Monster.SaveAction`.
+  `Monster.SaveAction`. The validator's survivor, a save at several foes always asking for sight, is killed by the chainer
+  test added after.
 
 ## #285: a cube's caught creatures take Total Cover from its point of origin
 
