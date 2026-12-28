@@ -138,7 +138,7 @@ class LibraryWordsSectionsTest {
         val expected = listOf("plugins/assets/b/fighter.webp", "plugins/rules/srd52/assets/wizard.webp")
 
         // When
-        val actual = listOf("srd52:class/fighter", "srd52:class/wizard").map { words.classPicture(requireNotNull(ContentId.parse(it)), null)?.value }
+        val actual = listOf("srd52:class/fighter", "srd52:class/wizard").map { words.classPicture(requireNotNull(ContentId.parse(it)), null)?.path?.value }
 
         // Then
         assertEquals(expected, actual)

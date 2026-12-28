@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.fixtures
 
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
+import com.yonatankarp.reroll.application.port.input.picture.Likeness
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
@@ -172,7 +173,7 @@ private fun ware(json: JsonObject) = Shop.Ware(json.string("name"), json.string(
 
 private fun fighter(json: JsonObject) = Combat.Fighter(
     ActorId(json.string("id")), json.string("name"), Combat.Side.valueOf(json.string("side")), json.flag("acting"), json.strings("details"),
-    json.objectOrNull("square")?.let(::square), json.text("picture")?.let(PicturePath::of),
+    json.objectOrNull("square")?.let(::square), json.text("picture")?.let { Likeness(PicturePath.of(it)) },
     json.strings("aimedAt").map(Option::Id), json.numberOrNull("reach"), json.objectOrNull("cover")?.let { Combat.Cover(it.string("mark"), it.string("said")) },
     json.text("whyNot"), json.number("chosen"),
     json.field("health").takeUnless { it is JsonNull }?.jsonPrimitive?.float,

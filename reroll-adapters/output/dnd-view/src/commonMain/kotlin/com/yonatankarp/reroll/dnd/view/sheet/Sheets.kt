@@ -52,7 +52,7 @@ internal class Sheets(private val rulebook: Rulebook, private val names: Names, 
         )
         return Sheet(
             actor.id, names.of(actor.id, state), subtitle, summary, tags(actor), sections.of(actor, build, state), nextFight(actor, state),
-            words.likenessOf(actor),
+            words.likenessOf(actor)?.path,
             Sheet.Health(actor.hp.coerceIn(0, most), most),
         )
     }

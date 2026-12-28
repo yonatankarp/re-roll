@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -42,6 +44,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.Dp
+import com.yonatankarp.reroll.application.port.input.picture.Likeness
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.Battle.chosen
@@ -54,7 +57,7 @@ import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
- * [fighter]'s token, [size] across: its [picture] in a disc, or its initials where it has none (the first letters of
+ * [fighter]'s token, [size] across: its [picture] in a disc, the face its content gives in it or else its middle, or its initials where it has none (the first letters of
  * its name's first two words, so "Goblin 1" and "Goblin 2" stay apart) or, for one drawn as a silhouette, a plain head
  * and shoulders, ringed in its side's
  * colour, with an ink ring outside that while it is its turn, a ring of the selection's colour outside that while it is
@@ -115,7 +118,7 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
             contentAlignment = Alignment.Center,
         ) {
             when {
-                picture != null -> Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, colorFilter = if (down) GREY else null)
+                picture != null -> Image(facing(picture, fighter.picture?.face), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, colorFilter = if (down) GREY else null)
                 fighter.silhouette -> Icon(Glyph.Silhouette.vector, null, Modifier.fillMaxSize(), tint = scheme.parchment)
                 // The initials are fitted to a share of the disc the rings leave, not to the player's text size, so a
                 // zoomed board's stay in proportion and a small token's rings never crowd them out.
@@ -144,6 +147,12 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
 internal fun healthRing(side: Combat.Side, own: Boolean) = when (side) {
     Combat.Side.Ally -> if (own) Palette.ownHealth else Palette.friendHealth
     Combat.Side.Enemy -> Battle.health
+}
+
+/** What a token draws of its [picture]: the square its [face] is in, or the whole of it where it gives none. */
+@Composable
+private fun facing(picture: ImageBitmap, face: Likeness.Face?): BitmapPainter = remember(picture, face) {
+    face?.squareIn(picture.width, picture.height)?.let { BitmapPainter(picture, it.topLeft, it.size) } ?: BitmapPainter(picture)
 }
 
 /** The shield on a token, its [cover]'s mark on it, such as "+2". */

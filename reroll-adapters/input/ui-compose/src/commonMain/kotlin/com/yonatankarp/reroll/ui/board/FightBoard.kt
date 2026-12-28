@@ -323,7 +323,7 @@ fun FightBoard(
                 // The shield shows while the fighter is pointed at, picked, or under the cursor, so a click keeps it.
                 val showing = fighter.id == looked || fighter.id == picked || fighter == atCursor
                 Token(
-                    fighter, fighter.picture?.let(pictures::get), with(density) { side.toDp() },
+                    fighter, fighter.picture?.let { pictures[it.path] }, with(density) { side.toDp() },
                     Modifier.offset {
                         val shift = play.shiftOf(fighter.id, square, fighters, view, still)
                         IntOffset(

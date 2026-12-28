@@ -49,6 +49,22 @@ class ArtIndexCheckTest {
     }
 
     @Test
+    fun `a face the index gives outside its picture is told, and one at the picture's edge is not`() {
+        // Given
+        val storage = aTaleWhoseIndexLists(
+            """{ "file": "road.webp", "face": { "x": 0, "y": 1, "size": 1 } }""",
+            """{ "file": "road.webp", "face": { "x": 0.5, "y": 1.2, "size": 0.5 } }""",
+        )
+        val expected = listOf(ofTale(index, "road.webp: its face isn't in the picture: x and y must be from 0 to 1, and size over 0 and at most 1"))
+
+        // When
+        val actual = storage.issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a picture the index lists that is not in the assets is told`() {
         // Given
         val storage = aTaleWhoseIndexLists("""{ "file": "missing.webp" }""")

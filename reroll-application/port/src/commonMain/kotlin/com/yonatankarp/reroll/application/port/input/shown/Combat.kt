@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.application.port.input.shown
 
+import com.yonatankarp.reroll.application.port.input.picture.Likeness
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -28,7 +29,8 @@ data class Combat private constructor(
     /**
      * One of those in the fight: its [id], its [name], the [side] it fights on, whether it is the one whose turn it is
      * ([acting]), the rule system's words for how it stands ([details], such as its hit points or a condition), the
-     * [square] it stands on, none while it is off the board, and its token's [picture], none to draw its initials. While the
+     * [square] it stands on, none while it is off the board, and its token's [picture], with the face
+     * in it to show, none to draw its initials. While the
      * player is asked what to do, the options of the decision aimed at it ([aimedAt]; for the player's own token, those
      * aimed at no one in particular), how many squares round it its melee reaches ([reach], none where it has none to
      * show), the [cover] it has against the player, none where it has none, and, where nothing can be aimed at it now,
@@ -49,7 +51,7 @@ data class Combat private constructor(
         val acting: Boolean,
         val details: List<String>,
         val square: Square?,
-        val picture: PicturePath?,
+        val picture: Likeness?,
         val aimedAt: List<Option.Id>,
         val reach: Int?,
         val cover: Cover?,
@@ -68,7 +70,7 @@ data class Combat private constructor(
             require(chosen >= 0) { "A fighter is chosen no times or more, not $chosen" }
             require(health == null || health in 0f..1f) { "What is left of a fighter's hit points is a share from 0 to 1, not $health" }
             require(!dying || health == null || health == 0f) { "A fighter dying has none of its hit points left, not $health" }
-            require(!silhouette || picture == null) { "A fighter drawn as a plain figure has no picture, not $picture" }
+            require(!silhouette || picture == null) { "A fighter drawn as a plain figure has no picture, not ${picture?.path}" }
         }
 
         /** A kind of creature, such as a goblin chief, by its [name] and the [picture] the party first sees it in. */
@@ -91,7 +93,7 @@ data class Combat private constructor(
                 acting: Boolean,
                 details: List<String>,
                 square: Square?,
-                picture: PicturePath?,
+                picture: Likeness?,
                 aimedAt: List<Option.Id> = emptyList(),
                 reach: Int? = null,
                 cover: Cover? = null,

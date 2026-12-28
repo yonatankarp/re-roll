@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.ui.fixtures
 
+import com.yonatankarp.reroll.application.port.input.picture.Likeness
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.Combat
@@ -191,24 +192,24 @@ class RecordedViewTest {
         // Given
         val halfCover = HALF_COVER
         val expected = listOf(
-            Combat.Fighter(ActorId("companion-2"), "Bram", Combat.Side.Ally, acting = false, listOf("HP 11 of 11"), Combat.Square(5, 6), PicturePath.of("plugins/rules/srd52/assets/cleric.webp"), reach = 1, health = 1f),
+            Combat.Fighter(ActorId("companion-2"), "Bram", Combat.Side.Ally, acting = false, listOf("HP 11 of 11"), Combat.Square(5, 6), Likeness(PicturePath.of("plugins/rules/srd52/assets/cleric.webp")), reach = 1, health = 1f),
             Combat.Fighter(
-                ActorId("companion-1"), "Tobin", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Bless"), Combat.Square(9, 6), PicturePath.of("plugins/rules/srd52/assets/paladin.webp"),
+                ActorId("companion-1"), "Tobin", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Bless"), Combat.Square(9, 6), Likeness(PicturePath.of("plugins/rules/srd52/assets/paladin.webp")),
                 reach = 1, cover = halfCover, health = 1f,
             ),
             Combat.Fighter(
-                ActorId("companion-3"), "Oren", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Hunter’s Mark"), Combat.Square(4, 5), PicturePath.of("plugins/rules/srd52/assets/ranger.webp"),
+                ActorId("companion-3"), "Oren", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Hunter’s Mark"), Combat.Square(4, 5), Likeness(PicturePath.of("plugins/rules/srd52/assets/ranger.webp")),
                 options("spell:srd52:spell/mage-armor|companion-3", "tactic:help|companion-3"), reach = 1, health = 1f,
             ),
             Combat.Fighter(
                 ActorId("rearguard:goblin-warrior-1"), "Goblin Warrior", Combat.Side.Enemy, acting = false, listOf("Down", "dead"), Combat.Square(10, 2),
-                PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"), whyNot = "Goblin Warrior is out of reach. Move closer first.",
+                Likeness(PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-warrior.webp")), whyNot = "Goblin Warrior is out of reach. Move closer first.",
                 health = 0f, kind = Combat.Fighter.Kind("Goblin Warrior", PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-warrior.webp")),
                 armour = "Armor Class 15",
             ),
             Combat.Fighter(
                 ActorId("rearguard:chief-1"), "Goblin Chief", Combat.Side.Enemy, acting = false, listOf("Unhurt"), Combat.Square(10, 7),
-                PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-chief.webp"),
+                Likeness(PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-chief.webp")),
                 options(
                     "throw:srd52:item/dagger|rearguard:chief-1", "weapon:srd52:item/shortbow|rearguard:chief-1",
                     "item:srd52:item/spell-scroll-magic-missile|rearguard:chief-1", "spell:srd52:spell/fire-bolt|rearguard:chief-1",
@@ -219,7 +220,7 @@ class RecordedViewTest {
                 armour = "Armor Class 17, with half cover",
             ),
             Combat.Fighter(
-                ActorId.PLAYER, "Corin Vale", Combat.Side.Ally, acting = true, listOf("HP 8 of 8"), Combat.Square(5, 4), PicturePath.of("plugins/rules/srd52/assets/wizard.webp"),
+                ActorId.PLAYER, "Corin Vale", Combat.Side.Ally, acting = true, listOf("HP 8 of 8"), Combat.Square(5, 4), Likeness(PicturePath.of("plugins/rules/srd52/assets/wizard.webp")),
                 options(
                     "item:srd52:item/spell-scroll-magic-missile|pick", "item:srd52:item/spell-scroll-magic-missile|all", "spell:srd52:spell/light|player",
                     "spell:srd52:spell/magic-missile|pick", "spell:srd52:spell/magic-missile|all", "spell:srd52:spell/sleep|aim",

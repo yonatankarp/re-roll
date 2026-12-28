@@ -163,6 +163,13 @@ classDiagram
         +picture: String
         +plugin: PluginId
     }
+    class `PackFinding.NotAFace` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +owner: String
+        +picture: String
+    }
     class `PackFinding.NotAPicture` {
         <<data>>
         +file: String
@@ -281,6 +288,7 @@ classDiagram
     `PackFinding.Broken` <|.. `PackFinding.NoSuchFighter`
     `PackFinding.Broken` <|.. `PackFinding.NoSuchNpc`
     `PackFinding.Broken` <|.. `PackFinding.NoSuchPicture`
+    `PackFinding.Broken` <|.. `PackFinding.NotAFace`
     `PackFinding.Broken` <|.. `PackFinding.NotAPicture`
     `PackFinding.Broken` <|.. `PackFinding.NotLoadedContent`
     `PackFinding.Broken` <|.. `PackFinding.Refused`

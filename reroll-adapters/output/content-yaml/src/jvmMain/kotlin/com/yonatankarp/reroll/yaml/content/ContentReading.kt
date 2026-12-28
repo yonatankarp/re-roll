@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.yaml.content
 
-import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.application.port.input.picture.Likeness
 import com.yonatankarp.reroll.application.port.output.Presentation
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.content.ContentEntry
@@ -163,7 +163,7 @@ private fun npcStats(plugin: PluginId, npcs: Yaml?): Map<ContentId, ContentId> =
  * The picture each person shows: the one the art indexes give them in [people], else, for an npc whose [stats] are a
  * monster's, that monster's token from [tokens]; none for anyone else.
  */
-internal fun portraits(people: Map<ContentId, PicturePath>, stats: Map<ContentId, ContentId>, tokens: Map<ContentId, PicturePath>): Map<ContentId, PicturePath> =
+internal fun portraits(people: Map<ContentId, Likeness>, stats: Map<ContentId, ContentId>, tokens: Map<ContentId, Likeness>): Map<ContentId, Likeness> =
     stats.mapNotNull { (npc, monster) -> tokens[monster]?.let { npc to it } }.toMap() + people
 
 // The library headings of each entry, by id, in the [folder] of the [plugins] that are rules plugins, when the system

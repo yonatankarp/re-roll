@@ -6223,11 +6223,24 @@ Owner decision 2026-12-25 (book adventures show the book's own character art, to
 
 - **The art index format.** An art index is a JSON (or YAML) list of entries, each a map of a `file`, a picture beside
   the index, and, any of them or none: a `kind` (`portrait`, `scene`, `map`, …, read by no game code), a `monster` (one
-  content id: the monster's token), a `face` (`x`, `y`, `size`, numbers), and lists of names: `subjects`, `cover`
+  content id: the monster's token), a `face` (`x`, `y`, `size`, numbers; below), and lists of names: `subjects`, `cover`
   (plugin ids), `chapter` (`<adventure>:<scene>`), `items` (content ids), `treasure`, and `people`, the persons the
   picture portrays, each `<adventure>:npc/<id>` or `<book>:pregen/<id>`. An entry that is a `portrait` may still name a
   `monster`: tokens never read `kind`. One id belongs in one entry; one picture may carry several ids. An index damaged
   in any entry gives nothing.
+  - **The face** (owner-approved 2026-12-28). `face` is the square of the picture a token shows in its disc: `x` and `y`
+    its middle, as shares of the picture's width and height, and `size` its side, as a share of the **width**, whatever
+    the picture's shape. It holds the whole head, hat, horns and all, with the neck or shoulders under it: the head
+    about half to two thirds of the square, since the disc cuts the square's corners off. Several entries may name one
+    picture, each with its own face, as two monsters painted together. Content-yaml reads it with the entry's picture as
+    one value, `Likeness` (`port/input/picture`: a `path` and a `Likeness.Face` or none), so whichever index wins the
+    picture brings its own face, or none, never the losing index's; tokens, `people` and class pictures alike carry it
+    through `ContentWords` and dnd-view's `likenessOf` to `Combat.Fighter.picture`. `Token` draws that square on the board
+    and in the turn column (`squareIn`): one that reaches past the picture's edge is moved inside it, and one larger than
+    its shorter side is as large as that side. With no face a token shows the picture's middle, as before. A face whose
+    numbers cannot be one (`x` or `y` outside 0 to 1, `size` not above 0 or over 1) is left out, its picture kept, and
+    the check tells it (`NotAFace`). The sheets' and the seats' medallions, the first-sight plate and the ready heroes'
+    cards show the picture as they did, the face not used there.
   - **Who borrows no picture** (owner decision 2026-12-27). An adventure's own index may also hold an entry with no
     `file` and one key alone, `noBorrowedPicture`: a list of those whom the picture of the monster whose stats they use
     does not show. Each is an npc of that adventure (`tale:npc/mill-keeper`), who then does not take their `statsId`

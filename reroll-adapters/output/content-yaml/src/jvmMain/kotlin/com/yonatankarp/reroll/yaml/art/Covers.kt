@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.yaml.art
 
+import com.yonatankarp.reroll.application.port.input.picture.Likeness
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.plugin.Catalog
@@ -46,10 +47,10 @@ internal fun chapters(storage: Folders, plugins: List<Catalog.Plugin>): Map<Stri
     return found
 }
 
-// The token picture of each monster the art indexes of [plugins] give one, by the monster's id: the last plugin to name it
+// The token picture of each monster the art indexes of [plugins] give one, with the face its entry gives in it, by the monster's id: the last plugin to name it
 // gives it, as the more specific (an adventure loads after the rules it requires), and in one index the first entry;
 // then the books' own indexes under the plugins' roots, for a monster no plugin draws.
-internal fun tokens(storage: Folders, plugins: List<Catalog.Plugin>): Map<ContentId, PicturePath> =
+internal fun tokens(storage: Folders, plugins: List<Catalog.Plugin>): Map<ContentId, Likeness> =
     drawn(storage, plugins) { entry -> listOfNotNull(entry["monster"]?.text()) }
 
 // Those the own art index of the [adventure] played lists as showing no picture borrowed from their monster, as written.
@@ -58,13 +59,13 @@ internal fun borrowingNone(storage: Folders, adventure: Catalog.Plugin): Set<Str
 
 // The picture of each person, an adventure's npc or a pregen, that the art indexes of [plugins] and then the books'
 // own give in an entry's `people`, by the person's id, as [tokens] orders them.
-internal fun people(storage: Folders, plugins: List<Catalog.Plugin>): Map<ContentId, PicturePath> =
+internal fun people(storage: Folders, plugins: List<Catalog.Plugin>): Map<ContentId, Likeness> =
     drawn(storage, plugins) { entry -> entry["people"]?.sequence().orEmpty().mapNotNull { it.text() } }
 
 // The picture of each id that [named] reads off an entry, from the art indexes of [plugins], the last first, and then
 // from the books' indexes under the plugins' roots; the first to name an id keeps it.
-private fun drawn(storage: Folders, plugins: List<Catalog.Plugin>, named: (Yaml.Mapping) -> List<String>): Map<ContentId, PicturePath> {
-    val found = linkedMapOf<ContentId, PicturePath>()
+private fun drawn(storage: Folders, plugins: List<Catalog.Plugin>, named: (Yaml.Mapping) -> List<String>): Map<ContentId, Likeness> {
+    val found = linkedMapOf<ContentId, Likeness>()
     for ((picture, entry) in pictured(storage, plugins)) {
         for (id in named(entry)) ContentId.parse(id)?.let { found.putIfAbsent(it, picture) }
     }
@@ -84,14 +85,14 @@ internal fun classPictures(storage: Folders, plugins: List<Catalog.Plugin>): Cla
 private fun idsIn(names: Yaml?): Set<ContentId> = names?.sequence().orEmpty().mapNotNull { it.text()?.let(ContentId::parse) }.toSet()
 
 // Each entry of the art indexes of [plugins], the last first, then of the books' indexes under the plugins' roots, in
-// the order written, with its picture.
-private fun pictured(storage: Folders, plugins: List<Catalog.Plugin>): List<Pair<PicturePath, Yaml.Mapping>> {
+// the order written, with its picture and the face it gives in it.
+private fun pictured(storage: Folders, plugins: List<Catalog.Plugin>): List<Pair<Likeness, Yaml.Mapping>> {
     val indexes = plugins.filter { ART_INDEX in it.files }.asReversed().map { "${it.root}/$ART_INDEX" } +
         bookIndexes(storage, plugins.map { it.root.substringBefore('/') }.distinct())
     return indexes.flatMap { index ->
         val folder = index.substringBeforeLast('/')
         entriesOf(yamlAt(storage, index)).orEmpty().mapNotNull { entry ->
-            entry["file"]?.text()?.let { PicturePath.parse("$folder/$it") }?.let { it to entry }
+            entry["file"]?.text()?.let { PicturePath.parse("$folder/$it") }?.let { Likeness(it, faceIn(entry)) to entry }
         }
     }
 }

@@ -45,7 +45,7 @@ fun TurnColumn(fighters: List<Combat.Fighter>, seated: Set<ActorId>, pictures: M
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(Sizes.near / 2),
                     ) {
-                        Token(fighter, fighter.picture?.let(pictures::get), Battle.orderToken)
+                        Token(fighter, fighter.picture?.let { pictures[it.path] }, Battle.orderToken)
                         TurnTag(at + 1, fighter.acting, Modifier.clearAndSetSemantics { contentDescription = (fighter.details + place).joinToString(", ") })
                     }
                 }
