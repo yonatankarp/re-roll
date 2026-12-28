@@ -66,8 +66,8 @@ classDiagram
         +movementBar: Dp
         +movementHatch: Dp
         +movementTrack: Color
-        +orderEntry: Dp
         +orderToken: Dp
+        +ownHealth: Color
         +panel: Dp
         +pointed: Color
         +reach: Color
@@ -91,6 +91,7 @@ classDiagram
         +swatch: Dp
         +tokenRing: Dp
         +turnMark: Dp
+        +turnRing: Color
         +unseen(x: Int, y: Int) Color
         +wall: Color
         +water: Color
@@ -340,6 +341,7 @@ classDiagram
         +cardLift: Dp
         +choice: Dp
         +coin: Dp
+        +compactSeatBar: Dp
         +control: Dp
         +cover: Dp
         +drawer: Dp
@@ -366,6 +368,7 @@ classDiagram
         +moulding: Dp
         +near: Dp
         +number: Dp
+        +ownMedallion: Dp
         +pagePad: Dp
         +pageStack: Dp
         +phoneBar: Dp
@@ -378,6 +381,8 @@ classDiagram
         +rule: Dp
         +seal: Dp
         +sealOut: Dp
+        +seatBar: Dp
+        +seatBarHeight: Dp
         +sheetFoot: Dp
         +smallMedallion: Dp
         ~spaces: List#lt;Dp#gt;

@@ -45,13 +45,10 @@ object Battle {
     val leastInitial = 0.1.sp
     val mostInitial = 120.sp
 
-    /** The most room one fighter takes in the turn order, its name and how it stands wrapping under its token. */
-    val orderEntry = 120.dp
-
     /** A token's ring, the colour of its side. */
     val tokenRing = 3.dp
 
-    /** The gilt ring around the token whose turn it is, outside its side's ring. */
+    /** The ink ring around the token whose turn it is, outside its side's ring. */
     val actingRing = 3.dp
 
     /** A grid line. */
@@ -63,7 +60,7 @@ object Battle {
     /** The space between the lines of a hatched square. */
     val hatch = 8.dp
 
-    /** The turn order's tokens. */
+    /** The tokens in the column of fighters at the board's edge. */
     val orderToken = 40.dp
 
     /** How faint a board's button is drawn while it does nothing, as fully zoomed in. */
@@ -195,8 +192,14 @@ object Battle {
     /** What a foe's token has left of its hit points, on the ring round it. */
     val health: Color = Color(0xFFD9533A)
 
-    /** What a friend's token has left of its hit points: the gold of the player's own side, so red stays the foes'. */
-    val Scheme.friendHealth: Color get() = gold
+    /** What the player's own token has left of its hit points: gold, which is only ever theirs. */
+    val Scheme.ownHealth: Color get() = gold
+
+    /** What a companion's token has left of its hit points: parchment, neither the player's gold nor the foes' red. */
+    val Scheme.friendHealth: Color get() = parchment
+
+    /** The ring round the one whose turn it is: ink, never the player's gold, with a hairline of parchment inside it. */
+    val Scheme.turnRing: Color get() = ink
 
     /** The track a token's health drains along, dark under the map's light. */
     val healthTrack: Color = Color(0xFF1A110B)

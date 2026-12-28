@@ -110,6 +110,7 @@ fun FightBoard(
     from: Int = 0,
     onPlaying: (Int) -> Unit = {},
     onCuesDone: () -> Unit = {},
+    own: ActorId? = null,
 ) {
     BoxWithConstraints(modifier.clipToBounds().background(Palette.pageDeep)) {
         val density = LocalDensity.current
@@ -325,6 +326,7 @@ fun FightBoard(
                         )
                     }.then(looking).then(dragging),
                     shield = fighter.cover?.takeIf { showing && fighter.aimedAt.isNotEmpty() },
+                    own = fighter.id == own,
                 )
             }
         }
