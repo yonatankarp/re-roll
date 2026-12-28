@@ -141,7 +141,7 @@ classDiagram
     }
     class `Session` {
         <<interface>>
-        +actions: Set#lt;Option.Id#gt;
+        +actions: List#lt;ChoiceGroup.Choice#gt;
         +adventure: PluginId
         +ambience: Ambience
         +answer(option: Option.Id)* Answered

@@ -3168,7 +3168,7 @@ classDiagram
     }
     class `Session` {
         <<interface>>
-        +actions: Set#lt;Option.Id#gt;
+        +actions: List#lt;ChoiceGroup.Choice#gt;
         +adventure: PluginId
         +ambience: Ambience
         +answer(option: Option.Id)* Answered
@@ -3365,7 +3365,7 @@ classDiagram
     `SaveStore.Listed.Unreadable` --> `SaveName` : name
     `SaveStore.Listed` --> `SaveName` : name
     `SaveStore.Read.Found` --> `SavedText` : text
-    `Session` --> `ChoiceGroup.Choice` : rests
+    `Session` --> `ChoiceGroup.Choice` : actions, rests
     `Session` --> `ChoiceGroup` : choices
     `Session` --> `Line` : lines, story
     `Session` --> `Sheet` : party
@@ -3759,7 +3759,7 @@ classDiagram
     }
     class `Session` {
         <<interface>>
-        +actions: Set#lt;Option.Id#gt;
+        +actions: List#lt;ChoiceGroup.Choice#gt;
         +adventure: PluginId
         +ambience: Ambience
         +answer(option: Option.Id)* Answered
@@ -3986,7 +3986,7 @@ classDiagram
     }
     class `Session` {
         <<interface>>
-        +actions: Set#lt;Option.Id#gt;
+        +actions: List#lt;ChoiceGroup.Choice#gt;
         +adventure: PluginId
         +ambience: Ambience
         +answer(option: Option.Id)* Answered

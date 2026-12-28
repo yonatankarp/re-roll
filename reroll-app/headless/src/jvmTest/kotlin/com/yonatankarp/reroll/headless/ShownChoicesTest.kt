@@ -34,7 +34,7 @@ class ShownChoicesTest {
 
         // When
         val actual = screens.map { (named, session) ->
-            val drawn = session.choices.flatMap { it.choices }.map { it.option } + session.rests.map { it.option } + session.actions
+            val drawn = session.choices.flatMap { it.choices }.map { it.option } + session.rests.map { it.option } + session.actions.map { it.option }
             named to drawn.map { it.value }.sorted()
         }
 

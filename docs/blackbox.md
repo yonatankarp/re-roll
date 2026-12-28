@@ -105,7 +105,11 @@ What the player can observe after the command, in two parts:
 
 - **Core** (every field outside `shown`) is the story and the rules: what is decided, by whom, between which choices,
   and where the story went. The choices are in the order they are numbered; their ids are what a command by id
-  names, so they are part of the contract.
+  names, so they are part of the contract. Each is labelled in the words the system's view draws it in, the scene's
+  rests and the actions a sheet's row answers (a cast between fights, a change of gear) among them, else by the
+  rules' own label: a cast between fights, which the rules label by its ids, reads "Tobin: cast Cure Wounds" (the
+  session's `actions` carry the view's words since `claude/blackbox-drift`; before, such a cast read
+  "Cast srd52:spell/cure-wounds").
 - **`shown`** is what the system's UI and the shell draw around it: the words for a system's events, the ending's
   title, the sheets, the board's turn order, the treasure card. The Kotlin game draws it only once it has a UI layer.
 - `told` is reset by `load` and `restart` (the screen after either tells nothing new) and is empty after a command
