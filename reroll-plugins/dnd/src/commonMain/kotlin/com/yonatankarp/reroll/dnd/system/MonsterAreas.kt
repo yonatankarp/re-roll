@@ -13,34 +13,38 @@ import com.yonatankarp.reroll.dnd.state.DndState
 /**
  * Every creature [monster]'s area save [action], printed at [place], catches aimed at [foe], the foe first and then
  * the rest in the Initiative order: the living with a square in the area ([areaAiming]), not one behind Total Cover
- * from where it spreads ([spreadsFrom], from the area's [Area.pointOfOrigin] alone where it has one), of either side, and not one a save it succeeded on spares from it
- * ([sparedFrom]). None where the monster or the foe stands nowhere, or the action fills no area.
+ * from where it spreads ([spreadsFrom], from the one of the area's [Area.pointsOfOrigin] that catches the best for the
+ * monster, [fromTheBest]), of either side, and not one a save it succeeded on spares from it ([sparedFrom]). None where the monster or the foe stands nowhere, or the action fills no area.
  */
 // shortcut: an area is aimed only at a foe the monster sees, pointed at it or centred on it, never at an empty square
 // that would catch more (weaker), upgrade when a monster's aim weighs every square as a hero's does.
 internal fun DndState.caughtAiming(monster: Actor, action: Monster.SaveAction, place: Int, foe: Actor): List<Actor> {
     val area = areaAiming(monster, action, foe) ?: return emptyList()
     val from = spreadsFrom(monster, action, foe) ?: return emptyList()
-    val caught = everyoneIn().filter { creature ->
-        checkNotNull(squareOf(creature)) in area && unwalled(monster, from, creature, area.pointOfOrigin) && !creature.sparedFrom(monster, place)
+    val caught = fromTheBest(monster, area.pointsOfOrigin, { true }) { point ->
+        everyoneIn().filter { creature ->
+            checkNotNull(squareOf(creature)) in area && unwalled(monster, from, creature, point) && !creature.sparedFrom(monster, place)
+        }
     }
     return caught.sortedBy { it.id != foe.id }
 }
 
 /**
  * Where [monster]'s area save [action] lies aimed at [foe]: a cone or a line from the monster's square pointing at the
- * foe's, a sphere or a cube round the foe's square; null where either stands nowhere, or the action fills no area.
+ * foe's, a sphere or a cube round the foe's square, from the monster's; null where either stands nowhere, or the action fills no area.
  */
 internal fun DndState.areaAiming(monster: Actor, action: Monster.SaveAction, foe: Actor): Area? {
     val filled = action.area ?: return null
     val origin = squareOf(monster) ?: return null
     val aim = squareOf(foe) ?: return null
-    return Area.aimedAt(filled.shape, if (filled.fromItself) origin else aim, aim)
+    // A sphere or a cube lies round the aim whatever its origin, which only says where a cube spreads from.
+    return Area.aimedAt(filled.shape, origin, aim)
 }
 
 /**
- * The square [monster]'s area save [action] aimed at [foe] spreads from, which cover is had against: the monster's for a
- * cone or a line, the foe's for a sphere (its corner south-east) or a cube; null where it stands nowhere, or the action fills no area.
+ * The square lines from [monster]'s area save [action] aimed at [foe] are reckoned beside, with the walls between it,
+ * the area's point of origin and a creature looked at: the monster's for a cone or a line, the foe's for a sphere or a
+ * cube; null where it stands nowhere, or the action fills no area.
  */
 internal fun DndState.spreadsFrom(monster: Actor, action: Monster.SaveAction, foe: Actor): Square? {
     val filled = action.area ?: return null

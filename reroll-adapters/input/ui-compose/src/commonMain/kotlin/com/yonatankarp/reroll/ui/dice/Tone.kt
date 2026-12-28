@@ -1,0 +1,27 @@
+package com.yonatankarp.reroll.ui.dice
+
+import com.yonatankarp.reroll.application.port.input.shown.Roll
+import com.yonatankarp.reroll.ui.look.Dice
+import com.yonatankarp.reroll.ui.look.Dice.gained
+import com.yonatankarp.reroll.ui.look.Dice.harm
+import com.yonatankarp.reroll.ui.look.Dice.lost
+import com.yonatankarp.reroll.ui.look.Dice.perfect
+import com.yonatankarp.reroll.ui.look.Dice.told
+import com.yonatankarp.reroll.ui.look.Glyph
+import com.yonatankarp.reroll.ui.look.Scheme
+
+/** The colours of the pill under a die, in [scheme], for a roll that came out so for the party. */
+internal fun Roll.Verdict.pill(scheme: Scheme): Dice.Pill = when (this) {
+    Roll.Verdict.Gained -> scheme.gained
+    Roll.Verdict.Perfect -> scheme.perfect
+    Roll.Verdict.Lost -> scheme.lost
+    Roll.Verdict.Harm -> scheme.harm
+    Roll.Verdict.Told -> scheme.told
+}
+
+/**
+ * The mark beside the pill's words, so the colour is never the only cue: a star for a Critical Hit, else the journal's
+ * mark for how the roll came out, none for a roll with nothing to reach.
+ */
+internal val Roll.glyph: Glyph?
+    get() = if (verdict == Roll.Verdict.Perfect) Glyph.Star else mark?.glyph

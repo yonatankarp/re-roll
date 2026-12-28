@@ -84,6 +84,27 @@ class StorePackTest {
     }
 
     @Test
+    fun `a book's pictures of people and of heroes of a class or species are packed`() {
+        // Given
+        val root = aStore()
+        root.file(
+            "assets/art/index.json",
+            """[{"file": "npc.png", "people": ["a:npc/elder"]}, {"file": "class.png", "classes": ["r:class/fighter"]},
+               {"file": "species.png", "species": ["r:species/elf"]}, {"file": "hidden.png"}]""",
+        )
+        for (picture in listOf("npc.png", "class.png", "species.png")) root.file("assets/art/$picture")
+        val expected = listOf(
+            "adventures/a/plugin.yaml", "assets/art/class.png", "assets/art/index.json", "assets/art/npc.png", "assets/art/species.png",
+        )
+
+        // When
+        val actual = entries(packStore(root).zips.getValue("one.zip"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a bad manifest writes nothing`() {
         for ((part, id, message) in listOf(
             Triple("rules/r", "one", "Two packages are called one."),

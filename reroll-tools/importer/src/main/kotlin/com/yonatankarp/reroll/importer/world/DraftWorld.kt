@@ -50,7 +50,9 @@ fun draftWorld(
 ): WorldDrafts {
     val folders = WORLD_FOLDERS + more
     val used = taken.toMutableSet()
-    val ids = verdicts.map { if (it is Verdict.Linked && it.kind in folders) it.entity.id else null }.toMutableList()
+    val ids = verdicts.map { verdict ->
+        (verdict as? Verdict.Linked)?.entities.orEmpty().filter { it.kind in folders }.map { it.id }
+    }.toMutableList()
     fun level(at: Int) = verdicts.getOrNull(at)?.heading?.level ?: 0
 
     // The nearest heading above this one, at a shallower level, that is an entity of the kind.
@@ -60,8 +62,7 @@ fun draftWorld(
         while (i >= 0 && depth > 1) {
             if (level(i) < depth) {
                 depth = level(i)
-                val id = ids[i]
-                if (id != null && kindOf(id) == kind) return id
+                ids[i].firstOrNull { kindOf(it) == kind }?.let { return it }
             }
             i -= 1
         }
@@ -94,8 +95,8 @@ fun draftWorld(
     verdicts.forEachIndexed { at, verdict ->
         val folder = folders[verdict.kind] ?: return@forEachIndexed
         val owner = if (isLore(folder)) world else book
-        // Each book's lore is its own entity, even where another book's has the same name.
-        val elsewhere = verdict is Verdict.Linked && !verdict.entity.id.startsWith("$owner:")
+        // Each book's lore is its own entity, even where another book's has the same name or is linked beside it.
+        val elsewhere = verdict is Verdict.Linked && verdict.entities.none { it.kind == verdict.kind && it.id.startsWith("$owner:") }
         if (verdict !is Verdict.Missing && !elsewhere) return@forEachIndexed
         val heading = verdict.heading
         val kind = verdict.kind
@@ -116,7 +117,7 @@ fun draftWorld(
         val file = "$folder/$tail.yaml"
         used += file
         val id = "$owner:$kind/$tail"
-        ids[at] = id
+        ids[at] = listOf(id)
         drafts += WorldDraft(
             file,
             WorldEntry(

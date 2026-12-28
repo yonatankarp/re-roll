@@ -66,4 +66,26 @@ class LibraryHtmlTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // The star that opens a note is its mark, not the start of the emphasis the note prints further on.
+    @Test
+    fun `a note under a table keeps its mark beside the emphasis it prints`() {
+        // Given
+        val section = LibrarySection("## Kiln\n\n| Hour | *Heat* |\n| --- | --- |\n| *Half for a *Hush* lamp. | *b* |", "kiln")
+        val expected = listOf(
+            "<html><head><title>Ember Notes</title></head><body>",
+            "<h2 id=\"kiln\" class=\"Table-Title\">Kiln</h2>",
+            "<table>",
+            "<tr><th>Hour</th><th><em>Heat</em></th></tr>",
+            "<tr><td>*Half for a <em>Hush</em> lamp.</td><td><em>b</em></td></tr>",
+            "</table>",
+            "</body></html>",
+        ).joinToString("\n")
+
+        // When
+        val actual = libraryHtml("Ember Notes", listOf(section))
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

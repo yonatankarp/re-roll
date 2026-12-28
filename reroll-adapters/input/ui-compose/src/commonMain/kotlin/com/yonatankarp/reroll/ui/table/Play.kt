@@ -221,8 +221,10 @@ fun Play(
                         Fight(
                             fight, screen.pieces, touched = width != WidthClass.Desktop, zoom, screen.picked, walk, intents::pickFighter, preview, Modifier.fillMaxSize(),
                             cues = screen.cues, held = screen.held, waiting = screen.thrown.isNotEmpty(), playing = screen.playing, onCue = intents::beginCue, onCuesDone = intents::putAwayTheCues,
+                            over = { tokens, controls -> ThrownDice(screen.thrown, intents::putAwayTheDice, Modifier.fillMaxSize(), tokens, controls) },
                         )
-                        ThrownDice(screen.thrown, intents::putAwayTheDice, Modifier.align(Alignment.Center))
+                        // A fight with no board has no tokens to keep clear of.
+                        if (fight.board == null) ThrownDice(screen.thrown, intents::putAwayTheDice, Modifier.align(Alignment.Center))
                     }
                 },
                 actions = leafContent,
@@ -478,6 +480,12 @@ private fun ColumnScope.Leaf(
                             choices = { listing(headed) },
                         )
                     }
+                }
+            } else if (page.lines.isEmpty() && screen.fromTheBook.isEmpty()) {
+                // A scene that reads as nothing, with nothing told, keeps no room for lines: its choices come under its title.
+                Column(Modifier.weight(1f).fillMaxWidth().then(turning), verticalArrangement = Arrangement.spacedBy(Sizes.margin)) {
+                    refusal()
+                    listing(false)
                 }
             } else {
                 StoryAndChoices(

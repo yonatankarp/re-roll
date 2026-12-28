@@ -216,6 +216,36 @@ class LookupsTest {
     }
 
     @Test
+    fun `a lookup's footnotes are drafted as printed, each with its mark, the cells keep theirs and a ragged row is none`() {
+        // Given
+        fun page(foot: String) = "<html><body><h4>Ember Hues</h4><table><thead><tr><th>Color</th><th>Mood</th><th>Heat</th></tr></thead>" +
+            "<tbody><tr><td>Red</td><td>Calm*</td><td>Low†</td></tr></tbody>$foot</table></body></html>"
+        val feet = listOf(
+            "<tfoot><tr><td colspan=\"3\">*Only by day.</td></tr><tr><td>†Only by <em>night</em>.</td><td></td><td></td></tr></tfoot>",
+            "<tfoot><tr><td colspan=\"3\">*Only by day. <br> †See the *moon* chart.<br>‡Never.</td></tr><tr><td>§Ask.</td></tr></tfoot>",
+            "<tfoot><tr><td></td><td></td><td></td></tr><tr><td>Ragged</td></tr></tfoot>",
+            "",
+        )
+        val expected = listOf(
+            "Calm*|Low†" to listOf("*Only by day.", "†Only by night."),
+            "Calm*|Low†" to listOf("*Only by day.", "†See the *moon* chart.", "‡Never.", "§Ask."),
+            "Calm*|Low†" to null,
+            "Calm*|Low†" to null,
+        )
+
+        // When
+        fun texts(value: Value?) = (value as Value.Sequence?)?.items?.map { (it as Value.Text).text }
+        val actual = feet.map { foot ->
+            val entry = parseLookupsFromHtml(page(foot), "ember").single().entry as Value.Mapping
+            val row = (entry["rows"] as Value.Sequence).items.single() as Value.Mapping
+            texts(row["cells"]).orEmpty().joinToString("|") to texts(entry["footnotes"])
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a row with nothing past its key stays a row above the table's end, and at its end when its key is a number`() {
         // Given
         val html = "<html><body><h4>Ember Hues</h4><table><tr><th>Color</th><th>Mood</th><th>Heat</th></tr>" +
