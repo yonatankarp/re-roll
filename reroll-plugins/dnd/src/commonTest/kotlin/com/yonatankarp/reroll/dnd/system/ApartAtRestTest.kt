@@ -22,7 +22,47 @@ private fun theHurtFighters(): DndState = aRunAs(SRD_FIGHTER).withPlayerAt(3).jo
 private fun DndState.afterALongRest(): Map<ActorId, Int> =
     after(running(DndFrame.FinishRest(Rest.Long, restStart()), seeded("rest")).events).actors.mapValues { it.value.hp }
 
+/** The frames a Long Rest runs once it has run its course. */
+private fun DndState.framesAfterALongRest(): List<DndFrame> =
+    running(DndFrame.FinishRest(Rest.Long, restStart()), seeded("rest")).framesRun()
+
 class ApartAtRestTest {
+    @Test
+    fun `the player's character is asked to change its prepared spells after a long rest it took`() {
+        // Given
+        val expected = listOf<DndFrame>(DndFrame.PrepareStep(PLAYER, DndFrame.PrepareStep.Reason.LongRest))
+
+        // When
+        val actual = theHurtFighters().framesAfterALongRest()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the player's character set apart is not asked to change its prepared spells after the party's long rest`() {
+        // Given
+        val expected = emptyList<DndFrame>()
+
+        // When
+        val actual = theHurtFighters().withApart(PLAYER).framesAfterALongRest()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the player's character at 0 hit points is not asked to change its prepared spells after the party's long rest`() {
+        // Given
+        val expected = emptyList<DndFrame>()
+
+        // When
+        val actual = theHurtFighters().withPlayerAt(0).framesAfterALongRest()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `an ally set apart begins no rest`() {
         // Given

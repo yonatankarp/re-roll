@@ -62,8 +62,9 @@ private fun DndState.laughedOutOfAFight(target: ActorId, type: DamageType, ruleb
     return events
 }
 
-// The player's character, or every living character of the party, in the order they joined it, but one set apart.
+// The living player's character, set apart or not, as it still plays the scene; or every living character of the party,
+// in the order they joined it, but one set apart.
 private fun DndState.caughtBy(whom: DndEffect.SceneDamage.Whom): List<Actor> = when (whom) {
     DndEffect.SceneDamage.Whom.Player -> listOfNotNull(actors[ActorId.PLAYER])
-    DndEffect.SceneDamage.Whom.Party -> actors.values.filter { it.side == Actor.Side.Party && it.monster == null }
-}.filterNot { it.isDead || it.id in apart }
+    DndEffect.SceneDamage.Whom.Party -> actors.values.filter { it.side == Actor.Side.Party && it.monster == null && it.id !in apart }
+}.filterNot { it.isDead }

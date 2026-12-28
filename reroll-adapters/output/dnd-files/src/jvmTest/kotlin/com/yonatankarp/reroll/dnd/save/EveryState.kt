@@ -433,7 +433,10 @@ private fun aStateOfEveryKind(
     apart = apart,
 )
 
-/** A state holding something of every kind it keeps, the fallen thief having died set apart from the party. */
+/**
+ * A state holding something of every kind it keeps, the fallen thief, dead since the fight's first round, set apart from
+ * the party since.
+ */
 val EVERY_STATE = aStateOfEveryKind(
     listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_HOLDING_SPELLS_LIGHT, THE_FALLEN, THE_WIZARD), listOf(EXTREME_COLD),
     theFight(THE_PLAN, THE_FIGHT_AMONG_OBJECTS.objects, died = mapOf(THE_FALLEN.id to 1, THE_WIZARD.id to 1), lair = THE_GOBLIN),

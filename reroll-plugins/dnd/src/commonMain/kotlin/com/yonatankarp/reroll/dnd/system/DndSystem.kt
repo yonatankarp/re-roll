@@ -187,7 +187,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.CompanionsSpend -> companionsSpent(frame.start, state, rulebook, dice)
         is DndFrame.FinishRest -> SystemResult(
             events = restEnded(frame.rest, frame.start, state, rulebook, dice),
-            next = preparingAfter(frame.rest, state),
+            next = preparingAfter(frame.rest, frame.start),
         )
         is DndFrame.PrepareStep -> state.prepareStepped(frame)
         is DndFrame.PrepareReplace -> state.prepareReplaced(frame)

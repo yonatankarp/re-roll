@@ -16595,8 +16595,12 @@ moves.
     dropped as the fight starts, as before); a member apart who was Stable at 0 Hit Points does not get up after a fight it was not in. Alert swaps only among
     those fielded, and the share of damage a fight weighs counts only the party in its order, so a member apart lends
     a player low on Hit Points none of its own;
-  - is not caught by a scene's damage, aimed at the player's character or at the party;
-  - begins no rest: it spends no Hit Die, heals nothing and regains nothing, and the camp's preview leaves it out;
+  - is not caught by a scene's damage aimed at the party. Damage aimed at the player's character still catches it
+    apart, as it still plays the scene (a trap in the vault it is shut in);
+  - begins no rest: it spends no Hit Die, heals nothing and regains nothing, and the camp's preview leaves it out. The
+    player's character finishes no Long Rest it did not begin, so it is not asked to change its prepared spells after
+    the party's. That holds as well for the player's character at 0 Hit Points, which begins no rest either and was
+    asked before this slice: a change of behaviour, since the rules allow the change only on finishing a Long Rest;
   - is not counted for a treasure's gold for each member, and neither casts between fights nor is cast on.
   - Dying apart leaves it apart until a rejoin, which brings it back dead.
 - **The player's character apart.** The scenes go on as written: the player still makes the scene's choices and its
@@ -16606,11 +16610,14 @@ moves.
 - **Shortcuts.** Weaker than printed, each: a disease, a condition for the next fight and an environment the story
   gives the party still reach a member apart, and a member apart casts nothing between fights, even on itself. Its
   Long Rests still bring its diseases a rest nearer their symptoms, as the party's do, without the save a member who
-  rests makes. Nothing on the screen yet marks a hero apart beyond its line in the journal ("Hollis Brand is set apart from
+  rests makes. A fight meant for the member apart (the one shut in meets the vault's guardian) cannot be written
+  yet: it is fought by those not apart, the member apart having no fight of its own until every living member is apart.
+  Nothing on the screen yet marks a hero apart beyond its line in the journal ("Hollis Brand is set apart from
   the party.", "Hollis Brand rejoins the party.").
 - **Tests.** `ApartChangedTest` (the fold), `SetApartTest` (the effects and their edges), `ApartFromFightsTest`,
-  `ApartAtRestTest`, three cases in `SceneDamageTest` and two in `InitiativeSwapAskedTest`; `SetApartReadTest` and
-  `ApartSavedTest` in dnd-files, the golden save of every kind, and `ApartLinesTest` in dnd-view.
+  `ApartAtRestTest` (the prepared spells after a Long Rest among them), three cases in `SceneDamageTest` and two in
+  `InitiativeSwapAskedTest`; `SetApartReadTest` and `ApartSavedTest` in dnd-files, the golden save of every kind, and
+  `ApartLinesTest` in dnd-view.
 
 ## #314 B: a stat block's hit leaves what its `onHit` prints
 
@@ -16684,7 +16691,6 @@ block's `onHit` prints, after its damage, in the order printed, each on the crea
   `prerequisite.campaign`.
 - **Tests.** `FeatPrerequisiteTest` (6), `FeatOffersTest` (8), `FeatPrerequisiteReadTest` (7),
   `rulebook/ShippedFeatPrerequisitesTest` (3); `FeatsTest`'s tell of Grappler's prerequisite now finds none.
-
 
 ## #285: a cube's caught creatures take Total Cover from its point of origin
 
