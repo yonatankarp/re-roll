@@ -6,16 +6,19 @@ import com.yonatankarp.reroll.dnd.view.SHIPPED_NAMES
 import com.yonatankarp.reroll.dnd.view.SHIPPED_TOKENS
 import com.yonatankarp.reroll.dnd.view.THE_ROADSIDE
 import com.yonatankarp.reroll.dnd.view.WordsOf
+import com.yonatankarp.reroll.dnd.view.words.likenessOf
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 private const val WARRIOR = "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"
 private const val PREGEN_PORTRAIT = "books/assets/a-book/hollis.webp"
+private const val CLASS_PICTURE = "plugins/rules/srd52/assets/fighter.webp"
 
 // A fighter's token on the board is its monster's picture, as the content draws it, and the kind of creature the
 // party first sees is that monster by its name and picture; a character has neither, nor has a monster drawn by none.
-// A hero played as a pregen is drawn by the pregen's portrait, where the content has one.
+// A hero played as a pregen is drawn by the pregen's portrait, where the content has one, else by the picture of their
+// class, as their sheet is.
 class TokensTest {
     private val drawn = WordsOf(SHIPPED_NAMES, tokens = SHIPPED_TOKENS)
     private val undrawn = WordsOf(SHIPPED_NAMES)
@@ -30,7 +33,7 @@ class TokensTest {
         val expected = ids.associateWith { if (it == ActorId.PLAYER) null else PicturePath.of(WARRIOR) }
 
         // When
-        val actual = ids.associateWith { drawn.tokenOf(THE_ROADSIDE.actors.getValue(it)) }
+        val actual = ids.associateWith { drawn.likenessOf(THE_ROADSIDE.actors.getValue(it)) }
 
         // Then
         assertEquals(expected, actual)
@@ -59,7 +62,7 @@ class TokensTest {
         val expected = goblins.associate { it.id to if (it.id == unlike) null to null else picture to Combat.Fighter.Kind("Goblin Warrior", picture) }
 
         // When
-        val actual = goblins.associate { it.id to (words.tokenOf(it) to words.kindOf(it)) }
+        val actual = goblins.associate { it.id to (words.likenessOf(it) to words.kindOf(it)) }
 
         // Then
         assertEquals(expected, actual)
@@ -72,7 +75,7 @@ class TokensTest {
         val expected = null to null
 
         // When
-        val actual = undrawn.tokenOf(goblin) to undrawn.kindOf(goblin)
+        val actual = undrawn.likenessOf(goblin) to undrawn.kindOf(goblin)
 
         // Then
         assertEquals(expected, actual)
@@ -85,7 +88,7 @@ class TokensTest {
         val expected = PicturePath.of(WARRIOR) to null
 
         // When
-        val actual = unnamed.tokenOf(goblin) to unnamed.kindOf(goblin)
+        val actual = unnamed.likenessOf(goblin) to unnamed.kindOf(goblin)
 
         // Then
         assertEquals(expected, actual)
@@ -101,7 +104,7 @@ class TokensTest {
         val expected = ids.associateWith { PicturePath.of(if (it == ActorId.PLAYER) PREGEN_PORTRAIT else WARRIOR) }
 
         // When
-        val actual = ids.associateWith { words.tokenOf(THE_ROADSIDE.actors.getValue(it)) }
+        val actual = ids.associateWith { words.likenessOf(THE_ROADSIDE.actors.getValue(it)) }
 
         // Then
         assertEquals(expected, actual)
@@ -114,7 +117,23 @@ class TokensTest {
         val expected = null
 
         // When
-        val actual = words.tokenOf(THE_ROADSIDE.actors.getValue(ActorId.PLAYER))
+        val actual = words.likenessOf(THE_ROADSIDE.actors.getValue(ActorId.PLAYER))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hero whose pregen has no portrait is drawn by the picture of their class and species`() {
+        // Given
+        val hero = THE_ROADSIDE.actors.getValue(ActorId.PLAYER)
+        val build = requireNotNull(hero.build)
+        val drawnAs = build.levels.first().characterClass.id.content.toString() to build.species.id.toString()
+        val words = WordsOf(SHIPPED_NAMES, tokens = SHIPPED_TOKENS, classPictures = mapOf(drawnAs to CLASS_PICTURE))
+        val expected = PicturePath.of(CLASS_PICTURE)
+
+        // When
+        val actual = words.likenessOf(hero)
 
         // Then
         assertEquals(expected, actual)

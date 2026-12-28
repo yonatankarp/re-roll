@@ -46,6 +46,9 @@ private const val MANIFEST = "plugin.yaml"
 // An adventure's pictures, and the clips that read its scenes aloud, are not content.
 private val NOT_CONTENT_OF_AN_ADVENTURE = setOf("assets", "narration")
 
+// A rules plugin's pictures, such as the icons its classes are shown by, are not content either.
+private const val ASSETS = "assets"
+
 // A rules plugin's book library, the text its rules are read in, is not content.
 private const val LIBRARY = "library"
 
@@ -60,7 +63,8 @@ private const val LIBRARY = "library"
  * that play are known, each adventure's encounters are weighed against them through [story], and what of them is not
  * played yet is told after everything else. What is wrong with
  * the precedence the plugins' manifests set is told before all that reading the files finds. A world plugin's lore,
- * and the folders of a rules plugin the system leaves unread ([SystemFiles.leftUnread]), are read by no rule system, so
+ * a rules plugin's library and pictures, and the folders of a rules plugin the system leaves unread
+ * ([SystemFiles.leftUnread]), are read by no rule system, so
  * they are not read here: only a folder of a world plugin that holds no world kind is told.
  */
 fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter> readContent(
@@ -245,7 +249,7 @@ private fun <T : ContentEntry> told(
             found
         }
         adventure && folder in NOT_CONTENT_OF_AN_ADVENTURE -> emptyList()
-        kind == null && plugin.folder == KindFolder.Rules && folder == LIBRARY -> emptyList()
+        kind == null && plugin.folder == KindFolder.Rules && (folder == LIBRARY || folder == ASSETS) -> emptyList()
         plugin.folder == KindFolder.Worlds ->
             if (folder in WORLD_KINDS) emptyList() else listOf(Told.UnknownFolder(id, path, folder, system.id))
         plugin.folder == KindFolder.Rules && folder in files.leftUnread -> emptyList()

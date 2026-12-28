@@ -78,16 +78,16 @@ private fun Session.answering(option: String): Session = when (val answered = an
 // fight gives it, which the check of the plugins holds to the fighters the encounters field.
 class BorrowedPicturesTest {
     @Test
-    fun `a goblin listed as borrowing no picture stands as a silhouette, while the one beside it keeps the picture and heroes with none are no silhouettes`() {
+    fun `a goblin listed as borrowing no picture stands as a silhouette, while the one beside it keeps the picture and heroes are shown by their class's icon, never as silhouettes`() {
         // Given
         val storage = anAmbushWhere("ambush:goblin-warrior-1")
         val expected = listOf(
-            Triple("Ash", null, false),
-            Triple("Bram", null, false),
+            Triple("Ash", "plugins/rules/srd52/assets/wizard.webp", false),
+            Triple("Bram", "plugins/rules/srd52/assets/druid.webp", false),
             Triple("Goblin Warrior 1", null, true),
             Triple("Goblin Warrior 2", "plugins/adventures/a/assets/goblin.webp", false),
-            Triple("Lys", null, false),
-            Triple("Sera", null, false),
+            Triple("Lys", "plugins/rules/srd52/assets/ranger.webp", false),
+            Triple("Sera", "plugins/rules/srd52/assets/bard.webp", false),
             Triple("Wolf", null, false),
         )
 

@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -203,7 +204,7 @@ class FightEndingCuesTest {
 
         // When
         mainClock.advanceTimeBy(A_MOMENT)
-        val actual = onAllNodesWithText(BLOODIED, useUnmergedTree = true).fetchSemanticsNodes().size
+        val actual = onAllNodes(hasContentDescription(BLOODIED, substring = true), useUnmergedTree = true).fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)

@@ -17,7 +17,7 @@ Re-roll is licensed under the GNU General Public License, version 3 or later (se
 
 ## Music, sounds and art
 
-Each file's credit, from the `credits.json` beside it (`plugins/adventures/goblin-ambush/assets/credits.json`, `plugins/adventures/haunted-house/assets/credits.json`, `reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/credits.json`). CC0 1.0 is at https://creativecommons.org/publicdomain/zero/1.0/, CC BY 3.0 at https://creativecommons.org/licenses/by/3.0/ and CC BY 4.0 at https://creativecommons.org/licenses/by/4.0/, and PD is the public domain.
+Each file's credit, from the `credits.json` beside it (`plugins/adventures/goblin-ambush/assets/credits.json`, `plugins/adventures/haunted-house/assets/credits.json`, `plugins/rules/srd52/assets/credits.json`, `reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/credits.json`). CC0 1.0 is at https://creativecommons.org/publicdomain/zero/1.0/, CC BY 3.0 at https://creativecommons.org/licenses/by/3.0/ and CC BY 4.0 at https://creativecommons.org/licenses/by/4.0/, and PD is the public domain.
 
 | File | Title | Author | Licence | Source | Changes |
 | --- | --- | --- | --- | --- | --- |
@@ -36,6 +36,18 @@ Each file's credit, from the `credits.json` beside it (`plugins/adventures/gobli
 | plugins/adventures/haunted-house/assets/footsteps-above.webp | Dust Motes Dancing in the Sunbeams (1900) | Vilhelm Hammershøi | PD | https://commons.wikimedia.org/wiki/File:Hammersh%C3%B8i_Dust_motes_dancing.jpg | cropped, WebP |
 | plugins/adventures/haunted-house/assets/doors-seal.webp | White Doors, Open Doors (1905) | Vilhelm Hammershøi | PD | https://commons.wikimedia.org/wiki/File:Vilhelm_Hammersh%C3%B8i-_Wei%C3%9Fe_T%C3%BCren,_offene_T%C3%BCren,_1905.jpg | cropped, resized, WebP |
 | plugins/adventures/haunted-house/assets/escape.webp | A Moonlit Lane (1874) | John Atkinson Grimshaw | PD | https://commons.wikimedia.org/wiki/File:John_Atkinson_Grimshaw_-_A_moonlit_lane.jpg | cropped, resized, WebP |
+| plugins/rules/srd52/assets/barbarian.webp | Barbarian | Delapouite | CC-BY-3.0 | https://game-icons.net/1x1/delapouite/barbarian.html | inked onto a paper ground, WebP |
+| plugins/rules/srd52/assets/bard.webp | Lyre | Lorc | CC-BY-3.0 | https://game-icons.net/1x1/lorc/lyre.html | inked onto a paper ground, WebP |
+| plugins/rules/srd52/assets/cleric.webp | Holy Symbol | Lorc | CC-BY-3.0 | https://game-icons.net/1x1/lorc/holy-symbol.html | inked onto a paper ground, WebP |
+| plugins/rules/srd52/assets/druid.webp | Oak | Lorc | CC-BY-3.0 | https://game-icons.net/1x1/lorc/oak.html | inked onto a paper ground, WebP |
+| plugins/rules/srd52/assets/fighter.webp | Visored Helm | Lorc | CC-BY-3.0 | https://game-icons.net/1x1/lorc/visored-helm.html | inked onto a paper ground, WebP |
+| plugins/rules/srd52/assets/monk.webp | Monk Face | Delapouite | CC-BY-3.0 | https://game-icons.net/1x1/delapouite/monk-face.html | inked onto a paper ground, WebP |
+| plugins/rules/srd52/assets/paladin.webp | Winged Sword | Lorc | CC-BY-3.0 | https://game-icons.net/1x1/lorc/winged-sword.html | inked onto a paper ground, WebP |
+| plugins/rules/srd52/assets/ranger.webp | Hood | Lorc | CC-BY-3.0 | https://game-icons.net/1x1/lorc/hood.html | inked onto a paper ground, WebP |
+| plugins/rules/srd52/assets/rogue.webp | Cloak and Dagger | Lorc | CC-BY-3.0 | https://game-icons.net/1x1/lorc/cloak-dagger.html | inked onto a paper ground, WebP |
+| plugins/rules/srd52/assets/sorcerer.webp | Aura | Lorc | CC-BY-3.0 | https://game-icons.net/1x1/lorc/aura.html | inked onto a paper ground, WebP |
+| plugins/rules/srd52/assets/warlock.webp | Cultist | Lorc | CC-BY-3.0 | https://game-icons.net/1x1/lorc/cultist.html | inked onto a paper ground, WebP |
+| plugins/rules/srd52/assets/wizard.webp | Wizard Face | Delapouite | CC-BY-3.0 | https://game-icons.net/1x1/delapouite/wizard-face.html | inked onto a paper ground, WebP |
 | reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/music-explore.ogg | Suonatore di Liuto | Kevin MacLeod (incompetech.com) | CC-BY-4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400023 | the first 100 seconds, loudness-normalised and faded in and out, re-encoded to Opus |
 | reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/music-tension.ogg | Gathering Darkness | Kevin MacLeod (incompetech.com) | CC-BY-4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100849 | the first 100 seconds, loudness-normalised and faded in and out, re-encoded to Opus |
 | reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/music-combat.ogg | Five Armies | Kevin MacLeod (incompetech.com) | CC-BY-4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100875 | the first 100 seconds, loudness-normalised and faded in and out, re-encoded to Opus |
