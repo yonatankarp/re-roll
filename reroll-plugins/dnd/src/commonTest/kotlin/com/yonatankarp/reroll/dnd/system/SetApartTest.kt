@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -120,6 +121,19 @@ class SetApartTest {
 
         // When
         val actual = dead.afterAll(DndEvent.ApartChanged(ALLY, apart = false)).actors.getValue(ALLY).isDead
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion who died of failed death saves apart is still dead once it rejoins`() {
+        // Given
+        val dead = aRunAs(SRD_FIGHTER).joinedBy(aCompanion(ALLY, hp = 0).copy(deathSaves = Actor.DeathSaves(0, 3))).withApart(ALLY)
+        val expected = Actor.DeathSaves(0, 3)
+
+        // When
+        val actual = dead.afterAll(DndEvent.ApartChanged(ALLY, apart = false)).actors.getValue(ALLY).deathSaves
 
         // Then
         assertEquals(expected, actual)

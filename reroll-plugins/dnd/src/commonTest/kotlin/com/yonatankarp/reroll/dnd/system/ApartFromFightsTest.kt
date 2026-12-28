@@ -225,4 +225,30 @@ class ApartFromFightsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an ally set apart keeps its effects after a fight it was not in`() {
+        // Given
+        val expected = listOf(ActiveEffect(ActiveEffect.Source.of("test:knocked-down"), PLAYER, ActiveEffect.What.Has(Condition.Prone), ActiveEffect.Lasts.UntilEnded))
+        val run = theFighterAndItsAlly(aCompanion(ALLY).copy(effects = expected)).withApart(ALLY)
+
+        // When
+        val actual = run.onTheRoad().afterAll(DndEvent.CombatEnded).actors.getValue(ALLY).effects
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with every member set apart one stable at 0 hit points gets up after the fight they all fought`() {
+        // Given
+        val run = theFighterAndItsAlly(aCompanion(ALLY, hp = 0).copy(deathSaves = Actor.DeathSaves.Stable)).withApart(PLAYER).withApart(ALLY)
+        val expected = 1
+
+        // When
+        val actual = run.onTheRoad().afterAll(DndEvent.CombatEnded).actors.getValue(ALLY).hp
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
