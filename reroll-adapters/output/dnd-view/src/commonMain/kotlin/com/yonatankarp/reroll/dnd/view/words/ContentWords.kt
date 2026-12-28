@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.view.words
 
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /** What the run's content calls its entries, which the rules themselves never name: the words the player reads. */
@@ -25,6 +26,12 @@ interface ContentWords {
 
     /** The picture the content draws the monster [monster]'s token with; null when it draws none. */
     fun token(monster: ContentId): PicturePath?
+
+    /**
+     * Whether the content has the [fighter] show no picture borrowed from its monster, as someone the monster's picture
+     * does not show: another fighter of the same monster still shows it.
+     */
+    fun borrowsNoPicture(fighter: ActorId): Boolean
 
     /** The picture the content shows the person [person], a pregen or an adventure's npc, by; null when it has none. */
     fun portrait(person: ContentId): PicturePath?

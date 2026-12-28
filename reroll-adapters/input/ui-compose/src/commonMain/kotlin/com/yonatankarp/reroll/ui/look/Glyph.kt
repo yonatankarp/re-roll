@@ -91,6 +91,9 @@ enum class Glyph(
         emptyList(),
     ),
 
+    /** A head and shoulders, cut off by the disc it fills: someone whose looks no picture shows. */
+    Silhouette(24f, 24f, 1.75f, emptyList(), listOf("M7.5 9.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0z", "M3.5 24v-1c0-4.6 3.8-7.5 8.5-7.5s8.5 2.9 8.5 7.5v1z")),
+
     /** A bound book with a ribbon: the journal. */
     Journal(24f, 24f, 1.75f, listOf("M6 3.5h11.5a1.5 1.5 0 0 1 1.5 1.5v15.5H7.5A2.5 2.5 0 0 1 5 18V4.5a1 1 0 0 1 1-1zM5 18a2.5 2.5 0 0 1 2.5-2.5H19M10 3.5v6.25l1.75-1.5 1.75 1.5V3.5"), emptyList()),
 
