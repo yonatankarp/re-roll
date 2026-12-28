@@ -51,9 +51,29 @@ def d1(small):
 
 
 def d2(small):
-    """Gilt die on the leather, a gold edge, as the top bar is."""
+    """Gilt die on the leather, a gold edge, as the top bar is; a gilt rim on the tile's own edge keeps it apart from a
+    dark dock or taskbar."""
     size, at = (880, 72) if small else (560, 232)
-    return svg(tile("url(#hide)", GOLD, small) + glyph("url(#gilt)" if not small else GILT_LIGHT, at, at, size, None if small else "lift"))
+    rim = f'<rect x="105" y="105" width="814" height="814" rx="180" fill="none" stroke="{GILT}" stroke-width="10"/>'
+    return svg(tile("url(#hide)", GOLD, small) + ("" if small else rim) + glyph("url(#gilt)" if not small else GILT_LIGHT, at, at, size, None if small else "lift"))
+
+
+def d2_mark(size):
+    """D2 drawn by hand for 16 and 32 px, with no numbers: the leather tile with a gilt edge, the die's outline in gilt
+    and its centre face filled in pale gilt. The outline's upright sides and the face's base fall on whole pixels."""
+    if size == 32:
+        edge, rx, line = 1, 7, 2
+        hexa = [(16, 6), (24, 10.6), (24, 21.4), (16, 26), (8, 21.4), (8, 10.6)]
+        face = [(16, 11), (11, 20), (21, 20)]
+    else:
+        edge, rx, line = 1, 3.5, 1
+        hexa = [(8, 2.5), (11.5, 4.5), (11.5, 11.5), (8, 13.5), (4.5, 11.5), (4.5, 4.5)]
+        face = [(8, 5), (5, 10), (11, 10)]
+    points = lambda ps: " ".join(f"{x},{y}" for x, y in ps)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" height="{size}">'
+            f'<rect x="{edge / 2}" y="{edge / 2}" width="{size - edge}" height="{size - edge}" rx="{rx}" fill="{COVER}" stroke="{GILT}" stroke-width="{edge}"/>'
+            f'<polygon points="{points(hexa)}" fill="none" stroke="{GILT}" stroke-width="{line}" stroke-linejoin="round"/>'
+            f'<polygon points="{points(face)}" fill="{GILT_LIGHT}"/></svg>\n')
 
 
 def d3(small):
@@ -79,12 +99,13 @@ def uri(p):
 for name, _, draw in TAKES:
     (OUT / f"{name}.svg").write_text(draw(False))
     small = draw(True)
-    for size in (32, 16):  # inplace.py picks these for the small sizes
-        (OUT / f"{name}-{size}.svg").write_text(small)
+    for size in (32, 16):  # inplace.py picks these for the small sizes; D2's are drawn by hand
+        (OUT / f"{name}-{size}.svg").write_text(d2_mark(size) if name == "d2" else small)
+    (OUT / f"{name}-64.svg").write_text(small)
     render(OUT / f"{name}.svg", OUT / f"{name}-1024.png", 1024)
     render(OUT / f"{name}.svg", OUT / f"{name}-128.png", 128)
     for size in (64, 32, 16):
-        render(OUT / f"{name}-32.svg", OUT / f"{name}-{size}.png", size)
+        render(OUT / f"{name}-{size}.svg", OUT / f"{name}-{size}.png", size)
 
 # The sheet: each take at 1024 (shown at 256), 128, 64, 32 and 16 at real size, and 32 and 16 pixel for pixel.
 sys.argv = [sys.argv[0], str(OUT)]
