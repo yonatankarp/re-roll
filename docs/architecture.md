@@ -3191,6 +3191,7 @@ classDiagram
         +pending: Decision#lt;*, *#gt;?
         +picture: PicturePath?
         +playerDied: Boolean
+        +prompt: String?
         +reading: SoundPath?
         +replayed()* Replayed
         +rests: List#lt;ChoiceGroup.Choice#gt;
@@ -3288,6 +3289,7 @@ classDiagram
         +moment(said: List#lt;Telling.Said#lt;S, V#gt;#gt;, state: S) Card?
         +party(state: S)* List#lt;Sheet#gt;
         +playerDied(state: S)* Boolean
+        +prompt(pending: Pending#lt;F, R#gt;, state: S) String?
         +rest(option: Option.Id, state: S) Rest?
         +roll(event: V, before: S) Roll?
         +round(state: S) Int?
@@ -3782,6 +3784,7 @@ classDiagram
         +pending: Decision#lt;*, *#gt;?
         +picture: PicturePath?
         +playerDied: Boolean
+        +prompt: String?
         +reading: SoundPath?
         +replayed()* Replayed
         +rests: List#lt;ChoiceGroup.Choice#gt;
@@ -4009,6 +4012,7 @@ classDiagram
         +pending: Decision#lt;*, *#gt;?
         +picture: PicturePath?
         +playerDied: Boolean
+        +prompt: String?
         +reading: SoundPath?
         +replayed()* Replayed
         +rests: List#lt;ChoiceGroup.Choice#gt;

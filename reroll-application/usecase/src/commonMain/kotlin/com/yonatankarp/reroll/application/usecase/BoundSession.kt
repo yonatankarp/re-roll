@@ -90,6 +90,8 @@ internal data class BoundSession<
 
     override val pending: Decision<*, *>? get() = waiting.decision
 
+    override val prompt: String? get() = waiting?.let { table.view.prompt(it, state.system) } ?: pending?.prompt
+
     override val ended: EndReason? get() = state.story.ended
 
     override val scene: String? get() = game.sceneText(state)

@@ -43,6 +43,12 @@ interface Session {
     /** The decision the run waits on, the player's to answer; none once the story has ended. */
     val pending: Decision<*, *>?
 
+    /**
+     * What the decision waited on asks, in the words the rule system draws it in, else in its own; none once the story
+     * has ended.
+     */
+    val prompt: String? get() = pending?.prompt
+
     /** How the story ended, or none while it goes on. */
     val ended: EndReason?
 

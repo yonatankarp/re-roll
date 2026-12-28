@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.dnd.view.board.Fights
 import com.yonatankarp.reroll.dnd.view.card.Cards
 import com.yonatankarp.reroll.dnd.view.card.Moments
 import com.yonatankarp.reroll.dnd.view.choice.Choices
+import com.yonatankarp.reroll.dnd.view.choice.Prompts
 import com.yonatankarp.reroll.dnd.view.creation.Creations
 import com.yonatankarp.reroll.dnd.view.cue.Cues
 import com.yonatankarp.reroll.dnd.view.ending.Tally
@@ -49,6 +50,7 @@ class DndView(rulebook: Rulebook, words: ContentWords) : SystemView<DndState, Dn
     private val names = Names(rulebook, words)
     private val lines = Lines(rulebook, names)
     private val choices = Choices(rulebook, names, words)
+    private val prompts = Prompts(names)
     private val sheets = Sheets(rulebook, names, words)
     private val cards = Cards(names)
     private val moments = Moments(rulebook, names)
@@ -67,6 +69,8 @@ class DndView(rulebook: Rulebook, words: ContentWords) : SystemView<DndState, Dn
 
     override fun choices(pending: Pending<DndFrame, DndResume>, state: DndState): List<ChoiceGroup> =
         choices.of(pending, state)
+
+    override fun prompt(pending: Pending<DndFrame, DndResume>, state: DndState): String? = prompts.of(pending, state)
 
     override fun party(state: DndState): List<Sheet> = sheets.of(state)
 

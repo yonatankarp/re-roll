@@ -163,6 +163,7 @@ classDiagram
         +pending: Decision#lt;*, *#gt;?
         +picture: PicturePath?
         +playerDied: Boolean
+        +prompt: String?
         +reading: SoundPath?
         +replayed()* Replayed
         +rests: List#lt;ChoiceGroup.Choice#gt;

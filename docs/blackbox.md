@@ -109,7 +109,9 @@ What the player can observe after the command, in two parts:
   rests and the actions a sheet's row answers (a cast between fights, a change of gear) among them, else by the
   rules' own label: a cast between fights, which the rules label by its ids, reads "Tobin: cast Cure Wounds" (the
   session's `actions` carry the view's words since #416's black-box drift; before, from #312 D43a on, such a cast
-  read "Cast srd52:spell/cure-wounds").
+  read "Cast srd52:spell/cure-wounds"). The prompt too is in the view's words where it draws one (`Session.prompt`),
+  else the rules' own: a fight's turn names its actor ("Round 1: Hollis Brand's turn (12 HP)."), which the rules ask
+  by its id.
 - **`shown`** is what the system's UI and the shell draw around it: the words for a system's events, the ending's
   title, the sheets, the board's turn order, the treasure card. The Kotlin game draws it only once it has a UI layer.
 - `told` is reset by `load` and `restart` (the screen after either tells nothing new) and is empty after a command
@@ -239,7 +241,9 @@ line after the case's indented head, so a diff names the step that changed.
   (line 15): the companions are made and fight as this game makes them (D26a1, D30d: the barbarian companion swings
   its Battleaxe and knocks the chief Prone where the earlier one shot its Heavy Crossbow), the turn offers no Ready
   and no Help on a check (D31, #308 R9c), a feature's small print is its rules text (D29d), the options come in this
-  game's order, the prompt names the actor by its id, and a dead fighter's status is null (`combatant-status`).
+  game's order, and a dead fighter's status is null (`combatant-status`). Their turn's prompt names the actor as the
+  earlier game did ("Round 1: Hollis Brand's turn (12 HP)."), since the view words it (`Session.prompt`, D14a's
+  deviation in `docs/dnd-slices.md`); recorded at 7d6f65a2 it named the actor by its id.
   `rest-and-sheet` at the short rest (line 12): the rest taken is shown as a card above the choices (#284, Rested).
   `restart` after the restart (line 14): a companion's Mage Armor is offered between the scene's choices
   (`cast-between-fights`, #312 D43a), in the view's words. Each agreed with the earlier game on every part
