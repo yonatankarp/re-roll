@@ -102,9 +102,17 @@ object Sizes {
     val letter = 520.dp
     val letterPad = 24.dp
 
-    /** A medallion in the party row under the plate, and in the bar beside the hero's figures. */
+    /** A medallion in a companion's seat under the plate, and in the bar beside the hero's figures. */
     val medallion = 40.dp
     val smallMedallion = 32.dp
+
+    /** The medallion in the player's own seat, larger than a companion's. */
+    val ownMedallion = 56.dp
+
+    /** The least a seat's bar of hit points spans, on a desktop's page and on one page; and how thick it is. */
+    val seatBar = 88.dp
+    val compactSeatBar = 64.dp
+    val seatBarHeight = 6.dp
 
     /** The ornament at the middle of a divider. */
     val fleuronWidth = 48.dp
