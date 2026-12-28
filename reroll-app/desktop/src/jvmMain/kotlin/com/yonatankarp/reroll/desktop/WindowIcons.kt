@@ -10,7 +10,8 @@ internal val WINDOW_ICON_SIZES = listOf(16, 32, 48, 256)
 
 /** The game's icon at [size], from the desktop's own resources: a mark drawn for the small sizes, the full icon above. */
 internal fun windowIcon(size: Int): Image =
-    requireNotNull(Window::class.java.getResource("/window-icon/$size.png")) { "no window icon at $size" }
+    // Read through a class of the game's own, whose loader sees its resources; java.awt's is the platform's and does not.
+    requireNotNull(ScreenRoom::class.java.getResource("/window-icon/$size.png")) { "no window icon at $size" }
         .let { requireNotNull(ImageIO.read(it)) { "the window icon at $size cannot be read" } }
 
 /**
