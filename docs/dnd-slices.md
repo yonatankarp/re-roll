@@ -16592,7 +16592,7 @@ creature's allies is within 5 feet of it and doesn't have the Incapacitated cond
   Wild Shape that prints it, which the 2024 rules give it; upgrade when a character in a form takes the form's traits.
 - **Not changed.** No reason words on the roll, no event, no kernel, view or save-record change: the trait is read
   from content.
-- **Tests.** `PackTacticsTest` (14, the SRD wolf in `SrdMonsters`, its Bite's Prone rider left out of the fixture):
+- **Tests.** `PackTacticsTest` (14, the SRD wolf of `HitEffectFixture`):
   Advantage with a goblin of its side beside the fighter; none with that goblin Incapacitated, at 0 Hit Points, 10 feet
   off, or in the fight with no square; none with only the fighter's own ally beside the fighter; a goblin warrior
   without the trait none; a Poisoned wolf one d20; a party wolf Advantage at a goblin the fighter stands beside; a wolf
