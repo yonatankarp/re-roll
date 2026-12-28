@@ -87,6 +87,19 @@ class SecondSlotTest {
     }
 
     @Test
+    fun `a level 5 wizard casting the ward spending a second level 1 slot spends two level 1 slots and no higher one`() {
+        // Given
+        val expected = 2 to 0
+
+        // When
+        val cast = aWizardKnowing(A_TWO_SLOT_WARD, level = 5).afterCasting(A_TWO_SLOT_WARD)
+        val actual = cast.player.spent[A_LEVEL_1_SLOT] to cast.player.spent[A_LEVEL_2_SLOT]
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `with one slot left the ward spending a second is not offered and mage armor still is`() {
         // Given
         val expected = listOf("cast:player:srd52:spell/mage-armor" to false)
