@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<filter id="drop" x="-10%" y="-10%" width="120%" height="125%">
+  <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000" flood-opacity="0.35"/>
+</filter>
+
+<linearGradient id="hide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1D14"/><stop offset="1" stop-color="#22170F"/></linearGradient>
+<radialGradient id="page" cx="0.45" cy="0.4" r="0.65"><stop offset="0" stop-color="#EEE5CE"/><stop offset="1" stop-color="#E4D4AE"/></radialGradient>
+</defs>
+
+<g filter="url(#drop)"><rect x="100" y="100" width="824" height="824" rx="185" ry="185" fill="url(#hide)"/></g>
+<rect x="124" y="124" width="776" height="776" rx="163" ry="163" fill="none" stroke="#C9AD6A" stroke-width="10"/>
+<circle cx="512" cy="512" r="340" fill="#B99550"/>
+<circle cx="512" cy="512" r="340" fill="none" stroke="#7C5E28" stroke-width="8"/>
+<circle cx="512" cy="512" r="314" fill="url(#page)"/>
+<circle cx="512" cy="512" r="314" fill="none" stroke="#7C5E28" stroke-width="4"/>
+<g transform="translate(430,470) rotate(-40)">
+  <path d="M0,-330 C60,-260 78,-120 54,10 C40,90 18,150 6,190 L-6,190 C-24,120 -50,30 -48,-80 C-46,-190 -24,-280 0,-330 Z" fill="#221B12"/>
+  <path d="M66,-150 L40,-128" stroke="#EEE5CE" stroke-width="10" stroke-linecap="round"/><path d="M-48,-60 L-22,-38" stroke="#EEE5CE" stroke-width="10" stroke-linecap="round"/><path d="M56,20 L30,42" stroke="#EEE5CE" stroke-width="10" stroke-linecap="round"/><path d="M-44,-200 L-18,-178" stroke="#EEE5CE" stroke-width="10" stroke-linecap="round"/>
+  <path d="M0,-300 L0,250" stroke="#E2CB8C" stroke-width="8" stroke-linecap="round"/>
+  <path d="M-9,190 L9,190 L3,300 L0,318 L-3,300 Z" fill="#221B12"/>
+</g>
+<g transform="matrix(129.90 75.00 -129.90 75.00 560.00 450.00)"><rect x="0" y="0" width="1" height="1" fill="#3A2E22" stroke="#221B12" stroke-width="0.045" stroke-linejoin="round"/><circle cx="0.5" cy="0.5" r="0.11" fill="#EEE5CE"/></g>
+<g transform="matrix(129.90 75.00 0.00 150.00 430.10 525.00)"><rect x="0" y="0" width="1" height="1" fill="#221B12" stroke="#221B12" stroke-width="0.045" stroke-linejoin="round"/><circle cx="0.27" cy="0.27" r="0.11" fill="#EEE5CE"/><circle cx="0.73" cy="0.73" r="0.11" fill="#EEE5CE"/></g>
+<g transform="matrix(129.90 -75.00 0.00 150.00 560.00 600.00)"><rect x="0" y="0" width="1" height="1" fill="#120D08" stroke="#221B12" stroke-width="0.045" stroke-linejoin="round"/><circle cx="0.27" cy="0.27" r="0.11" fill="#EEE5CE"/><circle cx="0.5" cy="0.5" r="0.11" fill="#EEE5CE"/><circle cx="0.73" cy="0.73" r="0.11" fill="#EEE5CE"/></g>
+</svg>
