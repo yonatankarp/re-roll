@@ -16663,5 +16663,7 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
   `testing/dnd-flee/adventures/mummy-cellar` (a lone hero, `party: { size: 1 }`, in a cellar whose only way on is a
   fight with a mummy, with no flight of its own), plays six runs with `--smart --rests` at Normal: before the change
   each ran the same Long Rest, fight and flight to the answer limit; now each ends.
-- **Measured.** The shipped adventures never showed the loop: their companions keep the party from being outlasted.
-  The same 300 smart runs at Normal and the soak, before and after, are in the pull request.
+- **Measured** (cloud run, 2026-12-28, the shipped plugins). The shipped adventures never showed the loop: their
+  companions keep the party from being outlasted. `dndBot --args="300 --smart --difficulty=normal"` and the soak gave
+  the same report before the change and after it, line for line (0 failures, 0 defeats in the 300 smart runs of each
+  adventure), and `dndBot --check` passes every band. Book bands 1, 26 and 32 are still to be played again on the Mac.
