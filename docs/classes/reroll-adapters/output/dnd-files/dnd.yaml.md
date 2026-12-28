@@ -232,6 +232,7 @@ classDiagram
         +library: List#lt;String#gt;
         +name: String
         +ownRules: Boolean
+        +prerequisite: Feat.Prerequisite
         +questions: List#lt;OriginQuestion#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?

@@ -16571,6 +16571,78 @@ moves.
   to read, so only the DM's side is handed anything new. A box to be read there is linked from the scene.
 - **Not reached.** An NPC's `motive` and what it `knows` (secrets) go nowhere by it.
 
+## #314 B: a stat block's hit leaves what its `onHit` prints
+
+Approved by the owner on 2026-12-27 (item B on #314). A monster's attack that hits now leaves the effects its stat
+block's `onHit` prints, after its damage, in the order printed, each on the creature as the effects before it left it.
+
+- **Model.** `Monster.Action.onHit`, a list of `Monster.Action.OnHit`: `KnockedProne(largest)`, `Afflicted(condition,
+  lasts)` (any condition but Prone and Grappled, until the start or the end of the monster's next turn or the end of the
+  target's own), `PushedAway(feet, largest)`, `OpenToTheNextAttack(lasts)`, `HampersItsNextAttack(lasts)` and
+  `DamageAtItsTurnEnd(dice, type)`. An action that grapples on a hit holds no other `onHit` (it is read apart, as before).
+- **Play** (`HitEffects.kt`, `leftOnAHit`, called from `Hit.kt` after the damage, the stabilizing and the grapple). The
+  events are those the game had: `EffectAdded` for a condition or a modifier, from the action's printed place
+  (`Source.ofPrinted`), and `Moved` for a push (`pushedAlong`, as a failed save's push). Prone is not given to a creature
+  Prone already; a condition is not given to a creature immune to it; a creature larger than a printed `maxSize` is
+  neither knocked Prone nor pushed. Disadvantage on the target's next attack and Advantage on the next attack against it
+  last to the moment printed, as a save action's condition does (`untilAMoment`, shared with `MonsterSaves.kt`); damage at
+  the end of the target's turn lasts until the end of the monster's next turn, as Melf's Acid Arrow cast as a spell does.
+- **Decided here, each weaker than or the same as printed:**
+  - Prone from a hit lasts until the creature stands up, as Prone always does; the `minutes` written beside it (the
+    ettin's and the balor's lists among them) is not kept, since Prone has no time of its own.
+  - No effect is left on a creature the hit drops to 0 Hit Points or kills, as a Topple leaves none.
+  - A condition is given again where the creature has it already (from another effect), as a spell's condition is; only
+    Prone, which cannot be had twice, is skipped.
+- **Read** (`MonsterOnHitFile.kt`). A list plays only whole: one effect not played, or written otherwise, tells the list as
+  `onHit` (`NotPlayedYet`) and the attack plays with none of it, never a part. The shared readers of a failed save's push
+  and Disadvantage (`SaveRiderFile`'s `pushed`, `hampersOnce`) and of a spell attack's Advantage and lingering damage
+  (`OnHitFile`'s `opensOnce`, `lingering`) are reused, not copied.
+- **Counts** (`checkPack` over the shipped plugins, `RE_ROLL_ROOTS=plugins`). `onHit` told: 59 before, 13 after (46 hit
+  lists play); pieces not played in all: 2326 before, 2280 after. The 13 left, each holding something the rules do not
+  play: pulls toward (the balor's Flame Whip, with its Prone; the merrow's two Harpoons; the shambling mound's Charged
+  Tendril), no Reactions (the balor's Lightning Blade; the ice devil's two Ice Spears, with their lowered speed), no
+  healing ended with a poison (the bearded devil's Beard, the bone devil's Infernal Sting), marks (the darkmantle, the
+  incubus, the stirge) and a poison for a minute (the otyugh's Bite).
+- **Tactics.** No tactic weighs a monster's hit effects: a stat block's attacks are ranked by cover, hit points and
+  routine, and its threat counts damage alone, so there was nothing to feed. A tactic that weighs them is owed.
+- **Words.** No log line is new: a condition reads by its name, a push as the move it is, and a modifier from a printed
+  action as "affected by an effect", as a save action's has. Better words wait on the UI track's slice 6.
+- The shipped adventures' monsters (the goblin warriors, the commoners, the ambush's chief) print no `onHit`, so no
+  recorded view, black-box case or defeat band changes.
+
+## #344 (#314 item I): a feat is offered only to a character who meets its prerequisite
+
+- **Read.** A feat's `prerequisite` is read into `Feat.Prerequisite` (`FeatFile`'s `PREREQUISITE`), no longer told:
+  `level` (a character level, 1 to 20), `abilities` with `min` (a score of at least `min` in any one of them, the two
+  written together or the feat refused), and `spellcasting: true` (Spellcasting or Pact Magic, the owner's ruling on
+  #344). `armor` and `campaign` are told as not played yet, and a prerequisite with either reads as
+  `Feat.Prerequisite.Unchecked`, which no character meets. Any other key refuses the feat, as an unknown key does
+  anywhere, so it is never offered and checkPack reports it. The nine SRD feats that print one carry it: Ability Score
+  Improvement and Grappler (level 4, Grappler also Strength or Dexterity 13) and the seven Epic Boons (level 19, Spell
+  Recall also Spellcasting). The data was already written; the reader now reads it.
+- **Played.** `CharacterBuild.mayTake(feat)`: the prerequisite met at the character level, with the ability scores as
+  they stand (the background's increase counted), casting where any class taken has a spellcasting ability (a
+  Warlock's Pact Magic too), and, where the feat writes `requires`, one of them had: the species, a feature (traits and
+  lineages among them) or a feat taken. Both places a feat is offered filter by it: a Fighting Style feat's choice
+  (`LevelChoices.offered`, at a class's level and in a variant's ask) and an origin feat's (`OriginOffers.offered`,
+  the Human's Versatile). The SRD's Fighting Style feats require the Fighting Style feature of the Fighter, Paladin or
+  Ranger, which the class asking the choice grants, so every shipped offer is as before.
+- **Why.** Before this, `Feat.requires` and the prerequisite were read by nothing, so a book's feat could be offered
+  to a character who could not take it (stronger than printed). General feats and Epic Boons are still offered by no
+  choice (D44); their filter is in place and tested through the rulebook's `Feats.ofCategory`.
+- **Grants.** A background's feat is granted, not chosen, so its prerequisite is not checked (the books' dragonmark and
+  dark-gift grants name only a `campaign`, which the background's own setting meets).
+- **Shortcuts** (`shortcut:` in `FeatFile`): armor training and a campaign are not checked, so a feat needing either is
+  never offered (weaker than printed); a subclass's spellcasting (an Eldritch Knight's) counts only through its class's
+  spellcasting ability, which no SRD class lacks; prerequisites the data cannot write yet (two abilities at once,
+  tool or weapon proficiency, "no other dragonmark feat") are not expressible and wait for keys of their own (#344).
+- **NotPlayedYet.** `prerequisite` is no longer told for any feat: checkPack over the shipped plugins
+  (`RE_ROLL_ROOTS=plugins`) tells 2317 pieces, from 2326, the nine shipped `prerequisite` keys; 0 issues before and
+  after. A book feat's `armor` and `campaign` are told in their place, at `prerequisite.armor` and
+  `prerequisite.campaign`.
+- **Tests.** `FeatPrerequisiteTest` (6), `FeatOffersTest` (8), `FeatPrerequisiteReadTest` (7),
+  `rulebook/ShippedFeatPrerequisitesTest` (3); `FeatsTest`'s tell of Grappler's prerequisite now finds none.
+
 ## #285: a cube's caught creatures take Total Cover from its point of origin
 
 Rules text, `sources/srd52/text/08-rules-glossary.txt`: a Cube's point of origin lies anywhere on a face of the Cube;

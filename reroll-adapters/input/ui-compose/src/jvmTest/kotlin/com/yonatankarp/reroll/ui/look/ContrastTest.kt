@@ -53,6 +53,7 @@ class ContrastTest {
         "the bar" to (scheme.leatherInk to scheme.leather),
         "the figures on the bar" to (scheme.leatherInk to scheme.leatherDeep),
         "a cartouche's figure" to (scheme.ink to scheme.vellum),
+        "ink on a square in bright light" to (scheme.ink to Battle.lit.compositeOver(scheme.parchment)),
         "a roll gained on its pill" to with(Dice) { scheme.gained.words to scheme.panel },
         "a critical hit on its pill" to with(Dice) { scheme.perfect.words to scheme.panel },
         "a roll lost on its pill" to with(Dice) { scheme.lost.words to scheme.panel },
