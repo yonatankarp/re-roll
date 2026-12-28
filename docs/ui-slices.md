@@ -3171,8 +3171,8 @@ U9b-5, below.
 - **A foe's armour class** (`table.AimedAt`): under "Aimed at <name>", in the system's words.
 - **The legend** (`board.Legend`), on a desktop's panel under the turn's head: each mark the board has now, drawn as it
   is on a square (the board's own drawing over one square) with its words: the squares that give a foe an Opportunity
-  Attack, difficult terrain, half and three-quarters cover, water, dim light and darkness. A phone's sheet keeps its
-  room for the actions.
+  Attack, difficult terrain, half and three-quarters cover, water, bright light (since #391, below), dim light and
+  darkness. A phone's sheet keeps its room for the actions.
 - **The slip of a square** (`board.slipBelow`, `slipAt`): over the square pointed at or tapped once, or under it where
   over it the frame's top would cut it off, or where over it it would cover a token and under it covers none and fits.
   The touch zoom row (`zoomRowAt`) keeps clear of the slip where it stands, over or under, in place of the square above.
@@ -3184,8 +3184,8 @@ U9b-5, below.
     button, but one card on both keeps the keys alike.
   - **Confirm takes End turn's place on the sheet** while a square is tapped once, so the sheet's foot holds one step.
   - **The legend is on the panel**, as the mocks draw it, not under the zoom buttons; it is left off a phone's sheet,
-    as the phone's mock leaves it, and lists no lit squares; water comes before dim light
-    and darkness, as the ground's kinds are listed. It names no reach or cover of a named thing ("Ash can reach", "Dead
+    as the phone's mock leaves it; water comes before the light, as the ground's kinds are listed. The old legend
+    listed no lit squares; since #391 it names them "Bright light", beside dim light. It names no reach or cover of a named thing ("Ash can reach", "Dead
     horses: half cover"), which the view does not give.
   - **A square's slip goes under it where over it would cover a token**.
   - **The movement bar shows what is left**, not also the cost of the route pointed at as the mocks' hatched part does.
@@ -4296,6 +4296,55 @@ The UI side of the rules' new-game setting "Hit Points at level up" (Average, Ro
 - **Drawn in its shape**: `ThrownShapeDrawnTest` throws the same roll on a d6 to a d20 and finds five different
   drawings, so `ThrownDice` drawing every thrown die as a d20 (U9) fails a local test, not only CI's `dice-hit-die`
   goldens.
+
+### No-slop slice 4 in detail: the dice result pill and the count-up (#416)
+
+Decisions D4, D5, D6 and D19 of `docs/ui-mocks/no-slop/PLAN.md`; mocks `dice-result.png` (option C),
+`dice-result-c.png` and `dice-anim.png`; the owner's answers on the first pictures (2026-12-27).
+
+- **Seam, additive**: `Roll.bonus: Int?`, what was added to the die that counted, refused where no die counted;
+  `Roll.total`, the die and its bonus, worked out by the port so the UI adds nothing; `Roll.verdict`, how the roll
+  came out for the party (`Verdict`: gained, perfect, lost, harm, told, told by default); and `Roll.said: String?`, the
+  DM's one sentence of it, none where the system says nothing. The first design carried a Critical Hit and the attack's
+  weapon and target for the UI to word the sentence from a pool of its own; the coordinator ruled that the UI never
+  words the rules (2026-12-27), so the pool and the verdict moved into the view and those members were never built.
+  The approved `target` would show what a roll had to reach (D6), so it is not built either.
+- **The view** (`dnd-view` `roll/Rolls.kt`, a file shared with the rules track, `roll/Told.kt`, and `words/Names.kt`'s
+  `shortOf` and `nounOf`): a check, a save, an attack (on a creature or an object), a Death Saving Throw and a Hit Die
+  tell their bonus and are told. The verdict: a foe's hit or success is harm to the party whatever its die (the
+  journal already marks a foe's success in danger's red; the owner asked that a foe's success never wear the
+  player's gold tick), a Critical Hit by one of the party perfect, any other hit or success gained, a miss or a failure
+  lost, a Hit Die told. The sentence, short as the owner asked ("The dagger finds the chief."): a line of the pool
+  written for the verdict; an attack's names the thing it was made with, in lower case (a weapon in hand or thrown, a
+  spell, a stat block's action, a fist for an Unarmed Strike, a blow where nothing is named) and whom it was made at;
+  any other roll's who rolled and what. A character goes by the first word of its name ("Corin"), a monster by "the"
+  and the last word of its stat block's name ("the chief", "the warrior"), an object as its map names it. The die's
+  face picks the line, so a roll is told alike every time. Damage says nothing (`RollToldTest`, `RollSaidTest`,
+  `ObjectRollsTest`, `HitDieRollsTest`).
+- **The pill** (`ui/dice/Tone.kt`, `look/Dice.kt`'s `Pill`s): the view's sentence, none where it says nothing, then the
+  sum ("13 + 6 = 19"), on the treasure card's and the letter's paper (`panel`), rimmed, worded and marked by its verdict
+  as the journal's roll rows colour the same outcome, with the journal's marks (a hit's, a miss's, a success's, a
+  failure's): gained the gold rule and mark with ink words; perfect a gilt rim, a star, and a gilt ring with the glow
+  round it; lost a vellum slip's edge with muted words and mark; harm danger's red rim, words and mark; told a slip's
+  edge and ink. No green, no Armor Class or DC, no "needs N". Words are never gold, and each pill's words meet AA on
+  its paper (`ToneTest`, `ContrastTest`, `PillGlowTest`, which counts the gilt ring's pixels).
+- **Where the pill stands** (`ui/dice/PillPlace.kt`'s `pillAt`): the board hands what lies over it (`FightBoard`'s
+  and `Fight`'s `over`) its tokens' squares and its zoom buttons; the pill stands under the dice where it covers none
+  of them, else at the nearest place on a grid that covers none, else at the nearest that covers no zoom button nor
+  the dice, else under the dice. On a phone's short board that means clear of the zoom row at least
+  (`PillPlaceTest`, `PillOnTheBoardTest`).
+- **The count-up** (`ui/dice/Rise.kt`, `ThrownDice.kt`): the die tumbles in (800 ms) and lands on its natural roll,
+  and keeps it; the bonus flies in on a leather slip from above and behind it, then the sum beside the die counts a
+  whole number at a time to the total ("13 + 6 = 13" to "= 19", 600 ms, the first 40% the flight); then the slip gives
+  way to the pill, which carries the total, and the dice rest 1400 ms more. The owner overrode D5's face counting up
+  (2026-12-27): a d20 showing 19 or 26 reads as a die that cannot be, so the die keeps its natural number and the count
+  runs on the slip. With less motion the end frame shows from the first (`RiseTest`, `CountUpTest`). A screen reader
+  reads the line and the sum ("The dagger strikes the chief. 13 + 6 = 19.").
+- **Left as it was**: the bonus flies in from beside the die, not from the hero's token as the mock draws it (the dice
+  know nothing of the board); a natural 1 has no line of its own, and a failed save and a failed check look alike; a
+  foe's rolls are not thrown, so the red pill waits for them; the journal's rows and the board's cues still read the
+  view's math (slice 6); on a phone the die itself may still stand under the zoom row.
+- **Pictures**: every `dice-*` golden changes; new `dice-counting-desktop`, `dice-counting-phone`.
 
 ### #376 S3 in detail: a condition that waits for the next fight
 
@@ -6045,6 +6094,41 @@ On lane85b's port (`Combat.Board.Spot.shorter: Way?`), owner-approved shape; no 
   button), `ContrastTest` (the dots at 3:1 beside them by day and in the dark), and `PlayFightHolderTest`'s walk of the
   shorter way.
 
+### #391 terrain and light: shallow water and dim light drawn apart, and bright light in the legend
+
+From #391's "Board terrain and light" bullets (the #390 review); ui-compose only, no new view member.
+
+- **Water and dim light told apart by pattern** (`board/Squares.kt`, `look/Battle.kt`). Both were a grey-looking wash,
+  shallow water `Battle.water` and dim light `Battle.dim`, so on a phone or in greyscale they read alike. Each keeps
+  its wash and gains a pattern of its own:
+  - **Shallow water** is crossed by wavy ripples (`Scheme.ripple`), `Battle.hatch` apart, rising and falling
+    `Battle.rippleHeight`, each a hatch long: the party's deep blue on the day's parchment, lifted halfway to the ink on
+    the night's, where the deep blue would sink. Their waves are in step from the board's left edge, so a row of water
+    squares ripples as one line and the waves stay put as the board is panned. Like the hatch, they keep their size on
+    the screen as the board zooms.
+  - **Dim light** is stippled with dots (`Battle.stipple` apart, `Battle.dot` across, each row set off by half) in the
+    page's ink (`Scheme.stippled`), so they read on the day's and the night's parchment.
+  - Lines across for water and dots for dim tell them apart without colour, in greyscale too, on the bare parchment
+    and over a battle map; the legend's swatch is the same drawing over one square. Deep water, darkness and bright
+    light keep their washes, which differ in strength from these.
+- **Bright light in the legend** (`board/Legend.kt`). A light's `Lit` squares are named "Bright light" (`LIT`), only
+  while the board has them. The light is listed brightest first, so bright light stands beside dim light, then
+  darkness; the other marks keep the ground's order.
+- **Tests**: `WaterAndDimSquareTest` (7) draws each square alone at 4x and reads its pixels: water's marks, in
+  greyscale, are six ripples, each running the whole square and rising and falling; panned by part of a wave, the
+  square draws the same; its ripples stand out from the wash by WCAG's 3:1 for a graphical object on the day's and the
+  night's parchment. Dim light's marks are dots, at least 72, each narrower than the space between them, each row set
+  off by half from the one above, together covering under a quarter of the square, which reads as its soft shade. `LegendTest` (8, 2 more): bright light named with lit squares and not before, and the
+  order water, bright light, dim light. Mutants, each killed: no ripples, no stipple, ripples for dim, stipple for water,
+  ripples half across, waves tied to the screen, flat ripples, rows of dots aligned, fat dots, a faint ripple, the
+  night's ripple not lifted, bright light never named, always named, and the ground's plain order.
+- **Pictures** (`FightPicturesTest`): `fight-light-and-water-desktop` and `-phone`, the wizard's Light on a bare grid
+  with a strip of dim light down its east edge and a pool of shallow water past it. No shipped map has water or dim
+  light yet, so the fixture (`theLightBesideDimAndWater`) adds those squares to the recorded `combat-lit` board. The
+  phone's is fitted whole, as it opens zoomed on the hero; a phone's sheet has no legend, as before. Changed, for the
+  legend's "Bright light" alone: `fight-lit-desktop` and `fight-no-attack-left-desktop`. No other golden has water
+  or dim light.
+
 ## 7. Ownership and parallel work
 
 - **This Mac** runs the engine slices 26 to 31 and the U slices in the order of the diagram: U0 now; 28 beside 26
@@ -6143,6 +6227,16 @@ Owner decision 2026-12-25 (book adventures show the book's own character art, to
   picture portrays, each `<adventure>:npc/<id>` or `<book>:pregen/<id>`. An entry that is a `portrait` may still name a
   `monster`: tokens never read `kind`. One id belongs in one entry; one picture may carry several ids. An index damaged
   in any entry gives nothing.
+  - **Who borrows no picture** (owner decision 2026-12-27). An adventure's own index may also hold an entry with no
+    `file` and one key alone, `noBorrowedPicture`: a list of those whom the picture of the monster whose stats they use
+    does not show. Each is an npc of that adventure (`tale:npc/mill-keeper`), who then does not take their `statsId`
+    monster's token as a portrait, or a fighter by its id in a fight, `<encounter>:<monster>-<n>`
+    (`bridge-fight:ogre-1`: the first ogre that encounter fields), whose token is not its monster's. Every other fighter
+    of that monster keeps the picture, and a picture `people` gives the npc still wins. A listed fighter is drawn as a
+    plain head and shoulders (`Combat.Fighter.silhouette`, `Glyph.Silhouette`) where one that only has no picture shows
+    its initials, and its kind is left off the first-sight plate unless an unlisted one of its kind is there. A book's
+    index is never read for the key, and the check tells one that holds it (`BookIndexBorrowers`), an npc that is none of
+    the adventure's (`NoSuchNpc`) and a fighter none of its encounters fields (`NoSuchFighter`).
 - **Where indexes are read** (content-yaml `yaml.art`). A plugin's own `assets/index.json`, and now the books' own,
   `<root>/assets/<book>/index.json` under every root that holds a plugin of the run (`bookIndexes`). Tokens and people
   come from the run's plugins first, the last to load first, then the books' indexes in name order; the first to name an

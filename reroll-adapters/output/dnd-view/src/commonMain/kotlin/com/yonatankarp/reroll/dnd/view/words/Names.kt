@@ -43,6 +43,28 @@ internal class Names(private val rulebook: Rulebook, private val words: ContentW
      */
     fun heroOf(build: CharacterBuild): String? = rulebook.pregens.find { it.build.grewInto(build) }?.let { heroOf(it.id) }
 
+    /**
+     * What the DM calls [id] at [state] in a short sentence: a monster as "the" and the last word of its stat block's
+     * name ("the chief"), anyone else by the first word of what [of] calls it ("Corin").
+     */
+    fun shortOf(id: ActorId, state: DndState): String {
+        state.actors[id]?.monster?.let { monster -> words.name(monster.content)?.let { return "the ${it.substringAfterLast(' ').lowercase()}" } }
+        return of(id, state).substringBefore(' ')
+    }
+
+    /**
+     * What the DM calls the thing [actor]'s action [id] is made with at [state], in lower case: its weapon, thrown or in
+     * hand, its spell, or the stat block's own action by their names ("dagger", "fire bolt", "scimitar"), a bare hand a
+     * fist, and an action its stat block does not print a blow.
+     */
+    fun nounOf(actor: ActorId, id: KnownAction.Id, state: DndState): String = when (id) {
+        is KnownAction.Id.Printed -> state.actors[actor]?.monster?.let(rulebook::monster)?.action(id.index)?.name?.lowercase() ?: BLOW
+        is KnownAction.Id.Wielded -> nameOf(id.weapon).lowercase()
+        is KnownAction.Id.Thrown -> nameOf(id.weapon).lowercase()
+        KnownAction.Id.UnarmedStrike -> "fist"
+        is KnownAction.Id.Cast -> nameOf(id.spell.content).lowercase()
+    }
+
     /** What [actor]'s action [id] is called at [state]: its weapon, its spell, the stat block's own action, or a bare hand. */
     fun actionOf(actor: ActorId, id: KnownAction.Id, state: DndState): String = when (id) {
         is KnownAction.Id.Printed -> state.actors[actor]?.monster?.let(rulebook::monster)?.action(id.index)
@@ -94,3 +116,6 @@ internal val Actor.ofTheParty: Boolean get() = side == Actor.Side.Party
 private fun CharacterBuild.grewInto(build: CharacterBuild): Boolean =
     base == build.base && species == build.species && background == build.background &&
         backgroundIncrease == build.backgroundIncrease && build.levels.take(levels.size) == levels
+
+/** What the DM calls an attack made with nothing it can name. */
+internal const val BLOW = "blow"

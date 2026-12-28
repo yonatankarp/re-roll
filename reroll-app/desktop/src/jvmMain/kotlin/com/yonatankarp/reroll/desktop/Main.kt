@@ -75,6 +75,7 @@ fun main() {
                 }
             }
             LaunchedEffect(Unit) {
+                wearsTheIcon(window)
                 window.minimumSize = room.least()
                 if (Platform.isDesktopSupported() && Platform.getDesktop().isSupported(Platform.Action.APP_QUIT_HANDLER)) {
                     Platform.getDesktop().setQuitHandler { _, quitting ->

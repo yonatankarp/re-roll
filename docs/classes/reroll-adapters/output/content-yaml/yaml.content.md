@@ -19,9 +19,11 @@ classDiagram
     }
     class `Content.Read`~out T : ContentEntry, out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter~ {
         +adventures: Map#lt;PluginId, Adventure#lt;E, P, C, N#gt;#gt;
+        +borrowingNone: Set#lt;String#gt;
         +classPictures: ClassPictures
         +credits: List#lt;String#gt;
         +derived: List#lt;T#gt;
+        +encounters: Map#lt;PluginId, List#lt;N#gt;#gt;
         +entries: List#lt;T#gt;
         +headingsIn(folder: String) Map#lt;ContentId, List#lt;String#gt;#gt;
         +library: Library#lt;T#gt;
