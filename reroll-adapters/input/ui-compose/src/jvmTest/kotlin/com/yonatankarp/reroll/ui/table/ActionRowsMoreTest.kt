@@ -109,7 +109,7 @@ class ActionRowsMoreTest {
     fun `a figured row that ends the adventure says so`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadOn(theTurn.copy(endsEarly = setOf(dagger.option)))) }
-        val expected = listOf("Throw Dagger", "20/60 ft · 1d4+2 piercing", ENDS_HERE, "+4")
+        val expected = listOf("Throw Dagger", "20/60 ft · 1d4+2 piercing · a long shot", ENDS_HERE, "+4")
 
         // When
         val actual = rowTextsOf(firstRow())

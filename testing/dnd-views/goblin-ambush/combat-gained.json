@@ -230,7 +230,8 @@
         {
           "option": "tactic:study|rearguard:chief-1",
           "label": "Study Goblin Chief (Arcana)",
-          "detail": "A check to recall what you know about a creature. On a success you learn its AC and what damage it resists."
+          "detail": "A check to recall what you know about a creature. On a success you learn its AC and what damage it resists.",
+          "band": "EvenOdds"
         },
         {
           "option": "tactic:help|rearguard:chief-1",

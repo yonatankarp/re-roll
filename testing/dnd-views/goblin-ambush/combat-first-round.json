@@ -46,7 +46,8 @@
               "bonus": 4
             },
             "effect": "1d4+2 piercing"
-          }
+          },
+          "band": "LongShot"
         },
         {
           "option": "weapon:srd52:item/shortbow|rearguard:chief-1",
@@ -59,7 +60,8 @@
               "bonus": 4
             },
             "effect": "1d6+2 piercing"
-          }
+          },
+          "band": "EvenOdds"
         }
       ]
     },
@@ -77,7 +79,8 @@
               "bonus": 5
             },
             "effect": "1d10 fire"
-          }
+          },
+          "band": "EvenOdds"
         },
         {
           "option": "spell:srd52:spell/ray-of-frost|rearguard:chief-1",
@@ -90,7 +93,8 @@
               "bonus": 5
             },
             "effect": "1d8 cold"
-          }
+          },
+          "band": "EvenOdds"
         },
         {
           "option": "spell:srd52:spell/light|player",
@@ -124,7 +128,8 @@
         {
           "option": "tactic:study|rearguard:chief-1",
           "label": "Study Goblin Chief (Arcana)",
-          "detail": "A check to recall what you know about a creature. On a success you learn its AC and what damage it resists."
+          "detail": "A check to recall what you know about a creature. On a success you learn its AC and what damage it resists.",
+          "band": "EvenOdds"
         },
         {
           "option": "tactic:help|companion-3",
