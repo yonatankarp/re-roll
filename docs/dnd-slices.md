@@ -16585,13 +16585,59 @@ creature's allies is within 5 feet of it and doesn't have the Incapacitated cond
   taken one) has the trait, and one of its allies in the fight (the attacker's side, never the target's; other than the
   target) has a square within 5 feet of the target and is neither Incapacitated nor at 0 Hit Points (Unconscious,
   which incapacitates). It gives Advantage through `Edge.of`, so Disadvantage still cancels it. A party-side creature
-  with the stat block (a summoned beast) gets it as a foe does.
+  with the stat block (a summoned beast) gets it as a foe does. The target needs a square too: a creature with no
+  square is 0 feet from everyone elsewhere in the engine, which here would put every ally beside it, so it is beside no
+  one for Pack Tactics, ally or target.
+- **Shortcut** (in `EdgeRule.kt`, weaker than printed): a character never has it (`build == null`), even in a beast's
+  Wild Shape that prints it, which the 2024 rules give it; upgrade when a character in a form takes the form's traits.
 - **Not changed.** No reason words on the roll, no event, no kernel, view or save-record change: the trait is read
   from content.
-- **Tests.** `PackTacticsTest` (11, the SRD wolf in `SrdMonsters`, its Bite's Prone rider left out of the fixture):
+- **Tests.** `PackTacticsTest` (14, the SRD wolf in `SrdMonsters`, its Bite's Prone rider left out of the fixture):
   Advantage with a goblin of its side beside the fighter; none with that goblin Incapacitated, at 0 Hit Points, 10 feet
   off, or in the fight with no square; none with only the fighter's own ally beside the fighter; a goblin warrior
   without the trait none; a Poisoned wolf one d20; a party wolf Advantage at a goblin the fighter stands beside; a wolf
-  biting its own side's goblin none from that goblin; the judge's estimate Advantage. `MonsterPackTacticsReadTest` (2:
-  read and told nothing, absent is false; the srd52 census of 18, none told of it). `MonsterLeavingOutTest` keeps it.
+  biting its own side's goblin none from that goblin; the judge's estimate Advantage. After the validation's FAIL (3
+  added): none with the goblin beside the wolf but 10 feet from the fighter (an ally measured from the attacker
+  survived), none with the fighter on no square, and a goblin in a wolf's form with Advantage (its own stat block read in
+  place of the form's survived). `MonsterPackTacticsReadTest` (3: read and told nothing; absent is false;
+  the srd52 census of 18, none told of it). `MonsterLeavingOutTest` keeps it.
   `PlayedKindsTest`: 25 of 262 kinds of passive.
+
+## #285: a cube's caught creatures take Total Cover from its point of origin
+
+Rules text, `sources/srd52/text/08-rules-glossary.txt`: a Cube's point of origin lies anywhere on a face of the Cube;
+an area's effect reaches only what has no Total Cover from that point. The owner's choice (2026-12-27, item A): a cube
+spreads from a corner of the caster's (or breather's) own square on the face the cube touches, picked once for the
+cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005b) already spread from their one point.
+
+- **Built** (`Area.pointsOfOrigin`, which replaces `pointOfOrigin`). A sphere, cone or line still has its one point. A
+  cube from its caster has the caster's square's corners on the face it touches: two along a side, one on a diagonal.
+  A cube aimed away from its caster (a stat block's cube round the foe, a cube of rough ground) has no corner of the
+  caster's square on it, so it takes the points of its face toward the caster nearest the caster's corners (the
+  caster's corners moved onto the cube's outline): two where the caster's row or column runs into the face, the cube's
+  corner where the caster is off on a diagonal. A cube round its caster's own square takes the points of each of its
+  four faces straight across from that square's corners, never a point inside it (the validator's 20-foot cube round
+  its maker caught 7 from an inside corner, where no point of a face catches more than 6); a point a cube spilling
+  past the map's edge has off the map is dropped (`onTheMap`, the edges kept), and a cube with every point off the
+  map (one larger than the map both ways round its caster) catches no one, so it never spreads from inside.
+- **Picked once** (`fromTheBest`, in `Areas.kt`). Of the points, the one whose catch scores best for the caster is
+  taken, scored as an aim is (each foe 1, each of its own side 2 against; a hero's on the creatures its side knows of),
+  the first of equals first. The same picks it for a stat block's area (`caughtAiming`), where `areaAiming` now lays a
+  sphere or cube from the monster's square (its squares are the same; only the cube's points read it).
+- **Cover from a point** (`Terrain.cover`). The walls looked at were those in the box from the square an area spreads
+  from to the creature. A cube's point can lie outside that box (round the foe), so the box now also spans the squares
+  round the point (one square it touches: the box runs in whole rows and columns, so either does). A hero's cube from
+  itself and a cube of rough ground pass the caster's square as that square, so a wall on the square aimed at is in the
+  way; before, the square aimed at was left out of the walls looked at.
+- **What it changes.** Thunderwave behind a wall along the face its cube touches the wizard on no longer catches the
+  goblin past the wall (`ThunderwaveCastTest`, the test that a wall between the wizard and the cube spared nothing is
+  turned round). A stat block's cube spares a creature walled off inside the cube from the face toward the breather
+  (`MonsterAreaSaveTest`; the test that a cube spread from the foe is replaced). A cube of rough ground (Entangle)
+  spread from the square aimed at and now spreads from its face toward the caster, so a creature walled off from that
+  face is spared though the square aimed at sees it (`EntangleCastTest`); aimed round its caster it catches no more
+  than the best point of a face would. A hero's cube from itself plays weaker
+  or the same: its point is one of the corners of the square aimed at, of which the old reckoning took the best for
+  each creature apart. A stat block's cube spreads from its face rather than the foe's square, as printed, which can
+  reach a creature the foe's square did not.
+- **Shortcut.** A cube takes only the points of its faces straight across from its caster's corners, not any point of
+  any face, which the rules allow (weaker: every point is one the rules allow, and the caster picks among fewer).

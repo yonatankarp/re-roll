@@ -28,7 +28,7 @@ private const val GLOSSARY = "library/glossary.json"
 private val PLUGIN_PART = Regex("(adventures|rules|worlds)/.*")
 private val STORED = Regex(".*\\.(png|jpe?g|webp|gif|mp3|ogg)", RegexOption.IGNORE_CASE)
 private val PICTURE = Regex(".*\\.(png|jpe?g|webp|gif)", RegexOption.IGNORE_CASE)
-private val TAGS = listOf("monster", "subjects", "cover", "chapter", "items", "treasure")
+private val TAGS = listOf("monster", "people", "classes", "species", "subjects", "cover", "chapter", "items", "treasure")
 private val ID = Regex("[a-z0-9][a-z0-9.-]*")
 
 data class Plugin(val id: String, val kind: String, val version: String, val distribution: String, val requires: List<String>)

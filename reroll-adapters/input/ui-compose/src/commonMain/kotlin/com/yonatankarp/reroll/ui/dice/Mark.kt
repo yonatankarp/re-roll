@@ -22,5 +22,5 @@ internal val Roll.mark: Mark?
     }
 
 /** The roll read out as one: "Who · what · the arithmetic", then the outcome's word. */
-internal val Roll.said: String
+internal val Roll.readOut: String
     get() = listOfNotNull("$actor · $label · $math", mark?.word?.lowercase()).joinToString(", ")

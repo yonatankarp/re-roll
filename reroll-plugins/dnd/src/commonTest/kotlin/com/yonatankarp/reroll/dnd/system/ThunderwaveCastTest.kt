@@ -5,8 +5,10 @@ import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.marked
 import com.yonatankarp.reroll.dnd.grid.terrainOf
+import com.yonatankarp.reroll.dnd.spellcasting.THUNDERWAVE
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -125,15 +127,78 @@ class ThunderwaveCastTest {
         assertEquals(expected, actual)
     }
 
+    // #285: the cube spreads from a corner of the wizard's square on the face it touches (owner ruling 2026-12-27).
     @Test
-    fun `a goblin walled off from the wizard but not from the square it is aimed at is caught`() {
+    fun `a goblin behind a wall along the face the cube touches the wizard on is not caught though the dice are rolled`() {
         // Given
         val walls = terrainOf(List(30) { ".".repeat(30) }.marked('#', Square(4, 4), Square(5, 4), Square(6, 4)))
         val fight = anArena(aThunderingWizard() to THE_WIZARDS_SQUARE, aGoblin() to Square(5, 2), terrain = walls)
-        val expected = listOf(savingAgainstThunder(GOBLIN, 2), thundered(GOBLIN, 8), pushed(GOBLIN, Square(5, 0), path = through("5,2 5,1 5,0")))
+        val dice = ScriptedDice(listOf(3, 5, 2))
+        val expected = thunderwavePaid() to listOf(2)
 
         // When
-        val actual = fight.thundering(NORTH, 3, 5, 2)
+        val actual = ARENA_RULES.runFrame(thunderwaveAimedAt(NORTH), fight, dice).events to dice.left
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the cube spreads from the one corner of the wizard's square that catches the most, for every goblin alike`() {
+        // Given: a wall on 5,4 in front of the wizard; from the square's north-west corner, 5,5, only a goblin on 4,3
+        // is in sight, and from its north-east corner, 6,5, only goblins on 6,3 and 6,2
+        val walls = terrainOf(List(30) { ".".repeat(30) }.marked('#', Square(5, 4)))
+        val fight = anArena(
+            aThunderingWizard() to THE_WIZARDS_SQUARE, aGoblin() to Square(4, 3), aGoblin(GOBLIN_2) to Square(6, 3), aGoblin(GOBLIN_3) to Square(6, 2),
+            terrain = walls,
+        )
+        val wizard = fight.actors.getValue(ActorId.PLAYER)
+        val expected = listOf(GOBLIN_2, GOBLIN_3)
+
+        // When
+        val actual = fight.caughtBy(wizard, THUNDERWAVE, wizard.areaSpell(THUNDERWAVE.id).area, NORTH, ARENA_RULEBOOK).map { it.id }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `of two corners of the wizard's square that catch as many, the cube spreads from the first, its north-west`() {
+        // Given: a wall on 5,4 in front of the wizard; from 5,5 only a goblin on 4,3 is in sight, from 6,5 only one on 6,3
+        val walls = terrainOf(List(30) { ".".repeat(30) }.marked('#', Square(5, 4)))
+        val fight = anArena(aThunderingWizard() to THE_WIZARDS_SQUARE, aGoblin() to Square(4, 3), aGoblin(GOBLIN_2) to Square(6, 3), terrain = walls)
+        val wizard = fight.actors.getValue(ActorId.PLAYER)
+        val expected = listOf(GOBLIN)
+
+        // When
+        val actual = fight.caughtBy(wizard, THUNDERWAVE, wizard.areaSpell(THUNDERWAVE.id).area, NORTH, ARENA_RULEBOOK).map { it.id }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `in fog the corner the cube spreads from is weighed only on the goblins the party sees`() {
+        // Given: as above with a third goblin on 6,2, but the two the north-east corner would catch stand in Darkness the
+        // party does not see into, so the north-west corner, catching the one goblin it sees, is taken
+        val rows = listOf(
+            "............",
+            "............",
+            "......x.....",
+            "......x.....",
+            ".....#......",
+            "............",
+            "............",
+        )
+        val fight = aFoggedFight(
+            aThunderingWizard() to THE_WIZARDS_SQUARE, aGoblin() to Square(4, 3), aGoblin(GOBLIN_2) to Square(6, 3), aGoblin(GOBLIN_3) to Square(6, 2),
+            rows = rows,
+        )
+        val wizard = fight.actors.getValue(ActorId.PLAYER)
+        val expected = listOf(GOBLIN)
+
+        // When
+        val actual = fight.caughtBy(wizard, THUNDERWAVE, wizard.areaSpell(THUNDERWAVE.id).area, NORTH, ARENA_RULEBOOK).map { it.id }
 
         // Then
         assertEquals(expected, actual)

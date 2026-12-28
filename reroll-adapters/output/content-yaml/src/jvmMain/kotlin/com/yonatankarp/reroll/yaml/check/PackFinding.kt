@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.yaml.check
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.art.CREDITS
+import com.yonatankarp.reroll.yaml.art.NO_BORROWED_PICTURE
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.library.LibraryFault
 import com.yonatankarp.reroll.yaml.plugin.Catalog
@@ -61,10 +62,16 @@ sealed interface PackFinding {
 
     /**
      * The art index at [file], of the plugin or the book [owner], has its [picture] show [person] in its `people`, an
-     * npc (`<adventure>:npc/<id>`) that no adventure has.
+     * npc (`<adventure>:npc/<id>`) that no adventure has; or lists as borrowing no picture, under the key given as
+     * [picture], one that is no npc of the adventure's own.
      */
     data class NoSuchNpc(val owner: String, val file: String, val picture: String, val person: String) : Broken {
         override val issue: Issue get() = Issue(owner, file, "$picture: \"$person\" names no npc")
+    }
+
+    /** The adventure's art index at [file] lists [fighter] as borrowing no picture, whom none of its encounters fields. */
+    data class NoSuchFighter(val plugin: PluginId, val file: String, val fighter: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, file, "$NO_BORROWED_PICTURE: \"$fighter\" names no fighter of the adventure's encounters")
     }
 
     /**
@@ -93,6 +100,11 @@ sealed interface PackFinding {
     /** A book's own art index at [file] lists a file, [picture], that is no picture. */
     data class BookIndexNotAPicture(val book: String, val file: String, val picture: String) : Broken {
         override val issue: Issue get() = Issue(book, file, "$picture: isn't a picture")
+    }
+
+    /** A book's own art index at [file] lists who borrows no picture, which only an adventure's own index is read for. */
+    data class BookIndexBorrowers(val book: String, val file: String) : Broken {
+        override val issue: Issue get() = Issue(book, file, "$NO_BORROWED_PICTURE: only an adventure's own index may list who borrows no picture")
     }
 
     /** A book's own art index at [file] has its [picture] show [shown], a monster, an item or a pregen no run loads. */

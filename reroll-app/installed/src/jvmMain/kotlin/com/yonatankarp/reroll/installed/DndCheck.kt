@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.installed
 
+import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.rulebook.leftOutAtAssembly
 import com.yonatankarp.reroll.dnd.yaml.UNREAD_KINDS
 import com.yonatankarp.reroll.dnd.yaml.lintEntry
@@ -33,8 +34,13 @@ fun dndCheck(storage: Path, roots: List<String>, leftOut: MutableSet<String> = m
     return checkPack(Folders(storage), roots, InstalledDnd.definition, InstalledDnd.files, InstalledDnd.story, { id, adventure, content ->
         leftOutAtAssembly(content.entries + content.derived).forEach { (monster, places) -> places.forEach { leftOut += "$monster#$it" } }
         when (val bound = InstalledDnd.bound(id, adventure, content, sections)) {
-            is Bound.Ready -> RunBound.Linking(bound.linked)
+            is Bound.Ready -> RunBound.Linking(content.encounters.getValue(id).flatMap(::fightersOf).toSet(), bound.linked)
             is Bound.Refused -> RunBound.Refused(bound.issues)
         }
     }, UNREAD_KINDS, DND_UNREAD_REFERENCES, ::lintEntry, dndCoverage)
 }
+
+// Each fighter [encounter] fields, by the id its fight gives it as it starts; no two alike, as an encounter fields the
+// monsters of one name on one line only.
+private fun fightersOf(encounter: DndEncounter): List<String> =
+    encounter.fielded.flatMap { line -> (1..line.count).map { "${encounter.id}:${line.monster.name}-$it" } }

@@ -136,7 +136,7 @@ class LevelUpHitPointsOnTheDesktopTest {
 
     /**
      * Whether pressing [option] throws the hero's Hit Die on the table, the clock held to the moment it lies at rest with
-     * its note, kept as [shot]; then let run on.
+     * its pill, kept as [shot]; then let run on.
      */
     private fun DesktopComposeUiTest.thrownOn(option: String, shot: String): Boolean {
         onAllNodesWithText(option, substring = true, useUnmergedTree = true).onFirst().performScrollTo()
@@ -149,7 +149,7 @@ class LevelUpHitPointsOnTheDesktopTest {
             thrown = onAllNodes(hasContentDescription(HIT_DIE, substring = true)).fetchSemanticsNodes().isNotEmpty()
             if (thrown) break
         }
-        // A tumble takes 800 milliseconds, then the die lies at rest with its note for 1400.
+        // A tumble takes 800 milliseconds and the total rises for 600, then the die lies at rest with its pill for 1400.
         mainClock.advanceTimeBy(AT_REST_MILLIS)
         keep(shot)
         mainClock.autoAdvance = true
@@ -247,10 +247,10 @@ class LevelUpHitPointsOnTheDesktopTest {
         const val LEVEL_UP = "Level up!"
         const val CHOOSING_HIT_POINTS = "choosing Hit Points"
         const val SPEND = "Spend a Hit Die"
-        const val HIT_DIE = "· Hit Die ·"
+        const val HIT_DIE = "rolls the Hit Die."
 
         const val THROW_STEPS = 200
         const val STEP_MILLIS = 50L
-        const val AT_REST_MILLIS = 1_000L
+        const val AT_REST_MILLIS = 1_500L
     }
 }
