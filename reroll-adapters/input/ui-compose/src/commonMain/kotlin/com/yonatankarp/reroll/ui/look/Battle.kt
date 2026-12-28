@@ -133,8 +133,11 @@ object Battle {
     /** The shade of darkness. */
     val dark: Color = Color.Black.copy(alpha = 0.5f)
 
-    /** The warm glow of a lit square, lamplight over the map. */
-    val lit: Color = Color(0xFFF2A93B).copy(alpha = 0.38f)
+    /**
+     * The warm glow of a lit square, lamplight over the map: a soft, pale gold glaze, so the parchment, the grid and the
+     * marks on the ground read through it and a lit area never sits on the map as a flat block.
+     */
+    val lit: Color = Color(0xFFEFC47E).copy(alpha = 0.3f)
 
     /**
      * The aged parchment over the square [x] across and [y] down that the party has never seen, mottled a little square
