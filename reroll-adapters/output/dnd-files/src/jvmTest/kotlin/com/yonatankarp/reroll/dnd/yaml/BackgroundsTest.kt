@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.ACOLYTE
 import com.yonatankarp.reroll.dnd.character.CRIMINAL
 import com.yonatankarp.reroll.dnd.character.SAGE
@@ -9,7 +10,7 @@ import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A background is read as the rules are tested with it: its abilities, skills and feat; its tool is kept by id, and one written as a name, as a kind to choose, is told.
+// A background is read as the rules are tested with it: its abilities, three or all six, skills, feat and what it asks; its tool is kept by id, and one written as a name, as a kind to choose, is told.
 class BackgroundsTest {
     private val file = "backgrounds/b.yaml"
 
@@ -56,30 +57,119 @@ class BackgroundsTest {
     }
 
     @Test
-    fun `a background whose increase goes to any ability is not played yet`() {
+    fun `a background whose increase goes to any ability is read with all six and told nothing`() {
         // Given
-        val expected = listOf(NotPlayedYet("abilities", "abilities"))
+        val expected = Ability.entries to emptyList<NotPlayedYet>()
 
         // When
-        val actual = readOf<BackgroundEntry>(
+        val background = readOf<BackgroundEntry>(
             file, "a:background/x",
             "{ id: 'a:background/x', name: X, abilities: [str, dex, con, int, wis, cha], skills: [] }",
-        ).notPlayed
+        )
+        val actual = background.abilities to background.notPlayed
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `the choices an older background asks and a feat of a category instead are not played yet`() {
+    fun `a background of six abilities that lists one twice is refused`() {
         // Given
-        val expected = listOf(NotPlayedYet("choices", "choices"), NotPlayedYet("featOr", "featOr"))
+        val expected = listOf("0.abilities: not written in any way allowed here")
+
+        // When
+        val actual = toldOf(file, "{ id: 'a:background/x', name: X, abilities: [str, dex, con, int, wis, str], skills: [] }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background asking for an origin feat is read with the question`() {
+        // Given
+        val expected = listOf("wanderer")
 
         // When
         val actual = readOf<BackgroundEntry>(
             file, "a:background/x",
-            "{ featOr: darkGift, id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], choices: [{ kind: tools }] }",
-        ).notPlayed
+            "{ id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], choices: [{ kind: feat, id: wanderer, category: origin }] }",
+        ).questions.filterIsInstance<OriginQuestion.OriginFeat>().map { it.id }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background allowing any origin feat in place of its own is read so`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = readOf<BackgroundEntry>(
+            file, "a:background/x",
+            "{ featOr: origin, id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], feat: 'srd52:feat/alert' }",
+        ).anyOriginFeat
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background asking for a feat beside its own, beside any origin feat, or twice is refused`() {
+        // Given
+        val asked = "{ kind: feat, id: wanderer, category: origin }"
+        val table = listOf(
+            "feat: 'srd52:feat/alert', choices: [$asked]",
+            "featOr: origin, choices: [$asked]",
+            "choices: [$asked, { kind: feat, id: drifter, category: origin }]",
+        )
+        val expected = table.map { listOf("0.choices: not written in any way allowed here") }
+
+        // When
+        val actual = table.map { keys ->
+            toldOf(file, "{ id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], $keys }")
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background names its feat, its tool and the options its choices offer`() {
+        // Given
+        val expected = listOf("srd52:feat/alert", "srd52:item/thieves-tools", "srd52:feature/elf-traits", "srd52:feature/dwarf-traits")
+
+        // When
+        val actual = readOf<BackgroundEntry>(
+            file, "a:background/x",
+            "{ id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], feat: 'srd52:feat/alert', tool: 'srd52:item/thieves-tools', " +
+                "choices: [{ kind: option, id: o, count: 1, from: ['srd52:feature/elf-traits', 'srd52:feature/dwarf-traits'] }] }",
+        ).references.map { it.toString() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a feat of another category in place of its own and a choice of tools are told`() {
+        // Given
+        val expected = listOf(NotPlayedYet("featOr", "darkGift"), NotPlayedYet("choices.0", "tools"))
+
+        // When
+        val actual = readOf<BackgroundEntry>(file, "a:background/x", DARK_GIFT_AND_TOOLS).notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a feat of another category in place of its own and a choice of tools ask nothing`() {
+        // Given
+        val expected = false to emptyList<OriginQuestion>()
+
+        // When
+        val background = readOf<BackgroundEntry>(file, "a:background/x", DARK_GIFT_AND_TOOLS)
+        val actual = background.anyOriginFeat to background.questions
 
         // Then
         assertEquals(expected, actual)
@@ -165,5 +255,11 @@ class BackgroundsTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    private companion object {
+        /** A background allowing a dark gift in place of its own feat and asking for a choice of tools, neither played yet. */
+        const val DARK_GIFT_AND_TOOLS =
+            "{ featOr: darkGift, id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], choices: [{ kind: tools }] }"
     }
 }

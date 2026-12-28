@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -176,6 +177,46 @@ class ApartFromFightsTest {
         // Given
         val run = theFighterAndItsAlly().afterAll(DndEvent.ConditionPending(PendingCondition(ALLY, Condition.Poisoned)))
             .withApart(PLAYER).withApart(ALLY)
+        val expected = emptyList<PendingCondition>()
+
+        // When
+        val actual = run.onTheRoad().pending
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a dying ally set apart keeps its failed death saves after a fight it was not in`() {
+        // Given
+        val expected = Actor.DeathSaves(0, 1)
+        val run = theFighterAndItsAlly(aCompanion(ALLY, hp = 0).copy(deathSaves = expected)).withApart(ALLY)
+
+        // When
+        val actual = run.onTheRoad().afterAll(DndEvent.CombatEnded).actors.getValue(ALLY).deathSaves
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ally set apart keeps its concentration after a fight it was not in`() {
+        // Given
+        val expected = ActiveEffect.Source.of("spell:srd52:spell/bless")
+        val run = theFighterAndItsAlly(aCompanion(ALLY).copy(concentratingOn = expected)).withApart(ALLY)
+
+        // When
+        val actual = run.onTheRoad().afterAll(DndEvent.CombatEnded).actors.getValue(ALLY).concentratingOn
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition the story left on an ally both dead and set apart is dropped as the fight starts`() {
+        // Given
+        val dead = aCompanion(ALLY, hp = 0).copy(deathSaves = Actor.DeathSaves(0, 3))
+        val run = theFighterAndItsAlly(dead).afterAll(DndEvent.ConditionPending(PendingCondition(ALLY, Condition.Poisoned))).withApart(ALLY)
         val expected = emptyList<PendingCondition>()
 
         // When

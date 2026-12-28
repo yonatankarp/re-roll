@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -94,10 +95,14 @@ internal fun Actor.preparedBeforeLevel(build: CharacterBuild, taken: CharacterCl
         listOf(Occurrence.Own(DndEvent.SpellsPrepared(id, build.preparedWith(null))))
     }
 
-/** After a Long Rest, the player's character is asked whether to change its prepared spells; after a Short Rest, nothing. */
-internal fun preparingAfter(rest: Rest, state: DndState): List<Next<DndFrame, DndResume>> = when (rest) {
+/**
+ * After a Long Rest the player's character began, it is asked whether to change its prepared spells; one that began no
+ * rest, set apart or at 0 Hit Points, finished none and is asked nothing. After a Short Rest, nothing.
+ */
+internal fun preparingAfter(rest: Rest, start: RestStart): List<Next<DndFrame, DndResume>> = when (rest) {
     Rest.Long -> listOfNotNull(
-        state.actors[ActorId.PLAYER]?.let { Next.Run(DndFrame.PrepareStep(it.id, DndFrame.PrepareStep.Reason.LongRest)) },
+        ActorId.PLAYER.takeIf { it in start.members }
+            ?.let { Next.Run(DndFrame.PrepareStep(it, DndFrame.PrepareStep.Reason.LongRest)) },
     )
     Rest.Short -> emptyList()
 }

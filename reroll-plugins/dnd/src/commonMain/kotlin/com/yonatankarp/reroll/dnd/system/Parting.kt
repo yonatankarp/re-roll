@@ -18,10 +18,18 @@ internal fun DndState.rejoined(who: ActorId): List<Occurrence<DndEvent>> =
     if (who in apart) listOf(Occurrence.Own(DndEvent.ApartChanged(who, apart = false))) else emptyList()
 
 /**
- * The living members of the party who take their places in its next fight, in the order they joined it: those not set
- * apart, or every living member when each is apart, as a fight with no one of the party in it would be lost unfought.
+ * Those set apart who are away from the party: every one set apart, unless every living member is, in which case they
+ * are the party and none is away from it, as a party with no one in it would fight, rest and find treasure as no one.
  */
-internal fun DndState.fielded(): List<Actor> {
-    val living = actors.values.filter { it.side == Actor.Side.Party && !it.isDead }
-    return living.filter { it.id !in apart }.ifEmpty { living }
-}
+internal val DndState.away: Set<ActorId>
+    get() {
+        val living = actors.values.filter { it.side == Actor.Side.Party && !it.isDead }
+        return if (living.all { it.id in apart }) emptySet() else apart
+    }
+
+/**
+ * The living members of the party who take their places in its next fight, in the order they joined it: those not
+ * [away] from it.
+ */
+internal fun DndState.fielded(): List<Actor> =
+    actors.values.filter { it.side == Actor.Side.Party && !it.isDead && it.id !in away }

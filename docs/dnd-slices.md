@@ -16588,15 +16588,23 @@ moves.
   `"apart": [actorId…]` on the dnd5.5e state record, written only when someone is apart and read as no one when the key
   is absent; a save naming someone not of the party is malformed at the state. The first golden save is unchanged; the
   golden save of every kind grew by the state's `apart`, the two effects and the two events, as additions.
+- **Away from the party.** When every living member is apart, those apart are the party and none is away from it
+  (`away`): they fight, are caught by the party's damage, rest, count for gold and cast between fights as if none were
+  apart, as before this slice, since a party with no one in it would lose its fights unfought and rest as no one. A
+  party of one whose hero is set apart plays as it did. What follows holds for a member away.
 - **What it does.** Until it rejoins, a member apart:
-  - is not placed in a fight (`fielded`): the party's living members not apart take the starts and roll Initiative.
-    When every living member is apart, all of them are fielded, as before this slice, since a fight with no one of the
-    party in it would be lost unfought. A condition the story left on a member apart waits for its own next fight (one left on a dead member is
-    dropped as the fight starts, as before); a member apart who was Stable at 0 Hit Points does not get up after a fight it was not in. Alert swaps only among
-    those fielded, and the share of damage a fight weighs counts only the party in its order, so a member apart lends
-    a player low on Hit Points none of its own;
-  - is not caught by a scene's damage, aimed at the player's character or at the party;
-  - begins no rest: it spends no Hit Die, heals nothing and regains nothing, and the camp's preview leaves it out;
+  - is not placed in a fight (`fielded`): the party's living members not apart take the starts and roll Initiative. A
+    condition the story left on a living member apart waits for its own next fight (one left on a dead member, apart
+    or not, is dropped as the fight starts, as before). A fight it was not in leaves it as it was: one Stable at 0 Hit
+    Points does not get up, one dying keeps its death saves, and it keeps its Concentration and its effects. Alert
+    swaps only among those fielded, and the share of damage a fight weighs counts only the party in its order, so a
+    member apart lends a player low on Hit Points none of its own;
+  - is not caught by a scene's damage aimed at the party. Damage aimed at the player's character still catches it
+    apart, as it still plays the scene (a trap in the vault it is shut in);
+  - begins no rest: it spends no Hit Die, heals nothing and regains nothing, and the camp's preview leaves it out. The
+    player's character finishes no Long Rest it did not begin, so it is not asked to change its prepared spells after
+    the party's. That holds as well for the player's character at 0 Hit Points, which begins no rest either and was
+    asked before this slice: a change of behaviour, since the rules allow the change only on finishing a Long Rest;
   - is not counted for a treasure's gold for each member, and neither casts between fights nor is cast on.
   - Dying apart leaves it apart until a rejoin, which brings it back dead.
 - **The player's character apart.** The scenes go on as written: the player still makes the scene's choices and its
@@ -16606,11 +16614,89 @@ moves.
 - **Shortcuts.** Weaker than printed, each: a disease, a condition for the next fight and an environment the story
   gives the party still reach a member apart, and a member apart casts nothing between fights, even on itself. Its
   Long Rests still bring its diseases a rest nearer their symptoms, as the party's do, without the save a member who
-  rests makes. Nothing on the screen yet marks a hero apart beyond its line in the journal ("Hollis Brand is set apart from
+  rests makes. A fight meant for the member apart (the one shut in meets the vault's guardian) cannot be written
+  yet: it is fought by those not apart, the member apart having no fight of its own until every living member is apart.
+  Nothing on the screen yet marks a hero apart beyond its line in the journal ("Hollis Brand is set apart from
   the party.", "Hollis Brand rejoins the party.").
 - **Tests.** `ApartChangedTest` (the fold), `SetApartTest` (the effects and their edges), `ApartFromFightsTest`,
-  `ApartAtRestTest`, three cases in `SceneDamageTest` and two in `InitiativeSwapAskedTest`; `SetApartReadTest` and
-  `ApartSavedTest` in dnd-files, the golden save of every kind, and `ApartLinesTest` in dnd-view.
+  `ApartAtRestTest` (the prepared spells after a Long Rest among them), three cases in `SceneDamageTest` and two in
+  `InitiativeSwapAskedTest`; `SetApartReadTest` and `ApartSavedTest` in dnd-files, the golden save of every kind, and
+  `ApartLinesTest` in dnd-view.
+
+## #314 H: older books' backgrounds, and what a Custom Lineage-like species still needs
+
+Approved by the owner on 2026-12-27 (item H on #314). Every 2014 background, such as `basic-rules-2014:background/folk-hero`,
+plays by the 2024 rule for backgrounds from older books: its increase goes to any ability, and it gives an Origin feat
+of the player's choice.
+
+- **Any ability.** A background may list all six abilities (`Background`: three or six). Its increases are every +2 and
+  +1 to two different abilities and every +1 to three, in its order (`Background.increases`: 30 and 20; a background
+  of three still has its 6 and 1). `BackgroundFile` reads the six with no told piece (one listed twice is refused), and
+  the assembly no longer leaves such a background out (`Origins`), so a pregen may take one too
+  (`AssemblyFindingsTest`, which pinned the old refusal). The recommended increase is unchanged: +2 to the one the class
+  needs most and +1 to the next. The recommended background weighs an any-ability one by the three it would raise, the
+  class's first three, as a background of three is weighed; weighing all six would have recommended it to every class.
+- **Its raises on the sheet** (`OriginGroups.anyRaises`). Fifty chips were too many, so a background of six is drawn as
+  its shape, "+2 and +1" or "+1 to three" (Segmented), then for the first a "+2 to" and a "+1 to" row of the six
+  abilities, the two trading places where one is pressed on the other's ability, and for the second each of the twenty
+  threes as a chip. Each chip answers with the increase the sheet offers under its own option, so the decision's
+  options are the fifty as before and a save holds the increase in its `increase` record.
+- **An origin feat of the player's choice.** A background's `choices` are read as a species' are (`ORIGIN_QUESTION`),
+  and `featOr: origin` offers any origin feat in place of its own, its own first (`Origins.insteadOf`); the background
+  then gives no feat by itself. `featOr` of another category (general, a Dark Gift…) is told and the background gives its
+  own. The sheet asks a background's choices after the species' and before the feats' (`nextOriginPick`), under the
+  background's name (`originKey`, `originOwner`: "wanderer-feat"), and a feat picked there asks its own choices after,
+  as Skilled its skills. A feat taken already is not offered again. The view draws the pick as a species' is
+  ("Wanderer: a feat") and the background's card says "an Origin feat" and, in its details, "Feat: an Origin feat of
+  your choice". A background that asks for a feat counts as one that gives a feat (`Background.givesAFeat`), for the
+  recommendation and for the rulebook's check that a hero can be made. Saved in the `originPicks` record, an
+  `originFeat` under the background's key; no new record shape.
+- **Not built: a Custom Lineage-like species' size and ability increase.** Its feat (`kind: feat`, origin) and a trait
+  chosen among features (`kind: option`) already play. A chosen size and a chosen ability increase each need a pick the
+  save has no record of, so they are not built (the slice's rule: no new save-record shape). What they would need:
+  - Content: `{ kind: size, id, from: [small, medium] }` and `{ kind: abilityIncrease, id, amount: 2, count: 1, from: [str, dex, con, int, wis, cha] }`.
+  - Domain: `OriginChoice.Size(id, from: List<Size>)` and `OriginChoice.AbilityIncrease(id, amount, count, from)`;
+    `OriginPick.Size(size)` and `OriginPick.AbilityIncrease(ability, amount)`; a build answer `CharacterBuild.Answer.Size(size)`
+    read by `CharacterBuild.size` in place of the species' own (pushes, shoves and grapples read it), and the increase as
+    the existing `CharacterBuild.Answer.Abilities(mapOf(ability to amount), Cap.Twenty)`, applied after the background's.
+  - Save: two new tags in `BuildRecords.write(OriginPick)` and its reader, `{ kind: "size", size: "Small" }` and
+    `{ kind: "abilityIncrease", ability: "Charisma", amount: 2 }`, and one in `write(Answer)`, `{ kind: "size", size: "Small" }`;
+    the increase answer is the existing `abilities` record.
+  - A trait chosen between a feature and a skill (darkvision or one skill) needs a question whose options are of two
+    kinds; neither `option` nor `skills` asks that.
+  Until then a species asking `kind: size` or `kind: abilityIncrease` is refused as before (`NoSuchKind`), so it is not
+  offered, never offered weaker than printed.
+- **Limit: General feats.** A feat question of `category: general` is told and not asked, as before: only Origin feats
+  are offered by a background's or a species' question. #344 has since checked a feat's prerequisite wherever an
+  origin feat is offered (`CharacterBuild.offered`), the background's question among them; asking General feats
+  there is left to a later slice.
+- **Validator's findings (PR #456).** A background gives one feat at most: `choices` asking for a feat beside its own
+  `feat`, beside `featOr: origin`, or twice is refused (`BackgroundFile`), as both would be asked under one key and
+  give two. A pregen's background increase is held to the printed shapes: more than 3 in all (as +2 to two abilities
+  always is) is refused (`CharacterBuild.Finding.IncreaseBeyondBackground`), for a background of three as of six; less
+  is allowed. **Limit: repeatable origin feats.** A feat taken already is not offered again, which holds back Skilled,
+  which the 2024 rules let a character take again (a human who took Skilled by Versatile cannot take it at the
+  background). That is weaker than printed, never stronger; it waits on a feat's "repeatable" being read.
+- **Second validation.** A background's card names a feat only where the background gives one: its summary's
+  "an Origin feat", like its detail's line, is left out for a background with no feat and no feat question, which the
+  card promised before.
+- **Tests.** Rules: `BackgroundTest` (three or six; six kept), `AnyAbilityBackgroundTest` (4: thirty and twenty
+  increases, +2 CHA +1 STR taken on the sheet, a wizard's recommended +2 INT +1 CON, a build raising abilities a
+  background of three would not allow), `RecommendedBackgroundTest` (2: the soldier listed first stays the fighter's
+  against an any-ability one, a background asking for a feat is recommended), `BackgroundOriginFeatTest` (3: its feat
+  under its own key and Skilled's skills after it, a human's choices first and Alert taken there not offered again, the
+  hero made takes the feat picked and not the other). Files: `BackgroundsTest` (4 new or changed: six read and told
+  nothing, six with a repeat refused, `choices` and `featOr: origin` read, a Dark Gift `featOr` and a choice of tools
+  told), `OlderBackgroundsTest` (4: six abilities play; `featOr: origin` asks one, its own first, and gives none; a
+  `choices` feat offers every origin feat the rules play, as the human's Versatile; `featOr: darkGift` gives its own),
+  `AssemblyFindingsTest` (the pregen of an any-ability background now plays), `OlderBackgroundSavedTest` (a wanderer
+  with +2 CHA +1 WIS and Skilled taken at its background reads back as it was). View: `OlderBackgroundGroupsTest` (5:
+  the shape and the abilities taken, the +2 pressed on the +1's ability trading them, every raise not taken answering
+  an offered change, the twenty threes with the one taken, the feat under the background's name with Skilled
+  recommended). UI: `CreationPicturesTest`, an older background among the cards, its raises and its feat pick, each at
+  1280 by 800 and 400 by 860 (`build-older-background-*`, `build-any-raises-*`, `build-background-feat-*`), from the
+  recorded goblin-ambush steps changed by hand (`OlderBackground.kt`), as no shipped content reaches them.
+
 
 ## #314 B: a stat block's hit leaves what its `onHit` prints
 
@@ -16684,7 +16770,6 @@ block's `onHit` prints, after its damage, in the order printed, each on the crea
   `prerequisite.campaign`.
 - **Tests.** `FeatPrerequisiteTest` (6), `FeatOffersTest` (8), `FeatPrerequisiteReadTest` (7),
   `rulebook/ShippedFeatPrerequisitesTest` (3); `FeatsTest`'s tell of Grappler's prerequisite now finds none.
-
 
 ## #285: a cube's caught creatures take Total Cover from its point of origin
 
