@@ -150,6 +150,22 @@ class AssemblyFindingsTest {
     }
 
     @Test
+    fun `a pregen raising each of an any-ability background's six by 2 cannot be built`() {
+        // Given
+        val background = "{ id: 'a:background/any', name: Any, abilities: [str, dex, con, int, wis, cha], skills: [] }"
+        val pregen = aPregenNamed("x").replace("srd52:background/soldier", "a:background/any")
+            .replace("{ str: 2, con: 1 }", "{ str: 2, dex: 2, con: 2, int: 2, wis: 2, cha: 2 }")
+        val files = mapOf("backgrounds/b.yaml" to fileOf(background), "pregens/p.yaml" to fileOf(pregen))
+        val expected = listOf(Assembled.Finding.BuildRefused(id("a:pregen/x"), CharacterBuild.Finding.IncreaseBeyondBackground(12)))
+
+        // When
+        val actual = findingsWith(files)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a class giving a tool that is no item keeps the class from playing`() {
         // Given
         val characterClass = aClass("[{ level: 1 }]").replace("armor: [],", "armor: [], tools: ['srd52:spell/fire-bolt'],")

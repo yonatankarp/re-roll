@@ -76,6 +76,65 @@ class OlderBackgroundGroupsTest {
     }
 
     @Test
+    fun `each +2 chip moves the +2 to its ability and keeps the +1, swapping the two on the +1's ability`() {
+        // Given
+        val expected = listOf(
+            "increase:str:2,dex:1", "increase:dex:2,str:1", "increase:con:2,dex:1",
+            "increase:int:2,dex:1", "increase:wis:2,dex:1", "increase:cha:2,dex:1",
+        )
+
+        // When
+        val (shown, _) = shownAfter("at:abilities")
+        val actual = shown.group("+2 to").choices.map { it.option.value }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each +1 chip moves the +1 to its ability and keeps the +2, swapping the two on the +2's ability`() {
+        // Given
+        val expected = listOf(
+            "increase:dex:2,str:1", "increase:str:2,dex:1", "increase:str:2,con:1",
+            "increase:str:2,int:1", "increase:str:2,wis:1", "increase:str:2,cha:1",
+        )
+
+        // When
+        val (shown, _) = shownAfter("at:abilities")
+        val actual = shown.group("+1 to").choices.map { it.option.value }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the fighter's +2 is recommended on strength and its +1 on dexterity`() {
+        // Given
+        val expected = listOf("STR") to listOf("DEX")
+
+        // When
+        val (shown, _) = shownAfter("at:abilities")
+        val actual = listOf("+2 to", "+1 to").map { row -> shown.group(row).choices.filter { it.recommended }.map { it.label } }
+            .let { (two, one) -> two to one }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with +1 to three taken, +2 and +1 answers with the raise recommended for the class`() {
+        // Given
+        val expected = "increase:str:2,dex:1"
+
+        // When
+        val (shown, _) = shownAfter("at:abilities", "increase:dex:1,str:1,con:1")
+        val actual = shown.group(RAISES).choices.single { it.label == "+2 and +1" }.option.value
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `every raise not taken answers with a change the sheet offers`() {
         // Given
         val expected = emptyList<String>()
@@ -98,6 +157,20 @@ class OlderBackgroundGroupsTest {
         val (shown, _) = shownAfter("at:abilities", "increase:dex:1,str:1,con:1")
         val threes = shown.group("+1 to three")
         val actual = threes.choices.size to threes.selected()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `its card says it gives an origin feat of the player's choice`() {
+        // Given
+        val expected = true
+
+        // When
+        val (shown, _) = shownAfter("at:background")
+        val card = shown?.groups.orEmpty().flatMap { it.choices }.single { it.label == WANDERER }
+        val actual = card.detail.orEmpty().lines().contains("Feat: an Origin feat of your choice")
 
         // Then
         assertEquals(expected, actual)

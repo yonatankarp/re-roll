@@ -3,13 +3,12 @@ package com.yonatankarp.reroll.dnd.rulebook
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.Background
 import com.yonatankarp.reroll.dnd.feature.OriginChoice
-import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // An older book's background, as the 2024 rules play one: an increase that goes to any ability, and an origin feat of
-// the player's choice, asked as the human's Versatile asks one.
+// the player's choice.
 class OlderBackgroundsTest {
     private fun backgroundWith(keys: String): Background? {
         val background = "{ id: 'a:background/b', name: B, abilities: [str, dex, con], skills: [], $keys }"
@@ -22,11 +21,10 @@ class OlderBackgroundsTest {
         background?.feat?.id?.content,
     )
 
-    /** The origin feats the rules play, as the human's Versatile offers them. */
-    private val originFeats: List<ContentId> = rulebookWith(emptyMap()).versatile()
-
-    private fun Rulebook.versatile(): List<ContentId> = species.first { it.id == id("srd52:species/human") }.choices
-        .filterIsInstance<OriginChoice.Feat>().single().feats.map { it.id.content }
+    /** The SRD's origin feats the rules play, in the order of their ids, as the 2024 rules list them for an older background. */
+    private val originFeats: List<ContentId> = listOf(
+        "alert", "magic-initiate-cleric", "magic-initiate-druid", "magic-initiate-wizard", "savage-attacker", "skilled",
+    ).map { id("srd52:feat/$it") }
 
     @Test
     fun `a background whose increase goes to any ability plays with all six`() {

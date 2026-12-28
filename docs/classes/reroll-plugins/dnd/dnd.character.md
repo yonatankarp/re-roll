@@ -178,6 +178,10 @@ classDiagram
         +face: Int
         +index: Int
     }
+    class `CharacterBuild.Finding.IncreaseBeyondBackground` {
+        <<data>>
+        +total: Int
+    }
     class `CharacterBuild.Finding.IncreaseOutOfRange` {
         <<data>>
         +ability: Ability
@@ -433,6 +437,7 @@ classDiagram
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Variant`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.WeaponMastery`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.HitDieFace`
+    `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.IncreaseBeyondBackground`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.IncreaseOutOfRange`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.IncreaseOutsideBackground`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.NoLevelData`

@@ -16617,6 +16617,13 @@ of the player's choice.
 - **Limit: General feats.** A feat question of `category: general` is told and not asked, as before: a General feat has
   prerequisites, which #344 builds in a parallel slice. Only Origin feats are offered by a background's or a species'
   question until that lands.
+- **Validator's findings (PR #456).** A background gives one feat at most: `choices` asking for a feat beside its own
+  `feat`, beside `featOr: origin`, or twice is refused (`BackgroundFile`), as both would be asked under one key and
+  give two. A pregen's background increase is held to the printed shapes: more than 3 in all (as +2 to two abilities
+  always is) is refused (`CharacterBuild.Finding.IncreaseBeyondBackground`), for a background of three as of six; less
+  is allowed. **Limit: repeatable origin feats.** A feat taken already is not offered again, which holds back Skilled,
+  which the 2024 rules let a character take again (a human who took Skilled by Versatile cannot take it at the
+  background). That is weaker than printed, never stronger; it waits on a feat's "repeatable" being read.
 - **Tests.** Rules: `BackgroundTest` (three or six; six kept), `AnyAbilityBackgroundTest` (4: thirty and twenty
   increases, +2 CHA +1 STR taken on the sheet, a wizard's recommended +2 INT +1 CON, a build raising abilities a
   background of three would not allow), `RecommendedBackgroundTest` (2: the soldier listed first stays the fighter's

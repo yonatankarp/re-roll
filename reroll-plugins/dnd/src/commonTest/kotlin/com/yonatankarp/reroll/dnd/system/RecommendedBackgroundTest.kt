@@ -149,6 +149,22 @@ class RecommendedBackgroundTest {
     }
 
     @Test
+    fun `a background that asks only for skills gives no feat, so the one that gives a feat is recommended`() {
+        // Given
+        val skilful = Background(
+            srdBackground("skilful"), setOf(Strength, Dexterity, Constitution), setOf(Skill.Athletics), null,
+            choices = listOf(OriginChoice.Skills("skills", 1, listOf(Skill.Survival, Skill.Stealth))),
+        )
+        val expected = SAGE
+
+        // When
+        val actual = aRulebookMakingHeroes(backgrounds = listOf(skilful, SAGE)).recommendedBackground(FIGHTER)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `of backgrounds worth the same the first listed is recommended`() {
         // Given
         val expected = twin

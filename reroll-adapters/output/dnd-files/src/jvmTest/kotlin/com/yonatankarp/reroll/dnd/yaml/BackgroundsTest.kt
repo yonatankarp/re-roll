@@ -85,17 +85,56 @@ class BackgroundsTest {
     }
 
     @Test
-    fun `a background asking for an origin feat, and allowing any in place of its own, is read with both`() {
+    fun `a background asking for an origin feat, and one allowing any in place of its own, are each read so`() {
         // Given
         val expected = Pair(listOf("wanderer"), true)
 
         // When
-        val background = readOf<BackgroundEntry>(
+        val asking = readOf<BackgroundEntry>(
             file, "a:background/x",
-            "{ featOr: origin, id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], " +
-                "choices: [{ kind: feat, id: wanderer, category: origin }] }",
+            "{ id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], choices: [{ kind: feat, id: wanderer, category: origin }] }",
         )
-        val actual = Pair(background.questions.filterIsInstance<OriginQuestion.OriginFeat>().map { it.id }, background.anyOriginFeat)
+        val allowing = readOf<BackgroundEntry>(
+            file, "a:background/x",
+            "{ featOr: origin, id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], feat: 'srd52:feat/alert' }",
+        )
+        val actual = Pair(asking.questions.filterIsInstance<OriginQuestion.OriginFeat>().map { it.id }, allowing.anyOriginFeat)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background asking for a feat beside its own, beside any origin feat, or twice is refused`() {
+        // Given
+        val asked = "{ kind: feat, id: wanderer, category: origin }"
+        val table = listOf(
+            "feat: 'srd52:feat/alert', choices: [$asked]",
+            "featOr: origin, choices: [$asked]",
+            "choices: [$asked, { kind: feat, id: drifter, category: origin }]",
+        )
+        val expected = table.map { listOf("0.choices: not written in any way allowed here") }
+
+        // When
+        val actual = table.map { keys ->
+            toldOf(file, "{ id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], $keys }")
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background names its feat, its tool and the options its choices offer`() {
+        // Given
+        val expected = listOf("srd52:feat/alert", "srd52:item/thieves-tools", "srd52:feature/elf-traits", "srd52:feature/dwarf-traits")
+
+        // When
+        val actual = readOf<BackgroundEntry>(
+            file, "a:background/x",
+            "{ id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], feat: 'srd52:feat/alert', tool: 'srd52:item/thieves-tools', " +
+                "choices: [{ kind: option, id: o, count: 1, from: ['srd52:feature/elf-traits', 'srd52:feature/dwarf-traits'] }] }",
+        ).references.map { it.toString() }
 
         // Then
         assertEquals(expected, actual)
@@ -104,7 +143,7 @@ class BackgroundsTest {
     @Test
     fun `a feat of another category in place of its own and a choice of tools are told`() {
         // Given
-        val expected = Triple(listOf(NotPlayedYet("choices.0", "tools"), NotPlayedYet("featOr", "darkGift")), false, emptyList<OriginQuestion>())
+        val expected = Triple(listOf(NotPlayedYet("featOr", "darkGift"), NotPlayedYet("choices.0", "tools")), false, emptyList<OriginQuestion>())
 
         // When
         val background = readOf<BackgroundEntry>(

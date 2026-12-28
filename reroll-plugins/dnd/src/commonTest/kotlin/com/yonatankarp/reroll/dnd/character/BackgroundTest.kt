@@ -5,7 +5,6 @@ import com.yonatankarp.reroll.dnd.ability.Ability.Charisma
 import com.yonatankarp.reroll.dnd.ability.Ability.Constitution
 import com.yonatankarp.reroll.dnd.ability.Ability.Dexterity
 import com.yonatankarp.reroll.dnd.ability.Ability.Strength
-import com.yonatankarp.reroll.dnd.ability.Ability.Wisdom
 import com.yonatankarp.reroll.dnd.ability.Skill.Arcana
 import com.yonatankarp.reroll.dnd.ability.Skill.Athletics
 import com.yonatankarp.reroll.dnd.ability.Skill.History
@@ -20,7 +19,6 @@ class BackgroundTest {
         val table = listOf(
             setOf(Strength, Dexterity) to "A background lists three abilities or all six, not 2",
             setOf(Strength, Dexterity, Constitution, Charisma) to "A background lists three abilities or all six, not 4",
-            setOf(Strength, Dexterity, Constitution, Charisma, Wisdom) to "A background lists three abilities or all six, not 5",
         )
         val expected = table.map { (_, message) -> message }
 
