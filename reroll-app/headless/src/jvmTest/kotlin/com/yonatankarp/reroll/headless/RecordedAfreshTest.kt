@@ -40,13 +40,10 @@ class RecordedAfreshTest {
     }
 
     private companion object {
-        // The d6 cases, and the D&D cases this game plays as recorded or has recorded afresh (the command cases), record
-        // the same. Each D&D case pinned differs from the step its line holds (the case's head is 9 lines, then a step a
-        // line, the start's first):
-        // - Another hero drawn: the bot picks another hero at the first decision than the recording's, a pregen or a
-        //   ready hero of another class, so its run is one of its own from there. The recorded game's choice of hero held
-        //   one option more, hidden ("Create a new character"), which its bot drew among and this game has not
-        //   (dnd-slices.md D30c, gap 5). These cases stay the recorded game's, as DndBlackBoxPartsTest's oracle.
+        // Every case records the same: the d6 cases, and the D&D cases this game plays as the earlier game recorded them
+        // or has recorded afresh (the command cases and, since #416's black-box drift, the bot cases, whose earlier
+        // recordings are kept under testing/blackbox/earlier as DndBlackBoxPartsTest's oracle). A case pinned would
+        // hold the line it first differs at (the case's head is 9 lines, then a step a line, the start's first).
         val PINNED: Map<String, String?> = mapOf(
             "d6/goblin-ambush/bot-0.json" to null,
             "d6/goblin-ambush/bot-1.json" to null,
@@ -67,22 +64,22 @@ class RecordedAfreshTest {
             "d6/haunted-house/save-load.json" to null,
             "d6/goblin-ambush/restart.json" to null,
             "d6/goblin-ambush/saves-listing.json" to null,
-            "dnd/goblin-ambush/smart-story-bot-0.json" to "line 11", // another hero drawn
-            "dnd/goblin-ambush/smart-normal-bot-0.json" to "line 11", // another hero drawn
-            "dnd/goblin-ambush/smart-hard-bot-0.json" to "line 11", // another hero drawn
-            "dnd/goblin-ambush/smart-normal-bot-1.json" to "line 11", // another hero drawn
-            "dnd/goblin-ambush/random-story-bot-1.json" to "line 11", // another hero drawn
-            "dnd/goblin-ambush/random-normal-bot-2.json" to "line 11", // another hero drawn
-            "dnd/goblin-ambush/random-hard-bot-45.json" to "line 11", // another hero drawn
-            "dnd/goblin-ambush/random-normal-bot-21.json" to "line 11", // another hero drawn
+            "dnd/goblin-ambush/smart-story-bot-0.json" to null,
+            "dnd/goblin-ambush/smart-normal-bot-0.json" to null,
+            "dnd/goblin-ambush/smart-hard-bot-0.json" to null,
+            "dnd/goblin-ambush/smart-normal-bot-1.json" to null,
+            "dnd/goblin-ambush/random-story-bot-1.json" to null,
+            "dnd/goblin-ambush/random-normal-bot-2.json" to null,
+            "dnd/goblin-ambush/random-hard-bot-45.json" to null,
+            "dnd/goblin-ambush/random-normal-bot-21.json" to null,
             "dnd/goblin-ambush/answer-forms.json" to null,
             "dnd/goblin-ambush/not-a-choice.json" to null,
             "dnd/goblin-ambush/map-move.json" to null,
             "dnd/goblin-ambush/save-load-in-combat.json" to null,
             "dnd/goblin-ambush/rest-and-sheet.json" to null,
-            "dnd/haunted-house/smart-normal-bot-0.json" to "line 11", // another hero drawn
-            "dnd/haunted-house/random-story-bot-1.json" to "line 11", // another hero drawn
-            "dnd/haunted-house/random-hard-bot-2.json" to "line 11", // another hero drawn
+            "dnd/haunted-house/smart-normal-bot-0.json" to null,
+            "dnd/haunted-house/random-story-bot-1.json" to null,
+            "dnd/haunted-house/random-hard-bot-2.json" to null,
             "dnd/haunted-house/restart.json" to null,
         )
     }
