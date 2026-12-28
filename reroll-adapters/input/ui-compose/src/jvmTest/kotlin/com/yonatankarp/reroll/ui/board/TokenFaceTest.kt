@@ -13,15 +13,17 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.application.port.input.picture.Likeness
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.fixtures.WARRIOR_TOKEN
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.theFightOnABareGrid
 import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.BookTheme
 import kotlin.math.abs
@@ -34,8 +36,8 @@ import kotlin.test.assertEquals
 // and the square in its middle blue, so whatever shows of another part shows in another colour.
 @OptIn(ExperimentalTestApi::class)
 class TokenFaceTest {
-    private fun theArcher(face: Likeness.Face?, health: Float? = null) =
-        Combat.Fighter(ActorId("bridge:archer-1"), "Archer", Combat.Side.Enemy, false, emptyList(), null, Likeness(WARRIOR_TOKEN, face), health = health)
+    private fun theArcher(face: Likeness.Face?, health: Float? = null, square: Combat.Square? = null) =
+        Combat.Fighter(ActorId("bridge:archer-1"), ARCHER, Combat.Side.Enemy, false, emptyList(), square, Likeness(WARRIOR_TOKEN, face), health = health)
 
     /** 400 by 800: the face's square, 100 a side, round (300, 100), and the 400 a side in the middle. */
     private fun aGroupPicture() = ImageBitmap(400, 800).also { picture ->
@@ -49,37 +51,57 @@ class TokenFaceTest {
     private fun aPictureAllOf(colour: Color) = ImageBitmap(400, 800).also { Canvas(it).drawRect(Rect(0f, 0f, 400f, 800f), Paint().apply { color = colour }) }
 
     /** The colours the disc inside the token's rings draws, a line of them clear of its edge left out. */
-    private fun ComposeUiTest.discOf(fighter: Combat.Fighter, size: Dp, rings: Dp): Set<Color> {
-        setContent { BookTheme(still = true) { Token(fighter, aGroupPicture(), size, Modifier.testTag(TAG)) } }
-        return discDrawn(size, rings)
+    private fun ComposeUiTest.discOf(fighter: Combat.Fighter): Set<Color> {
+        setContent { BookTheme(still = true) { Token(fighter, aGroupPicture(), ON_THE_BOARD, Modifier.testTag(TAG)) } }
+        return discDrawn()
     }
 
-    private fun ComposeUiTest.discDrawn(size: Dp, rings: Dp): Set<Color> {
-        val drawn = onNodeWithTag(TAG).captureToImage().toPixelMap()
+    private fun ComposeUiTest.discDrawn(token: SemanticsNodeInteraction = onNodeWithTag(TAG)): Set<Color> {
+        val drawn = token.captureToImage().toPixelMap()
         val middle = drawn.width / 2.0
-        val radius = middle * (1 - rings / (size / 2)) - EDGE
+        val radius = middle - with(density) { Battle.tokenRing.toPx() } - EDGE
         return (0 until drawn.width).flatMap { x -> (0 until drawn.height).filter { y -> hypot(x + 0.5 - middle, y + 0.5 - middle) < radius }.map { y -> drawn[x, y] } }.toSet()
     }
 
     @Test
-    fun `on the board a token shows its face and nothing round it`() = inADesktopWindow {
+    fun `a token shows its face and nothing round it`() = inADesktopWindow {
         // Given
         val expected = setOf(Color.Red)
 
         // When
-        val actual = discOf(theArcher(THE_FACE), ON_THE_BOARD, Battle.tokenRing)
+        val actual = discOf(theArcher(THE_FACE))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `in the turn column a token shows its face and nothing round it`() = inADesktopWindow {
+    fun `in the turn column a fighter's token shows its face and nothing round it`() = inADesktopWindow {
         // Given
+        setContent { BookTheme(still = true) { TurnColumn(listOf(theArcher(THE_FACE)), emptySet(), mapOf(WARRIOR_TOKEN to aGroupPicture()), compact = false) } }
         val expected = setOf(Color.Red)
 
         // When
-        val actual = discOf(theArcher(THE_FACE), Battle.orderToken, Battle.tokenRing)
+        val actual = discDrawn(onNodeWithContentDescription(ARCHER, useUnmergedTree = true))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on the board a fighter's token shows its face and nothing round it`() = inADesktopWindow {
+        // Given
+        val road = requireNotNull(theFightOnABareGrid().board)
+        val archer = theArcher(THE_FACE, square = Combat.Square(5, 5))
+        setContent {
+            BookTheme(still = true) {
+                FightBoard(road, listOf(archer), mapOf(WARRIOR_TOKEN to aGroupPicture()), touched = false, ZoomKeys(), picked = null, onWalk = {}, onPick = {}, onPreview = {})
+            }
+        }
+        val expected = setOf(Color.Red)
+
+        // When
+        val actual = discDrawn(onNodeWithContentDescription(ARCHER))
 
         // Then
         assertEquals(expected, actual)
@@ -91,7 +113,7 @@ class TokenFaceTest {
         val expected = setOf(Color.Blue)
 
         // When
-        val actual = discOf(theArcher(face = null), ON_THE_BOARD, Battle.tokenRing)
+        val actual = discOf(theArcher(face = null))
 
         // Then
         assertEquals(expected, actual)
@@ -102,11 +124,11 @@ class TokenFaceTest {
         // Given: a fighter down whose whole picture is of the face's colour, and so greyed as the face is.
         var picture by mutableStateOf(aPictureAllOf(Color.Red))
         setContent { BookTheme(still = true) { Token(theArcher(THE_FACE, health = 0f), picture, ON_THE_BOARD, Modifier.testTag(TAG)) } }
-        val expected = discDrawn(ON_THE_BOARD, Battle.tokenRing)
+        val expected = discDrawn()
 
         // When
         picture = aGroupPicture()
-        val actual = discDrawn(ON_THE_BOARD, Battle.tokenRing)
+        val actual = discDrawn()
 
         // Then
         assertEquals(expected, actual)
@@ -118,7 +140,7 @@ class TokenFaceTest {
         val expected = true
 
         // When
-        val actual = discOf(theArcher(THE_FACE, health = 0f), ON_THE_BOARD, Battle.tokenRing).all { abs(it.red - it.green) < GREYISH }
+        val actual = discOf(theArcher(THE_FACE, health = 0f)).all { abs(it.red - it.green) < GREYISH }
 
         // Then
         assertEquals(expected, actual)
@@ -135,13 +157,30 @@ class TokenFaceTest {
 
         // When
         shown = theArcher(ANOTHER_FACE)
-        val actual = discDrawn(ON_THE_BOARD, Battle.tokenRing)
+        val actual = discDrawn()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a token whose picture is read again shows the new one`() = inADesktopWindow {
+        // Given
+        var picture by mutableStateOf(aPictureAllOf(Color.Blue))
+        setContent { BookTheme(still = true) { Token(theArcher(THE_FACE), picture, ON_THE_BOARD, Modifier.testTag(TAG)) } }
+        waitForIdle()
+        val expected = setOf(Color.Red)
+
+        // When
+        picture = aGroupPicture()
+        val actual = discDrawn()
 
         // Then
         assertEquals(expected, actual)
     }
 
     private companion object {
+        const val ARCHER = "Archer"
         const val TAG = "token"
         val ON_THE_BOARD = 96.dp
 

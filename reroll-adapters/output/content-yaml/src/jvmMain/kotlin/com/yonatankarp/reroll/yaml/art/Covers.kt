@@ -47,9 +47,10 @@ internal fun chapters(storage: Folders, plugins: List<Catalog.Plugin>): Map<Stri
     return found
 }
 
-// The token picture of each monster the art indexes of [plugins] give one, with the face its entry gives in it, by the monster's id: the last plugin to name it
-// gives it, as the more specific (an adventure loads after the rules it requires), and in one index the first entry;
-// then the books' own indexes under the plugins' roots, for a monster no plugin draws.
+// The token picture of each monster the art indexes of [plugins] give one, with the face its entry gives in it, by the
+// monster's id: the last plugin to name it gives it, as the more specific (an adventure loads after the rules it
+// requires), and in one index the first entry; then the books' own indexes under the plugins' roots, for a monster no
+// plugin draws.
 internal fun tokens(storage: Folders, plugins: List<Catalog.Plugin>): Map<ContentId, Likeness> =
     drawn(storage, plugins) { entry -> listOfNotNull(entry["monster"]?.text()) }
 

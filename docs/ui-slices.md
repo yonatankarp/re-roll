@@ -6240,7 +6240,8 @@ Owner decision 2026-12-25 (book adventures show the book's own character art, to
     its shorter side is as large as that side. With no face a token shows the picture's middle, as before. A face whose
     numbers cannot be one (`x` or `y` outside 0 to 1, `size` not above 0 or over 1) is left out, its picture kept, and
     the check tells it (`NotAFace`). The sheets' and the seats' medallions, the first-sight plate and the ready heroes'
-    cards show the picture as they did, the face not used there.
+    cards show the picture as they did, the face not used there. The shipped goblins give no face: each is drawn to fill
+    its picture, and a closer square would cut off the crown that tells the chief from his warriors.
   - **Who borrows no picture** (owner decision 2026-12-27). An adventure's own index may also hold an entry with no
     `file` and one key alone, `noBorrowedPicture`: a list of those whom the picture of the monster whose stats they use
     does not show. Each is an npc of that adventure (`tale:npc/mill-keeper`), who then does not take their `statsId`

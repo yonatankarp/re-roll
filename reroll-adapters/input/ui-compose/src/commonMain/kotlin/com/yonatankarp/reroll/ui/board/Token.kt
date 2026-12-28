@@ -57,17 +57,18 @@ import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
- * [fighter]'s token, [size] across: its [picture] in a disc, the face its content gives in it or else its middle, or its initials where it has none (the first letters of
- * its name's first two words, so "Goblin 1" and "Goblin 2" stay apart) or, for one drawn as a silhouette, a plain head
- * and shoulders, ringed in its side's
- * colour, with an ink ring outside that while it is its turn, a ring of the selection's colour outside that while it is
- * chosen as a target, or while it is the one an attack hits that the player is asked whether to react to, with how many
- * times at its foot where it is chosen more than once, and the [shield] it has against the
- * player, if it is shown, on its shoulder. Inside the gilt, a ring drained clockwise from the top tells how much of its
- * hit points it has left, where the system shows it, in gold for the player's [own], parchment for a companion and red for a foe, and a badge over its head for each condition it is under. A fighter
- * with none left is down: drawn faint and grey, with no ring or badges. The ring drains as a blow lands, at once where the
- * system asks for less motion. It is read out by its fighter's name, then whether it is down, then whether it is chosen and how many times, then whether it makes or is hit by the attack the player is asked to react to, then its conditions, then its cover's words while the shield shows, which are
- * read out as it shows.
+ * [fighter]'s token, [size] across: its [picture] in a disc, the face its content gives in it or else its middle, or its
+ * initials where it has none (the first letters of its name's first two words, so "Goblin 1" and "Goblin 2" stay apart)
+ * or, for one drawn as a silhouette, a plain head and shoulders. It is ringed in its side's colour, with an ink ring
+ * outside that while it is its turn, a ring of the selection's colour outside that while it is chosen as a target, or
+ * while it is the one an attack hits that the player is asked whether to react to, with how many times at its foot where
+ * it is chosen more than once, and the [shield] it has against the player, if it is shown, on its shoulder. Inside the
+ * gilt, a ring drained clockwise from the top tells how much of its hit points it has left, where the system shows it, in
+ * gold for the player's [own], parchment for a companion and red for a foe, and a badge over its head for each condition
+ * it is under. A fighter with none left is down: drawn faint and grey, with no ring or badges. The ring drains as a blow
+ * lands, at once where the system asks for less motion. It is read out by its fighter's name, then whether it is down,
+ * then whether it is chosen and how many times, then whether it makes or is hit by the attack the player is asked to
+ * react to, then its conditions, then its cover's words while the shield shows, which are read out as it shows.
  */
 @Composable
 fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Modifier = Modifier, shield: Combat.Cover? = null, own: Boolean = false) {
