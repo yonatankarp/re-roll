@@ -114,8 +114,14 @@ object Battle {
     /** A door's wood, drawn as a slab across its doorway. */
     val Scheme.door: Color get() = brassDeep
 
-    /** How thick a door's slab is drawn. */
-    val doorSlab = 5.dp
+    /** The dark line round a door's slab, so it reads at any zoom. */
+    val Scheme.doorEdge: Color get() = ink
+
+    /** The faint arc an open door's leaf swung through. */
+    val Scheme.doorSwing: Color get() = brassDeep.copy(alpha = 0.45f)
+
+    /** How thick a door's slab is drawn, as a share of its square. */
+    const val DOOR_SHARE = 0.26f
 
     /** The warm glow of a lit square, lamplight over the map. */
     val lit: Color = Color(0xFFF2A93B).copy(alpha = 0.38f)

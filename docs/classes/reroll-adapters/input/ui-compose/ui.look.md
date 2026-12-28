@@ -11,6 +11,7 @@ classDiagram
         +BADGE_LETTER_SHARE: Float
         +CAPTION_LINES: Int
         +CUE_RISE: Float
+        +DOOR_SHARE: Float
         +DOWN_ALPHA: Float
         +GLOW_SHARE: Float
         +INITIAL_SHARE: Float
@@ -47,7 +48,8 @@ classDiagram
         +difficult: Color
         +dim: Color
         +door: Color
-        +doorSlab: Dp
+        +doorEdge: Color
+        +doorSwing: Color
         +friendHealth: Color
         +grid(onMap: Boolean) Color
         +gridLine: Dp

@@ -55,7 +55,7 @@ internal fun DrawScope.drawBoard(board: Combat.Board, map: Pair<Combat.Board.Bat
             Combat.Board.Ground.Kind.Dark -> drawRect(Battle.dark, corner, view.square)
             Combat.Board.Ground.Kind.Lit -> drawRect(Battle.lit, corner, view.square)
             Combat.Board.Ground.Kind.OpenDoor, Combat.Board.Ground.Kind.ClosedDoor, Combat.Board.Ground.Kind.LockedDoor ->
-                door(ground, board.walls, corner, view.side, scheme)
+                door(ground, board, corner, view.side, scheme)
         }
     }
     val line = Battle.gridLine.toPx()
