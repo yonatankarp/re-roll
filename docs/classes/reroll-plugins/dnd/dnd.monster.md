@@ -36,6 +36,7 @@ classDiagram
         +magicResistance: Boolean
         +nameAt(place: Int) String?
         +parries: Map#lt;Int, Monster.Parry#gt;
+        +passage: Passage?
         +placeOf(name: String) Int?
         +rampage: Rampage?
         +recharges: List#lt;Monster.Action.Uses.Recharge#gt;

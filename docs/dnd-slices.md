@@ -16641,3 +16641,36 @@ spell's level or higher per casting).
   Casting it at all also needs a `scene` activation read as a between-fights cast with a ten-minute time.
 - **Shortcuts.** A feature's free cast never casts a spell spending a second slot (`canCastFreeNow`), weaker than
   printed: none is written. The fight's row of figures names only the spell's own slot.
+
+## #285 and #295 (D, E): moving through spaces
+
+- **Halfling Nimbleness and Air Form** (`Passage`, read from a `moveThrough` passive of a species' trait or a stat
+  block): `creatures: larger` passes the space of a creature of a larger size than the mover's own, and `creatures: any`
+  any creature's. Neither size known is needed for `larger`; where either is unknown it passes nothing (weaker than
+  printed). The rest of "Moving around Other Creatures" still holds: a foe's space passed is Difficult Terrain, and no
+  move ends in another's space.
+- **Told.** `open` (others may enter its space, a swarm's "vice versa") and `terrain` (no extra cost on difficult
+  terrain) are not played; a passive writing either true is told and left out whole, so a swarm passes no one rather
+  than passing without being passed. A passage held only while something is so (`while`, `whileAspect`, as a
+  subclass feature that passes walls in some form or light writes it) is told and left out whole too: the rules would
+  otherwise play it always, which is stronger than printed.
+- **Incorporeal Movement** (`walls: true, costly: true` beside `creatures: any`; the ghost, the specter, the
+  will-o'-wisp and the wraith): it passes walls as well as creatures, and every wall and every creature's space it
+  passes, an ally's and a Tiny one's too, is Difficult Terrain, as "as if they were Difficult Terrain" prints. Two
+  weaker-than-printed shortcuts: it never ends a move inside a wall, since the Force damage for ending a turn inside an
+  object is not played, so it can't end its turn there unharmed; and it makes no Long Jump, so it never leaps through a
+  wall as over difficult terrain. It cuts a wall's corner freely, having passed the wall itself.
+- **Burrowers told.** `walls: true` without `creatures` is Earth Glide's or Tunneler's burrowing through earth and rock
+  by a Burrow Speed the rules do not play, so it is told (`walls`) and the passive left out (the earth elemental, the
+  xorn, the ankheg and the purple worm).
+- **Amorphous and the Forms** (`squeeze: true`; the black pudding, the gray ooze, the ochre jelly and the shadow alone,
+  the air, fire and water elementals and the invisible stalker beside `creatures: any`): "through a space as narrow as
+  1 inch without expending extra movement" is played as `Terrain.reachable`'s `squeeze`, cutting the corner where two
+  walls meet, at no extra cost. The map has no other narrow gap, so nothing more is needed. A passage with neither
+  creatures nor squeeze is told whole (`moveThrough`).
+- **By size** (#295 E, "Moving around Other Creatures"): any creature passes a Tiny creature's space, which is not
+  Difficult Terrain, and the space of one two sizes larger or smaller than itself, which is for a foe. "Two sizes" is
+  read as at least two, as the 2014 rules spelled it ("at least two sizes"), so a Medium creature passes a Huge or a
+  Gargantuan one; a size unknown passes nothing by size (weaker than printed). Still not played, and told here: several
+  Tiny creatures sharing one square (four to a square), the Prone condition for ending a turn in another's space (no move
+  ends there), and a creature larger than one square.
