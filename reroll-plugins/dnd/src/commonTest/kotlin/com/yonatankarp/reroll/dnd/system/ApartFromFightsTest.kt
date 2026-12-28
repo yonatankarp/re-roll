@@ -158,4 +158,30 @@ class ApartFromFightsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `with the fighter and its ally both set apart they both fight, as if neither were`() {
+        // Given
+        val expected = theFighterAndItsAlly().onTheRoad().orderAndPlaces()
+
+        // When
+        val actual = theFighterAndItsAlly().withApart(PLAYER).withApart(ALLY).onTheRoad().orderAndPlaces()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition the story left on an ally apart is used up by a fight it is in, everyone being apart`() {
+        // Given
+        val run = theFighterAndItsAlly().afterAll(DndEvent.ConditionPending(PendingCondition(ALLY, Condition.Poisoned)))
+            .withApart(PLAYER).withApart(ALLY)
+        val expected = emptyList<PendingCondition>()
+
+        // When
+        val actual = run.onTheRoad().pending
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

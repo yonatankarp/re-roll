@@ -101,12 +101,25 @@ class SetApartTest {
     }
 
     @Test
-    fun `a companion who died apart still rejoins, dead`() {
+    fun `a companion who died apart still rejoins`() {
         // Given
         val expected = listOf(Occurrence.Own(DndEvent.ApartChanged(ALLY, apart = false)))
 
         // When
         val actual = theFighterAndItsAlly().withApart(ALLY).afterAll(DndEvent.ExhaustedToDeath(ALLY)).applying(DndEffect.Rejoin(ALLY)).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion who died apart is still dead once it rejoins`() {
+        // Given
+        val dead = theFighterAndItsAlly().withApart(ALLY).afterAll(DndEvent.ExhaustedToDeath(ALLY))
+        val expected = true
+
+        // When
+        val actual = dead.afterAll(DndEvent.ApartChanged(ALLY, apart = false)).actors.getValue(ALLY).isDead
 
         // Then
         assertEquals(expected, actual)

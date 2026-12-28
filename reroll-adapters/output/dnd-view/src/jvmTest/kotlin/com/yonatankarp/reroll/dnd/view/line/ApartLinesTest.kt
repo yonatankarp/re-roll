@@ -8,7 +8,6 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 // What the journal tells of the story setting the hero, Hollis Brand, apart from the party and bringing them back.
 
@@ -42,10 +41,13 @@ class ApartLinesTest {
 
     @Test
     fun `a member set apart plays no cue`() {
+        // Given
+        val expected = null
+
         // When
         val actual = THE_VIEW.cue(Occurrence.Own(SET_APART), THE_ROADSIDE)
 
         // Then
-        assertNull(actual)
+        assertEquals(expected, actual)
     }
 }

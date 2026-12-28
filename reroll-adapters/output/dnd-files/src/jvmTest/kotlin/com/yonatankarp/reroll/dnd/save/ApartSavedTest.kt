@@ -72,4 +72,17 @@ class ApartSavedTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `those apart read back in the order set apart, so the save is written again as it was`() {
+        // Given
+        val written = dndJsonSaves.write(aSaveHolding(state = DndState(listOf(THE_DYING_CLERIC, THE_THIEF), apart = setOf(THE_ROGUE, ActorId.PLAYER))))
+        val expected = written.text
+
+        // When
+        val actual = (dndJsonSaves.read(written) as? SaveFormat.Read.Saved)?.save?.let { dndJsonSaves.write(it).text }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
