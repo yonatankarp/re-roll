@@ -130,6 +130,7 @@ classDiagram
         +hp: Int
         +id: ActorId
         +inventory: Actor.Inventory
+        +isCompanion: Boolean
         +isDead: Boolean
         +isDown: Boolean
         +isHamperedInAttacks: Boolean
@@ -284,6 +285,11 @@ classDiagram
     class `DndEvent.ActionRegained` {
         <<data>>
         +actor: ActorId
+    }
+    class `DndEvent.Approved` {
+        <<data>>
+        +by: Int
+        +companion: ActorId
     }
     class `DndEvent.AttackLost` {
         <<data>>
@@ -731,6 +737,8 @@ classDiagram
         +actors: Map#lt;ActorId, Actor#gt;
         +ambient: List#lt;ContentId#gt;
         +apply(event: DndEvent) DndState
+        +approval: Map#lt;ActorId, Int#gt;
+        +approvesOnlyCompanions: Boolean
         +combat: Combat?
         +diedOnlyTheDead: Boolean
         +difficulty: Difficulty
@@ -1041,6 +1049,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.ToolMissing`
     `DndEvent.ToActor` <|.. `DndEvent.Traded`
     `DndEvent.ToActor` <|.. `DndEvent.TreasureFound`
+    `DndEvent` <|.. `DndEvent.Approved`
     `DndEvent` <|.. `DndEvent.AttackLost`
     `DndEvent` <|.. `DndEvent.CombatEnded`
     `DndEvent` <|.. `DndEvent.CombatStarted`

@@ -38,7 +38,7 @@ Removed with the code it listed.
 | `AnyCheck` | `DndCheck` (sealed: `Skill`, `Ability`, `Tool`, `Feature`) | four shapes |
 | `AnyEncounter` | `DndEncounter` | id, monsters with counts, battlemap, loot, lair, sunlight |
 | `OwnFrame` | `DndFrame` (sealed, ~100 at the end) | one class per frame kind |
-| `Effect` | `DndEffect` (sealed, 24) | `grantInspiration`, `awardXp`, `levelUp`, `shortRest`, `longRest`, `treasure`, `shop`, … |
+| `Effect` | `DndEffect` (sealed, 19) | `grantInspiration`, `awardXp`, `levelUp`, `shortRest`, `longRest`, `treasure`, `shop`, … |
 | `Predicate` | `DndPredicate` (sealed, 3) | `HasInspiration`, `HasGold`, `Understands` |
 | outcomes | `success`, `failure` | no groups |
 
@@ -16611,6 +16611,28 @@ line when Shield stops the spell, its event approved in #314's comment 813411052
   - A stat block's own Shield (`targetedBySpell` in a monster's Reaction) stays told (Q3).
 - **Removed shortcuts.** `MonsterSureActions.kt`'s "Shield's no damage from Magic Missile is told", and `CastFile.kt`'s
   `notPlayed("targetedBySpell")`.
+
+## #416 slice 13: companion approval
+
+- **The change (owner, via the UI track, 2026-12-27).** A story choice may move the approval of one of the player's
+  living companions: the effect `approval` (`DndEffect.Approval`, `by` a whole number other than 0). The dice pick the
+  companion, one roll among the party's living characters but the player's, in the party's order; with none alive
+  nothing happens and no die is rolled. It is logged as `DndEvent.Approved(companion, by)` and kept in
+  `DndState.approval`, a total per companion, refused past a whole number's range either way, as Experience Points are.
+  The view tells only "Bram approves." or "Bram disapproves.", by the sign of `by`; an approval of 0 is refused where it
+  is read, so it has no line.
+- **Only a companion approves (UI orchestrator's ruling, 2026-12-27, rule 2).** The fold refuses `Approved` for anyone
+  but a living companion (`Actor.isCompanion`, a character of the party but the player's, and not dead): the player, a
+  creature of the party, an enemy and a dead companion are each refused, as is someone not in the run. A save is
+  refused as malformed at its state when it keeps an approval for anyone but a companion (`approvesOnlyCompanions`).
+  A companion who has died since keeps its approval there: one that approves and then dies is a state a run reaches,
+  so refusing it would refuse saves the game writes. A dying companion, at 0 Hit Points with fewer than three failed
+  Death Saving Throws, is still living and may approve.
+- **Saves.** State `approval`, a list of `{actor, by}`, written only when a companion's approval has moved; event
+  `approved` `{actor, by}`; effect `approval` `{by}`.
+- **Data.** In the goblin ambush, sharing road stories with Tam moves a companion's approval by 1 when the Persuasion
+  check succeeds. "Turn back and warn the village" was tried first and dropped: about half the smart runs end there, so
+  its extra die moved nearly every seed `SmartPlayParityTest` holds.
 
 ## #285 Pack Tactics plays
 

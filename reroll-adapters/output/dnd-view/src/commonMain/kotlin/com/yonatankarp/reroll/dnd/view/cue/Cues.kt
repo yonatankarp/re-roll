@@ -103,7 +103,7 @@ internal class Cues(
             is DndEvent.Moved -> Cue.Moved(
                 event.actor, Combat.Square(event.to.x, event.to.y), event.path.map { Combat.Square(it.x, it.y) },
             )
-            is DndEvent.CharacterChosen, is DndEvent.XpAwarded, is DndEvent.Rested, is DndEvent.TempHpGained,
+            is DndEvent.CharacterChosen, is DndEvent.XpAwarded, is DndEvent.Approved, is DndEvent.Rested, is DndEvent.TempHpGained,
             is DndEvent.EffectEnded, is DndEvent.HaltEnded, is DndEvent.EffectExtended, is DndEvent.ExhaustionChanged,
             is DndEvent.ExhaustedToDeath, is DndEvent.ConditionRemoved, is DndEvent.ConcentrationStarted,
             is DndEvent.ConcentrationEnded, is DndEvent.Stabilized, is DndEvent.InspirationGranted, is DndEvent.SpellsPrepared,

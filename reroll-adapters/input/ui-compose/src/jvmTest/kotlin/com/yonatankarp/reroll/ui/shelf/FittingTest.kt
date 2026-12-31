@@ -30,8 +30,8 @@ import com.yonatankarp.reroll.ui.look.Sizes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The lighthouse's title on the leather plate a phone's card draws where it has no cover, across the plate's room
-// inside its small cover's width, at each text size: every line ends between words.
+// The lighthouse's title on the leather plate drawn where there is no cover, across a small plate's room
+// at each text size: every line ends between words.
 @OptIn(ExperimentalTestApi::class)
 class FittingTest {
     private val title = titleOf(THE_LIGHTHOUSE)
