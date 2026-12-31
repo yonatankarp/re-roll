@@ -15,7 +15,7 @@ import com.yonatankarp.reroll.dnd.monster.printed
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 // Stat blocks whose hits leave effects besides their damage, transcribed from the shipped srd52 monsters (CC-BY):
-// the wolf, Medium, Armor Class 12, 11 Hit Points, whose Bite (+4, 5 feet, 1d6 + 2 Piercing) knocks a Medium or smaller
+// the wolf, Medium, Armor Class 12, 11 Hit Points, whose Bite (+4, 5 feet, 1d6 + 2 Piercing) (with Pack Tactics) knocks a Medium or smaller
 // target Prone; the ettercap, whose Bite (+4, 5 feet, 1d6 + 2 Piercing and 1d4 Poison) poisons until the start of its
 // next turn; the merrow, whose Bite (+6, 5 feet, 1d4 + 4 Piercing) poisons until the end of its next turn; the giant
 // vulture, whose Gouge (+4, 5 feet, 2d6 + 2 Piercing) poisons until the end of the target's next turn; and the storm
@@ -78,6 +78,7 @@ val HIT_EFFECTERS: Map<Monster.Id, Monster> = mapOf(
         advantageDamage = null,
         bonusTactics = emptySet(),
         creatureType = CreatureType.Beast,
+        packTactics = true,
     ),
     Monster.Id(SRD_ETTERCAP) to aBeast(
         13, 44, abilityScores(14, 15, 13, 7, 12, 8), 2, Size.Medium, CreatureType.Monstrosity,
