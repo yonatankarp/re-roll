@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.monster.action
 import com.yonatankarp.reroll.dnd.monster.printed
+import com.yonatankarp.reroll.dnd.spellcasting.testSpellId
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 // A stat block made up to turn Invisible with no roll and no save: Armor Class 12, 30 Hit Points, a Claw at monster:0
@@ -36,9 +37,9 @@ private fun aVeiler() = Monster(
         action("Claw", 4, 5, printed("1d4", 2, DamageType.Slashing)),
         Monster.SureAction("Fade", Monster.SureAction.Does.Gives(null, Condition.Invisible, 60, THE_FADES_ENDINGS), bonusAction = true),
         Monster.SureAction("Veil", Monster.SureAction.Does.Gives(5, Condition.Invisible, 60, setOf(Deed.AttackRoll))),
-        Monster.SureAction("Spark", Monster.SureAction.Does.Deals(60, listOf(printed("1d4", 1, DamageType.Force))), spell = true),
+        Monster.SureAction("Spark", Monster.SureAction.Does.Deals(60, listOf(printed("1d4", 1, DamageType.Force))), spell = testSpellId("spark")),
         Monster.SaveAction("Gust", 30, Monster.Save(Ability.Dexterity, Dc.of(12), listOf(printed("1d6", 0, DamageType.Thunder)), halved = true, emptyList())),
-        Monster.SureAction("Cloak", Monster.SureAction.Does.Gives(5, Condition.Invisible, 60, THE_FADES_ENDINGS), spell = true),
+        Monster.SureAction("Cloak", Monster.SureAction.Does.Gives(5, Condition.Invisible, 60, THE_FADES_ENDINGS), spell = testSpellId("cloak")),
     ),
     null,
     initiative = 1,

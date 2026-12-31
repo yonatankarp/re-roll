@@ -71,7 +71,7 @@ internal fun Actor.keepsItsReaction(rulebook: Rulebook): Boolean =
     spells(rulebook).any { it.castingTime == Spell.CastingTime.Reaction }
 
 /** The bonus to Armor Class [spell] gives, cast with the Reaction; null for any other spell. */
-private fun raisedBy(spell: Spell): Ward.RaisedArmorClass? {
+internal fun raisedBy(spell: Spell): Ward.RaisedArmorClass? {
     if (spell.castingTime != Spell.CastingTime.Reaction) return null
     return when (val resolves = spell.resolves) {
         is Spell.Resolution.Automatic.Gives -> when (val gift = resolves.gift) {

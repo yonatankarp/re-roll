@@ -105,14 +105,14 @@ private val CASTING_COST: Reads<CastingCost> = { value, at, found ->
 
 /**
  * A Reaction's trigger: being hit by an attack roll, or taking damage from a creature (`damaged`), exactly one of them,
- * and whether the caster must see the creature behind it (`seen`, a creature that hit or damaged it). Being targeted by
- * a named spell besides is told and left off; any other trigger is told, and nothing is read.
+ * and whether the caster must see the creature behind it (`seen`, a creature that hit or damaged it), and besides, being
+ * targeted by the spell it names (`targetedBySpell`); any other trigger is told, and nothing is read.
  */
 private val REACTION_TRIGGER: Reads<Spell.Trigger> = Keys.map {
     val hit = optional("hitByAttack", Values.trueOrFalse) == true
     val damaged = optional("damaged", Values.trueOrFalse) == true
     val seen = optional("seen", Values.trueOrFalse) == true
-    notPlayed("targetedBySpell")
+    val targetedBy = optional("targetedBySpell", Values.contentId)?.let(Spell::Id)
     val other = tells {
         notPlayed(*KnownKeys.trigger.without("hitByAttack", "damaged", "seen", "targetedBySpell"))
     }
@@ -123,5 +123,5 @@ private val REACTION_TRIGGER: Reads<Spell.Trigger> = Keys.map {
         else -> null
     }
     if (on == null && !other && !(hit && damaged)) tellWhole("trigger")
-    on?.takeIf { !other }?.let { Spell.Trigger(it, seen) }
+    on?.takeIf { !other }?.let { Spell.Trigger(it, seen, targetedBy) }
 }

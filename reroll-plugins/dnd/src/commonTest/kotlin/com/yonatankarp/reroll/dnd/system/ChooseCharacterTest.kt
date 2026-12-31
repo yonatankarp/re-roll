@@ -96,7 +96,7 @@ class ChooseCharacterTest {
             is DndFrame.Unattune, is DndFrame.CastBetween,
             is DndFrame.ShortRestStep, is DndFrame.SpendHitDie, is DndFrame.GearWhileResting, is DndFrame.CompanionsSpend,
             is DndFrame.FinishRest, is DndFrame.PrepareStep, is DndFrame.PreparePick, is DndFrame.PrepareReplace,
-            is DndFrame.ChooseTargets, is DndFrame.CastAt, is DndFrame.Dart,
+            is DndFrame.ChooseTargets, is DndFrame.CastAt, is DndFrame.Dart, is DndFrame.SureDone,
             is DndFrame.ChooseFeatureTargets, is DndFrame.UseFeatureOn, is DndFrame.ChooseReadTargets, is DndFrame.ReadAt, is DndFrame.UsedUp,
             is DndFrame.AimingArea, is DndFrame.CastInArea, is DndFrame.GiveCommand, is DndFrame.GiveCondition, is DndFrame.Hinder, is DndFrame.FleeFrom,
             is DndFrame.ConcentrationSave,

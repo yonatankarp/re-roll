@@ -4529,7 +4529,7 @@ Deviations (D29b as built, part 1c, D29b1c; a census of all 339 spells read (`ce
 - Two kinds of piece are told, as the earlier slices left them out: riders, told and left off while the spell plays
   (what a hit, a miss, a failed or a successful save leaves besides its damage or condition, as Ray of Frost's slow,
   Chill Touch's hold on healing, Vicious Mockery's Disadvantage; a save's `edges`, Sleep's creatures that do not sleep;
-  Shield's `targetedBySpell`; what a cure ends besides conditions, Lesser Restoration's disease; an upcast or cantrip
+  what a cure ends besides conditions, Lesser Restoration's disease; an upcast or cantrip
   step the spell does not take, Aid's `addBonus`; a ritual, the components, the school by its value, `lasting`,
   `scene`, `granted`, `spheres`, `companion`, `familiar`), and pieces in what the spell does, told while the spell
   plays none (any other targeting, area, cost, trigger, resolution, effect kind, amount or duration, `castRounds`,
@@ -16571,6 +16571,47 @@ moves.
   to read, so only the DM's side is handed anything new. A box to be read there is linked from the scene.
 - **Not reached.** An NPC's `motive` and what it `knows` (secrets) go nowhere by it.
 
+## #285: Shield against Magic Missile
+
+The shape of the #285 comment of 2026-12-26 (8087279903), approved with the owner's choices (Q1: a sure action names its
+spell, `spell: <id>`; Q2: the prompt says "<Spell> targets you."; Q3: a stat block's own Shield stays told; Q4: a log
+line when Shield stops the spell, its event approved in #314's comment 8134110527, its words held, see below).
+
+- **Read.** A Reaction spell's trigger keeps the spell it names under `targetedBySpell` (`Spell.Trigger.targetedBy`),
+  no longer told; Shield's is Magic Missile. A stat block's sure action names the spell it casts as its id
+  (`Monster.SureAction.spell: Spell.Id?`, written `spell: srd52:spell/magic-missile`); `spell: true` on a sure action is
+  told by its key and leaves the action out. The 22 srd52 sure spell actions (Magic Missile, Cure Wounds, Healing Word,
+  Invisibility) now name theirs. A save action still writes `spell: true`.
+- **Offered** (`SpellWards.kt`). A creature targeted by a spell may cast the first Reaction spell it knows that answers
+  it and raises its Armor Class (`wardAgainst`), with the same gates as Shield on a hit: a Reaction left, not
+  Incapacitated, hands free enough, the Material components, the lowest slot that will do. None while it is already
+  warded against the spell. A party's darts (`Automatic.Darts`, cast or read from a scroll) put one
+  `DndFrame.OfferReaction(Trigger.Targeted)` before their `Dart` frames for each distinct target with a ward, in the
+  order first aimed at. A stat block's sure spell of damage at a target with a ward pushes `[OfferReaction(Targeted),
+  SureDone]` once its use is spent; with no ward it is done inline as before. The player is asked "<Spell> targets you.
+  Use your Reaction?" (decision `dnd5.5e:reaction:<id>:targeted`, "Cast Shield (level 1 slot)" or "Let it pass"); anyone
+  else casts it at once, and the policy casts it.
+- **Played.** Taking it checks again that it is still offered, else it is let pass; then the ward is cast as on a hit
+  (Reaction, slot, +5 Armor Class until the caster's next turn). A dart or a sure action's damage at a creature that has
+  the effect of its own spell answering the spell (`untouchedBy`) deals nothing, so a second Magic Missile before its
+  next turn deals 0 too, as the spell prints; a Shield cast on a hit wards against Magic Missile as well.
+- **Told** (`DndEvent.Warded`, the target and the spell). Once for each target whose ward stops a spell, however many
+  darts were aimed at it: with the ward's cast when it is raised against the spell (`warded`), or as the spell is cast,
+  darts or a scroll's or a stat block's sure spell of damage, at a target already warded (`wardedAlready`); none for
+  one let pass, nor for one down, which the spell passes by.
+- **Saved** (additions only, `formatVersion` 1): the trigger `{ "is": "targeted", "target", "source", "spell" }` in
+  `offerReaction`, `react`, `letPass` and the `reactionOffer` resume, and the frame `dnd5.5e:sureDone` (`actor`,
+  `action`, `target`). `every-dnd-kind.json` gains 89 lines and changes none; `every-dnd-kind-as-first-saved.json` is
+  untouched. The event `dnd5.5e:warded` (`target`, `spell`) adds 5 more lines.
+- **Weaker than printed, or held.**
+  - `shortcut:` a spell cast with darts by a creature with a build is named in the prompt by its id's name, as the rules
+    hold no spell's name; a stat block's is named by its printed action, "Magic Missile".
+  - The log line "Shield stops the Magic Missile." (Q4) is held: `DndEvent.Warded` has no words yet (`OwnLines` gives
+    it none, nor the rolls or the board's cues), until the UI track's slice 6 lands in `OwnLines.kt`.
+  - A stat block's own Shield (`targetedBySpell` in a monster's Reaction) stays told (Q3).
+- **Removed shortcuts.** `MonsterSureActions.kt`'s "Shield's no damage from Magic Missile is told", and `CastFile.kt`'s
+  `notPlayed("targetedBySpell")`.
+
 ## #285 Pack Tactics plays
 
 Owner-approved on #285 (2026-12-27, item C). Rules text: `sources/srd52/text/11-monsters-and-animals.txt` (the wolf's,
@@ -16748,6 +16789,38 @@ block's `onHit` prints, after its damage, in the order printed, each on the crea
   `prerequisite.campaign`.
 - **Tests.** `FeatPrerequisiteTest` (6), `FeatOffersTest` (8), `FeatPrerequisiteReadTest` (7),
   `rulebook/ShippedFeatPrerequisitesTest` (3); `FeatsTest`'s tell of Grappler's prerequisite now finds none.
+
+## #314: a stat block's save asks for sight only where it prints it
+
+Owner-approved on #314 (item J). Until now every save action that plays at foes (`foesSaving`) checked sight, whether or
+not its stat block prints "can see" (recorded above as weaker than printed where it doesn't). The srd52 data writes
+`seen: true` on the targeting of the save actions and casts the SRD prints at a creature the monster can see (71 keys,
+89dee9c9, merged in 1492198d), so the rules can now follow print.
+
+- **Read** (`MonsterSaveActionFile`, `MonsterActionFile`). The `seen` of a save action's foe reach (`Reach.Foe.seen`,
+  read by `ReachFile`) is kept as `Monster.SaveAction.seen` (false unless written). An area's `seen: true` stays told
+  (`MonsterAreaFile`).
+- **Played** (`MonsterSaves.foesSaving`). A save action asks `seesCreature` of a foe only where it prints `seen` or fills
+  an area: an area is still aimed only at a foe the monster sees. A save at an unseen foe in reach is offered and made.
+  Range and Total Cover bar a target as before. The same holds for a stat block's casts (the `spell` flag) and for a
+  Legendary Action that makes a save action (`LegendaryMoment` reads `foesSaving`), and for the others Chain Lightning
+  leaps to (`othersSaving`). The policy picks among the choices `saveActions` offers, and `Threat` reckons damage with
+  no sight test, so the tactics follow the same rule. Sure actions (auto-hits, heals) keep their sight test and still
+  tell `seen` as not played.
+- **srd52.** Of the 90 save actions that play, 17 print `seen`, 71 fill an area, and 2 now reach a foe they cannot see:
+  the quasit's Scare and the lion's Roar (both "one creature within N feet" in print). Every Legendary option that makes
+  a save (the kraken's Storm Bolt, the mummy lord's Glare, the copper and green dragons' Mind Spike) makes one printed
+  with `seen`, so none changes. No not-played count changes.
+- **Not changed.** No event, frame, save record or view.
+- **Tests.** `MonsterSaveActionTest` (a save printing no sight is offered at an Invisible foe). `ChainedSaveActionTest`
+  (a bolt at two foes printing no sight catches an Invisible one). `LegendarySpellsTest` (a Mind Needle printing no sight jolts a fighter the drake cannot see). `MonsterAreaSaveTest`
+  (no area is aimed at an Invisible foe). `MonsterSaveActionReadTest` (`seen: true` reads seen; false or none does not).
+  `ShippedSaveSightTest` (the shipped mummy glares at a fighter it sees, not at an Invisible one; the shipped lion roars
+  at an Invisible one). The fixtures' saves printed "it sees" now write `seen = true`.
+- **Mutation.** 8 mutants, each killed: sight asked always (the old rule), the area's sight dropped, sight never asked,
+  `seen` inverted, Total Cover dropped (the existing cover test), `seen` read false, read true, and not carried onto
+  `Monster.SaveAction`. The validator's survivor, a save at several foes always asking for sight, is killed by the chainer
+  test added after.
 
 ## #285: a cube's caught creatures take Total Cover from its point of origin
 

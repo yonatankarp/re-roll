@@ -165,9 +165,10 @@ class Spell(
 
     /**
      * What a spell cast with the Reaction answers: an attack roll hitting its caster ([On.Hit]), or its caster taking
-     * damage from a creature ([On.Damaged]), only one it can see where [seen] says so.
+     * damage from a creature ([On.Damaged]), only one it can see where [seen] says so; and besides, its caster targeted by
+     * the spell [targetedBy], as Shield answers Magic Missile, if any.
      */
-    data class Trigger(val on: On, val seen: Boolean = false) {
+    data class Trigger(val on: On, val seen: Boolean = false, val targetedBy: Id? = null) {
         enum class On { Hit, Damaged }
 
         companion object {

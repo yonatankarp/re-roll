@@ -22,6 +22,7 @@ import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.dnd.grid.ground.Passage
 import com.yonatankarp.reroll.dnd.health.bloodiedAt
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
 import com.yonatankarp.reroll.dnd.grid.area.Area.Shape as GridShape
@@ -314,11 +315,12 @@ class Monster(
     }
 
     /**
-     * One of its printed actions that plays by forcing a saving throw on foes it sees within [feet], up to [count] of
-     * them, each other one within [within] feet of the first where it prints that (null for none), as Chain
-     * Lightning's leaps, or, with an [area], on every creature the area catches, aimed at a foe it sees within [feet]:
-     * what it is called, the [save] it forces, how often it can be used where that is limited ([uses]; null for every
-     * turn), and whether it is a spell its Spellcasting casts ([spell]), so nothing barred from spells makes it.
+     * One of its printed actions that plays by forcing a saving throw on foes within [feet], only those it sees where it
+     * prints that ([seen]), up to [count] of them, each other one within [within] feet of the first where it prints that
+     * (null for none), as Chain Lightning's leaps, or, with an [area], on every creature the area catches, aimed at a
+     * foe it sees within [feet]: what it is called, the [save] it forces, how often it can be used where that is limited
+     * ([uses]; null for every turn), and whether it is a spell its Spellcasting casts ([spell]), so nothing barred from
+     * spells makes it.
      */
     class SaveAction(
         override val name: String,
@@ -329,6 +331,7 @@ class Monster(
         val count: Int = 1,
         val within: Int? = null,
         val area: Area? = null,
+        val seen: Boolean = false,
     ) : Printed {
         init {
             require(name.isNotEmpty()) { "An action has a name" }
@@ -374,15 +377,15 @@ class Monster(
     /**
      * One of its printed actions that plays with no attack roll and no saving throw: what it is called, the part of its
      * turn it takes ([bonusAction]: the Bonus Action, or else the action), what it [does], how often it can be used where
-     * that is limited ([uses]; null for every turn), and whether it is a spell its Spellcasting casts ([spell]), so
-     * nothing barred from spells makes it.
+     * that is limited ([uses]; null for every turn), and the spell its Spellcasting casts with it, if it is one ([spell]),
+     * so nothing barred from spells makes it, and a Reaction to that spell, as Shield to Magic Missile, may answer it.
      */
     class SureAction(
         override val name: String,
         val does: Does,
         val bonusAction: Boolean = false,
         val uses: Action.Uses? = null,
-        val spell: Boolean = false,
+        val spell: Spell.Id? = null,
     ) : Printed {
         init {
             require(name.isNotEmpty()) { "An action has a name" }
