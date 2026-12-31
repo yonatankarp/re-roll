@@ -4,11 +4,11 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.LEAVE
@@ -27,6 +27,7 @@ import com.yonatankarp.reroll.ui.fixtures.largerBy
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.titleOf
+import com.yonatankarp.reroll.ui.table.YOURS
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -128,7 +129,7 @@ class PlayerFiguresTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         ontoTheRoad()
-        val expected = mapOf("Ash, $FALLEN" to 2, ashsFigures to 0)
+        val expected = mapOf("Ash, $FALLEN" to 1, "Ash, $YOURS, $FALLEN" to 1, ashsFigures to 0)
 
         // When
         take("Take the hill path", THE_AMBUSH_READS)
@@ -199,7 +200,8 @@ class PlayerFiguresTest {
         // When
         largerBy(LARGEST_STEP)
         settled()
-        val window = onRoot().fetchSemanticsNode().boundsInRoot
+        // The game's own window: the menu closed gives the keyboard back to its button, whose name hangs in a tip of its own.
+        val window = onAllNodes(isRoot()).fetchSemanticsNodes().first().boundsInRoot
         val actual = onAllNodes(hasClickAction()).fetchSemanticsNodes()
             .filter { it.boundsInRoot.left < window.left || it.boundsInRoot.right > window.right }
             .map { it.config.toString() }

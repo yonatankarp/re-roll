@@ -22,6 +22,7 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
     fun of(event: DndEvent): String? = when (event) {
         is DndEvent.CharacterChosen -> chosen(event)
         is DndEvent.XpAwarded -> "The party earns ${event.amount} XP."
+        is DndEvent.Approved -> "${name(event.companion)} ${if (event.by > 0) "approves" else "disapproves"}."
         is DndEvent.Rested -> "${name(event.actor)} finishes a ${event.rest.name.lowercase()} rest."
         is DndEvent.RollReported -> rolled(event)
         is DndEvent.ResourceSpent -> spent(event.actor, event.resource)
@@ -91,6 +92,8 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.OrdealChanged,
         // The fuel a light keeps while it is out is told by the light's going out.
         is DndEvent.FuelKept,
+        // A ward that stops a spell has no words yet.
+        is DndEvent.Warded,
         -> null
     }
 

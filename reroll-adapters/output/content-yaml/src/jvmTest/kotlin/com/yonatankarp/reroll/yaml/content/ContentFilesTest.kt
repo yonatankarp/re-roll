@@ -36,7 +36,6 @@ class ContentFilesTest {
         // Given
         val storage = aPluginOfEveryFile()
         val expected = listOf(
-            issue("p", "plugins/rules/p/assets/art.png", "unknown content folder \"assets\" for system coins"),
             issue("p", "plugins/rules/p/cards/comment.yaml", "must be a list"),
             issue("p", "plugins/rules/p/cards/data.json", "content files must be .yaml"),
             issue("p", "plugins/rules/p/cards/empty.yaml", "must be a list"),

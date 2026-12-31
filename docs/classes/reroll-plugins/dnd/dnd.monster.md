@@ -35,6 +35,7 @@ classDiagram
         +lightSensitivity: LightSensitivity?
         +magicResistance: Boolean
         +nameAt(place: Int) String?
+        +packTactics: Boolean
         +parries: Map#lt;Int, Monster.Parry#gt;
         +passage: Passage?
         +placeOf(name: String) Int?
@@ -59,6 +60,7 @@ classDiagram
         +grapple: Monster.Action.Grapple?
         +name: String
         +occasional: Monster.Action.Occasional?
+        +onHit: List#lt;Monster.Action.OnHit#gt;
         +projectiles: Int
         +seen: Boolean
         +sparesItsGrappled: Boolean
@@ -87,6 +89,36 @@ classDiagram
         <<enum>>
         BloodiedTarget
         Advantage
+    }
+    class `Monster.Action.OnHit` {
+        <<sealed interface>>
+    }
+    class `Monster.Action.OnHit.Afflicted` {
+        <<data>>
+        +condition: Condition
+        +lasts: Monster.Lasting
+    }
+    class `Monster.Action.OnHit.DamageAtItsTurnEnd` {
+        <<data>>
+        +dice: DiceExpression
+        +type: DamageType
+    }
+    class `Monster.Action.OnHit.HampersItsNextAttack` {
+        <<data>>
+        +lasts: Monster.Lasting
+    }
+    class `Monster.Action.OnHit.KnockedProne` {
+        <<data>>
+        +largest: Size?
+    }
+    class `Monster.Action.OnHit.OpenToTheNextAttack` {
+        <<data>>
+        +lasts: Monster.Lasting
+    }
+    class `Monster.Action.OnHit.PushedAway` {
+        <<data>>
+        +feet: Int
+        +largest: Size?
     }
     class `Monster.Action.Uses` {
         <<sealed interface>>
@@ -201,6 +233,7 @@ classDiagram
         +feet: Int
         +name: String
         +save: Monster.Save
+        +seen: Boolean
         +spell: Boolean
         +uses: Monster.Action.Uses?
         +within: Int?
@@ -239,7 +272,7 @@ classDiagram
         +bonusAction: Boolean
         +does: Monster.SureAction.Does
         +name: String
-        +spell: Boolean
+        +spell: Spell.Id?
         +uses: Monster.Action.Uses?
     }
     class `Monster.SureAction.Does` {
@@ -276,6 +309,12 @@ classDiagram
         +attack: Int
         +uses: Monster.Action.Uses.PerDay
     }
+    `Monster.Action.OnHit` <|.. `Monster.Action.OnHit.Afflicted`
+    `Monster.Action.OnHit` <|.. `Monster.Action.OnHit.DamageAtItsTurnEnd`
+    `Monster.Action.OnHit` <|.. `Monster.Action.OnHit.HampersItsNextAttack`
+    `Monster.Action.OnHit` <|.. `Monster.Action.OnHit.KnockedProne`
+    `Monster.Action.OnHit` <|.. `Monster.Action.OnHit.OpenToTheNextAttack`
+    `Monster.Action.OnHit` <|.. `Monster.Action.OnHit.PushedAway`
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.PerDay`
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.Recharge`
     `Monster.Lasting` <|.. `Monster.Lasting.Minutes`
@@ -299,9 +338,13 @@ classDiagram
     `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Heal`
     `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Pull`
     `Monster.Action.Occasional` *-- `Monster.Action.Occasional.On` : on
+    `Monster.Action.OnHit.Afflicted` --> `Monster.Lasting` : lasts
+    `Monster.Action.OnHit.HampersItsNextAttack` --> `Monster.Lasting` : lasts
+    `Monster.Action.OnHit.OpenToTheNextAttack` --> `Monster.Lasting` : lasts
     `Monster.Action` *-- `Monster.Action.Burst` : burst
     `Monster.Action` *-- `Monster.Action.Grapple` : grapple
     `Monster.Action` *-- `Monster.Action.Occasional` : occasional
+    `Monster.Action` *-- `Monster.Action.OnHit` : onHit
     `Monster.Action` *-- `Monster.Action.Uses` : uses
     `Monster.Afflict` --> `Monster.Lasting` : lasts
     `Monster.DamageCut` --> `Monster.Action.Uses` : uses

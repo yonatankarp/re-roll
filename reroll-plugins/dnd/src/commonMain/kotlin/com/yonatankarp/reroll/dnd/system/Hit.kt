@@ -26,7 +26,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * mark the attacker left on the target ([marksBy]), rolls its dice, twice over on a Critical Hit, after the attack's own
  * and deals them after it, in that order. A target with a stat block's damage cut, as Deflect Missile, rolls it after
  * them all and takes it off them before any is dealt ([cut]). A stat block action printed to grapple then grapples the
- * target, as [grappledOnAHit] says, and the spell leaves its rider on it, as [riderOf] says. A spell
+ * target, as [grappledOnAHit] says, a stat block action leaves the other effects its hit prints, as [leftOnAHit] says,
+ * and the spell leaves its rider on it, as [riderOf] says. A spell
  * attack whose caster picks its type deals the [type] picked as it was cast; with none picked, and a stat block's damage
  * printed with `types`, it deals the one the target takes the most from ([typedAgainst]); a spell attack that leaps
  * [Struck.leaps] when two or more of its first damage's dice show the same number.
@@ -96,7 +97,8 @@ internal fun DndState.hit(
     }
     val dealt = struck + laughed
     val grappled = grappledOnAHit(hitting, action, target, dealt, rulebook)
-    return Struck(dealt + stabilized(hitting, action, target, dealt, rulebook) + grappled + rider, faces.distinct().size < faces.size)
+    val left = leftOnAHit(hitting, action, target, dealt, rulebook)
+    return Struck(dealt + stabilized(hitting, action, target, dealt, rulebook) + grappled + left + rider, faces.distinct().size < faces.size)
 }
 
 /**
@@ -221,9 +223,9 @@ private fun DndEvent.damageTo(target: ActorId): Int = when (this) {
     is DndEvent.ActionRegained, is DndEvent.ReactionRegained, is DndEvent.ResourceSpent, is DndEvent.ResourceRestored,
     is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen, is DndEvent.InspirationGranted, is DndEvent.SpellsPrepared,
     is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.Moved, is DndEvent.SquaresSeen,
-    is DndEvent.WeaponThrown, is DndEvent.AttackLost, is DndEvent.DieRolled, is DndEvent.SearchedBlind, is DndEvent.ItemPickedUp, is DndEvent.ObjectDamaged, is DndEvent.ObjectDestroyed, is DndEvent.Traded, is DndEvent.ItemUsed, is DndEvent.FuelKept, is DndEvent.Rested,
+    is DndEvent.WeaponThrown, is DndEvent.AttackLost, is DndEvent.DieRolled, is DndEvent.SearchedBlind, is DndEvent.Warded, is DndEvent.ItemPickedUp, is DndEvent.ObjectDamaged, is DndEvent.ObjectDestroyed, is DndEvent.Traded, is DndEvent.ItemUsed, is DndEvent.FuelKept, is DndEvent.Rested,
     is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet, is DndEvent.ConditionPending, is DndEvent.ConcentrationStarted,
-    is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced, is DndEvent.XpAwarded, is DndEvent.EnvironmentEntered,
+    is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced, is DndEvent.XpAwarded, is DndEvent.Approved, is DndEvent.EnvironmentEntered,
     is DndEvent.OptionGranted, is DndEvent.ToolMissing, is DndEvent.DiseaseCaught, is DndEvent.DiseaseChanged, is DndEvent.DiseaseCured,
     -> 0
 }

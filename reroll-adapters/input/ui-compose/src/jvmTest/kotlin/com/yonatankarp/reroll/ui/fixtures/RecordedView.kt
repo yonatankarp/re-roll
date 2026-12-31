@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.fixtures
 
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
+import com.yonatankarp.reroll.application.port.input.picture.Likeness
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
@@ -151,10 +152,17 @@ private fun pick(json: JsonObject) = Creation.Choice(
     json.picture(),
 )
 
-private fun sheet(json: JsonObject) = Sheet(
-    ActorId(json.string("actor")), json.string("title"), json.text("subtitle"), json.list("summary", ::row), json.strings("tags"),
-    json.list("sections") { Sheet.Section(it.string("title"), Sheet.Section.Layout.valueOf(it.string("layout")), it.text("mark"), it.list("rows", ::row)) },
-)
+private fun sheet(json: JsonObject) = json.list("summary", ::row).let { summary ->
+    Sheet(
+        ActorId(json.string("actor")), json.string("title"), json.text("subtitle"), summary, json.strings("tags"),
+        json.list("sections") { Sheet.Section(it.string("title"), Sheet.Section.Layout.valueOf(it.string("layout")), it.text("mark"), it.list("rows", ::row)) },
+        health = healthOf(summary),
+    )
+}
+
+// The recordings were made before a sheet told its health apart, so it is read back off the HP figure, "9/12".
+private fun healthOf(summary: List<Sheet.Row>): Sheet.Health? =
+    summary.firstOrNull { it.label == "HP" }?.value?.split('/')?.let { (left, most) -> Sheet.Health(left.toInt(), most.toInt()) }
 
 private fun row(json: JsonObject) = Sheet.Row(
     json.string("label"), json.string("value"), json.text("detail"), json.text("note"), json.flag("marked"),
@@ -165,7 +173,7 @@ private fun ware(json: JsonObject) = Shop.Ware(json.string("name"), json.string(
 
 private fun fighter(json: JsonObject) = Combat.Fighter(
     ActorId(json.string("id")), json.string("name"), Combat.Side.valueOf(json.string("side")), json.flag("acting"), json.strings("details"),
-    json.objectOrNull("square")?.let(::square), json.text("picture")?.let(PicturePath::of),
+    json.objectOrNull("square")?.let(::square), json.text("picture")?.let { Likeness(PicturePath.of(it)) },
     json.strings("aimedAt").map(Option::Id), json.numberOrNull("reach"), json.objectOrNull("cover")?.let { Combat.Cover(it.string("mark"), it.string("said")) },
     json.text("whyNot"), json.number("chosen"),
     json.field("health").takeUnless { it is JsonNull }?.jsonPrimitive?.float,

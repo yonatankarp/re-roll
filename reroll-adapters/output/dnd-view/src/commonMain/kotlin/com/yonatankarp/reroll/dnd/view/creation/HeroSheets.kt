@@ -91,7 +91,7 @@ internal class HeroSheets(private val rulebook: Rulebook, private val names: Nam
         )
         val subtitle = "Level 1 $looks · ${names.nameOf(sheet.background.id)}"
         // The class is the sheet's own from its part on; on the species' part before it, it is only the one suggested.
-        val picture = if (sheet.at >= Sheet.Section.Class) words.classPicture(sheet.characterClass.id.content, sheet.species.id) else null
+        val picture = if (sheet.at >= Sheet.Section.Class) words.classPicture(sheet.characterClass.id.content, sheet.species.id)?.path else null
         return Creation.Hero(nameOf(sheet), subtitle, numbers, abilities, strengths, picture)
     }
 

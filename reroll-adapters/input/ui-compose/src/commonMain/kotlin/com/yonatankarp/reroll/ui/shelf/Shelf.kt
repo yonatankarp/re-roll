@@ -12,10 +12,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -29,8 +28,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -55,7 +54,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.save.ListedSave
@@ -87,6 +85,9 @@ import com.yonatankarp.reroll.ui.look.paper
 
 /** The tag of a cover drawn on a card, for the tests that look for it. */
 const val COVER = "cover"
+
+/** The tag of the veil a card's words are written on over its cover, for the tests that look for it. */
+internal const val SCRIM = "scrim"
 
 /**
  * The menu's shelf: once there are saves, Continue, the newest that plays on ([onContinue]), under its adventure's
@@ -407,10 +408,10 @@ private fun Cards(screen: ShelfScreen.Listed, width: WidthClass, onPick: (Advent
 
 /**
  * One row of cards, [columns] wide, after the [before] cards of the rows above it, each with the seal of its number,
- * the last row's empty places left empty, [first] on its first card. Where a row holds more than one card, its covers
- * stand over their words: every card of the row then has the same cover, as tall as the card's width allows and no
- * taller than the row's room leaves beside the tallest words, and the same room for its words, so their covers, their
- * titles and their feet stand level.
+ * the last row's empty places left empty, [first] on its first card. Where a row holds more than one card, every card
+ * of the row has the same band of cover over its words, as tall as the card's width allows and no taller than the row's
+ * room leaves beside the tallest words, and the same room for its words, so their covers, their titles and their feet
+ * stand level.
  */
 @Composable
 private fun CardRow(
@@ -422,28 +423,25 @@ private fun CardRow(
     onPick: (AdventureCard) -> Unit,
     first: Modifier = Modifier,
 ) {
-    val card = @Composable { place: Int, adventure: AdventureCard, modifier: Modifier, cover: DpSize, words: Dp ->
-        Card(adventure, before + place + 1, screen.covers[adventure.id], width, onPick, modifier.then(if (place == 0) first else Modifier), cover, words)
+    val card = @Composable { place: Int, adventure: AdventureCard, modifier: Modifier, band: Modifier, words: Dp ->
+        Card(adventure, before + place + 1, screen.covers[adventure.id], onPick, modifier.then(if (place == 0) first else Modifier), band, words)
     }
     if (columns == 1) {
-        Row { row.forEachIndexed { place, adventure -> card(place, adventure, Modifier.weight(1f), DpSize.Zero, 0.dp) } }
+        Row { row.forEachIndexed { place, adventure -> card(place, adventure, Modifier.weight(1f), Modifier.fillMaxWidth().aspectRatio(BANNER), 0.dp) } }
         return
     }
     SubcomposeLayout { constraints ->
         val gap = Sizes.margin.roundToPx()
-        val inset = Sizes.near.roundToPx()
         val cardWidth = ((constraints.maxWidth - gap * (columns - 1)) / columns).coerceAtLeast(0)
-        val inner = (cardWidth - 2 * inset).coerceAtLeast(0)
         // Each card's words are measured unseen and unread, at the width they are drawn at, for the tallest of them.
         val words = row.mapIndexed { place, adventure ->
             subcompose(WordsMeasured(place)) { Box(Modifier.clearAndSetSemantics {}) { Words(adventure, Modifier.wordsOnACard()) } }
-                .maxOf { it.measure(Constraints(maxWidth = inner)).height }
+                .maxOf { it.measure(Constraints(maxWidth = cardWidth)).height }
         }.maxOrNull() ?: 0
-        val room = if (constraints.hasBoundedHeight) constraints.maxHeight - 2 * inset - words else Constraints.Infinity
-        val coverHeight = minOf((inner / PORTRAIT).toInt(), room).coerceAtLeast(0)
-        val cover = DpSize((coverHeight * PORTRAIT).toInt().toDp(), coverHeight.toDp())
+        val room = if (constraints.hasBoundedHeight) constraints.maxHeight - words else Constraints.Infinity
+        val band = minOf((cardWidth / PORTRAIT).toInt(), room).coerceAtLeast(0).toDp()
         val cards = row.mapIndexed { place, adventure ->
-            subcompose(CardDrawn(place)) { card(place, adventure, Modifier, cover, words.toDp()) }.map { it.measure(Constraints.fixedWidth(cardWidth)) }
+            subcompose(CardDrawn(place)) { card(place, adventure, Modifier, Modifier.fillMaxWidth().height(band), words.toDp()) }.map { it.measure(Constraints.fixedWidth(cardWidth)) }
         }
         val height = cards.flatten().maxOfOrNull { it.height } ?: 0
         layout(constraints.maxWidth, height) {
@@ -560,40 +558,34 @@ private val WidthClass.columns: Int
     }
 
 /**
- * An adventure's card: on a phone its small cover beside its words; on a tablet or a desktop its cover, of the size its
- * row gives ([coverSize]), over its words, given at least the room its row's tallest words take ([wordsHeight]); the
- * seal of its [number] on its corner.
+ * An adventure's card: its [cover] filling the whole card, cut to fill it around a point a little above its middle, with a [band] of it standing clear above its
+ * words, which are written over it on a veil of vellum at the card's foot, given at least the room its row's tallest
+ * words take ([wordsHeight]); where it has no cover, the leather plate with its title fills the band and its words stand
+ * on the card itself. The seal of its [number] sits on its corner.
  */
 @Composable
 private fun Card(
     adventure: AdventureCard,
     number: Int,
     cover: ImageBitmap?,
-    width: WidthClass,
     onPick: (AdventureCard) -> Unit,
     modifier: Modifier,
-    coverSize: DpSize,
+    band: Modifier,
     wordsHeight: Dp,
 ) {
     BookCard({ onPick(adventure) }, modifier, number = number) {
-        when (width) {
-            WidthClass.Phone -> Row(Modifier.padding(Sizes.near), horizontalArrangement = Arrangement.spacedBy(Sizes.margin)) {
-                Box(Modifier.width(Sizes.thumbWidth).aspectRatio(THUMB).clip(MaterialTheme.shapes.small)) { Cover(adventure.title, cover) }
-                Words(adventure, Modifier.padding(top = Sizes.near, end = Sizes.near))
-            }
-            // A desktop's page has a height: where a row of cards would stand taller than the page leaves it, its
-            // covers stand smaller, so a row is always drawn whole.
-            WidthClass.Tablet, WidthClass.Desktop -> Column(Modifier.padding(Sizes.near), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(coverSize).clip(MaterialTheme.shapes.small)) { Cover(adventure.title, cover) }
-                Words(adventure, Modifier.heightIn(min = wordsHeight).wordsOnACard())
+        Box {
+            cover?.let { Image(it, null, Modifier.matchParentSize().testTag(COVER), alignment = ABOVE_CENTRE, contentScale = ContentScale.Crop) }
+            Column {
+                Box(band) { if (cover == null) Cover(adventure.title, null) }
+                Words(adventure, (if (cover == null) Modifier else Modifier.background(Palette.scrim).testTag(SCRIM)).heightIn(min = wordsHeight).wordsOnACard())
             }
         }
     }
 }
 
-/** Where a card's words stand under its cover: across the card, in from its sides and its foot, apart from the cover. */
-private fun Modifier.wordsOnACard(): Modifier =
-    fillMaxWidth().padding(start = Sizes.near, top = Sizes.margin, end = Sizes.near, bottom = Sizes.near)
+/** Where a card's words stand under its band of cover: across the card, in from its sides and its foot. */
+private fun Modifier.wordsOnACard(): Modifier = fillMaxWidth().padding(Sizes.margin)
 
 /** An adventure's title, its levels when it names them, and its blurb. */
 @Composable
@@ -644,7 +636,10 @@ private const val CONTINUE = "Continue"
 private const val TURN_MEASURED = "turn measured"
 private const val TURN = "turn"
 
-/** A cover's shape on a card standing up, five wide to six tall; a phone's small cover, four to five; and a plate across a phone, sixteen to nine. */
+/** A card's band of cover standing up, five wide to six tall; a phone's band across its card, two wide to one tall; and a plate across a phone, sixteen to nine. */
 private const val PORTRAIT = 5f / 6f
-private const val THUMB = 4f / 5f
+private const val BANNER = 2f
+
+/** Where a card's cover is cut around: its middle across, a little above its middle down, so the faces in it are kept. */
+private val ABOVE_CENTRE = BiasAlignment(0f, -1f / 3f)
 internal const val WIDE = 16f / 9f
