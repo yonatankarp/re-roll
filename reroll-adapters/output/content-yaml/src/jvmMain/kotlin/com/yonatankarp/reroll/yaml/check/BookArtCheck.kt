@@ -26,7 +26,7 @@ internal class BookArtCheck(private val storage: Folders, roots: List<String>) {
     }
 
     /**
-     * What is wrong with each index: it is a list of pictures, each a file beside it; what each shows a run loads, its
+     * What is wrong with each index: it is a list of pictures, each a file beside it and each face in its picture; what each shows a run loads, its
      * people each of the [npcs] or content loaded, as a pregen, and the heroes it shows of classes and species loaded; no
      * id is in two of its entries; and it lists nobody as borrowing no picture, which only an adventure's index does.
      */
@@ -46,6 +46,7 @@ internal class BookArtCheck(private val storage: Folders, roots: List<String>) {
             }
             found += people(book, file, picture, entry, npcs, { it in held }) { PackFinding.BookIndexNotLoaded(book, file, picture, it) }
             found += heroes(book, file, picture, entry) { it in held }
+            found += face(book, file, picture, entry)
             found
         }
     }

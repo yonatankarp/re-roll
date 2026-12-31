@@ -82,6 +82,14 @@ sealed interface PackFinding {
         override val issue: Issue get() = Issue(owner, file, "$picture: \"$shown\" names no $kind loaded")
     }
 
+    /**
+     * The art index at [file], of the plugin or the book [owner], gives a face in its [picture] whose numbers cannot be
+     * one: its middle outside the picture, or its size not above 0 or over the picture's width.
+     */
+    data class NotAFace(val owner: String, val file: String, val picture: String) : Broken {
+        override val issue: Issue get() = Issue(owner, file, "$picture: its face isn't in the picture: x and y must be from 0 to 1, and size over 0 and at most 1")
+    }
+
     /** The art index at [file], of the plugin or the book [owner], names [shown] in more than one entry, those of [pictures]. */
     data class ShownTwice(val owner: String, val file: String, val shown: String, val pictures: List<String>) : Broken {
         override val issue: Issue get() = Issue(owner, file, "\"$shown\" is in more than one entry: ${pictures.joinToString(", ")}")

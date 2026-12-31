@@ -238,6 +238,9 @@ object Battle {
     /** How tall a badge's letters are, as a share of the badge. */
     const val BADGE_LETTER_SHARE = 0.5f
 
+    /** How tall the figures of a token's number are, as a share of its badge: two of them fit across it. */
+    const val NUMBER_SHARE = 0.65f
+
     /** A condition's badge, dark oxblood, its letters and edge parchment. */
     val badgeFill: Color = Color(0xFF3A120C)
 

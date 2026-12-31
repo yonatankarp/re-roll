@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.view
 
+import com.yonatankarp.reroll.application.port.input.picture.Likeness
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.InPlay
@@ -11,7 +12,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * ([inPlay]), each species' [sizes], how each spell is cast ([castings]), each item's [weights] and the picture of each
  * monster's token ([tokens]), each by the entry's id, and its pictures under the adventure's folder [root], none without one;
  * the picture of a hero of a class and species, by both ids, the species null where none is asked ([classPictures]); the
- * fighters in [borrowingNone] show no picture borrowed from their monster.
+ * fighters in [borrowingNone] show no picture borrowed from their monster; and the face in each of those pictures ([faces]).
  */
 class WordsOf(
     private val names: Map<String, String>,
@@ -25,6 +26,7 @@ class WordsOf(
     private val root: String? = null,
     private val classPictures: Map<Pair<String, String?>, String> = emptyMap(),
     private val borrowingNone: Set<ActorId> = emptySet(),
+    private val faces: Map<String, Likeness.Face> = emptyMap(),
 ) : ContentWords {
     override fun name(entry: ContentId): String? = names[entry.toString()]
 
@@ -40,14 +42,16 @@ class WordsOf(
 
     override fun sections(entry: ContentId): List<String> = emptyList()
 
-    override fun token(monster: ContentId): PicturePath? = tokens[monster.toString()]?.let(PicturePath::of)
+    override fun token(monster: ContentId): Likeness? = tokens[monster.toString()]?.let(::shown)
 
     override fun borrowsNoPicture(fighter: ActorId): Boolean = fighter in borrowingNone
 
-    override fun portrait(person: ContentId): PicturePath? = portraits[person.toString()]?.let(PicturePath::of)
+    override fun portrait(person: ContentId): Likeness? = portraits[person.toString()]?.let(::shown)
 
-    override fun classPicture(characterClass: ContentId, species: ContentId?): PicturePath? =
-        classPictures[characterClass.toString() to species?.toString()]?.let(PicturePath::of)
+    override fun classPicture(characterClass: ContentId, species: ContentId?): Likeness? =
+        classPictures[characterClass.toString() to species?.toString()]?.let(::shown)
+
+    private fun shown(picture: String) = Likeness(PicturePath.of(picture), faces[picture])
 
     override fun picture(image: String): PicturePath? = root?.let { PicturePath.parse("$it/$image") }
 }
