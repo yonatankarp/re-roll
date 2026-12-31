@@ -59,6 +59,31 @@ class PromptsTest {
     }
 
     @Test
+    fun `a goblin's turn tells the goblin's own hit points`() {
+        // Given: a Goblin Warrior's 10 Hit Points, as its stat block prints them
+        val expected = "Round 1: Goblin Warrior 1's turn (10 HP)."
+
+        // When
+        val actual = asked(TurnOf(ROADSIDE_GOBLIN_1, listOf(TurnChoice.Pass)), actor = ROADSIDE_GOBLIN_1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a turn asked with no fight going on keeps its prompt`() {
+        // Given: the roadside's party and goblins out of the fight
+        val noFight = DndState(THE_ROADSIDE.actors.values.toList())
+        val expected: String? = null
+
+        // When
+        val actual = asked(TurnOf(ActorId.PLAYER, listOf(TurnChoice.Pass)), state = noFight)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a turn that offers only a death saving throw asks who is dying`() {
         // Given
         val dying = THE_ROADSIDE.withHollis(hp = 0)
