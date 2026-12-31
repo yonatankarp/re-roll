@@ -24,16 +24,17 @@ import com.yonatankarp.reroll.ui.look.Sizes
 /**
  * What was told since the last answer, in order: each scene as it read, in the story's type, a size smaller on a
  * [phone], the first opened by a raised initial in the title face, as a Player's Handbook opens a section; and the
- * rule system's words for what happened, in bold sans, under the scene they came with.
+ * rule system's words for what happened, in bold sans, under the scene they came with. Where the page cannot spare the
+ * initial's rise over the first line, the scene opens plainly instead ([raised] false).
  */
 @Composable
-fun StoryLines(lines: List<Line>, phone: Boolean, modifier: Modifier = Modifier) {
+fun StoryLines(lines: List<Line>, phone: Boolean, modifier: Modifier = Modifier, raised: Boolean = true) {
     val first = lines.indexOfFirst { it.kind == Line.Kind.Scene }
     val story = if (phone) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.apart)) {
         lines.forEachIndexed { index, line ->
             when (line.kind) {
-                Line.Kind.Scene -> if (index == first) Opening(line.text, story) else Text(line.text, style = story)
+                Line.Kind.Scene -> if (index == first && raised) Opening(line.text, story) else Text(line.text, style = story)
                 Line.Kind.Event -> Text(line.text, style = MaterialTheme.typography.titleSmall, color = Palette.muted)
             }
         }

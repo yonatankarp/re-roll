@@ -1311,6 +1311,10 @@ its new test. The validator's probe of the race passes. No screenshot changes (C
   on its first letter's baseline`, on a desktop's page and a phone). The letter stands from its word only by the
   face's own side bearings, no gap added, so a "Y" reads as part of "You" (`the first letter stands no further from
   its word than a word space`); a scene of one line keeps its raised initial, as every scene now has.
+  The initial rises a part of a line over the first, so a page that leaves the scene less than its least lines (a short
+  window, the largest text, a fight's choices taking their share) opens it plainly, every line kept for reading
+  (`PageRoomTest`'s fight cases in the smallest desktop window and on a phone at the largest text; `on a page with room
+  the scene's first letter rises over its first line`).
 - **The window.** It is titled by the adventure and the scene the story stands in (`Ambush on the Old Road — Ambush`),
   and by the game's name elsewhere (`ReRoll`'s `onTitle`, set by `main`). It opens at
   1280 by 800 and may be made as narrow as 360, so the phone layout can be tried in it,
