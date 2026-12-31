@@ -56,8 +56,9 @@ fun CharacterBuild.offered(
             .map(Pick::FightingStyle)
         is CharacterClass.Choice.GeneralFeat -> choice.feats.filter { feat -> (feat.repeatable || feat !in feats) && mayTake(feat) }
             .map(Pick::GeneralFeat)
-        is CharacterClass.Choice.AbilityIncrease -> choice.feat.abilityIncrease.sorted().filter { abilities[it].value < INCREASE_CAP }
-            .map(Pick::Increase)
+        is CharacterClass.Choice.AbilityIncrease ->
+            choice.feat.abilityIncrease.sorted().filter { abilities[it].value < INCREASE_CAP }
+                .map(Pick::Increase)
         is CharacterClass.Choice.Variant -> choice.feature.variants.filter { it !in pickedVariants }.map(Pick::Variant)
         is CharacterClass.Choice.Invocations -> {
             val had = features.map { it.id }.toSet()

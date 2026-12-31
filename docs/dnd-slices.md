@@ -16959,4 +16959,14 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
   checked yet, is not played and so not offered (the existing `Feats` and `Unchecked` handling). Only Ability Score
   Improvement is repeatable: a book's other repeatable general feat is taken once. Level 19's Epic Boon feature is
   still text only (epic boons and their 30 cap are not offered).
-- Tests: `GeneralFeatOffersTest`, `LevelFeatAskedTest`, `CompanionFeatPolicyTest`, `LevelIncreasePromptTest`.
+- **No ability to raise.** An increase with no ability below 20 left to raise is passed over, as any level pick that
+  offers nothing is: the feat is still taken and the level never waits on a choice with no options (a hero with every
+  ability at 20 takes Ability Score Improvement for nothing, or one with a single ability at 19 gets one +1).
+- **The save**, by addition in formatVersion 1 (approved by the coordinator): a level's pick `generalFeat { feat }` and
+  `increase { ability }`; its choice `generalFeat { feats }` and `abilityIncrease { feat }`; the answers are the
+  existing `feats` and `abilities`. The `abilityIncrease` record holds no count: the increases left are the feat's
+  less the `nth` the level choice already stores, and the first increase counts towards the cap from the choice's
+  stored `answered`. A feat the rules don't hold, or an increase of an ability its feat doesn't raise (`LevelChoice`
+  refuses a pick its choice can't offer), is a malformed save.
+- Tests: `GeneralFeatOffersTest`, `LevelFeatAskedTest`, `CompanionFeatPolicyTest`, `LevelIncreasePromptTest`,
+  `ShippedImprovementTest`, `AbilityScoreImprovementSavedTest`; the golden save of every kind holds both new choices.

@@ -9,11 +9,11 @@ import com.yonatankarp.reroll.dnd.character.FIGHTER
 import com.yonatankarp.reroll.dnd.character.LIFE_DOMAIN
 import com.yonatankarp.reroll.dnd.character.OriginPick
 import com.yonatankarp.reroll.dnd.character.Pick
-import com.yonatankarp.reroll.dnd.character.feats
-import com.yonatankarp.reroll.dnd.character.increase
 import com.yonatankarp.reroll.dnd.character.TAKING_PACT_OF_THE_TOME
 import com.yonatankarp.reroll.dnd.character.TOME_CANTRIPS
 import com.yonatankarp.reroll.dnd.character.WOOD_ELF
+import com.yonatankarp.reroll.dnd.character.feats
+import com.yonatankarp.reroll.dnd.character.increase
 import com.yonatankarp.reroll.dnd.character.skills
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.character.srdMonster
@@ -23,9 +23,11 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.disease.Disease
+import com.yonatankarp.reroll.dnd.feature.ABILITY_SCORE_IMPROVEMENT
 import com.yonatankarp.reroll.dnd.feature.ALERT
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
+import com.yonatankarp.reroll.dnd.feature.GENERAL_FEATS
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
 import com.yonatankarp.reroll.dnd.feature.THAUMATURGE
@@ -34,8 +36,6 @@ import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.progression.Level
-import com.yonatankarp.reroll.dnd.feature.ABILITY_SCORE_IMPROVEMENT
-import com.yonatankarp.reroll.dnd.feature.GENERAL_FEATS
 import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
@@ -260,11 +260,6 @@ private val WRITTEN_IDS = listOf(
     CharacterClass.Choice.Expertise(1, listOf(Skill.Arcana), "scholar"),
 ).map { LevelChoice(PLAYER, emptyList(), Level.of(2), it, EVERY_PICK, 0) }
 
-/**
- * Every question the rules ask, then those added since the first golden save, and every alternative one holds, every
- * hit die and every look of a hurt foe among them, an attack on an object, each way of asking what to prepare, and the
- * form a failed save leaves its caster to pick.
- */
 /** A level's general feat and Ability Score Improvement's second increase, asked since the feats a level asks. */
 val LEVEL_FEATS: List<DndResume> = listOf(
     LevelChoice(PLAYER, emptyList(), Level.of(4), CharacterClass.Choice.GeneralFeat(GENERAL_FEATS), GENERAL_FEATS.map(Pick::GeneralFeat)),
@@ -274,6 +269,11 @@ val LEVEL_FEATS: List<DndResume> = listOf(
     ),
 )
 
+/**
+ * Every question the rules ask, then those added since the first golden save, and every alternative one holds, every
+ * hit die and every look of a hurt foe among them, an attack on an object, each way of asking what to prepare, and the
+ * form a failed save leaves its caster to pick.
+ */
 val EVERY_RESUME: List<DndResume> =
     RESUMES_FIRST_SAVED + InitiativeSwap(PLAYER, listOf(THE_ROGUE, THE_GOBLIN)) + RESUMES_ASKED_SINCE + EXTENDING + ATTUNING +
         EVERY_RESUME_OF_EVERY_NAME + CASTING_FREELY +

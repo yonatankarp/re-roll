@@ -40,7 +40,7 @@ class ClassChoicesTest {
         is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise, is CharacterClass.Choice.Cantrips,
         is CharacterClass.Choice.Spells, is CharacterClass.Choice.WeaponMastery, CharacterClass.Choice.Subclass,
         is CharacterClass.Choice.Invocations, is CharacterClass.Choice.SpellsFrom, is CharacterClass.Choice.GeneralFeat,
-                is CharacterClass.Choice.AbilityIncrease,
+        is CharacterClass.Choice.AbilityIncrease,
         -> choice.toString()
     }
 
