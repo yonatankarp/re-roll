@@ -507,6 +507,9 @@ classDiagram
         <<data>>
         +passage: Passage
     }
+    class `MonsterTrait.PackTactics` {
+        <<data object>>
+    }
     class `MonsterTrait.Resists` {
         <<data>>
         +nonmagicalOnly: Boolean
@@ -968,6 +971,7 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.LightSensitive`
     `MonsterTrait` <|.. `MonsterTrait.MagicResistance`
     `MonsterTrait` <|.. `MonsterTrait.MovesThrough`
+    `MonsterTrait` <|.. `MonsterTrait.PackTactics`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
     `OriginQuestion` <|.. `OriginQuestion.Asked`

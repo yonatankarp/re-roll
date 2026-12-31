@@ -853,6 +853,7 @@ classDiagram
         TargetBlinded
         TargetOpen
         ProneBeside
+        PackTactics
         FavouredSpell
         Crowded
         LongRange
@@ -908,6 +909,9 @@ classDiagram
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.Opened` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.PackTactics` {
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.ProneAway` {
@@ -2102,6 +2106,7 @@ classDiagram
     `EdgeRule` <|-- `EdgeRule.InHarmfulLight`
     `EdgeRule` <|-- `EdgeRule.LongRange`
     `EdgeRule` <|-- `EdgeRule.Opened`
+    `EdgeRule` <|-- `EdgeRule.PackTactics`
     `EdgeRule` <|-- `EdgeRule.ProneAway`
     `EdgeRule` <|-- `EdgeRule.ProneBeside`
     `EdgeRule` <|-- `EdgeRule.Sapped`
