@@ -345,6 +345,7 @@ classDiagram
         +pageDeep: Color
         +panel: Color
         +parchment: Color
+        +scrim: Color
         +shade: Color
         +stitch: Color
         +table: Color

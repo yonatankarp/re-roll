@@ -23,8 +23,11 @@ import androidx.compose.ui.test.requestFocus
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.ui.board.BOARD
+import com.yonatankarp.reroll.ui.board.ZOOM_IN
+import com.yonatankarp.reroll.ui.board.middleOf
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.JOURNAL
+import com.yonatankarp.reroll.ui.fixtures.PAST_THE_CHIEF
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.StartsAt
 import com.yonatankarp.reroll.ui.fixtures.THE_ATTACK_IS_LOST
@@ -38,6 +41,7 @@ import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theFightOnABareGrid
 import com.yonatankarp.reroll.ui.fixtures.theFightWithAWarband
+import com.yonatankarp.reroll.ui.fixtures.theFightWithReachWarnings
 import com.yonatankarp.reroll.ui.fixtures.theLightBesideDimAndWater
 import com.yonatankarp.reroll.ui.fixtures.theRoadInAFog
 import com.yonatankarp.reroll.ui.fixtures.titleOf
@@ -53,7 +57,8 @@ import kotlin.test.Test
  * its squares lit, and on a bare grid beside a strip of dim light and a pool of shallow water, rippled and stippled
  * apart (fitted whole on a phone), a warband making the turn order longer than the page, and the board zoomed in two
  * notches and, on a phone, which opens zoomed, fitted whole; the route and its cost to a square pointed at or tapped
- * once, red where it gives the chief an Opportunity Attack; the chief pointed at or tapped, its reach and its cover
+ * once, red where it gives the chief an Opportunity Attack, and there the warning that he
+ * may strike on the slip; the chief pointed at or tapped, its reach and its cover
  * shown; and the squares offered once Move asks where to; the chief clicked or tapped, the actions narrowed to those
  * aimed at it; the goblin warrior out of reach, and the goblins once no attack is left; the keyboard's cursor on the
  * chief; and the phone's sheet of actions pulled up; and Move asking where to in a fog, the road behind remembered and
@@ -118,6 +123,23 @@ class FightPicturesTest {
     @Test
     fun `a route that gives the chief an opportunity attack pointed at on a desktop`() = inADesktopWindow {
         pictured("fight-risky-route-desktop", aWalkInTheFight(), away = false) { pointAt(Combat.Square(11, 9)) }
+    }
+
+    @Test
+    fun `a walk out of the chief's reach pointed at on a desktop warns that he may strike`() = inADesktopWindow {
+        pictured("fight-reach-warning-desktop", aWalkInTheFight(combat = theFightWithReachWarnings()), away = false) { pointAt(PAST_THE_CHIEF) }
+    }
+
+    @Test
+    fun `a walk out of the chief's reach tapped once on a phone warns that he may strike`() = onAPhone {
+        pictured("fight-reach-warning-phone", aWalkInTheFight(combat = theFightWithReachWarnings())) {
+            // Fitted whole the zoom row stands over the square; a notch in, it moves to the other corner.
+            press("Fit the map")
+            press(ZOOM_IN)
+            val board = requireNotNull(theFightWithReachWarnings().board)
+            onNodeWithTag(BOARD).performTouchInput { click(middleOf(board, PAST_THE_CHIEF, zoomedIn = true)) }
+            waitForIdle()
+        }
     }
 
     @Test

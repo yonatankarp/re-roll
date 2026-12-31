@@ -199,3 +199,15 @@ private fun Sheet.down(): Sheet {
     val down = listOf(hp.copy(value = "0/${hp.value.substringAfter('/')}")) + summary.drop(1)
     return Sheet(actor, title, subtitle, down, tags, sections, nextFight)
 }
+
+/** A hero with no companions gone up to level 2, making the level's first pick, choosing [what]: no one done beside them. */
+fun theLevelPickedAlone(what: String = "a skill"): Card = Card.of(
+    "Level up!", null, null,
+    listOf(Card.Member("Corin Vale", "Corin Vale reaches level 2", null, null, "Wizard · choosing $what", Icon.PointedHat, Card.Member.Step.Choosing)),
+    fanfare = true,
+)
+
+/** The party gone up to level 2 with every pick made, the player's too: each of them done, no one choosing. */
+fun theLevelsAllTaken(): Card = theLevelBeingPicked().let { card ->
+    Card.of(card.title, card.icon, card.aside, card.members.map { it.copy(step = Card.Member.Step.Done) }, card.fanfare)
+}

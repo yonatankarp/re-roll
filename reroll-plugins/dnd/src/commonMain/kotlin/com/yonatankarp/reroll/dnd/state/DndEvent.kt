@@ -379,6 +379,13 @@ sealed interface DndEvent : SystemEvent {
         }
     }
 
+    /** The [companion] thinks [by] better of the player's choice, or worse when it is below 0. */
+    data class Approved(val companion: ActorId, val by: Int) : DndEvent {
+        init {
+            require(by != 0) { "Approval moves by more or less than 0" }
+        }
+    }
+
     /** The [actor] now has [spells] of its spellbook prepared, in the order it prepared them: all it has prepared. */
     class SpellsPrepared(override val actor: ActorId, spells: List<Spell.Id>) : ToActor {
         val spells: List<Spell.Id> = spells.toList()

@@ -6094,6 +6094,40 @@ On lane85b's port (`Combat.Board.Spot.shorter: Way?`), owner-approved shape; no 
   button), `ContrastTest` (the dots at 3:1 beside them by day and in the dark), and `PlayFightHolderTest`'s walk of the
   shorter way.
 
+### #416 the bar's buttons named by their words
+
+From #416's high line (mock `docs/ui-mocks/polish-audit/01b-bar-button-labels.png`): the bar's buttons were glyphs only,
+named by a tooltip and a screen reader alone. No port change.
+
+- **Where the words go** (`frame/WordPlace.kt`, chosen by `TopBar`). The bar tries each way in turn on a copy it
+  measures and never places: every word beside its glyph, else under it, else the glyphs alone, and draws the first
+  whose whole row (the vitals, the steps of making a hero or the game's name, then the buttons) fits its width. So the
+  words never take the room of what stands beside them: the vitals keep their figures by their labels (`Vitals` asked
+  for its whole width with no bound), and the step being made stays in view. The same rule holds at every width: a
+  wide desktop sets them beside, a tablet under, and a phone's Menu, the only button on its top bar, beside where it
+  has room; at 175% the narrowest desktop and a phone fall back to the glyphs. There the glyph is the short form of
+  "Text must fit" (`docs/ui-mocks/no-slop/PLAN.md`): each button with its word given way shows its name in a tip, as a
+  button with a key shows its name and key, under the pointer, while it has the keyboard, or for a second and a half
+  once a fingertip is held on it (its long press, offered only there). Narrower padding does not
+  win the room: at `Sizes.near` a side the five words still do not fit at 840dp and 175%, and with none they touch
+  the ring.
+- **The button** (`frame/BarButton.kt`). Beside: `Sizes.margin` at the sides and `Sizes.near` between, a fingertip
+  tall. Under: `Sizes.margin` at the sides and `Sizes.near` above and below, so the word stays clear of the stadium's
+  curved ring. `labelMedium` on one line in the button's own ink (the leather's ink, or the leather on the gilt of an
+  open drawer, never gold words), faded with its glyph where the button is unavailable.
+- **Words.** Rest, Party, Journal, Save and Menu, and Back while a hero is made. Save shows "Save" and is still read
+  out as "Save the game"; each button is read out by its name as before, the word adding nothing a screen reader hears.
+- **Unlike the mock**, the words are in the theme's `labelMedium`, as the phone's bar at the foot names its buttons,
+  not letter-spaced small caps: `look` has no small-caps label (`BookType`'s `labelLarge` is a book button's words).
+- Tests: `BarWordsTest` (the words drawn, read from the word itself; beside a desktop's glyphs and a fingertip tall at
+  the largest text; Journal's the widest; under a tablet's glyphs; clear of the ring both ways; Save's faded once the
+  story has ended; the words giving way on the narrowest desktop and on a phone at the largest text, and the vitals
+  keeping their labelled figures there; a button whose word gave way named in a tip under the pointer and while it has
+  the keyboard, its key with it where it takes one, and while held under a fingertip, put away after a while; no long
+  press where the words are shown; one showing its word and taking no key showing no tip; a phone's Menu named where it
+  has room; Back and Menu named while a hero is made and the step being made in view at the largest text; Menu named off
+  a run; nothing cut or under a fingertip). Every screen whose bar changes has its golden recorded again.
+
 ### #391 terrain and light: shallow water and dim light drawn apart, and bright light in the legend
 
 From #391's "Board terrain and light" bullets (the #390 review); ui-compose only, no new view member.
@@ -6204,6 +6238,8 @@ screens with a critique: `docs/ui-reference/`.
 - [x] N3 Fight rows' columns (#416, UI half; the port's `Choice.figures` and `ChoiceGroup.note` come from the D&D track): a choice with `figures` is drawn as a fight row, the number seal where keys are named, the action's name, its reach · effect under it, and its odds at the trailing edge, written by `written` as "+4", "−1" or "DC 13 Dex" (no other sums, no parsing, no hit-chance word); a foe's row, its odds null, leaves that column empty; a choice without figures (a tactic, a story's choice, a reaction) is drawn exactly as N2 draws it. The row's `detail`, now only what sits behind the tap, shows while the row is hovered or focused, or while its own disclosure is opened: a fingertip's target apart from the row's press (`MORE_ABOUT` and the name, read as `DETAIL_HIDDEN` or `DETAIL_SHOWN`), whose press chooses nothing. A screen reader reads the row's full label, then its figures. A group's heading carries its note ("Level 1 spells · 2 slots"), kept when `PlayScreen` narrows the groups to a picked fighter. `ActionRowsTest` checks the odds' writing, the columns, the unchanged row, the hidden detail and its disclosure, the foe's row, the note, no key named on a phone, and the fit with the stress names at desktop and phone size and 100% and 175% text; the recorded fight views carry the D&D track's figures, so the tests and the fight goldens draw real rows; tests that found a fight row by its label find it by the name it is drawn with (`shownAs`), and those that counted a board's words or a token's read-out leave the rows out. Goldens `fight-figures-desktop` and `fight-figures-phone` (a row's detail opened). Where two rows of a turn share a name, the D&D track gives each its `aim` (the label's own words after the name, such as "lowest HP first" or "Corin Vale (8 HP)"), drawn after the name in smaller type and wrapping after it if need be, so the three Magic Missile rows and the two Mage Armor rows read apart; a row without an aim shows its name alone. The row's open detail is kept by its option, so another action drawn in its place starts closed; the seal tops the row and the odds share the name's baseline however tall the opened detail makes it; the disclosure's focus ring is drawn inside its target. `ActionRowsMoreTest` (the validator's) checks a name-only row, a row with no detail has no disclosure, the disclosure's role and turning mark, the note on its own group only, a figured row that ends the adventure, the hidden detail left out of the read-out, and a replaced row starting closed.
 - [ ] N3s No-slop slice 3 (D10, D11, D13): seats and portrait tokens. The shown `Sheet` gains the owner-approved `health: Sheet.Health(current, max)?` (#416, slice 3 PORT A), its `share` the bar's fill, which D&D fills from the actor's Hit Points and maximum. The party under the plate sits in `Seats` (`table/Seats.kt`): the player's own seat, the first of the party, in the middle as the a-fight mock seats it (`seated`: the companions' earlier half, rounded up, to its left, so with three companions the player sits third), rimmed in gilt with a larger portrait and "you"; each seat names its member by the first word of their name (`shortForm`, the whole name on hover or a long press and to a screen reader), with a bar of hit points (gilt for the player's own, ink for a companion's, never red) over the sheet's first figure; a phone's story page seats the party at its foot, without portraits, but while a hero is made or a level's pick is. In a fight the seats take the turn order's place (the owner, 2026-12-27, after the a-fight mock): they sit under the board, each tagged with its place in the turn order as an outlined ordinal (`board/TurnTag.kt`, "1st", "2nd"…, filled with ink, never gold, on the turn's own) and read out with it, and the fighters with no seat, the foes, stand in a slim column at the board's right edge with their own tags (`TurnColumn`); `TurnOrder` is gone. A token's ring of health is gold only for the player's own token, parchment for a companion's and red for a foe's, and the one whose turn it is wears an ink ring (not gilt), so gold stays the player's. Tokens already fill one square from the encounter's squares (D11). The SRD rules plugin ships a game-icons.net silhouette for each of its twelve classes (CC BY 3.0, credited in its `assets/credits.json`), indexed by class with no species; `ClassPictures.of` falls back to the first picture of the class alone after the class's own, so a hero with no portrait and no book art for their class is shown by their class's icon. D&D shows an actor by one likeness on its sheet and its token alike (`likenessOf`: its pregen's portrait, else its monster's token, else the picture of its class and species, book art first), so a seat and its token match and initials are only the last fallback (the owner, 2026-12-27, replacing the earlier initials-on-tokens decision).
 
+- [x] N10 Path preview's reach warning (#416, decision D12; the port member owner-approved): a square to walk to carries the system's words for the foes the party sees that its default walk gives an Opportunity Attack (`Combat.Board.Spot.warning`, D&D's `Walking.warning`: "Leaving the reach of Goblin Warrior: it may strike you", several named "A, B and C: they may strike you", none where it gives none, a hidden foe never named), drawn as a second line of the board's slip under the walk's cost, so it is read before the walk is taken by touch as by the mouse; on a phone Confirm already says the walk gives an Opportunity Attack, so the sheet's foot does not repeat the warning (the orchestrator's review). The slip is at most the frame's width less a gap each side, its words wrapping inside it, and moved in from the sides to stay inside the frame (`slipAt`). It stands on the first side of the square, over, under, left, right, that lies inside the frame and covers neither a token nor the zoom buttons where they stand before it is shown; else the first that covers no zoom button; else over or under as before (`slipPlace`, after the dice pill's `pillAt`). On a phone's small board a two-line slip past the goblin chief fits only over its square, where it grazes his token. No mock draws the warning (a-fight.png and p-fight.png show only the cost); the slip keeps the cost's look and adds the warning under it in the body's small type
+
 Owed by other tracks: slice 26 keeps the keys only the UI reads (title, blurb, art, ambience, scene titles); slice 28's
 format holds a save's card, and runs beside 26 so the first playable build comes right after 29; the D&D track owes
 `DndRecords`, `adapters/output/dnd-view` and the D&D composition root; the Kotlin narration tool is built
@@ -6292,3 +6328,14 @@ Owner decision 2026-12-25 (book adventures show the book's own character art, to
   its monsters, items and pregens are content some run loads (`BookIndexNotLoaded`), its npcs some adventure's
   (`NoSuchNpc`, read as ManifestCheck reads them); and no id is in two of its entries (`ShownTwice`). A plugin's own
   index is held to the same people and two-entry rules.
+
+### #416 Shelf cards: the cover is the card's ground
+
+The owner's line on #416 ("Shelf cards"): the cover should be the whole of the card's background. Each adventure's card
+now draws its cover over the whole card, cut to fill it (`ContentScale.Crop`), with a band of it clear above the words
+and the words written over it on a veil at the card's foot (`Scheme.scrim`, the vellum at 90%, read by `ContrastTest`
+over a black, a grey and a white cover in both schemes: ink 8.6:1 or more, the levels' muted 5.1:1 or more). A row's
+cards keep one band height and one room for their words, as before, so a row stands level; the band is the card's width
+at five to six on a tablet or a desktop, as the cover was, and two wide to one tall across a phone's card, where the
+cover had been a small picture beside the words. A card with no cover keeps the leather plate with its title in the
+band and its words on the card itself, with no veil.
