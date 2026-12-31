@@ -44,7 +44,7 @@ import com.yonatankarp.reroll.dnd.grid.area.Area.Shape as GridShape
  * ([SaveAction]) or one that needs neither ([SureAction]), so an action is known by its printed place whatever is left out before it. Its [legendaryResistance],
  * where it prints one, turns a save it fails into a success, and its [legendary] actions, where it prints some that play,
  * are taken right after other creatures' turns. With [magicResistance] it has Advantage on saves against
- * spells. Its [parries] raise its Armor Class with its Reaction against an attack that hits it, and its [damageCuts]
+ * spells, and with [packTactics] on attack rolls against a creature one of its allies stands beside. Its [parries] raise its Armor Class with its Reaction against an attack that hits it, and its [damageCuts]
  * cut the damage of one. Its [challenge] rating, null where it prints none, is kept to be read, and plays nothing yet.
  * Its [passage], where it prints one, lets it move through other creatures' spaces, as an air elemental's Air Form.
  */
@@ -77,6 +77,7 @@ class Monster(
     val magicResistance: Boolean = false,
     val challenge: Challenge? = null,
     val passage: Passage? = null,
+    val packTactics: Boolean = false,
 ) {
     val speeds: Map<Movement, Int> = speeds.toMap()
 
@@ -169,6 +170,7 @@ class Monster(
         text, initiative, speed, damageResponse, advantageDamage, bonusTactics, creatureType, saves, conditionImmunities,
         lightSensitivity, rampage, immuneToExhaustion, speeds, size, breathesWater, holdBreath, waterSusceptible,
         legendaryResistance, legendary?.leavingOut(places), magicResistance = magicResistance, challenge = challenge, passage = passage,
+        packTactics = packTactics,
     )
 
     /** Whether it is legendary: it prints Legendary Resistance or Legendary Actions. */

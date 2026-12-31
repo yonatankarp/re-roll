@@ -16593,6 +16593,38 @@ moves.
   check succeeds. "Turn back and warn the village" was tried first and dropped: about half the smart runs end there, so
   its extra die moved nearly every seed `SmartPlayParityTest` holds.
 
+## #285 Pack Tactics plays
+
+Owner-approved on #285 (2026-12-27, item C). Rules text: `sources/srd52/text/11-monsters-and-animals.txt` (the wolf's,
+the hobgoblin's and the kobold's stat blocks): Advantage on an attack roll against a creature if at least one of the
+creature's allies is within 5 feet of it and doesn't have the Incapacitated condition.
+
+- **Read** (`MonsterPassiveFile`, `MonsterTrait.PackTactics`, `MonsterFile`'s `Defences`). `passives: [{ kind:
+  packTactics }]`, no fields, is read into `Monster.packTactics` (the last constructor parameter, false unless printed)
+  and is no longer told. `Monster.leavingOut` keeps it. 18 srd52 stat blocks print it.
+- **Played** (`EdgeRule.PackTactics`, one entry for the roll as it is made and for the judge's estimate, so `LikelyEdge`
+  and `Threat` weigh it too). The attacker is a creature with no character whose stat block (its form's, if it has
+  taken one) has the trait, and one of its allies in the fight (the attacker's side, never the target's; other than the
+  target) has a square within 5 feet of the target and is neither Incapacitated nor at 0 Hit Points (Unconscious,
+  which incapacitates). It gives Advantage through `Edge.of`, so Disadvantage still cancels it. A party-side creature
+  with the stat block (a summoned beast) gets it as a foe does. The target needs a square too: a creature with no
+  square is 0 feet from everyone elsewhere in the engine, which here would put every ally beside it, so it is beside no
+  one for Pack Tactics, ally or target.
+- **Shortcut** (in `EdgeRule.kt`, weaker than printed): a character never has it (`build == null`), even in a beast's
+  Wild Shape that prints it, which the 2024 rules give it; upgrade when a character in a form takes the form's traits.
+- **Not changed.** No reason words on the roll, no event, no kernel, view or save-record change: the trait is read
+  from content.
+- **Tests.** `PackTacticsTest` (14, the SRD wolf of `HitEffectFixture`):
+  Advantage with a goblin of its side beside the fighter; none with that goblin Incapacitated, at 0 Hit Points, 10 feet
+  off, or in the fight with no square; none with only the fighter's own ally beside the fighter; a goblin warrior
+  without the trait none; a Poisoned wolf one d20; a party wolf Advantage at a goblin the fighter stands beside; a wolf
+  biting its own side's goblin none from that goblin; the judge's estimate Advantage. After the validation's FAIL (3
+  added): none with the goblin beside the wolf but 10 feet from the fighter (an ally measured from the attacker
+  survived), none with the fighter on no square, and a goblin in a wolf's form with Advantage (its own stat block read in
+  place of the form's survived). `MonsterPackTacticsReadTest` (3: read and told nothing; absent is false;
+  the srd52 census of 18, none told of it). `MonsterLeavingOutTest` keeps it.
+  `PlayedKindsTest`: 26 of 262 kinds of passive (25 on main, moveThrough among them).
+
 ## #314 H: older books' backgrounds, and what a Custom Lineage-like species still needs
 
 Approved by the owner on 2026-12-27 (item H on #314). Every 2014 background, such as `basic-rules-2014:background/folk-hero`,
