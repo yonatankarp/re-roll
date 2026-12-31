@@ -6248,8 +6248,10 @@ Owner decision 2026-12-25 (book adventures show the book's own character art, to
     monster's token as a portrait, or a fighter by its id in a fight, `<encounter>:<monster>-<n>`
     (`bridge-fight:ogre-1`: the first ogre that encounter fields), whose token is not its monster's. Every other fighter
     of that monster keeps the picture, and a picture `people` gives the npc still wins. A listed fighter is drawn as a
-    plain head and shoulders (`Combat.Fighter.silhouette`, `Glyph.Silhouette`) where one that only has no picture shows
-    its initials, and its kind is left off the first-sight plate unless an unlisted one of its kind is there. A book's
+    plain head and shoulders (`Combat.Fighter.silhouette`, `Glyph.Silhouette`), the number its name ends in on a badge
+    touching its lower left from outside, clear of the health ring, so two of a kind stay apart (`numberOf`), where
+    one that only has no picture shows its initials, and its kind is left off the first-sight plate unless an unlisted
+    one of its kind is there. A book's
     index is never read for the key, and the check tells one that holds it (`BookIndexBorrowers`), an npc that is none of
     the adventure's (`NoSuchNpc`) and a fighter none of its encounters fields (`NoSuchFighter`).
 - **Where indexes are read** (content-yaml `yaml.art`). A plugin's own `assets/index.json`, and now the books' own,

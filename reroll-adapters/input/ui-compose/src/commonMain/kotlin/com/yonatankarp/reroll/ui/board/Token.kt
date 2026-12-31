@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
@@ -57,18 +58,20 @@ import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
- * [fighter]'s token, [size] across: its [picture] in a disc, the face its content gives in it or else its middle, or its
- * initials where it has none (the first letters of its name's first two words, so "Goblin 1" and "Goblin 2" stay apart)
- * or, for one drawn as a silhouette, a plain head and shoulders. It is ringed in its side's colour, with an ink ring
- * outside that while it is its turn, a ring of the selection's colour outside that while it is chosen as a target, or
- * while it is the one an attack hits that the player is asked whether to react to, with how many times at its foot where
- * it is chosen more than once, and the [shield] it has against the player, if it is shown, on its shoulder. Inside the
- * gilt, a ring drained clockwise from the top tells how much of its hit points it has left, where the system shows it, in
- * gold for the player's [own], parchment for a companion and red for a foe, and a badge over its head for each condition
- * it is under. A fighter with none left is down: drawn faint and grey, with no ring or badges. The ring drains as a blow
- * lands, at once where the system asks for less motion. It is read out by its fighter's name, then whether it is down,
- * then whether it is chosen and how many times, then whether it makes or is hit by the attack the player is asked to
- * react to, then its conditions, then its cover's words while the shield shows, which are read out as it shows.
+ * [fighter]'s token, [size] across: its [picture] in a disc, the face its content gives in it or else its middle, or
+ * its initials where it has none (the first letters of its name's first two words, so "Goblin 1" and "Goblin 2" stay
+ * apart) or, for one drawn as a silhouette, a plain head and shoulders, with the number its name ends in on a mark
+ * at its lower left, so two of a kind stay apart. It is ringed in its side's colour, with an ink ring outside that
+ * while it is its turn, a ring of the selection's colour outside that while it is chosen as a target, or while it is
+ * the one an attack hits that the player is asked whether to react to, with how many times at its foot where it is
+ * chosen more than once, and the [shield] it has against the player, if it is shown, on its shoulder. Inside the
+ * gilt, a ring drained clockwise from the top tells how much of its hit points it has left, where the system shows
+ * it, in gold for the player's [own], parchment for a companion and red for a foe, and a badge over its head for
+ * each condition it is under. A fighter with none left is down: drawn faint and grey, with no ring or badges. The
+ * ring drains as a blow lands, at once where the system asks for less motion. It is read out by its fighter's name,
+ * then whether it is down, then whether it is chosen and how many times, then whether it makes or is hit by the
+ * attack the player is asked to react to, then its conditions, then its cover's words while the shield shows, which
+ * are read out as it shows.
  */
 @Composable
 fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Modifier = Modifier, shield: Combat.Cover? = null, own: Boolean = false) {
@@ -134,10 +137,18 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
         if (down && fighter.dying) DyingBadge(Modifier.align(Alignment.TopCenter).offset(y = -Battle.badge / 2).wrapContentSize(unbounded = true))
         if (!down && fighter.conditions.isNotEmpty()) {
             Row(Modifier.align(Alignment.TopCenter).offset(y = -Battle.badge / 2).wrapContentSize(unbounded = true)) {
-                fighter.conditions.forEach { Badge(it) }
+                fighter.conditions.forEach { Badge(it.mark) }
             }
         }
         if (fighter.chosen > 1) Count(fighter.chosen, Modifier.align(Alignment.BottomCenter).offset(y = Battle.shieldOut).wrapContentSize(unbounded = true))
+        // Touching the token from outside, so it hides none of its rings, in the gap between it and its neighbours; over
+        // the bare end of the count, so a small token's both are read. On the least tokens it hides the count's "×".
+        if (fighter.silhouette) {
+            numberOf(fighter.name)?.let {
+                val out = (size + Battle.badge) / 2 * DIAGONAL
+                Badge(it, Modifier.align(Alignment.Center).offset(-out, out).wrapContentSize(unbounded = true).alpha(if (down) Battle.DOWN_ALPHA else 1f), scheme.ink, Battle.NUMBER_SHARE)
+            }
+        }
         // On the token's shoulder, standing out past its ring so the face stays in view, and whole however small the token is.
         shield?.let { Shield(it, Modifier.align(Alignment.TopEnd).offset(x = Battle.shieldOut, y = -Battle.shieldOut).wrapContentSize(unbounded = true)) }
     }
@@ -168,15 +179,15 @@ private fun Shield(cover: Combat.Cover, modifier: Modifier) {
     }
 }
 
-/** A [condition]'s badge: its mark on a dark disc edged in parchment. */
+/** A badge, a condition's mark or a number ([words]) on a dark disc, [fill], edged in parchment, its letters [share] of its height. */
 @Composable
-private fun Badge(condition: Combat.Condition) {
-    val letter = with(LocalDensity.current) { (Battle.badge * Battle.BADGE_LETTER_SHARE).toSp() }
+private fun Badge(words: String, modifier: Modifier = Modifier, fill: Color = Battle.badgeFill, share: Float = Battle.BADGE_LETTER_SHARE) {
+    val letter = with(LocalDensity.current) { (Battle.badge * share).toSp() }
     Box(
-        Modifier.size(Battle.badge).background(Battle.badgeFill, CircleShape).border(Sizes.line, Palette.parchment, CircleShape),
+        modifier.size(Battle.badge).background(fill, CircleShape).border(Sizes.line, Palette.parchment, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Text(condition.mark, style = MaterialTheme.typography.labelSmall.copy(fontSize = letter, lineHeight = letter), color = Palette.parchment, softWrap = false)
+        Text(words, style = MaterialTheme.typography.labelSmall.copy(fontSize = letter, lineHeight = letter), color = Palette.parchment, softWrap = false)
     }
 }
 
@@ -247,3 +258,9 @@ private const val TIMES = "times"
 /** The first letters of up to the first two words of [name], in capitals. */
 internal fun initials(name: String): String =
     name.split(' ').filter { it.isNotEmpty() }.take(2).joinToString("") { it.take(1) }.uppercase()
+
+/** The number a fighter's [name] ends in, as "Goblin 4" ends in 4, or null where its last word is none. */
+internal fun numberOf(name: String): String? = name.substringAfterLast(' ', "").takeIf { it.isNotEmpty() && it.all(Char::isDigit) }
+
+/** How far across and down a step of one goes on the diagonal. */
+private const val DIAGONAL = 0.7071f
