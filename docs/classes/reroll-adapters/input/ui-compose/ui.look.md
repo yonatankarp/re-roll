@@ -46,6 +46,7 @@ classDiagram
         +deepWater: Color
         +difficult: Color
         +dim: Color
+        +dot: Dp
         +friendHealth: Color
         +grid(onMap: Boolean) Color
         +gridLine: Dp
@@ -66,13 +67,15 @@ classDiagram
         +movementBar: Dp
         +movementHatch: Dp
         +movementTrack: Color
-        +orderEntry: Dp
         +orderToken: Dp
+        +ownHealth: Color
         +panel: Dp
         +pointed: Color
         +reach: Color
         +reachEdge: Color
         +remembered: Color
+        +ripple: Color
+        +rippleHeight: Dp
         +risky: Color
         +riskyRoute: Color
         +route: Color
@@ -88,9 +91,12 @@ classDiagram
         +slip: Color
         +spot: Color
         +spotEdge: Color
+        +stipple: Dp
+        +stippled: Color
         +swatch: Dp
         +tokenRing: Dp
         +turnMark: Dp
+        +turnRing: Color
         +unseen(x: Int, y: Int) Color
         +wall: Color
         +water: Color
@@ -198,6 +204,7 @@ classDiagram
         Return
         Rest
         Party
+        Silhouette
         Journal
         Save
         Menu
@@ -361,6 +368,7 @@ classDiagram
         +cardLift: Dp
         +choice: Dp
         +coin: Dp
+        +compactSeatBar: Dp
         +control: Dp
         +cover: Dp
         +drawer: Dp
@@ -387,6 +395,7 @@ classDiagram
         +moulding: Dp
         +near: Dp
         +number: Dp
+        +ownMedallion: Dp
         +pagePad: Dp
         +pageStack: Dp
         +phoneBar: Dp
@@ -399,6 +408,8 @@ classDiagram
         +rule: Dp
         +seal: Dp
         +sealOut: Dp
+        +seatBar: Dp
+        +seatBarHeight: Dp
         +sheetFoot: Dp
         +smallMedallion: Dp
         ~spaces: List#lt;Dp#gt;

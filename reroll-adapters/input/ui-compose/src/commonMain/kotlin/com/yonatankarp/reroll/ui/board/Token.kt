@@ -46,6 +46,8 @@ import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.Battle.chosen
 import com.yonatankarp.reroll.ui.look.Battle.friendHealth
+import com.yonatankarp.reroll.ui.look.Battle.ownHealth
+import com.yonatankarp.reroll.ui.look.Battle.turnRing
 import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.LocalStill
 import com.yonatankarp.reroll.ui.look.Palette
@@ -53,28 +55,26 @@ import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
  * [fighter]'s token, [size] across: its [picture] in a disc, or its initials where it has none (the first letters of
- * its name's first two words, so "Goblin 1" and "Goblin 2" stay apart), ringed in its side's
- * colour, with a gilt ring outside that while it is its turn, a ring of the selection's colour outside that while it is
+ * its name's first two words, so "Goblin 1" and "Goblin 2" stay apart) or, for one drawn as a silhouette, a plain head
+ * and shoulders, ringed in its side's
+ * colour, with an ink ring outside that while it is its turn, a ring of the selection's colour outside that while it is
  * chosen as a target, or while it is the one an attack hits that the player is asked whether to react to, with how many
  * times at its foot where it is chosen more than once, and the [shield] it has against the
  * player, if it is shown, on its shoulder. Inside the gilt, a ring drained clockwise from the top tells how much of its
- * hit points it has left, where the system shows it, in gold for a friend and red for a foe, and a badge over its head for each condition it is under. A fighter
+ * hit points it has left, where the system shows it, in gold for the player's [own], parchment for a companion and red for a foe, and a badge over its head for each condition it is under. A fighter
  * with none left is down: drawn faint and grey, with no ring or badges. The ring drains as a blow lands, at once where the
  * system asks for less motion. It is read out by its fighter's name, then whether it is down, then whether it is chosen and how many times, then whether it makes or is hit by the attack the player is asked to react to, then its conditions, then its cover's words while the shield shows, which are
  * read out as it shows.
  */
 @Composable
-fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Modifier = Modifier, shield: Combat.Cover? = null) {
+fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Modifier = Modifier, shield: Combat.Cover? = null, own: Boolean = false) {
     val scheme = Palette
     val side = when (fighter.side) {
         Combat.Side.Ally -> Battle.ally
         Combat.Side.Enemy -> scheme.danger
     }
-    val drained = when (fighter.side) {
-        Combat.Side.Ally -> scheme.friendHealth
-        Combat.Side.Enemy -> Battle.health
-    }
-    val acting = if (fighter.acting) Modifier.border(Battle.actingRing, scheme.gilt, CircleShape).padding(Battle.actingRing) else Modifier
+    val drained = healthRing(fighter.side, own)
+    val acting = if (fighter.acting) Modifier.border(Battle.actingRing, scheme.turnRing, CircleShape).padding(Battle.actingRing).border(Sizes.line, scheme.parchment, CircleShape).padding(Sizes.line) else Modifier
     // The one an attack hits, while the player is asked whether to react to it, is ringed as a target chosen is.
     val hit = fighter.strike == Combat.Fighter.Strike.Target
     val ringed = fighter.chosen > 0 || hit
@@ -114,16 +114,17 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
                 .clip(CircleShape).background(if (picture == null) side else scheme.vellum),
             contentAlignment = Alignment.Center,
         ) {
-            when (picture) {
+            when {
+                picture != null -> Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, colorFilter = if (down) GREY else null)
+                fighter.silhouette -> Icon(Glyph.Silhouette.vector, null, Modifier.fillMaxSize(), tint = scheme.parchment)
                 // The initials are fitted to a share of the disc the rings leave, not to the player's text size, so a
                 // zoomed board's stay in proportion and a small token's rings never crowd them out.
-                null -> Box(Modifier.fillMaxSize(Battle.INITIAL_SHARE), contentAlignment = Alignment.Center) {
+                else -> Box(Modifier.fillMaxSize(Battle.INITIAL_SHARE), contentAlignment = Alignment.Center) {
                     Text(
                         initials(fighter.name), style = MaterialTheme.typography.headlineMedium.copy(lineHeight = Battle.initialLine), color = scheme.parchment,
                         maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = Battle.leastInitial, maxFontSize = Battle.mostInitial),
                     )
                 }
-                else -> Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, colorFilter = if (down) GREY else null)
             }
         }
         if (down && fighter.dying) DyingBadge(Modifier.align(Alignment.TopCenter).offset(y = -Battle.badge / 2).wrapContentSize(unbounded = true))
@@ -136,6 +137,13 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
         // On the token's shoulder, standing out past its ring so the face stays in view, and whole however small the token is.
         shield?.let { Shield(it, Modifier.align(Alignment.TopEnd).offset(x = Battle.shieldOut, y = -Battle.shieldOut).wrapContentSize(unbounded = true)) }
     }
+}
+
+/** The colour of the ring telling what a fighter on [side] has left of its hit points: gold for the player's [own], parchment for a companion, red for a foe. */
+@Composable
+internal fun healthRing(side: Combat.Side, own: Boolean) = when (side) {
+    Combat.Side.Ally -> if (own) Palette.ownHealth else Palette.friendHealth
+    Combat.Side.Enemy -> Battle.health
 }
 
 /** The shield on a token, its [cover]'s mark on it, such as "+2". */

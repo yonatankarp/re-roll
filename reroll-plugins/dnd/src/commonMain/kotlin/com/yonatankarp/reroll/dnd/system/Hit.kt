@@ -26,7 +26,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * mark the attacker left on the target ([marksBy]), rolls its dice, twice over on a Critical Hit, after the attack's own
  * and deals them after it, in that order. A target with a stat block's damage cut, as Deflect Missile, rolls it after
  * them all and takes it off them before any is dealt ([cut]). A stat block action printed to grapple then grapples the
- * target, as [grappledOnAHit] says, and the spell leaves its rider on it, as [riderOf] says. A spell
+ * target, as [grappledOnAHit] says, a stat block action leaves the other effects its hit prints, as [leftOnAHit] says,
+ * and the spell leaves its rider on it, as [riderOf] says. A spell
  * attack whose caster picks its type deals the [type] picked as it was cast; with none picked, and a stat block's damage
  * printed with `types`, it deals the one the target takes the most from ([typedAgainst]); a spell attack that leaps
  * [Struck.leaps] when two or more of its first damage's dice show the same number.
@@ -96,7 +97,8 @@ internal fun DndState.hit(
     }
     val dealt = struck + laughed
     val grappled = grappledOnAHit(hitting, action, target, dealt, rulebook)
-    return Struck(dealt + stabilized(hitting, action, target, dealt, rulebook) + grappled + rider, faces.distinct().size < faces.size)
+    val left = leftOnAHit(hitting, action, target, dealt, rulebook)
+    return Struck(dealt + stabilized(hitting, action, target, dealt, rulebook) + grappled + left + rider, faces.distinct().size < faces.size)
 }
 
 /**

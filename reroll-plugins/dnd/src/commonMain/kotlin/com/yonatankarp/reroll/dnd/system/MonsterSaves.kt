@@ -244,11 +244,10 @@ private fun DndState.immunityOf(giver: Actor, place: Int, immunity: Monster.Immu
  */
 private fun DndState.afflictionOf(giver: Actor, source: ActiveEffect.Source, save: Monster.Save, afflict: Monster.Afflict, target: ActorId): ActiveEffect {
     val round = checkNotNull(combat) { "A stat block forces a save in a fight" }.round
+    val moment = untilAMoment(afflict.lasts, target)
     val (lasts, runsOut, lingers) = when (val lasting = afflict.lasts) {
-        Monster.Lasting.UntilItsNextTurnStarts -> Triple(ActiveEffect.Lasts.UntilCastersNextTurn, null, null)
-        Monster.Lasting.UntilItsNextTurnEnds -> Triple(ActiveEffect.Lasts.UntilCastersNextTurnEnds, null, null)
-        Monster.Lasting.UntilTheTargetsNextTurnEnds ->
-            Triple(ActiveEffect.Lasts.UntilEnded, nextTurnOf(target)?.copy(atItsTurnEnd = true), null)
+        Monster.Lasting.UntilItsNextTurnStarts, Monster.Lasting.UntilItsNextTurnEnds, Monster.Lasting.UntilTheTargetsNextTurnEnds ->
+            Triple(checkNotNull(moment).first, moment.second, null)
         is Monster.Lasting.Minutes -> Triple(
             if (lasting.concentration) ActiveEffect.Lasts.WhileConcentrating else ActiveEffect.Lasts.UntilEnded,
             ActiveEffect.RunsOut(giver.id, round + ROUNDS_A_MINUTE * lasting.minutes),
@@ -267,4 +266,16 @@ private fun DndState.afflictionOf(giver: Actor, source: ActiveEffect.Source, sav
         repeats = ActiveEffect.RepeatedSave(save.ability, save.dc).takeIf { afflict.repeats },
         lingers = lingers,
     )
+}
+
+/**
+ * How an effect a stat block gives on [target] lasts until the moment of the fight [lasting] names, and when it runs out:
+ * until the start or the end of the giver's next turn, or the end of the target's own next turn; null for one kept for
+ * minutes, which no moment ends.
+ */
+internal fun DndState.untilAMoment(lasting: Monster.Lasting, target: ActorId): Pair<ActiveEffect.Lasts, ActiveEffect.RunsOut?>? = when (lasting) {
+    Monster.Lasting.UntilItsNextTurnStarts -> ActiveEffect.Lasts.UntilCastersNextTurn to null
+    Monster.Lasting.UntilItsNextTurnEnds -> ActiveEffect.Lasts.UntilCastersNextTurnEnds to null
+    Monster.Lasting.UntilTheTargetsNextTurnEnds -> ActiveEffect.Lasts.UntilEnded to nextTurnOf(target)?.copy(atItsTurnEnd = true)
+    is Monster.Lasting.Minutes -> null
 }

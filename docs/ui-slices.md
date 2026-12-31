@@ -3171,8 +3171,8 @@ U9b-5, below.
 - **A foe's armour class** (`table.AimedAt`): under "Aimed at <name>", in the system's words.
 - **The legend** (`board.Legend`), on a desktop's panel under the turn's head: each mark the board has now, drawn as it
   is on a square (the board's own drawing over one square) with its words: the squares that give a foe an Opportunity
-  Attack, difficult terrain, half and three-quarters cover, water, dim light and darkness. A phone's sheet keeps its
-  room for the actions.
+  Attack, difficult terrain, half and three-quarters cover, water, bright light (since #391, below), dim light and
+  darkness. A phone's sheet keeps its room for the actions.
 - **The slip of a square** (`board.slipBelow`, `slipAt`): over the square pointed at or tapped once, or under it where
   over it the frame's top would cut it off, or where over it it would cover a token and under it covers none and fits.
   The touch zoom row (`zoomRowAt`) keeps clear of the slip where it stands, over or under, in place of the square above.
@@ -3184,8 +3184,8 @@ U9b-5, below.
     button, but one card on both keeps the keys alike.
   - **Confirm takes End turn's place on the sheet** while a square is tapped once, so the sheet's foot holds one step.
   - **The legend is on the panel**, as the mocks draw it, not under the zoom buttons; it is left off a phone's sheet,
-    as the phone's mock leaves it, and lists no lit squares; water comes before dim light
-    and darkness, as the ground's kinds are listed. It names no reach or cover of a named thing ("Ash can reach", "Dead
+    as the phone's mock leaves it; water comes before the light, as the ground's kinds are listed. The old legend
+    listed no lit squares; since #391 it names them "Bright light", beside dim light. It names no reach or cover of a named thing ("Ash can reach", "Dead
     horses: half cover"), which the view does not give.
   - **A square's slip goes under it where over it would cover a token**.
   - **The movement bar shows what is left**, not also the cost of the route pointed at as the mocks' hatched part does.
@@ -6094,6 +6094,41 @@ On lane85b's port (`Combat.Board.Spot.shorter: Way?`), owner-approved shape; no 
   button), `ContrastTest` (the dots at 3:1 beside them by day and in the dark), and `PlayFightHolderTest`'s walk of the
   shorter way.
 
+### #391 terrain and light: shallow water and dim light drawn apart, and bright light in the legend
+
+From #391's "Board terrain and light" bullets (the #390 review); ui-compose only, no new view member.
+
+- **Water and dim light told apart by pattern** (`board/Squares.kt`, `look/Battle.kt`). Both were a grey-looking wash,
+  shallow water `Battle.water` and dim light `Battle.dim`, so on a phone or in greyscale they read alike. Each keeps
+  its wash and gains a pattern of its own:
+  - **Shallow water** is crossed by wavy ripples (`Scheme.ripple`), `Battle.hatch` apart, rising and falling
+    `Battle.rippleHeight`, each a hatch long: the party's deep blue on the day's parchment, lifted halfway to the ink on
+    the night's, where the deep blue would sink. Their waves are in step from the board's left edge, so a row of water
+    squares ripples as one line and the waves stay put as the board is panned. Like the hatch, they keep their size on
+    the screen as the board zooms.
+  - **Dim light** is stippled with dots (`Battle.stipple` apart, `Battle.dot` across, each row set off by half) in the
+    page's ink (`Scheme.stippled`), so they read on the day's and the night's parchment.
+  - Lines across for water and dots for dim tell them apart without colour, in greyscale too, on the bare parchment
+    and over a battle map; the legend's swatch is the same drawing over one square. Deep water, darkness and bright
+    light keep their washes, which differ in strength from these.
+- **Bright light in the legend** (`board/Legend.kt`). A light's `Lit` squares are named "Bright light" (`LIT`), only
+  while the board has them. The light is listed brightest first, so bright light stands beside dim light, then
+  darkness; the other marks keep the ground's order.
+- **Tests**: `WaterAndDimSquareTest` (7) draws each square alone at 4x and reads its pixels: water's marks, in
+  greyscale, are six ripples, each running the whole square and rising and falling; panned by part of a wave, the
+  square draws the same; its ripples stand out from the wash by WCAG's 3:1 for a graphical object on the day's and the
+  night's parchment. Dim light's marks are dots, at least 72, each narrower than the space between them, each row set
+  off by half from the one above, together covering under a quarter of the square, which reads as its soft shade. `LegendTest` (8, 2 more): bright light named with lit squares and not before, and the
+  order water, bright light, dim light. Mutants, each killed: no ripples, no stipple, ripples for dim, stipple for water,
+  ripples half across, waves tied to the screen, flat ripples, rows of dots aligned, fat dots, a faint ripple, the
+  night's ripple not lifted, bright light never named, always named, and the ground's plain order.
+- **Pictures** (`FightPicturesTest`): `fight-light-and-water-desktop` and `-phone`, the wizard's Light on a bare grid
+  with a strip of dim light down its east edge and a pool of shallow water past it. No shipped map has water or dim
+  light yet, so the fixture (`theLightBesideDimAndWater`) adds those squares to the recorded `combat-lit` board. The
+  phone's is fitted whole, as it opens zoomed on the hero; a phone's sheet has no legend, as before. Changed, for the
+  legend's "Bright light" alone: `fight-lit-desktop` and `fight-no-attack-left-desktop`. No other golden has water
+  or dim light.
+
 ## 7. Ownership and parallel work
 
 - **This Mac** runs the engine slices 26 to 31 and the U slices in the order of the diagram: U0 now; 28 beside 26
@@ -6167,6 +6202,7 @@ screens with a critique: `docs/ui-reference/`.
 - [x] N0a Fit fixes (#416, the seven spots slice 0 found): `FitTest`'s 34 ignored tests are on again, all 88 pass. A medallion's letter is sized from its disc (`LETTER_SHARE` of it, in `Medallion`), not the player's text size, so the bar's, the hero card's and the level-up list's letters never outgrow their circles; a token's initials are fitted (`TextAutoSize`) to `Battle.INITIAL_SHARE` of the disc its rings leave, the same size at any text size, down to a speck on a token its rings all but fill (`TokenInitialsTest`). A pick's line under its label wraps and the tile grows, so a ready hero's line and a spell's small print show whole. A pick's details fold to the whole paragraphs that end within their six lines, the first at least, never a paragraph cut short (`DetailsFoldTest`). A cover plate's title is lettered as at the book's own text size (`atTheBooksSize`), set smaller until it fits down the plate as well as across, its lines closing up as it shrinks, and left off a plate too small for it even so (`FittingTest`). In the real game the shelf's shipped adventures have cover pictures, so a plate's title is reached only by an adventure without one; the desktop shelf at 175% draws its covers small but whole. Mutants: 13 plus three controls, all killed after four survivors of the first batch got a test each (the fold's first-paragraph fallback, the plate's height check, the plate lettered at the player's size, the lines kept apart as a title shrinks).
 - [x] N2b Phones name no key on any screen: `Seal` itself draws nothing where no key is named (`LocalKeyNames` null), so the saves, Tam's stall, the Store's list and every numbered `BookCard` (ways in, camp, shelf, setup, picks) give the seal's room to the words on a phone, as the DM screen's rows already did; the number keys still pick on a desktop. `SavesTest`, `StallTest`, `StoreTest` and `BookCardSealTest` show a seal with key names and none without; `SealOnAPhoneTest` proves a phone's seal takes no room at all (no placeholder, the 11th and 12th keys too) and leaves no ring on a card's corner, from its size and its pixels, and the saves', stall's and Store's words start where a phone gives them, with no room kept for a seal
 - [x] N3 Fight rows' columns (#416, UI half; the port's `Choice.figures` and `ChoiceGroup.note` come from the D&D track): a choice with `figures` is drawn as a fight row, the number seal where keys are named, the action's name, its reach · effect under it, and its odds at the trailing edge, written by `written` as "+4", "−1" or "DC 13 Dex" (no other sums, no parsing, no hit-chance word); a foe's row, its odds null, leaves that column empty; a choice without figures (a tactic, a story's choice, a reaction) is drawn exactly as N2 draws it. The row's `detail`, now only what sits behind the tap, shows while the row is hovered or focused, or while its own disclosure is opened: a fingertip's target apart from the row's press (`MORE_ABOUT` and the name, read as `DETAIL_HIDDEN` or `DETAIL_SHOWN`), whose press chooses nothing. A screen reader reads the row's full label, then its figures. A group's heading carries its note ("Level 1 spells · 2 slots"), kept when `PlayScreen` narrows the groups to a picked fighter. `ActionRowsTest` checks the odds' writing, the columns, the unchanged row, the hidden detail and its disclosure, the foe's row, the note, no key named on a phone, and the fit with the stress names at desktop and phone size and 100% and 175% text; the recorded fight views carry the D&D track's figures, so the tests and the fight goldens draw real rows; tests that found a fight row by its label find it by the name it is drawn with (`shownAs`), and those that counted a board's words or a token's read-out leave the rows out. Goldens `fight-figures-desktop` and `fight-figures-phone` (a row's detail opened). Where two rows of a turn share a name, the D&D track gives each its `aim` (the label's own words after the name, such as "lowest HP first" or "Corin Vale (8 HP)"), drawn after the name in smaller type and wrapping after it if need be, so the three Magic Missile rows and the two Mage Armor rows read apart; a row without an aim shows its name alone. The row's open detail is kept by its option, so another action drawn in its place starts closed; the seal tops the row and the odds share the name's baseline however tall the opened detail makes it; the disclosure's focus ring is drawn inside its target. `ActionRowsMoreTest` (the validator's) checks a name-only row, a row with no detail has no disclosure, the disclosure's role and turning mark, the note on its own group only, a figured row that ends the adventure, the hidden detail left out of the read-out, and a replaced row starting closed.
+- [ ] N3s No-slop slice 3 (D10, D11, D13): seats and portrait tokens. The shown `Sheet` gains the owner-approved `health: Sheet.Health(current, max)?` (#416, slice 3 PORT A), its `share` the bar's fill, which D&D fills from the actor's Hit Points and maximum. The party under the plate sits in `Seats` (`table/Seats.kt`): the player's own seat, the first of the party, in the middle as the a-fight mock seats it (`seated`: the companions' earlier half, rounded up, to its left, so with three companions the player sits third), rimmed in gilt with a larger portrait and "you"; each seat names its member by the first word of their name (`shortForm`, the whole name on hover or a long press and to a screen reader), with a bar of hit points (gilt for the player's own, ink for a companion's, never red) over the sheet's first figure; a phone's story page seats the party at its foot, without portraits, but while a hero is made or a level's pick is. In a fight the seats take the turn order's place (the owner, 2026-12-27, after the a-fight mock): they sit under the board, each tagged with its place in the turn order as an outlined ordinal (`board/TurnTag.kt`, "1st", "2nd"…, filled with ink, never gold, on the turn's own) and read out with it, and the fighters with no seat, the foes, stand in a slim column at the board's right edge with their own tags (`TurnColumn`); `TurnOrder` is gone. A token's ring of health is gold only for the player's own token, parchment for a companion's and red for a foe's, and the one whose turn it is wears an ink ring (not gilt), so gold stays the player's. Tokens already fill one square from the encounter's squares (D11). The SRD rules plugin ships a game-icons.net silhouette for each of its twelve classes (CC BY 3.0, credited in its `assets/credits.json`), indexed by class with no species; `ClassPictures.of` falls back to the first picture of the class alone after the class's own, so a hero with no portrait and no book art for their class is shown by their class's icon. D&D shows an actor by one likeness on its sheet and its token alike (`likenessOf`: its pregen's portrait, else its monster's token, else the picture of its class and species, book art first), so a seat and its token match and initials are only the last fallback (the owner, 2026-12-27, replacing the earlier initials-on-tokens decision).
 
 Owed by other tracks: slice 26 keeps the keys only the UI reads (title, blurb, art, ambience, scene titles); slice 28's
 format holds a save's card, and runs beside 26 so the first playable build comes right after 29; the D&D track owes
@@ -6192,6 +6228,16 @@ Owner decision 2026-12-25 (book adventures show the book's own character art, to
   picture portrays, each `<adventure>:npc/<id>` or `<book>:pregen/<id>`. An entry that is a `portrait` may still name a
   `monster`: tokens never read `kind`. One id belongs in one entry; one picture may carry several ids. An index damaged
   in any entry gives nothing.
+  - **Who borrows no picture** (owner decision 2026-12-27). An adventure's own index may also hold an entry with no
+    `file` and one key alone, `noBorrowedPicture`: a list of those whom the picture of the monster whose stats they use
+    does not show. Each is an npc of that adventure (`tale:npc/mill-keeper`), who then does not take their `statsId`
+    monster's token as a portrait, or a fighter by its id in a fight, `<encounter>:<monster>-<n>`
+    (`bridge-fight:ogre-1`: the first ogre that encounter fields), whose token is not its monster's. Every other fighter
+    of that monster keeps the picture, and a picture `people` gives the npc still wins. A listed fighter is drawn as a
+    plain head and shoulders (`Combat.Fighter.silhouette`, `Glyph.Silhouette`) where one that only has no picture shows
+    its initials, and its kind is left off the first-sight plate unless an unlisted one of its kind is there. A book's
+    index is never read for the key, and the check tells one that holds it (`BookIndexBorrowers`), an npc that is none of
+    the adventure's (`NoSuchNpc`) and a fighter none of its encounters fields (`NoSuchFighter`).
 - **Where indexes are read** (content-yaml `yaml.art`). A plugin's own `assets/index.json`, and now the books' own,
   `<root>/assets/<book>/index.json` under every root that holds a plugin of the run (`bookIndexes`). Tokens and people
   come from the run's plugins first, the last to load first, then the books' indexes in name order; the first to name an

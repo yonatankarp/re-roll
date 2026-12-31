@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
+import com.yonatankarp.reroll.dnd.grid.ground.Passage
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -184,6 +185,11 @@ sealed interface Passive {
 
     /** A Climb Speed equal to its Speed, as Second-Story Work gives. */
     data object ClimbSpeed : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Moving through other creatures' spaces by its [passage], as Halfling Nimbleness lets a halfling. */
+    data class MovesThrough(val passage: Passage) : Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 

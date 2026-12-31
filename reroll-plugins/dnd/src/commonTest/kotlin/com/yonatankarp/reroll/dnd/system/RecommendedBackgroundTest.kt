@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Ability.Charisma
 import com.yonatankarp.reroll.dnd.ability.Ability.Constitution
 import com.yonatankarp.reroll.dnd.ability.Ability.Dexterity
@@ -17,6 +18,7 @@ import com.yonatankarp.reroll.dnd.character.SOLDIER
 import com.yonatankarp.reroll.dnd.character.WIZARD
 import com.yonatankarp.reroll.dnd.character.srdBackground
 import com.yonatankarp.reroll.dnd.feature.MAGIC_INITIATE_WIZARD
+import com.yonatankarp.reroll.dnd.feature.OriginChoice
 import com.yonatankarp.reroll.dnd.feature.SAVAGE_ATTACKER
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -112,6 +114,51 @@ class RecommendedBackgroundTest {
 
         // When
         val actual = aRulebookMakingHeroes(backgrounds = listOf(featless, SOLDIER)).recommendedBackground(FIGHTER)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background whose increase goes to any ability is worth the three a fighter needs most, so the soldier listed first stays`() {
+        // Given
+        val wanderer = Background(srdBackground("wanderer"), Ability.entries.toSet(), setOf(Skill.Athletics), SAVAGE_ATTACKER)
+        val expected = SOLDIER
+
+        // When
+        val actual = aRulebookMakingHeroes(backgrounds = listOf(SOLDIER, wanderer)).recommendedBackground(FIGHTER)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background that asks for an origin feat is recommended as one that gives one is`() {
+        // Given
+        val asking = Background(
+            srdBackground("asking"), setOf(Strength, Dexterity, Constitution), setOf(Skill.Athletics), null,
+            choices = listOf(OriginChoice.Feat("feat", listOf(SAVAGE_ATTACKER))),
+        )
+        val expected = asking
+
+        // When
+        val actual = aRulebookMakingHeroes(backgrounds = listOf(featless, asking)).recommendedBackground(FIGHTER)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background that asks only for skills gives no feat, so the one that gives a feat is recommended`() {
+        // Given
+        val skilful = Background(
+            srdBackground("skilful"), setOf(Strength, Dexterity, Constitution), setOf(Skill.Athletics), null,
+            choices = listOf(OriginChoice.Skills("skills", 1, listOf(Skill.Survival, Skill.Stealth))),
+        )
+        val expected = SAGE
+
+        // When
+        val actual = aRulebookMakingHeroes(backgrounds = listOf(skilful, SAGE)).recommendedBackground(FIGHTER)
 
         // Then
         assertEquals(expected, actual)

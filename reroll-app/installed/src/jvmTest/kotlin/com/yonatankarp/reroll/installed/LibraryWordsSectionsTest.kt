@@ -75,7 +75,7 @@ class LibraryWordsSectionsTest {
             is Selection.Refused -> error("Refused: ${selection.findings}")
         }
         return when (content) {
-            is Content.Read -> LibraryWords(content.library, content.tokens, content.portraits, content.roots.getValue(PluginId.of("a")), BookSections.under(Folders(storage), listOf("plugins")), content.classPictures)
+            is Content.Read -> LibraryWords(content.library, content.tokens, content.portraits, content.roots.getValue(PluginId.of("a")), BookSections.under(Folders(storage), listOf("plugins")), content.classPictures, content.borrowingNone)
             is Content.Refused -> error("Refused: ${content.issues}")
         }
     }
@@ -132,10 +132,10 @@ class LibraryWordsSectionsTest {
     }
 
     @Test
-    fun `a hero of a class is shown by the class's own picture in the books' art, and of a class it has none of by none`() {
+    fun `a hero of a class is shown by the class's own picture in the books' art, and of a class it has none of by the rules' icon`() {
         // Given
         val words = wordsOfTheShelf()
-        val expected = listOf("plugins/assets/b/fighter.webp", null)
+        val expected = listOf("plugins/assets/b/fighter.webp", "plugins/rules/srd52/assets/wizard.webp")
 
         // When
         val actual = listOf("srd52:class/fighter", "srd52:class/wizard").map { words.classPicture(requireNotNull(ContentId.parse(it)), null)?.value }
