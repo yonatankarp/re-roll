@@ -66,6 +66,7 @@ internal fun choicesOf(entry: ClassEntry, level: ClassEntry.AtLevel, shelf: Shel
 }
 
 // The feature that gives a general feat, as the Fighter's at level 4.
+// shortcut: level 19's Epic Boon asks nothing yet and stays text; upgrade with epic boons and their 30 cap.
 private const val ABILITY_SCORE_IMPROVEMENT = "ability-score-improvement"
 
 private val INVOCATIONS = Regex("invocations", RegexOption.IGNORE_CASE)

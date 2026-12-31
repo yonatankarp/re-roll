@@ -13,6 +13,8 @@ private const val TWO_WEAPON_FIGHTING = "two-weapon-fighting"
 
 // The feat that raises one ability by 2 or two by 1, read by its name as no other key says so: two increases of any
 // ability, taken again at every level that gives a feat.
+// shortcut: only this feat is repeatable, so a book's other repeatable general feat is taken once; upgrade with a
+// repeatable key in the feat format.
 private const val ABILITY_SCORE_IMPROVEMENT = "ability-score-improvement"
 
 /**
