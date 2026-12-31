@@ -177,6 +177,7 @@ class DndState(
             }
             copy(
                 surprise = null,
+                // `in apart` guards a member left out of the order for any other reason than being set apart.
                 pending = pending.filter { it.actor in apart && it.actor !in event.order && actors[it.actor]?.isDead == false },
                 actors = actors.values.toList() + event.monsters,
                 combat = Combat(
@@ -374,6 +375,7 @@ class DndState(
             // A member set apart and not in the fight keeps its death saves, its Concentration and its effects.
             if (it.id in apart && combat?.order?.contains(it.id) == false) return@map it
             it.copy(
+                // Only one who fought gets up: a fight's end with no fight going on raises no one.
                 hp = if (it.isDown && !it.isDead && combat?.order.orEmpty().contains(it.id)) 1 else it.hp,
                 deathSaves = if (it.isDead) it.deathSaves else Actor.DeathSaves.None,
                 effects = it.effects.filter { effect -> outlasts(effect, it) },

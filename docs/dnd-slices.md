@@ -16609,8 +16609,9 @@ moves.
   - Dying apart leaves it apart until a rejoin, which brings it back dead.
 - **The player's character apart.** The scenes go on as written: the player still makes the scene's choices and its
   checks, buys, drinks and changes gear. In a fight the companions fight on their own by the party's policy, the
-  player answering nothing until it ends; lost, it is a defeat as any other. With no companions, the player is
-  everyone, and fights as before.
+  player answering nothing until it ends; lost, it is a defeat as any other, even one lost before anyone acts because
+  every companion fielded is down at 0 Hit Points from an earlier fight, the player standing apart. With no companions,
+  the player is everyone, and fights as before.
 - **Shortcuts.** Weaker than printed, each: a disease, a condition for the next fight and an environment the story
   gives the party still reach a member apart, and a member apart casts nothing between fights, even on itself. Its
   Long Rests still bring its diseases a rest nearer their symptoms, as the party's do, without the save a member who
@@ -16619,7 +16620,7 @@ moves.
   Nothing on the screen yet marks a hero apart beyond its line in the journal ("Hollis Brand is set apart from
   the party.", "Hollis Brand rejoins the party.").
 - **Tests.** `ApartChangedTest` (the fold), `SetApartTest` (the effects and their edges), `ApartFromFightsTest`,
-  `ApartAtRestTest` (the prepared spells after a Long Rest among them), three cases in `SceneDamageTest` and two in
+  `ApartAtRestTest` (the prepared spells after a Long Rest among them), four cases in `SceneDamageTest` and two in
   `InitiativeSwapAskedTest`; `SetApartReadTest` and `ApartSavedTest` in dnd-files, the golden save of every kind, and
   `ApartLinesTest` in dnd-view.
 
