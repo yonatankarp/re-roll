@@ -17,7 +17,7 @@ Re-roll is licensed under the GNU General Public License, version 3 or later (se
 
 ## Music, sounds and art
 
-Each file's credit, from the `credits.json` beside it (`plugins/adventures/goblin-ambush/assets/credits.json`, `plugins/adventures/haunted-house/assets/credits.json`, `plugins/rules/srd52/assets/credits.json`, `reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/credits.json`). CC0 1.0 is at https://creativecommons.org/publicdomain/zero/1.0/, CC BY 3.0 at https://creativecommons.org/licenses/by/3.0/ and CC BY 4.0 at https://creativecommons.org/licenses/by/4.0/, and PD is the public domain.
+Each file's credit, from the `credits.json` beside it (`plugins/adventures/goblin-ambush/assets/credits.json`, `plugins/adventures/haunted-house/assets/credits.json`, `plugins/rules/srd52/assets/credits.json`, `reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/credits.json`, `reroll-app/desktop/icons/sources/credits.json`). CC0 1.0 is at https://creativecommons.org/publicdomain/zero/1.0/, CC BY 3.0 at https://creativecommons.org/licenses/by/3.0/ and CC BY 4.0 at https://creativecommons.org/licenses/by/4.0/, and PD is the public domain.
 
 | File | Title | Author | Licence | Source | Changes |
 | --- | --- | --- | --- | --- | --- |
@@ -70,6 +70,7 @@ Each file's credit, from the `credits.json` beside it (`plugins/adventures/gobli
 | reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/shop.ogg | handleCoins2 from RPG Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/rpg-audio | peak-normalised, re-encoded to mono Opus |
 | reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/coins.ogg | handleCoins from RPG Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/rpg-audio | peak-normalised, re-encoded to mono Opus |
 | reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/level-up.ogg | Just a random fanfare | Spring Spring (opengameart.org) | CC0-1.0 | https://opengameart.org/node/78965 | its last flourish and ring-out, 5.25 s to 10.25 s, faded out, peak-normalised, re-encoded to mono Opus |
+| reroll-app/desktop/icons/sources/dice-twenty-faces-twenty.svg | Dice twenty faces twenty | Delapouite (game-icons.net) | CC-BY-3.0 | https://game-icons.net/1x1/delapouite/dice-twenty-faces-twenty.html | recoloured and set on the app icon's tile in the game's colours |
 
 ## Recorded narration
 
