@@ -12,7 +12,8 @@ private const val DWARF = "a:species/dwarf"
 private const val ELF = "a:species/elf"
 
 // The picture a hero with none of their own is shown by, from the art indexes: one showing both their class and their
-// species, the class's own (primary) among several, else the first; else the class's own; else none. A picture may name
+// species, the class's own (primary) among several, else the first; else the class's own; else the first of the class
+// alone, as its icon; else none. A picture may name
 // a class or species by two ids, each finding it; a species alone finds nothing; with no such pictures nothing changes.
 class ClassPicturesTest {
     private fun shownBy(book: String?, characterClass: String, species: String?): String? {
@@ -93,6 +94,35 @@ class ClassPicturesTest {
 
         // When
         val actual = listOf(shownBy(book, "a:class/rogue", DWARF), shownBy(noPrimary, "a:class/wizard", DWARF), shownBy(null, FIGHTER, DWARF))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with no picture of the class's own, the first of the class alone is shown, never one of another species`() {
+        // Given
+        val icons = """[{"file": "elf-fighter.webp", "classes": ["$FIGHTER"], "species": ["$ELF"]},
+            {"file": "icon.webp", "classes": ["$FIGHTER"]},
+            {"file": "later-icon.webp", "classes": ["$FIGHTER"]}]"""
+        val expected = listOf("$BOOK/icon.webp", "$BOOK/icon.webp")
+
+        // When
+        val actual = listOf(shownBy(icons, FIGHTER, DWARF), shownBy(icons, FIGHTER, null))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the class's own is shown over a picture of the class alone written before it`() {
+        // Given
+        val icons = """[{"file": "icon.webp", "classes": ["$FIGHTER"]},
+            {"file": "fighters.webp", "classes": ["$FIGHTER"], "primary": true}]"""
+        val expected = "$BOOK/fighters.webp"
+
+        // When
+        val actual = shownBy(icons, FIGHTER, DWARF)
 
         // Then
         assertEquals(expected, actual)

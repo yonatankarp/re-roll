@@ -1,16 +1,23 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.abilityScores
+import com.yonatankarp.reroll.dnd.character.ACOLYTE
+import com.yonatankarp.reroll.dnd.character.Background
 import com.yonatankarp.reroll.dnd.character.CLERIC
 import com.yonatankarp.reroll.dnd.character.FIGHTER
 import com.yonatankarp.reroll.dnd.character.ROGUE
 import com.yonatankarp.reroll.dnd.character.WIZARD
 import com.yonatankarp.reroll.dnd.character.characterClass
+import com.yonatankarp.reroll.dnd.character.srdBackground
 import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.equipment.Item
+import com.yonatankarp.reroll.dnd.equipment.Shield
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.equipment.WeaponTraining
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -135,7 +142,7 @@ class StartingGearTest {
     }
 
     @Test
-    fun `plate armour found only by the id that names it is never a fighter's, priceless as it is`() {
+    fun `plate armour found only by the id that names it is never a fighter's, though priced within chain mail's price`() {
         // Given
         val foundPlate = requireNotNull(ContentId.parse("a:item/ward-plate--1--plate-armor"))
         val rulebook = when (
@@ -145,7 +152,7 @@ class StartingGearTest {
                 EVERY_SRD_WEAPON,
                 SRD_SHIELDS,
                 SRD_MONSTERS,
-                SRD_PRICES + (foundPlate to Item("+1 Plate Armor", null, null)),
+                SRD_PRICES + (foundPlate to Item("+1 Plate Armor", Coins.of(7500), null)),
                 classes = listOf(CLERIC, FIGHTER, ROGUE, WIZARD),
                 unlisted = setOf(foundPlate),
             )
@@ -224,4 +231,105 @@ class StartingGearTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a strong fighter passes over a martial weapon with no price, however hard it hits, for the battleaxe`() {
+        // Given
+        val rulebook = aRulebookWith(weapons = mapOf(RIFLE to A_RIFLE), items = mapOf(RIFLE to Item("Rifle", null, null)))
+        val expected = listOf("battleaxe", "heavy-crossbow", "chain-mail", "shield").map(::srdItem)
+
+        // When
+        val actual = rulebook.startingGear(FIGHTER, strong)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a strong fighter takes the same martial weapon once it is priced within chain mail's price`() {
+        // Given
+        val rulebook = aRulebookWith(weapons = mapOf(RIFLE to A_RIFLE), items = mapOf(RIFLE to Item("Rifle", Coins.of(7500), null)))
+        val expected = listOf(RIFLE) + listOf("heavy-crossbow", "chain-mail", "shield").map(::srdItem)
+
+        // When
+        val actual = rulebook.startingGear(FIGHTER, strong)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a class that names a tool with no price still starts with it`() {
+        // Given
+        val tool = requireNotNull(ContentId.parse("test:item/priceless-kit"))
+        val rulebook = aRulebookWith(items = mapOf(tool to Item("Priceless Kit", null, null)))
+        val tinker = characterClass("test:class/tinker", tools = listOf(tool))
+        val expected = listOf(tool, srdItem("calligrapher-s-supplies"))
+
+        // When
+        val actual = rulebook.startingTools(tinker, ACOLYTE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background that names a tool with no price still gives it`() {
+        // Given
+        val tool = requireNotNull(ContentId.parse("test:item/priceless-kit"))
+        val rulebook = aRulebookWith(items = mapOf(tool to Item("Priceless Kit", null, null)))
+        val hermit = Background(srdBackground("hermit"), ACOLYTE.abilities, ACOLYTE.skills, ACOLYTE.feat, tool)
+        val expected = listOf(tool)
+
+        // When
+        val actual = rulebook.startingTools(FIGHTER, hermit)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fighter passes over a shield with no price listed before the SRD's for the SRD's shield`() {
+        // Given
+        val shield = requireNotNull(ContentId.parse("test:item/priceless-shield"))
+        val rulebook = aRulebookWith(shields = mapOf(shield to SrdEquipment.shield), items = mapOf(shield to Item("Priceless Shield", null, null)))
+        val expected = listOf("battleaxe", "heavy-crossbow", "chain-mail", "shield").map(::srdItem)
+
+        // When
+        val actual = rulebook.startingGear(FIGHTER, strong)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /** Every SRD weapon, armour and shield at its price, with [weapons] beside them, [shields] before the SRD's, and [items]. */
+    private fun aRulebookWith(
+        weapons: Map<ContentId, Weapon> = emptyMap(),
+        shields: Map<ContentId, Shield> = emptyMap(),
+        items: Map<ContentId, Item> = emptyMap(),
+    ): Rulebook = when (
+        val result = Rulebook.of(
+            listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD),
+            EVERY_SRD_ARMOUR,
+            EVERY_SRD_WEAPON + weapons,
+            shields + SRD_SHIELDS,
+            SRD_MONSTERS,
+            SRD_PRICES + items,
+            classes = listOf(CLERIC, FIGHTER, ROGUE, WIZARD),
+        )
+    ) {
+        is Rulebook.Result.Built -> result.rulebook
+        is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
+    }
 }
+
+private val RIFLE = requireNotNull(ContentId.parse("test:item/rifle"))
+
+/** A martial weapon that hits far harder than any the SRD prints, whose price each test sets. */
+private val A_RIFLE = Weapon(
+    Weapon.Category.Martial,
+    Weapon.BaseDamage.Rolled(DiceExpression.of("6d8"), DamageType.Force),
+    emptySet(),
+    null,
+    Weapon.Mastery.Graze,
+)

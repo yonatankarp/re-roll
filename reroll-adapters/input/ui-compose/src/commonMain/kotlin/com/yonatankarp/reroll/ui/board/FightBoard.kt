@@ -115,6 +115,7 @@ fun FightBoard(
     from: Int = 0,
     onPlaying: (Int) -> Unit = {},
     onCuesDone: () -> Unit = {},
+    own: ActorId? = null,
     over: @Composable BoxScope.(tokens: List<Rect>, controls: List<Rect>) -> Unit = { _, _ -> },
 ) {
     BoxWithConstraints(modifier.clipToBounds().background(Palette.pageDeep)) {
@@ -331,6 +332,7 @@ fun FightBoard(
                         )
                     }.then(looking).then(dragging),
                     shield = fighter.cover?.takeIf { showing && fighter.aimedAt.isNotEmpty() },
+                    own = fighter.id == own,
                 )
             }
         }

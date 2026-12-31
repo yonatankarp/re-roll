@@ -16,12 +16,13 @@ class ClassPictures internal constructor(pictures: List<Picture>) {
 
     /**
      * The picture a hero of [characterClass] and [species] is shown by: one showing both, the class's own among them if
-     * any, else the first; else the class's own; else none. A species alone shows nothing.
+     * any, else the first; else the class's own; else the first showing the class and no species, such as its icon;
+     * else none. A species alone shows nothing.
      */
     fun of(characterClass: ContentId, species: ContentId?): PicturePath? {
         val ofClass = pictures.filter { characterClass in it.classes }
         val both = species?.let { kind -> ofClass.filter { kind in it.species } }.orEmpty()
-        return (both.firstOrNull { it.primary } ?: both.firstOrNull() ?: ofClass.firstOrNull { it.primary })?.path
+        return (both.firstOrNull { it.primary } ?: both.firstOrNull() ?: ofClass.firstOrNull { it.primary } ?: ofClass.firstOrNull { it.species.isEmpty() })?.path
     }
 
     companion object {
