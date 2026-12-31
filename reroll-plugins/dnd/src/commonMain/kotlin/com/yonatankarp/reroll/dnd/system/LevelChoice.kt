@@ -31,6 +31,7 @@ class LevelChoice(
 
     init {
         require(this.picks.isNotEmpty()) { "A level's choice offers something" }
+        require(this.picks.all { it.fits(choice) }) { "A level's choice offers only its own kind of pick: $picks for $choice" }
     }
 
     /** One for each pick, in the order offered. */
@@ -58,6 +59,17 @@ class LevelChoice(
 
     override fun toString(): String =
         "LevelChoice(actor=$actor, answered=$answered, level=${level.value}, choice=$choice, picks=$picks, nth=$nth)"
+}
+
+// Whether this pick is one [choice] can offer: for a feat's increase, an increase of an ability the feat raises; any
+// pick for any other choice, whose offers the rules check as they make them.
+private fun Pick.fits(choice: CharacterClass.Choice): Boolean = when (choice) {
+    is CharacterClass.Choice.AbilityIncrease -> this is Pick.Increase && ability in choice.feat.abilityIncrease
+    CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells,
+    is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise, is CharacterClass.Choice.WeaponMastery,
+    is CharacterClass.Choice.FightingStyle, is CharacterClass.Choice.Variant, is CharacterClass.Choice.Invocations,
+    is CharacterClass.Choice.SpellsFrom, is CharacterClass.Choice.GeneralFeat,
+    -> true
 }
 
 internal val CharacterClass.Choice.key: String

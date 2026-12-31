@@ -8612,6 +8612,99 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-73",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:levelChoice",
+                                "actor": "player",
+                                "answered": [],
+                                "level": 4,
+                                "choice": {
+                                    "is": "generalFeat",
+                                    "feats": [
+                                        "srd52:feat/ability-score-improvement",
+                                        "srd52:feat/grappler"
+                                    ]
+                                },
+                                "picks": [
+                                    {
+                                        "is": "generalFeat",
+                                        "feat": "srd52:feat/ability-score-improvement"
+                                    },
+                                    {
+                                        "is": "generalFeat",
+                                        "feat": "srd52:feat/grappler"
+                                    }
+                                ],
+                                "nth": 0
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-74",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:levelChoice",
+                                "actor": "player",
+                                "answered": [
+                                    {
+                                        "is": "feats",
+                                        "feats": [
+                                            "srd52:feat/ability-score-improvement"
+                                        ]
+                                    },
+                                    {
+                                        "is": "abilities",
+                                        "increases": {
+                                            "Strength": 1
+                                        },
+                                        "cap": "Twenty"
+                                    }
+                                ],
+                                "level": 4,
+                                "choice": {
+                                    "is": "abilityIncrease",
+                                    "feat": "srd52:feat/ability-score-improvement"
+                                },
+                                "picks": [
+                                    {
+                                        "is": "increase",
+                                        "ability": "Dexterity"
+                                    },
+                                    {
+                                        "is": "increase",
+                                        "ability": "Wisdom"
+                                    }
+                                ],
+                                "nth": 1
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {

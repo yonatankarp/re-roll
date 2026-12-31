@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.AbilityScores
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.CharacterClass
@@ -21,7 +22,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 // What a level's feat asks once taken: its Ability Score Increase, one +1 at a time, twice for Ability Score
-// Improvement and once for a half-feat as Grappler; a feat with none asks nothing more.
+// Improvement and once for a half-feat as Grappler; a feat with none asks nothing more. An increase with no ability
+// below 20 to raise is passed over, so the level never waits on a choice offering nothing.
 class LevelFeatAskedTest {
     // A class whose fourth level asks a general feat of [feats], as the Fighter's Ability Score Improvement.
     private fun aClassImprovingAt4(vararg feats: com.yonatankarp.reroll.dnd.feature.Feat) = characterClass(
@@ -30,10 +32,14 @@ class LevelFeatAskedTest {
         primaryAbilities = listOf(Ability.Strength),
     )
 
-    // The choice and its pick from 0 the fourth level asks next, [answered] given there, of a hero with Strength 13.
-    private fun nextAsked(characterClass: CharacterClass, vararg answered: CharacterBuild.Answer): Pair<CharacterClass.Choice, Int>? =
+    // The choice and its pick from 0 the fourth level asks next, [answered] given there, of a hero on [base] scores.
+    private fun nextAsked(
+        characterClass: CharacterClass,
+        vararg answered: CharacterBuild.Answer,
+        base: AbilityScores = abilityScores(strength = 13),
+    ): Pair<CharacterClass.Choice, Int>? =
         THE_RULEBOOK_WITH_COMPANIONS.nextPick(characterClass, Level.of(4), answered.toList()) { some ->
-            buildOf(abilityScores(strength = 13), levels = levels(characterClass, 3) + level(characterClass, *some.toTypedArray())).built()
+            buildOf(base, levels = levels(characterClass, 3) + level(characterClass, *some.toTypedArray())).built()
         }?.let { it.choice to it.nth }
 
     @Test
@@ -108,6 +114,32 @@ class LevelFeatAskedTest {
 
         // When
         val actual = nextAsked(improving, feats(DEFENSE))
+
+        // Then
+        assertNull(actual)
+    }
+
+    @Test
+    fun `ability score improvement asks no increase of a hero with every ability at 20`() {
+        // Given
+        val improving = aClassImprovingAt4(*GENERAL_FEATS.toTypedArray())
+
+        // When
+        val actual = nextAsked(improving, feats(ABILITY_SCORE_IMPROVEMENT), base = abilityScores(20, 20, 20, 20, 20, 20))
+
+        // Then
+        assertNull(actual)
+    }
+
+    @Test
+    fun `ability score improvement asks no second increase once the one ability below 20 reaches it`() {
+        // Given
+        val improving = aClassImprovingAt4(*GENERAL_FEATS.toTypedArray())
+
+        // When
+        val actual = nextAsked(
+            improving, feats(ABILITY_SCORE_IMPROVEMENT), increase(Ability.Strength to 1), base = abilityScores(19, 20, 20, 20, 20, 20),
+        )
 
         // Then
         assertNull(actual)

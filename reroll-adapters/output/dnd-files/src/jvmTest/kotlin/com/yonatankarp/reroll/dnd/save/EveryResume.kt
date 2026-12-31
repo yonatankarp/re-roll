@@ -9,6 +9,8 @@ import com.yonatankarp.reroll.dnd.character.FIGHTER
 import com.yonatankarp.reroll.dnd.character.LIFE_DOMAIN
 import com.yonatankarp.reroll.dnd.character.OriginPick
 import com.yonatankarp.reroll.dnd.character.Pick
+import com.yonatankarp.reroll.dnd.character.feats
+import com.yonatankarp.reroll.dnd.character.increase
 import com.yonatankarp.reroll.dnd.character.TAKING_PACT_OF_THE_TOME
 import com.yonatankarp.reroll.dnd.character.TOME_CANTRIPS
 import com.yonatankarp.reroll.dnd.character.WOOD_ELF
@@ -32,6 +34,8 @@ import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.feature.ABILITY_SCORE_IMPROVEMENT
+import com.yonatankarp.reroll.dnd.feature.GENERAL_FEATS
 import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
@@ -261,6 +265,15 @@ private val WRITTEN_IDS = listOf(
  * hit die and every look of a hurt foe among them, an attack on an object, each way of asking what to prepare, and the
  * form a failed save leaves its caster to pick.
  */
+/** A level's general feat and Ability Score Improvement's second increase, asked since the feats a level asks. */
+val LEVEL_FEATS: List<DndResume> = listOf(
+    LevelChoice(PLAYER, emptyList(), Level.of(4), CharacterClass.Choice.GeneralFeat(GENERAL_FEATS), GENERAL_FEATS.map(Pick::GeneralFeat)),
+    LevelChoice(
+        PLAYER, listOf(feats(ABILITY_SCORE_IMPROVEMENT), increase(Ability.Strength to 1)), Level.of(4),
+        CharacterClass.Choice.AbilityIncrease(ABILITY_SCORE_IMPROVEMENT), listOf(Ability.Dexterity, Ability.Wisdom).map(Pick::Increase), 1,
+    ),
+)
+
 val EVERY_RESUME: List<DndResume> =
     RESUMES_FIRST_SAVED + InitiativeSwap(PLAYER, listOf(THE_ROGUE, THE_GOBLIN)) + RESUMES_ASKED_SINCE + EXTENDING + ATTUNING +
         EVERY_RESUME_OF_EVERY_NAME + CASTING_FREELY +
@@ -290,7 +303,7 @@ val EVERY_RESUME: List<DndResume> =
         ChooseForm(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/polymorph"), THE_GOBLIN, listOf("frog", "rat").map(::srdMonster)) +
         HitPointsChoice(PLAYER, listOf(skills(Skill.Insight))) +
         LuckOffer(PLAYER, Passive.Lucky.Test.Save, SAVES_AGAINST_AN_ACTION_LUCKY, 2) +
-        ReactionOffer(PLAYER, A_SPELL_OFFERED, listOf(SHIELD_AT_A_SPELL))
+        ReactionOffer(PLAYER, A_SPELL_OFFERED, listOf(SHIELD_AT_A_SPELL)) + LEVEL_FEATS
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(
