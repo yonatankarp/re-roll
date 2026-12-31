@@ -42,14 +42,16 @@ internal class LibraryWords(
     override fun text(entry: ContentId): String? = library.entry(entry)?.text
 
     /**
-     * A feature plays as its content says; a feat as much as the features it grants, all of it when each plays in full,
-     * some of it when any plays at all or it has rules of its own beside them, and none otherwise.
+     * A feature plays as its content says; a feat as much as the features it grants and its Ability Score
+     * Increase, which plays in full where a level's feat is taken: all of it when each plays in full, some of it when any
+     * plays at all or it has rules of its own beside them, and none otherwise.
      */
     override fun inPlay(entry: ContentId): InPlay? {
         val read = library.entry(entry) ?: return null
         read.automation?.let { return it.inPlay }
         val feat = read.asFeat ?: return null
-        val granted = feat.grants.mapNotNull { library.entry(it)?.automation }
+        val increase = FeatureEntry.Automation.Full.takeIf { feat.abilityIncrease.isNotEmpty() || feat.improvesAnyAbility }
+        val granted = feat.grants.mapNotNull { library.entry(it)?.automation } + listOfNotNull(increase)
         return when {
             granted.isNotEmpty() && granted.all { it == FeatureEntry.Automation.Full } -> InPlay.Full
             granted.any { it != FeatureEntry.Automation.Text } || feat.ownRules -> InPlay.Partly

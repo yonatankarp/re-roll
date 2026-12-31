@@ -16955,6 +16955,9 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
 - **Companions** take it without dice: the feat that raises most (Ability Score Improvement), the first of equals,
   then the ability their class needs most among those offered (`CharacterClass.priority`). The player's suggestion is
   the same.
+- **In play.** A feat's Ability Score Increase counts as a part of it played in full, so the pick's card shows
+  Ability Score Improvement "In play" (it was "Text only", granting no feature) and Grappler still "Partly in play"
+  (`LibraryWords.inPlay`, `LibraryWordsInPlayTest`).
 - **Left out (weaker, shortcuts):** a feat granting more than one feature, or whose prerequisite has a part not
   checked yet, is not played and so not offered (the existing `Feats` and `Unchecked` handling). Only Ability Score
   Improvement is repeatable: a book's other repeatable general feat is taken once. Level 19's Epic Boon feature is
