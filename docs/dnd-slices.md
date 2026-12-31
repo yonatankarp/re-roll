@@ -1578,7 +1578,7 @@ Deviations (D14a as built, branch `claude/kotlin-dnd-rules-d13`, mutants `mutate
   without answering them"), `Passive.ProficiencyToInitiative` (Alert) and `CharacterBuild.initiative`.
 - Deliberate differences and choices:
   - No names: a creature is named by its id in prompts ("Round 1: player's turn (12 HP).", "player is dying.").
-    `Actor` has no name (D13), and names are the UI's. Since #416 the view words these prompts, and the effect a
+    `Actor` has no name (D13), and names are the UI's. Since #464 the view words these prompts, and the effect a
     command, a condition or a hindrance gives its target ("Which effect on Goblin Warrior 1?"), with each creature's
     name (`DndView.prompt`, read through `Session.prompt` by the black box, the windowless game and the page): a
     player read "Round 1: player's turn (12 HP)." where the earlier game said "Round 1: Hollis Brand's turn (12 HP).",
