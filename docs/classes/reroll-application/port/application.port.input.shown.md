@@ -181,10 +181,10 @@ classDiagram
         +dying: Boolean
         +health: Float?
         +id: ActorId
-        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?, chosen: Int, health: Float?, conditions: List#lt;Combat.Condition#gt;, kind: Combat.Fighter.Kind?, armour: String?, dying: Boolean, strike: Combat.Fighter.Strike?, silhouette: Boolean)$ Combat.Fighter
+        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: Likeness?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?, chosen: Int, health: Float?, conditions: List#lt;Combat.Condition#gt;, kind: Combat.Fighter.Kind?, armour: String?, dying: Boolean, strike: Combat.Fighter.Strike?, silhouette: Boolean)$ Combat.Fighter
         +kind: Combat.Fighter.Kind?
         +name: String
-        +picture: PicturePath?
+        +picture: Likeness?
         +reach: Int?
         +side: Combat.Side
         +silhouette: Boolean
@@ -584,7 +584,8 @@ classDiagram
     class `Sheet` {
         <<data>>
         +actor: ActorId
-        +invoke(actor: ActorId, title: String, subtitle: String?, summary: List#lt;Sheet.Row#gt;, tags: List#lt;String#gt;, sections: List#lt;Sheet.Section#gt;, nextFight: List#lt;String#gt;, picture: PicturePath?)$ Sheet
+        +health: Sheet.Health?
+        +invoke(actor: ActorId, title: String, subtitle: String?, summary: List#lt;Sheet.Row#gt;, tags: List#lt;String#gt;, sections: List#lt;Sheet.Section#gt;, nextFight: List#lt;String#gt;, picture: PicturePath?, health: Sheet.Health?)$ Sheet
         +nextFight: List#lt;String#gt;
         +picture: PicturePath?
         +sections: List#lt;Sheet.Section#gt;
@@ -599,6 +600,12 @@ classDiagram
         +label: String
         +offered: Boolean
         +option: Option.Id
+    }
+    class `Sheet.Health` {
+        <<data>>
+        +current: Int
+        +max: Int
+        +share: Float
     }
     class `Sheet.Row` {
         <<data>>
@@ -731,6 +738,7 @@ classDiagram
     `Sheet.Row` --> `Sheet.Answer` : answer
     `Sheet.Section` *-- `Sheet.Section.Layout` : layout
     `Sheet.Section` --> `Sheet.Row` : rows
+    `Sheet` *-- `Sheet.Health` : health
     `Sheet` *-- `Sheet.Row` : summary
     `Sheet` *-- `Sheet.Section` : sections
     `Shop` *-- `Shop.Ware` : buy, sell

@@ -46,14 +46,17 @@ internal val SAVE_ACTIVATION: Reads<ReadSave> = Keys.map {
             tellAt("targeting", "targeting")
     }
     // An area plays on every creature it catches, so it reaches no count of foes.
-    if (action != null && feet != null && save != null) ReadSave(feet, save, pools.singleOrNull(), reach?.count ?: 1, reach?.within, area?.area) else null
+    // Only a foe the user sees where the targeting says `seen`; an area is aimed only at one it sees, whatever it says.
+    val seen = (reach?.reach as? Feature.Activation.Reach.Foe)?.seen == true
+    if (action != null && feet != null && save != null) ReadSave(feet, save, pools.singleOrNull(), reach?.count ?: 1, reach?.within, area?.area, seen) else null
 }
 
 /**
  * A save action as read: how far it reaches, the save it forces, the pool a use of it spends, if any, how many foes it
- * reaches, how near to the first the others are kept, if it says, and the area it fills, if any.
+ * reaches, how near to the first the others are kept, if it says, the area it fills, if any, and whether it reaches
+ * only foes its user sees.
  */
-internal class ReadSave(val feet: Int, val save: Monster.Save, val pool: Pool?, val count: Int, val within: Int?, val area: Monster.SaveAction.Area?)
+internal class ReadSave(val feet: Int, val save: Monster.Save, val pool: Pool?, val count: Int, val within: Int?, val area: Monster.SaveAction.Area?, val seen: Boolean)
 
 /** Whether an activation as written resolves by a saving throw (`resolution.kind: save`). */
 internal fun resolvesBySave(activation: Yaml?): Boolean {
@@ -89,7 +92,7 @@ private val SAVE: Reads<Monster.Save> = kinded(
 // the tied one is given on, so it is never given without the condition it ends with.
 private fun tiedWithin(afflicts: List<Monster.Afflict>): Boolean = afflicts.all { tied ->
     val root = tied.endsWith?.let { root -> afflicts.find { it.condition == root } }
-    tied.endsWith == null || root != null && root !== tied && (root.failedBy ?: 0) <= (tied.failedBy ?: 0)
+    tied.endsWith == null || (root != null && root !== tied && (root.failedBy ?: 0) <= (tied.failedBy ?: 0))
 }
 
 // The DC a stat block prints: a whole number, at least 1, with nothing added to it, which is told.
@@ -173,7 +176,7 @@ private val AFFLICTED: Reads<Monster.Afflict> = Keys.map {
     if (condition == Condition.Grappled) return@map tellWhole("grappled").also { leaveTheRest() }
     val lasts = optional("duration", LASTS)
     val lasting = when (lasts) {
-        is Lasts.Until -> MOMENTS[lasts.moment]
+        is Lasts.Until -> MONSTER_MOMENTS[lasts.moment]
         is Lasts.Minutes -> wholeMinutes(lasts.minutes)?.let { Monster.Lasting.Minutes(it) }
         is Lasts.Concentration -> wholeMinutes(lasts.minutes)?.let { Monster.Lasting.Minutes(it, concentration = true) }
         Lasts.Instant, Lasts.Described, null -> null
@@ -195,7 +198,11 @@ private val AFFLICTED: Reads<Monster.Afflict> = Keys.map {
     }
 }
 
-private val MOMENTS = mapOf(
+/**
+ * The moments of a fight a condition a stat block gives may last until, as written: the start or the end of the giver's
+ * next turn, and the end of the target's own next turn.
+ */
+internal val MONSTER_MOMENTS = mapOf(
     "yourNextTurnStart" to Monster.Lasting.UntilItsNextTurnStarts,
     "yourNextTurnEnd" to Monster.Lasting.UntilItsNextTurnEnds,
     "itsNextTurnEnd" to Monster.Lasting.UntilTheTargetsNextTurnEnds,

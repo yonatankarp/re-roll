@@ -20,8 +20,9 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // Slashing): one whose Tail Swipe, printed after an option told, makes it where it stands; one whose Pounce moves up to
 // half its 30-foot Speed first; one whose Rake is taken only once between its turns; and one with both a Tail Swipe and
 // a Pounce; and one whose Bolt makes its Spirit Bolt, a spell attack (+6, range 60 feet, 1d10 Force), its second
-// action; one whose Jolt, once between its turns, casts its Mind Needle, a spell forcing a Wisdom save (DC 13, within
-// 120 feet, 2d6 Psychic, half on a success), its second action; and one whose Rays cast its Fire Rays, a spell attack
+// action; one whose Jolt, once between its turns, casts its Mind Needle, a spell forcing a Wisdom save (DC 13, one
+// creature it sees within 120 feet, 2d6 Psychic, half on a success), its second action, and one the same whose Mind
+// Needle reaches one creature within 120 feet, seen or not; and one whose Rays cast its Fire Rays, a spell attack
 // of three rays (+6, range 120 feet, 2d6 Fire each), its second action; and one whose Striding Jolt is written to move
 // first and then cast the same Mind Needle. Each has 30 Hit Points, Dexterity +1, and no other action. No value here is made from another fixture
 // file's, so the rulebooks that hold them may be built in any order, and the view's tests share it.
@@ -43,6 +44,9 @@ val BOLTING_DRAKE: ContentId = drakeId("bolting")
 
 /** The drake whose Jolt casts its Mind Needle, a spell forcing a save, once between two of its own turns. */
 val JOLTING_DRAKE: ContentId = drakeId("jolting")
+
+/** The jolting drake with its Mind Needle at one creature within its feet, seen or not. */
+val SIGHTLESS_JOLTING_DRAKE: ContentId = drakeId("sightless-jolting")
 
 /** The drake whose Rays cast its Fire Rays, a spell attack of three rays. */
 val RAYING_DRAKE: ContentId = drakeId("raying")
@@ -81,8 +85,9 @@ private fun spiritBolt() = action("Spirit Bolt", 6, 60, printed("1d10", null, Da
     Monster.Action(it.name, it.attack, spell = true)
 }
 
-private fun mindNeedle() = Monster.SaveAction(
+private fun mindNeedle(seen: Boolean = true) = Monster.SaveAction(
     "Mind Needle", 120, Monster.Save(Ability.Wisdom, Dc.of(13), listOf(printed("2d6", null, DamageType.Psychic)), halved = true), spell = true,
+    seen = seen,
 )
 
 private fun fireRays() = action("Fire Rays", 6, 120, printed("2d6", null, DamageType.Fire)).let {
@@ -105,6 +110,10 @@ val LEGENDARY_DRAKES: Map<Monster.Id, Monster> = mapOf(
     Monster.Id(JOLTING_DRAKE) to aDrakeWith(
         Monster.Legendary.Option.Makes("Jolt", makes = 1, oncePerRound = true, moves = false),
         also = listOf(mindNeedle()),
+    ),
+    Monster.Id(SIGHTLESS_JOLTING_DRAKE) to aDrakeWith(
+        Monster.Legendary.Option.Makes("Jolt", makes = 1, oncePerRound = true, moves = false),
+        also = listOf(mindNeedle(seen = false)),
     ),
     Monster.Id(RAYING_DRAKE) to aDrakeWith(
         Monster.Legendary.Option.Makes("Rays", makes = 1, oncePerRound = false, moves = false),

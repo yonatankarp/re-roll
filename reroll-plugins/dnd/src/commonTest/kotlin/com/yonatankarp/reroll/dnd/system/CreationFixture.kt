@@ -29,6 +29,7 @@ import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.SKILLED
 import com.yonatankarp.reroll.dnd.feature.featureId
+import com.yonatankarp.reroll.dnd.grid.ground.Passage
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -156,8 +157,13 @@ val SRD_PRICES = mapOf(
     srdItem("thieves-tools") to Item("Thieves' Tools", Coins.of(2500), null),
 )
 
-/** A halfling, as far as making a companion reads it: it walks 30 feet. */
-val HALFLING = Species(srdSpecies("halfling"), 30, size = Size.Small)
+/** Halfling Nimbleness: through the space of any creature a size larger. */
+val HALFLING_NIMBLENESS = Feature(
+    featureId("halfling-halfling-nimbleness"), "Halfling Nimbleness", listOf(Passive.MovesThrough(Passage(Passage.Creatures.Larger))), null, emptyList(),
+)
+
+/** A halfling, as far as the rules read it: it walks 30 feet, is Small, and passes larger creatures by Halfling Nimbleness. */
+val HALFLING = Species(srdSpecies("halfling"), 30, listOf(HALFLING_NIMBLENESS), size = Size.Small)
 
 /** An orc, as far as the rules read it: it walks 30 feet and sees 120 feet in the dark. */
 val ORC = Species(

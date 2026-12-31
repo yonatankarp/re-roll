@@ -65,10 +65,12 @@ classDiagram
     }
     class `BackgroundEntry` {
         +abilities: List#lt;Ability#gt;
+        +anyOriginFeat: Boolean
         +feat: ContentId?
         +id: ContentId
         +library: List#lt;String#gt;
         +name: String
+        +questions: List#lt;OriginQuestion#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
         +skills: List#lt;Skill#gt;
@@ -216,6 +218,7 @@ classDiagram
         +library: List#lt;String#gt;
         +name: String
         +ownRules: Boolean
+        +prerequisite: Feat.Prerequisite
         +questions: List#lt;OriginQuestion#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
@@ -500,6 +503,13 @@ classDiagram
     class `MonsterTrait.MagicResistance` {
         <<data object>>
     }
+    class `MonsterTrait.MovesThrough` {
+        <<data>>
+        +passage: Passage
+    }
+    class `MonsterTrait.PackTactics` {
+        <<data object>>
+    }
     class `MonsterTrait.Resists` {
         <<data>>
         +nonmagicalOnly: Boolean
@@ -626,6 +636,7 @@ classDiagram
         +feet: Int
         +pool: Pool?
         +save: Monster.Save
+        +seen: Boolean
         +within: Int?
     }
     class `ReadSure` {
@@ -959,6 +970,8 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.ImmuneTo`
     `MonsterTrait` <|.. `MonsterTrait.LightSensitive`
     `MonsterTrait` <|.. `MonsterTrait.MagicResistance`
+    `MonsterTrait` <|.. `MonsterTrait.MovesThrough`
+    `MonsterTrait` <|.. `MonsterTrait.PackTactics`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
     `OriginQuestion` <|.. `OriginQuestion.Asked`
@@ -1010,6 +1023,7 @@ classDiagram
     `UsedFeature` <|.. `UsedFeature.SwapsInitiative`
     `VariantChoice` <|.. `SpellChoice`
     `VariantChoice` <|.. `VariantChoice.FightingStyle`
+    `BackgroundEntry` --> `OriginQuestion` : questions
     `Cast` --> `Aim` : aim
     `Cast` --> `SpellResolved` : resolved
     `ClassEntry` *-- `ClassEntry.AtLevel` : levels

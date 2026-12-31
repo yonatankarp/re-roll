@@ -91,6 +91,8 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.OrdealChanged,
         // The fuel a light keeps while it is out is told by the light's going out.
         is DndEvent.FuelKept,
+        // A ward that stops a spell has no words yet.
+        is DndEvent.Warded,
         -> null
     }
 

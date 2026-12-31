@@ -41,7 +41,7 @@ class LibraryWordsTokensTest {
         )
 
         // When
-        val actual = monsters.map { words.token(requireNotNull(ContentId.parse(it)))?.value }
+        val actual = monsters.map { words.token(requireNotNull(ContentId.parse(it)))?.path?.value }
 
         // Then
         assertEquals(expected, actual)

@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.yaml.content
 
-import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.application.port.input.picture.Likeness
 import com.yonatankarp.reroll.application.port.output.PluginStamp
 import com.yonatankarp.reroll.application.port.output.Presentation
 import com.yonatankarp.reroll.kernel.check.Check
@@ -28,7 +28,7 @@ sealed interface Content<
     > {
     /**
      * [adventures] holds the adventure of each adventure plugin of the run, by its id, in the order they load, and
-     * [presentations] how each shows its scenes, by the same id. [tokens] holds the picture of each monster the art
+     * [presentations] how each shows its scenes, by the same id. [tokens] holds the picture, with the face to show in it, of each monster the art
      * indexes of the run's plugins draw, by the monster's id: the last plugin to load that names it gives it, so an
      * adventure's own art, loaded after the rules it requires, draws a monster in place of the rules'; then the books'
      * own art indexes, for a monster no plugin of the run draws. [portraits] holds the picture of each person, an
@@ -78,8 +78,8 @@ sealed interface Content<
         val library: Library<T>,
         adventures: Map<PluginId, Adventure<E, P, C, N>>,
         presentations: Map<PluginId, Presentation>,
-        tokens: Map<ContentId, PicturePath>,
-        portraits: Map<ContentId, PicturePath>,
+        tokens: Map<ContentId, Likeness>,
+        portraits: Map<ContentId, Likeness>,
         roots: Map<PluginId, String>,
         entries: List<T>,
         derived: List<T>,
@@ -102,8 +102,8 @@ sealed interface Content<
         val adventures: Map<PluginId, Adventure<E, P, C, N>> = adventures.toMap()
         val presentations: Map<PluginId, Presentation> = presentations.toMap()
         val links: Map<PluginId, Map<Scene.Id, SceneLinks<C>>> = links.mapValues { it.value.toMap() }
-        val tokens: Map<ContentId, PicturePath> = tokens.toMap()
-        val portraits: Map<ContentId, PicturePath> = portraits.toMap()
+        val tokens: Map<ContentId, Likeness> = tokens.toMap()
+        val portraits: Map<ContentId, Likeness> = portraits.toMap()
         val roots: Map<PluginId, String> = roots.toMap()
         val encounters: Map<PluginId, List<N>> = encounters.mapValues { it.value.toList() }
         val entries: List<T> = entries.toList()

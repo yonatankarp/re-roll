@@ -293,8 +293,14 @@ sealed interface DndFrame : SystemFrame {
             "Burst(attacker=$attacker, action=$action, target=$target, rolled=$rolled, caught=$caught, released=$released, luck=$luck)"
     }
 
-    /** Whether the one [trigger] befell may react to it, looked at once what set it off has landed. */
-    data class OfferReaction(val trigger: Trigger.Damaged) : DndFrame
+    /**
+     * Whether the one [trigger] befell may react to it, looked at once what set it off has landed, or, for a spell that
+     * targets it, before any of the spell lands.
+     */
+    data class OfferReaction(val trigger: Trigger.Queued) : DndFrame
+
+    /** [actor]'s sure action [action] doing what it does to [target], after any Reaction to it was answered. */
+    data class SureDone(val actor: ActorId, val action: KnownAction.Id.Printed, val target: ActorId) : DndFrame
 
     /**
      * What [attacker]'s miss with its [action] at [target] still deals: half its damage, as Potent Cantrip or the spell

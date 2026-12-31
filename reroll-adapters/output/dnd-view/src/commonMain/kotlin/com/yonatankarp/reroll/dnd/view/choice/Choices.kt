@@ -103,7 +103,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
     private fun reaction(offer: ReactionOffer, options: List<Pair<Option.Id, String>>, state: DndState): List<ChoiceGroup> {
         val hit = when (val trigger = offer.trigger) {
             is Trigger.Hit -> trigger.hit.target.takeIf { it != ActorId.PLAYER }
-            is Trigger.Damaged -> null
+            is Trigger.Damaged, is Trigger.Targeted -> null
         } ?: return plain(options)
         return listOf(ChoiceGroup("${names.of(hit, state)} is hit", options.map(::choice)))
     }
