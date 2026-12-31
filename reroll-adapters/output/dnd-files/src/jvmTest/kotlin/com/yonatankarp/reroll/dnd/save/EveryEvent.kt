@@ -169,6 +169,7 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
  * until a deed of its own ends it.
  */
 val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
+    DndEvent.Approved(THE_ROGUE, -2),
     DndEvent.InitiativeSwapped(PLAYER, THE_ROGUE),
     DndEvent.EffectExtended(PLAYER, ActiveEffect.Source.of("feature:srd52:feature/rage:0")),
     DndEvent.HaltEnded(PLAYER, THE_ROGUE),
