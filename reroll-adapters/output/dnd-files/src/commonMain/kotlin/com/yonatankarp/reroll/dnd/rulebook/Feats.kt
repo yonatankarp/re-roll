@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.rulebook
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
@@ -9,6 +10,10 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // The feat whose extra attack with a Light weapon keeps the ability modifier: it grants no feature, and the rules read
 // it by its name.
 private const val TWO_WEAPON_FIGHTING = "two-weapon-fighting"
+
+// The feat that raises one ability by 2 or two by 1, read by its name as no other key says so: two increases of any
+// ability, taken again at every level that gives a feat.
+private const val ABILITY_SCORE_IMPROVEMENT = "ability-score-improvement"
 
 /**
  * The feats the rules play, each made once, by id: a feat grants at most one feature, and one granting several is not
@@ -42,7 +47,12 @@ internal class Feats(private val shelf: Shelf) {
             else -> return null
         }
         val choices = originChoices(entry.questions, shelf, this, entry.id) ?: return null
-        return Feat(Feat.Id(entry.id), grant, choices, entry.teachesSpells, entry.abilityIncrease, entry.requires, entry.prerequisite)
+        val improves = entry.id.name == ABILITY_SCORE_IMPROVEMENT
+        return Feat(
+            Feat.Id(entry.id), grant, choices, entry.teachesSpells,
+            if (improves) Ability.entries.toSet() else entry.abilityIncrease, entry.requires, entry.prerequisite,
+            increases = if (improves) 2 else 1, repeatable = improves,
+        )
     }
 
     // Two-Weapon Fighting's own feature, which the rules play from the feat's name.

@@ -23,6 +23,8 @@ internal class PickCards(private val names: Names, private val words: ContentWor
         is Pick.Proficiency -> card(option, pick.skill.words, pick.skill.ability.words, null)
         is Pick.Expertise -> card(option, pick.skill.words, pick.skill.ability.words, null)
         is Pick.FightingStyle -> entry(option, pick.feat.id.content)
+        is Pick.GeneralFeat -> entry(option, pick.feat.id.content)
+        is Pick.Increase -> card(option, "+1 ${pick.ability.words}", null, null)
         is Pick.Invocation -> entry(option, pick.invocation.feature.id.content)
         is Pick.Subclass -> card(option, pick.subclass.name, null, null)
         is Pick.Mastery -> card(option, names.nameOf(pick.weapon), null, null)

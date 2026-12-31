@@ -23,7 +23,7 @@ internal val SPELLBOOK = ScalingKey.of("spellbook")
 /**
  * What reaching [level] of the class [entry] asks: the choices its file states, then what the level's grants and table
  * ask besides, each unless the level states a choice of the same id, in this order: any two skills at the first level,
- * its subclass, a Fighting Style feat, the weapons it masters more of, the Eldritch Invocations it takes more of, the
+ * its subclass, a Fighting Style feat, a general feat for Ability Score Improvement, the weapons it masters more of, the Eldritch Invocations it takes more of, the
  * cantrips and the spells it learns more of, the spells only once it has a slot, and for a class that keeps a spellbook
  * as many as the book grows by rather than its prepared spells, and which variant of each feature
  * granted there that has some and follows no other's pick, with what picking each asks: spells, or a Fighting Style feat.
@@ -39,6 +39,8 @@ internal fun choicesOf(entry: ClassEntry, level: ClassEntry.AtLevel, shelf: Shel
                 grant.name.endsWith("subclass") -> add("subclass" to CharacterClass.Choice.Subclass)
                 grant.name.endsWith("fighting-style") && !styled ->
                     add(CharacterClass.Choice.FightingStyle.ID to CharacterClass.Choice.FightingStyle(feats.ofCategory(FeatEntry.Category.FightingStyle)))
+                grant.name == ABILITY_SCORE_IMPROVEMENT ->
+                    add("feat" to CharacterClass.Choice.GeneralFeat(feats.ofCategory(FeatEntry.Category.General)))
             }
         }
         if (gained(WEAPON_MASTERY) > 0) add("weapon-mastery" to CharacterClass.Choice.WeaponMastery(gained(WEAPON_MASTERY)))
@@ -62,6 +64,9 @@ internal fun choicesOf(entry: ClassEntry, level: ClassEntry.AtLevel, shelf: Shel
     }
     return level.choices + inferred.filter { (id, _) -> id !in level.stated }.map { (_, choice) -> choice }
 }
+
+// The feature that gives a general feat, as the Fighter's at level 4.
+private const val ABILITY_SCORE_IMPROVEMENT = "ability-score-improvement"
 
 private val INVOCATIONS = Regex("invocations", RegexOption.IGNORE_CASE)
 

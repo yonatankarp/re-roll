@@ -16916,3 +16916,25 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
 - Mutation: 8 mutants, all killed after the validator's round: no price as free, the price bound strict, the bound
   reversed, the class's and the background's tools held to a price, the focus held to a price (which also fails the
   recorded glade's bard), the shield's price check dropped, and `listed` dropped.
+
+## #314 Ability Score Improvement and feats as level choices
+
+- **Why.** A level granting the Ability Score Improvement feature (the Fighter's 4, 6, 8, 12, 14 and 16, the Rogue's
+  4, 8, 10, 12 and 16, the others' 4, 8, 12 and 16) told its text and gave nothing: no ability increase and no feat,
+  weaker than printed. It is now a level's pick, like a subclass or a Fighting Style.
+- **The pick.** The feature asks a general feat (`CharacterClass.Choice.GeneralFeat`, worked out in the rules
+  adapter's `choicesOf` from the grant, of the run's feats of category general): those the hero may take, read as feat
+  prerequisites already are (`mayTake`, slice I), and not taken yet unless repeatable. The Ability Score Improvement
+  feat is read by its name (`Feats`), as Two-Weapon Fighting is: two increases of any ability, repeatable.
+- **The increase.** A feat taken at a level with an Ability Score Increase then asks it (`CharacterClass.Choice.AbilityIncrease`,
+  after the invocations' and variants' asks): +1 to one of its abilities below 20, once for a half-feat as Grappler
+  (Strength or Dexterity), twice for Ability Score Improvement, the same ability again or another, so +2 to one or +1
+  to two. Each is a `CharacterBuild.Answer.Abilities` of +1 capped at 20, which the build already folds.
+- **Companions** take it without dice: the feat that raises most (Ability Score Improvement), the first of equals,
+  then the ability their class needs most among those offered (`CharacterClass.priority`). The player's suggestion is
+  the same.
+- **Left out (weaker, shortcuts):** a feat granting more than one feature, or whose prerequisite has a part not
+  checked yet, is not played and so not offered (the existing `Feats` and `Unchecked` handling). Only Ability Score
+  Improvement is repeatable: a book's other repeatable general feat is taken once. Level 19's Epic Boon feature is
+  still text only (epic boons and their 30 cap are not offered).
+- Tests: `GeneralFeatOffersTest`, `LevelFeatAskedTest`, `CompanionFeatPolicyTest`, `LevelIncreasePromptTest`.

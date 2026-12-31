@@ -10,8 +10,9 @@ import kotlin.jvm.JvmInline
  * A feat a character takes, named by its [id], the feature it grants, if any, the [choices] it asks when taken as a
  * character is made, as Skilled's three skills, and whether it [teachesSpells], as Magic Initiate does. What a
  * character needs to take it: its [prerequisite], and what it [requires], met by any one of them (a species, a feature,
- * a trait or lineage among them, or a feat taken). Its Ability Score Increase, +1 to one of [abilityIncrease], is kept
- * to be read, and plays nothing yet.
+ * a trait or lineage among them, or a feat taken). Taken as a level's feat, its Ability Score Increase raises one of
+ * [abilityIncrease] by 1, [increases] times, the same one again or another, as the Ability Score Improvement feat's
+ * twice; and only a [repeatable] feat is taken more than once.
  */
 class Feat(
     val id: Id,
@@ -21,7 +22,13 @@ class Feat(
     abilityIncrease: Set<Ability> = emptySet(),
     requires: List<ContentId> = emptyList(),
     val prerequisite: Prerequisite = Prerequisite.NONE,
+    val increases: Int = 1,
+    val repeatable: Boolean = false,
 ) {
+    init {
+        require(increases >= 1) { "A feat's increase raises at least once, not $increases" }
+    }
+
     val choices: List<OriginChoice> = choices.toList()
 
     val abilityIncrease: Set<Ability> = abilityIncrease.toSet()

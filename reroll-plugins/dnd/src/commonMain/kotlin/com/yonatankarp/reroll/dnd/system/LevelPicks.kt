@@ -48,21 +48,24 @@ internal fun Rulebook.nextPick(
 }
 
 // What the picks among [taken] of these choices ask besides: each invocation's, in the order taken, then each
-// variant's.
+// variant's, then the Ability Score Increase of each feat taken that has one.
 private fun List<CharacterClass.Choice>.thenAsked(taken: List<CharacterBuild.Answer>): List<CharacterClass.Choice> {
     val invocations = taken.flatMap { it.summary.invocation?.asks.orEmpty() }
+    val increases = taken.flatMap { it.summary.feats }.filter { it.abilityIncrease.isNotEmpty() }
+        .map(CharacterClass.Choice::AbilityIncrease)
     val variants = mapNotNull { choice ->
         when (choice) {
             is CharacterClass.Choice.Variant -> choice
             CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells,
             is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise, is CharacterClass.Choice.WeaponMastery,
             is CharacterClass.Choice.FightingStyle, is CharacterClass.Choice.Invocations, is CharacterClass.Choice.SpellsFrom,
+            is CharacterClass.Choice.GeneralFeat, is CharacterClass.Choice.AbilityIncrease,
             -> null
         }
     }.flatMap { choice ->
         taken.flatMap { answer -> answer.summary.variant?.let { choice.asks[it] }.orEmpty() }
     }
-    return invocations + variants
+    return invocations + variants + increases
 }
 
 /** Every pick that [level] of [characterClass] asks, made as a companion makes them. */
@@ -82,17 +85,20 @@ internal fun Rulebook.picksByPolicy(
 /**
  * A companion's pick: one of those it prefers, if any is on offer, else any, drawn alike. It prefers to master the
  * weapons it would start with, so the mastery gets used, spells that act, cast or learned for the story, over those
- * that only tell, a feature's first variant, and invocations whose content plays more than it tells.
+ * that only tell, a feature's first variant, and invocations whose content plays more than it tells. A level's feat
+ * and its increase draw nothing: the feat that raises most, the first of equals, and the ability its class needs most
+ * of those on offer.
  */
 internal fun Rulebook.policyPick(ahead: PickAhead, characterClass: CharacterClass, dice: Dice): Pick {
     val preferred = when (ahead.choice) {
+        is CharacterClass.Choice.GeneralFeat, is CharacterClass.Choice.AbilityIncrease -> return chosenOutright(ahead, characterClass)
         is CharacterClass.Choice.WeaponMastery -> {
             val gear = startingGear(characterClass, ahead.character.abilities)
             ahead.picks.filter { pick ->
                 when (pick) {
                     is Pick.Mastery -> pick.weapon in gear
                     is Pick.Subclass, is Pick.LearnedSpell, is Pick.Proficiency, is Pick.Expertise,
-                    is Pick.FightingStyle, is Pick.Variant, is Pick.Invocation,
+                    is Pick.FightingStyle, is Pick.Variant, is Pick.Invocation, is Pick.GeneralFeat, is Pick.Increase,
                     -> false
                 }
             }
@@ -103,7 +109,7 @@ internal fun Rulebook.policyPick(ahead: PickAhead, characterClass: CharacterClas
                 when (pick) {
                     is Pick.LearnedSpell -> pick.spell.acts
                     is Pick.Subclass, is Pick.Mastery, is Pick.Proficiency, is Pick.Expertise, is Pick.FightingStyle,
-                    is Pick.Variant, is Pick.Invocation,
+                    is Pick.Variant, is Pick.Invocation, is Pick.GeneralFeat, is Pick.Increase,
                     -> false
                 }
             }
@@ -111,7 +117,7 @@ internal fun Rulebook.policyPick(ahead: PickAhead, characterClass: CharacterClas
             when (pick) {
                 is Pick.Invocation -> !pick.invocation.tells
                 is Pick.Subclass, is Pick.LearnedSpell, is Pick.Mastery, is Pick.Proficiency, is Pick.Expertise,
-                is Pick.FightingStyle, is Pick.Variant,
+                is Pick.FightingStyle, is Pick.Variant, is Pick.GeneralFeat, is Pick.Increase,
                 -> false
             }
         }
@@ -121,6 +127,20 @@ internal fun Rulebook.policyPick(ahead: PickAhead, characterClass: CharacterClas
     }
     val pool = preferred.ifEmpty { ahead.picks }
     return pool[dice.below(pool.size)]
+}
+
+/**
+ * The pick a level's feat or its increase takes for a companion, and suggests to the player: the feat that raises the
+ * most, as Ability Score Improvement, the first of equals; the ability [characterClass] needs most of those offered.
+ */
+internal fun chosenOutright(ahead: PickAhead, characterClass: CharacterClass): Pick = ahead.picks.minBy { pick ->
+    when (pick) {
+        is Pick.GeneralFeat -> -pick.feat.increases
+        is Pick.Increase -> characterClass.priority.indexOf(pick.ability)
+        is Pick.Subclass, is Pick.LearnedSpell, is Pick.Mastery, is Pick.Proficiency, is Pick.Expertise,
+        is Pick.FightingStyle, is Pick.Variant, is Pick.Invocation,
+        -> 0
+    }
 }
 
 /** Where a walk through some choices stopped: at a pick still to answer, or past them all. */

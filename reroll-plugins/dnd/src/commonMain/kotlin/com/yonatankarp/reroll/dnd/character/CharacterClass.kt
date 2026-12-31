@@ -203,6 +203,30 @@ class CharacterClass(
         }
 
         /**
+         * A feat of [feats], the general feats, the character may take, as the Ability Score Improvement feature's: one it hasn't taken yet,
+         * or a repeatable one.
+         */
+        class GeneralFeat(feats: List<Feat>) : Choice {
+            val feats: List<Feat> = feats.toList()
+
+            override val count: Int get() = 1
+
+            override fun equals(other: Any?): Boolean = other is GeneralFeat && other.feats == feats
+
+            override fun hashCode(): Int = feats.hashCode()
+
+            override fun toString(): String = "GeneralFeat(${feats.map { it.id }})"
+        }
+
+        /**
+         * The Ability Score Increase of the [feat] taken at the level: +1 to one of its abilities below 20, as many
+         * times as it raises, the same one again or another.
+         */
+        data class AbilityIncrease(val feat: Feat) : Choice {
+            override val count: Int get() = feat.increases
+        }
+
+        /**
          * One of the [feature]'s variants the character hasn't picked, as Divine Order's Protector, and what picking
          * each [asks] besides, as Primal Order's Magician an extra cantrip.
          */

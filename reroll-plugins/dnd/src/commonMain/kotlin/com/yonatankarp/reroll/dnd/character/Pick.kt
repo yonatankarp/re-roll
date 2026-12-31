@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.character
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -34,6 +35,17 @@ sealed interface Pick {
 
     data class FightingStyle(val feat: Feat) : Pick {
         override val answer: CharacterBuild.Answer get() = CharacterBuild.Answer.Feats(listOf(feat))
+    }
+
+    /** A general feat, as the Ability Score Improvement feature gives. */
+    data class GeneralFeat(val feat: Feat) : Pick {
+        override val answer: CharacterBuild.Answer get() = CharacterBuild.Answer.Feats(listOf(feat))
+    }
+
+    /** +1 to [ability], up to 20, one of a feat's Ability Score Increase. */
+    data class Increase(val ability: Ability) : Pick {
+        override val answer: CharacterBuild.Answer
+            get() = CharacterBuild.Answer.Abilities(mapOf(ability to 1), CharacterBuild.Answer.Abilities.Cap.Twenty)
     }
 
     data class Variant(val variant: Feature.Variant) : Pick {
