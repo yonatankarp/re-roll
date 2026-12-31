@@ -67,6 +67,20 @@ class PlayFightHolderTest {
     }
 
     @Test
+    fun `the tokens of goblins of no kind the plate would show are read for the board all the same`() {
+        // Given
+        val fight = RecordedView.of("combat-first-turn").combat
+        val ofNoKind = Combat(fight.title, fight.fighters.map { with(it) { Combat.Fighter(id, name, side, acting, details, square, picture) } }, fight.board)
+        val expected = setOf(ROAD_MAP, WARRIOR_TOKEN, CHIEF_TOKEN)
+
+        // When
+        val actual = aRunStandingAt(aWalkInTheFight(combat = ofNoKind)).screen.value.pieces.keys
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a token the gallery has no picture for is left out so it shows its initial`() {
         // Given
         val expected = setOf(ROAD_MAP, WARRIOR_TOKEN)

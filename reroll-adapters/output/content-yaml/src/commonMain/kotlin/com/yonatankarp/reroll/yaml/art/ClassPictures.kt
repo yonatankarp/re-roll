@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.yaml.art
 
-import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.application.port.input.picture.Likeness
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
@@ -12,17 +12,17 @@ class ClassPictures internal constructor(pictures: List<Picture>) {
     private val pictures = pictures.toList()
 
     /** One picture of the indexes and the [classes] and [species] it shows, the class's own where [primary]. */
-    internal class Picture(val path: PicturePath, val classes: Set<ContentId>, val species: Set<ContentId>, val primary: Boolean)
+    internal class Picture(val likeness: Likeness, val classes: Set<ContentId>, val species: Set<ContentId>, val primary: Boolean)
 
     /**
      * The picture a hero of [characterClass] and [species] is shown by: one showing both, the class's own among them if
      * any, else the first; else the class's own; else the first showing the class and no species, such as its icon;
      * else none. A species alone shows nothing.
      */
-    fun of(characterClass: ContentId, species: ContentId?): PicturePath? {
+    fun of(characterClass: ContentId, species: ContentId?): Likeness? {
         val ofClass = pictures.filter { characterClass in it.classes }
         val both = species?.let { kind -> ofClass.filter { kind in it.species } }.orEmpty()
-        return (both.firstOrNull { it.primary } ?: both.firstOrNull() ?: ofClass.firstOrNull { it.primary } ?: ofClass.firstOrNull { it.species.isEmpty() })?.path
+        return (both.firstOrNull { it.primary } ?: both.firstOrNull() ?: ofClass.firstOrNull { it.primary } ?: ofClass.firstOrNull { it.species.isEmpty() })?.likeness
     }
 
     companion object {

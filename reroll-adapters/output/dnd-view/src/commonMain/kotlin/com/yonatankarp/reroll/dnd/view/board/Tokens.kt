@@ -11,6 +11,6 @@ import com.yonatankarp.reroll.dnd.view.words.borrowedFrom
  */
 internal fun ContentWords.kindOf(actor: Actor): Combat.Fighter.Kind? {
     val monster = borrowedFrom(actor) ?: return null
-    val picture = token(monster) ?: return null
+    val picture = token(monster)?.path ?: return null
     return name(monster)?.let { Combat.Fighter.Kind(it, picture) }
 }

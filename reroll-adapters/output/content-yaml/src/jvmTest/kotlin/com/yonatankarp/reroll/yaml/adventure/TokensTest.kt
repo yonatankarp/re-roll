@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 class TokensTest {
     private fun tokensOf(index: String, write: Storage.() -> Unit = {}): Map<String, String> =
         when (val content = anAdventure(mapOf("assets/index.json" to index), write).read()) {
-            is Content.Read -> content.tokens.entries.associate { (monster, picture) -> monster.toString() to picture.value }
+            is Content.Read -> content.tokens.entries.associate { (monster, picture) -> monster.toString() to picture.path.value }
             is Content.Refused -> error("Refused: ${content.issues}")
         }
 
@@ -98,7 +98,7 @@ class TokensTest {
 
         // When
         val actual = when (val content = storage.read()) {
-            is Content.Read -> content.tokens.entries.associate { (monster, picture) -> monster.toString() to picture.value }
+            is Content.Read -> content.tokens.entries.associate { (monster, picture) -> monster.toString() to picture.path.value }
             is Content.Refused -> error("Refused: ${content.issues}")
         }
 

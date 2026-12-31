@@ -35,6 +35,22 @@ class BookArtCheckTest {
     }
 
     @Test
+    fun `a face of no size a book's index gives is told, and one in its picture is not`() {
+        // Given
+        val storage = aTomeWhoseIndexLists(
+            """{ "file": "ada.webp", "face": { "x": 0.5, "y": 0.5, "size": 0.2 } }""",
+            """{ "file": "ada.webp", "face": { "x": 0.5, "y": 0.5, "size": 0 } }""",
+        )
+        val expected = listOf(ofTome("ada.webp: its face isn't in the picture: x and y must be from 0 to 1, and size over 0 and at most 1"))
+
+        // When
+        val actual = storage.issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a book's index that lists who borrows no picture is told`() {
         // Given
         val storage = aTomeWhoseIndexLists("""{ "noBorrowedPicture": ["tale:npc/ada"] }""")
