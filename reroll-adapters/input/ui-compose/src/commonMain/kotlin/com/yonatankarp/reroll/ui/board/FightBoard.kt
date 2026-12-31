@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -322,6 +323,11 @@ fun FightBoard(
                 }
                 // The shield shows while the fighter is pointed at, picked, or under the cursor, so a click keeps it.
                 val showing = fighter.id == looked || fighter.id == picked || fighter == atCursor
+                // Its number is kept whole on the board: moved in off the left or the bottom edge, where that would cut it off.
+                val reach = with(density) { numberReach(side.toDp()).toPx() }
+                val left = view.offset.x + square.x * view.side + inset
+                val under = framing.frame.height - (view.offset.y + (square.y + 1) * view.side - inset)
+                val numberIn = with(density) { DpOffset((reach - left).coerceIn(0f, reach).toDp(), (reach - under).coerceIn(0f, reach).toDp()) }
                 Token(
                     fighter, fighter.picture?.let { pictures[it.path] }, with(density) { side.toDp() },
                     Modifier.offset {
@@ -333,6 +339,7 @@ fun FightBoard(
                     }.then(looking).then(dragging),
                     shield = fighter.cover?.takeIf { showing && fighter.aimedAt.isNotEmpty() },
                     own = fighter.id == own,
+                    numberIn = numberIn,
                 )
             }
         }

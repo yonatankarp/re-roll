@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -182,6 +184,61 @@ class SilhouetteNumberTest {
         assertEquals(expected, actual)
     }
 
+    /** Where the middle of the badge of a miller's number is on a board with small tokens, from the middle of its square, the miller on [square]. */
+    private fun ComposeUiTest.badgeOnTheBoard(square: Combat.Square): DpOffset {
+        val miller = Combat.Fighter(ActorId("bridge:ogre-1"), "$MILLER 12", Combat.Side.Enemy, false, emptyList(), square, null, health = HURT, silhouette = true)
+        setContent {
+            BookTheme(still = true) {
+                FightBoard(
+                    A_YARD, listOf(miller), emptyMap(), touched = false, ZoomKeys(), picked = null, onWalk = {}, onPick = {}, onPreview = {},
+                    Modifier.size(A_SQUARE * A_YARD.columns, A_SQUARE * A_YARD.rows),
+                )
+            }
+        }
+        val figures = onNodeWithText("12", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        return DpOffset((figures.left + figures.right) / 2 - A_SQUARE * (square.x + 0.5f), (figures.top + figures.bottom) / 2 - A_SQUARE * (square.y + 0.5f))
+    }
+
+    @Test
+    fun `in the board's lower left corner a number is moved in until its whole badge is on the board`() = inADesktopWindow {
+        // Given: half a square less half a badge, left and down, puts the badge in the corner.
+        val expected = listOf(true, true)
+
+        // When
+        val badge = badgeOnTheBoard(Combat.Square(0, A_YARD.rows - 1))
+        val actual = listOf(badge.x + IN_THE_CORNER, badge.y - IN_THE_CORNER).map { it in -A_LINE..A_LINE }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `away from the board's edges a number is left below its fighter's token, clear of it`() = inADesktopWindow {
+        // Given: as far across as down, a token's and a badge's radius away.
+        val expected = listOf(true, true)
+
+        // When
+        val badge = badgeOnTheBoard(Combat.Square(3, 2))
+        val actual = listOf(badge.x + CLEAR_OF_IT, badge.y - CLEAR_OF_IT).map { it in -A_LINE..A_LINE }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a number's two figures fit across its badge`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme(still = true) { Box(Modifier.padding(ROOM)) { Token(aMiller(" 88"), null, SMALL) } } }
+        val expected = true
+
+        // When
+        val figures = onNodeWithText("88", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val actual = figures.right - figures.left <= INSIDE_ITS_EDGE
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a name's number is its last word, where that is one`() {
         // Given
@@ -206,6 +263,19 @@ class SilhouetteNumberTest {
         val LEAST = 20.dp
         val SMALL = 26.dp
         val LARGE = 72.dp
+
+        /** A yard of six squares by five, its squares as large as tokens of a usual size stand on. */
+        val A_YARD = Combat.Board(6, 5, null, emptySet(), emptyList(), emptySet())
+        val A_SQUARE = 31.dp
+
+        /** From the middle of a corner square of 31 to the middle of a badge of 16 in its corner. */
+        val IN_THE_CORNER = 7.5.dp
+
+        /** Across, and down, from the middle of a token of 26 to that of a badge of 16 touching it: 21 on the diagonal. */
+        val CLEAR_OF_IT = 14.8.dp
+
+        /** A badge of 16 less its edge of 1 on either side. */
+        val INSIDE_ITS_EDGE = 14.dp
 
         /** A badge's edge, which may run over the space beside a figure. */
         val A_LINE = 1.dp
