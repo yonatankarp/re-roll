@@ -21,7 +21,7 @@ import com.yonatankarp.reroll.save.record.Stored
  * the last Long Rest, the side caught unaware, the squares seen of each picture, the player's Experience Points, the
  * environmental effects the party is in, what each encounter's monsters were as the party ran from its fight, the
  * conditions the story left it for its next fight, the members the story set apart from it, how each companion
- * thinks of the player's choices and the loot held for the player's character apart, each of the last six written
+ * thinks of the player's choices and the loot held for the player's character while the party is split, each of the last six written
  * only when there are any. A fight whose order is not
  * everyone in it once, or that holds an enemy that is no monster or someone who is neither a character nor a monster,
  * is refused, and so is an approval kept for anyone but a companion.
@@ -85,7 +85,7 @@ internal class StateRecords(private val actors: ActorRecords) {
         require(it.plansOnlyItsMonsters) { "A fight's plan or lair names someone not among its monsters" }
         require(it.diedOnlyTheDead) { "A fight keeps a death for someone not a dead member of the party" }
         require(it.apartOnlyTheParty) { "Someone not of the party is set apart from it" }
-        require(it.holdsOnlyForThePlayerApart) { "Loot is held for the player's character, not set apart" }
+        require(it.holdsOnlyWhileApart) { "Loot is held with no member of the party set apart" }
     }
 }
 

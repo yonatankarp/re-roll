@@ -206,8 +206,8 @@ sealed interface DndEvent : SystemEvent {
 
     /**
      * The party found [gold], and the [actor] took the [items], putting the [stowed] ones in its pack and keeping the
-     * rest at hand; or, [held], the loot of a fight the companions won while the player's character was away, which
-     * lies where they won it until it rejoins the party.
+     * rest at hand; or, [held], the loot of a fight won without the player's character while the party was split, which
+     * lies where it was won until no living member is left set apart.
      */
     class TreasureFound(
         override val actor: ActorId,
@@ -316,9 +316,10 @@ sealed interface DndEvent : SystemEvent {
 
     /**
      * The story set the party's [actor] apart from the rest of it, or brought it back when not [apart], only between
-     * fights: one apart is not placed in the party's fights, caught by a scene's damage aimed at the party or resting
-     * with the party until it rejoins, unless every living member is apart, when those apart are the party and none is
-     * away from it. Damage aimed at the player's character catches it apart.
+     * fights: one apart is not placed in the party's fights, but only in those for the members set apart, caught by a
+     * scene's damage aimed at the party or resting with the party until it rejoins, unless every living member is
+     * apart, when those apart are the party and none is away from it. Damage aimed at the player's character catches it
+     * apart. The rejoin that leaves no living member apart releases the loot held meanwhile.
      */
     data class ApartChanged(override val actor: ActorId, val apart: Boolean) : ToActor
 

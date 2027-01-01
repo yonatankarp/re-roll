@@ -278,4 +278,17 @@ class InitiativeSwapAskedTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `in a fight for those set apart a hero with alert apart is asked to swap only with the companion apart beside it`() {
+        // Given
+        val party = aParty().withApart(ActorId.PLAYER).withApart(SECOND)
+        val expected = alertAsking(listOf(SECOND))
+
+        // When
+        val actual = THE_RULES.startEncounter(ROADSIDE_APART, NO_WAY_OUT, party, seeded("start-0")).next
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

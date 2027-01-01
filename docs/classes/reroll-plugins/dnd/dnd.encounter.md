@@ -46,12 +46,13 @@ classDiagram
         +monsters: List#lt;ContentId#gt;
     }
     class `DndEncounter` {
+        +apart: Boolean
         +battlemap: Battlemap?
         +fielded: List#lt;DndEncounter.Fielded#gt;
         +id: Encounter.Id
         +lair: DndEncounter.Lair?
         +loot: DndEncounter.Loot?
-        +of(id: Encounter.Id, fielded: List#lt;DndEncounter.Fielded#gt;, battlemap: Battlemap?, loot: DndEncounter.Loot?, sunlight: Boolean, underwater: Boolean, lair: DndEncounter.Lair?)$ DndEncounter.Result
+        +of(id: Encounter.Id, fielded: List#lt;DndEncounter.Fielded#gt;, battlemap: Battlemap?, loot: DndEncounter.Loot?, sunlight: Boolean, underwater: Boolean, lair: DndEncounter.Lair?, apart: Boolean)$ DndEncounter.Result
         +references: List#lt;ContentId#gt;
         +sunlight: Boolean
         +underwater: Boolean

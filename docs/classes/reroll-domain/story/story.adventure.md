@@ -11,6 +11,7 @@ classDiagram
         +begin() StoryState
         ~clock(id: Clock.Id) Clock#lt;E#gt;
         ~encounter(id: Encounter.Id) EncounterOutcomes#lt;E, N#gt;?
+        +encounters: List#lt;EncounterOutcomes#lt;E, N#gt;#gt;
         +of(outcomes: Outcomes, startScene: Scene.Id, resources: Map#lt;ResourceId, Int#gt;, scenes: List#lt;Scene#lt;E, P, C#gt;#gt;, npcs: List#lt;Npc#gt;, factions: List#lt;Faction#lt;E#gt;#gt;, secrets: List#lt;Secret#gt;, variants: List#lt;Variant#lt;E#gt;#gt;, beats: List#lt;Beat#lt;P#gt;#gt;, encounters: List#lt;EncounterOutcomes#lt;E, N#gt;#gt;, party: Party)$ AdventureResult#lt;E, P, C, N#gt;
         ~outcomes: Outcomes
         +party: Party

@@ -46,8 +46,9 @@ fun encounterOf(
     vararg fielded: DndEncounter.Fielded,
     loot: DndEncounter.Loot? = null,
     lair: DndEncounter.Lair? = null,
+    apart: Boolean = false,
 ): DndEncounter =
-    when (val result = DndEncounter.of(Encounter.Id(id), fielded.toList(), battlemap, loot, lair = lair)) {
+    when (val result = DndEncounter.of(Encounter.Id(id), fielded.toList(), battlemap, loot, lair = lair, apart = apart)) {
         is DndEncounter.Result.Built -> result.encounter
         is DndEncounter.Result.Refused -> error("Refused: ${result.findings}")
     }
@@ -232,9 +233,12 @@ fun begunOnFaces(state: DndState, encounter: DndEncounter, vararg faces: Int): B
     return Begun(events, faces.take(faces.size - dice.left.size).map(::d20))
 }
 
-/** [state] once [encounter] has begun on the seed named, under the [rules] (the fixtures' unless told otherwise). */
-fun DndState.fighting(encounter: DndEncounter, seed: String, rules: DndSystem = THE_RULES): DndState =
-    after(rules.startEncounter(encounter, NO_WAY_OUT, this, seeded(seed)).events)
+/**
+ * [state] once [encounter] has begun on the seed named, under the [rules] (the fixtures' unless told otherwise), with
+ * the story's [options] for how it may end (no way out unless told otherwise).
+ */
+fun DndState.fighting(encounter: DndEncounter, seed: String, rules: DndSystem = THE_RULES, options: Encounter.Options = NO_WAY_OUT): DndState =
+    after(rules.startEncounter(encounter, options, this, seeded(seed)).events)
 
 val NO_WAY_OUT = Encounter.Options(canFlee = false, standOffWins = false, defeatContinues = false)
 

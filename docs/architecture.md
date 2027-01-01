@@ -1707,7 +1707,7 @@ dnd.monster -> dnd.ability, dnd.action, dnd.check, dnd.condition, dnd.creature, 
 dnd.rest -> kernel.actor
 dnd.rulebook -> dnd.ability, dnd.character, dnd.check, dnd.disease, dnd.encounter, dnd.environment, dnd.equipment,
                 dnd.feature, dnd.formula, dnd.monster, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml,
-                kernel.content, kernel.plugin, story.adventure
+                kernel.content, kernel.encounter, kernel.plugin, story.adventure
 dnd.save -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.creature.form, dnd.damage, dnd.dice,
             dnd.difficulty, dnd.disease, dnd.encounter, dnd.feature, dnd.grid, dnd.grid.battlemap, dnd.grid.ground,
             dnd.health, dnd.monster, dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.state, dnd.system,
@@ -2447,6 +2447,7 @@ classDiagram
         +begin() StoryState
         ~clock(id: Clock.Id) Clock#lt;E#gt;
         ~encounter(id: Encounter.Id) EncounterOutcomes#lt;E, N#gt;?
+        +encounters: List#lt;EncounterOutcomes#lt;E, N#gt;#gt;
         +of(outcomes: Outcomes, startScene: Scene.Id, resources: Map#lt;ResourceId, Int#gt;, scenes: List#lt;Scene#lt;E, P, C#gt;#gt;, npcs: List#lt;Npc#gt;, factions: List#lt;Faction#lt;E#gt;#gt;, secrets: List#lt;Secret#gt;, variants: List#lt;Variant#lt;E#gt;#gt;, beats: List#lt;Beat#lt;P#gt;#gt;, encounters: List#lt;EncounterOutcomes#lt;E, N#gt;#gt;, party: Party)$ AdventureResult#lt;E, P, C, N#gt;
         ~outcomes: Outcomes
         +party: Party
