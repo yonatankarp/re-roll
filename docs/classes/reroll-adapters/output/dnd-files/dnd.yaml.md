@@ -532,6 +532,9 @@ classDiagram
         +nonmagicalOnly: Boolean
         +type: DamageType
     }
+    class `MonsterTrait.UndeadFortitude` {
+        <<data object>>
+    }
     class `MonsterTrait.VulnerableTo` {
         <<data>>
         +type: DamageType
@@ -995,6 +998,7 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.MovesThrough`
     `MonsterTrait` <|.. `MonsterTrait.PackTactics`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
+    `MonsterTrait` <|.. `MonsterTrait.UndeadFortitude`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
     `OriginQuestion` <|.. `OriginQuestion.Asked`
     `OriginQuestion` <|.. `OriginQuestion.Lineage`

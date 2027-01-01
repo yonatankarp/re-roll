@@ -48,6 +48,7 @@ import com.yonatankarp.reroll.dnd.grid.area.Area.Shape as GridShape
  * spells, and with [packTactics] on attack rolls against a creature one of its allies stands beside. Its [parries] raise its Armor Class with its Reaction against an attack that hits it, and its [damageCuts]
  * cut the damage of one. Its [challenge] rating, null where it prints none, is kept to be read, and plays nothing yet.
  * Its [passage], where it prints one, lets it move through other creatures' spaces, as an air elemental's Air Form.
+ * With [undeadFortitude] damage that drops it to 0 Hit Points may leave it at 1 instead, as a zombie's.
  */
 class Monster(
     private val armorClass: Int,
@@ -79,6 +80,7 @@ class Monster(
     val challenge: Challenge? = null,
     val passage: Passage? = null,
     val packTactics: Boolean = false,
+    val undeadFortitude: Boolean = false,
 ) {
     val speeds: Map<Movement, Int> = speeds.toMap()
 
@@ -171,7 +173,7 @@ class Monster(
         text, initiative, speed, damageResponse, advantageDamage, bonusTactics, creatureType, saves, conditionImmunities,
         lightSensitivity, rampage, immuneToExhaustion, speeds, size, breathesWater, holdBreath, waterSusceptible,
         legendaryResistance, legendary?.leavingOut(places), magicResistance = magicResistance, challenge = challenge, passage = passage,
-        packTactics = packTactics,
+        packTactics = packTactics, undeadFortitude = undeadFortitude,
     )
 
     /** Whether it is legendary: it prints Legendary Resistance or Legendary Actions. */

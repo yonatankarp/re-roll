@@ -16871,6 +16871,60 @@ creature's allies is within 5 feet of it and doesn't have the Incapacitated cond
   the srd52 census of 18, none told of it). `MonsterLeavingOutTest` keeps it.
   `PlayedKindsTest`: 26 of 262 kinds of passive (25 on main, moveThrough among them).
 
+## #314 Undead Fortitude plays
+
+Rules text: `sources/srd52/text/11-monsters-and-animals.txt` (the zombie's and the ogre zombie's stat blocks): if damage
+reduces the creature to 0 Hit Points, it makes a Constitution saving throw (DC 5 plus the damage taken) unless the
+damage is Radiant or from a Critical Hit; on a success it drops to 1 Hit Point instead.
+
+- **Read** (`MonsterPassiveFile`, `MonsterTrait.UndeadFortitude`, `MonsterFile`'s `Defences`). `passives: [{ kind:
+  undeadFortitude }]`, no fields, is read into `Monster.undeadFortitude` (false unless printed) and is no longer told.
+  `except`, which the importer writes for a trait of another name sparing another type, is told (`passives.N.except`)
+  and the passive gives nothing. `Monster.leavingOut` keeps it. Two srd52 stat blocks print it: the zombie and the ogre
+  zombie.
+- **Played** (`system/UndeadFortitude.kt`, `fortified`, called from `dealt` in `Hit.kt`). Damage that drops a creature
+  with no character whose stat block (its form's, if it has taken one) prints it from 1 or more Hit Points to 0 has it
+  roll a Constitution save (`rollSave`, so Exhaustion, effects, auras and Legendary Resistance count as for any save)
+  against DC 5 plus the damage it took after its defences (a poison-immune zombie's Poison adds nothing), rolled after
+  all the damage's dice. None of it may be Radiant (any Radiant part, with another type beside it, gives no save: the
+  common table ruling, weaker than one reading it by parts) or a Critical Hit's; a party-side creature killed outright
+  by massive damage gets none. A hit's parts (its own damage, then favors such as Hunter's Mark, then marks such as
+  Hex) are one instance of damage: one save against their sum (`hit` deals them with `fortitude = false`, then weighs
+  them together), so a hit never gives two saves at lower DCs. Damage from anything else (a save spell, a burst, damage
+  as a turn ends) is one instance per `dealt`. On a failure the save is told, then the defeat; on a success the damage
+  told is what leaves it at 1 Hit Point, cut from the last part back (a part cut to nothing is not told), and it is
+  neither defeated nor downed, nor does it mark a turn as one a mark's bearer dropped on. The journal tells the save in
+  the words of any monster's save; its DC is never shown.
+- **Not changed.** No new event, stored state, kernel, port or view change: the save is a `RollReported`, the damage a
+  `Damaged`.
+- **Tests.** `UndeadFortitudeTest` (12, the SRD zombie transcribed in `SrdMonsters.zombie`): a save on an 8 against
+  DC 11 leaves it at 1; a 7 fails and is defeated after its save; Radiant, Radiant beside Slashing, a Critical Hit,
+  damage that leaves it standing, and damage to one already at 0 give no save; a goblin warrior none; two types make one
+  save against their sum, the last cut first; Poison it is immune to adds nothing to the DC; the fighter's longsword hit
+  rolls its d20, then its damage (Savage Attacker's two d8s), then the zombie's save; the hexing warlock's dagger and its
+  curse make one save against their sum, the curse's die rolled after the dagger's and cut first. `MonsterRecoveryReadTest` (3: read
+  untold; `except` told and giving nothing; the shipped zombie and ogre zombie have it and the goblin warrior none).
+  `PlayedKindsTest`: 27 of 262 kinds of passive.
+- **Possible follow-up (tactics).** Companions don't weigh it: a Radiant attack or a likely Critical Hit is not
+  preferred against a zombie near 0.
+- **Mutants** (each killed):
+
+  | defect | killed by |
+  |---|---|
+  | a Critical Hit's damage saves | `a critical hit's damage drops the zombie without a save` |
+  | Radiant damage saves | `radiant damage drops the zombie without a save`, `radiant damage beside another type drops the zombie without a save` |
+  | a zombie already at 0 saves | `damage to a zombie already at 0 hit points gives no save` |
+  | DC 6 plus the damage | `the zombie dropped by 6 damage saves on an 8 against DC 11 and is left at 1 hit point` and three more |
+  | a Strength save | the same four |
+  | held at 0, not 1 | `the zombie dropped by 6 damage saves on an 8 against DC 11 and is left at 1 hit point` and three more |
+  | the first part cut first | `two types of damage make one save against their sum, the last cut first to leave the zombie at 1` |
+  | each part of a hit saved alone | `the hexing warlock's dagger and its curse make one save against their sum, the curse cut first` |
+  | any stat block saves | `a goblin warrior dropped to 0 makes no save` |
+  | the save told after the defeat | `the zombie failing on a 7 is defeated after its save` |
+  | a success's roll not told | `the zombie dropped by 6 damage saves on an 8 against DC 11 and is left at 1 hit point` and three more |
+  | `except` read as played | `undead fortitude sparing another type is told and gives nothing` |
+  | the trait not handed to the stat block | `undead fortitude is read untold` |
+
 ## #314 H: older books' backgrounds, and what a Custom Lineage-like species still needs
 
 Approved by the owner on 2026-12-27 (item H on #314). Every 2014 background, such as `basic-rules-2014:background/folk-hero`,

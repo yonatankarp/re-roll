@@ -51,6 +51,7 @@ classDiagram
         +stats() Stats
         +sureAction(place: Int) Monster.SureAction?
         +sureActions: Map#lt;Int, Monster.SureAction#gt;
+        +undeadFortitude: Boolean
         +usesAt(place: Int) Monster.Action.Uses?
         +waterSusceptible: Boolean
     }

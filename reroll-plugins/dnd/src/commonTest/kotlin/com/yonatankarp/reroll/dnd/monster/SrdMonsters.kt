@@ -176,6 +176,24 @@ object SrdMonsters {
         bonusTactics = emptySet(),
         creatureType = CreatureType.Beast,
     )
+
+    /** The zombie, immune to Poison damage and the Poisoned condition, with Undead Fortitude. */
+    val zombie = Monster(
+        8, 15, abilityScores(13, 6, 16, 3, 6, 5), 2, 1,
+        listOf(action("Slam", 3, 5, printed("1d8", 1, DamageType.Bludgeoning))),
+        null,
+        initiative = -2,
+        speed = 20,
+        size = Size.Medium,
+        damageResponse = immuneTo(DamageType.Poison),
+        advantageDamage = null,
+        bonusTactics = emptySet(),
+        creatureType = CreatureType.Undead,
+        saves = setOf(Ability.Wisdom),
+        conditionImmunities = setOf(Condition.Poisoned),
+        immuneToExhaustion = true,
+        undeadFortitude = true,
+    )
     val guardCaptain = Monster(
         18, 75, abilityScores(18, 14, 16, 12, 14, 13), 2, 2,
         listOf(
