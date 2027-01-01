@@ -11935,6 +11935,16 @@ books' bands in a JSON file in the books repository.
   twice in a band is a `shortcut:` in `BandsFile.kt`: kotlinx.serialization's JSON reader keeps the last value and
   cannot tell. `comparable` refuses an `Unplayed` whose `shown` row is not on the sheets shown. Tests:
   `CommandLineBandsTest` (2), `BandsFileOnDndTest` (1), `RecordedMomentsTest` (1).
+- **`--check` with `--seed-prefix` and `--avoid-endings`.** `--check` played every band from seeds after `bot` with
+  endings never avoided, whatever `--seed-prefix` and `--avoid-endings` said, and told nothing of it, so band numbers
+  measured "with `--avoid-endings`" were plain runs. Now each band's bot starts from seeds after the prefix written
+  (`bot` when none or an empty one is) and keeps clear of endings under `--avoid-endings` as a plain run does, and the
+  report says so first in one line, `Seeds after <prefix>, endings avoided` or `endings not avoided`, before the
+  unchanged `ok`/`FAIL` lines. `--difficulty=`, which `--check` ignored as well, is refused there (exit 2): each band
+  names its own. `--smart` stays accepted and changes nothing, as the bands are always played with the tactics;
+  `--rests` and `--bands=` are as before. With neither option the runs are the same as before: `dndBot --check`'s six
+  band lines are unchanged. Tests: `CommandLineCheckTest` (5, and the header in its reports), the header in
+  `CommandLineBandsTest`, `DefeatBandsOnDndTest` and `BandsFileOnDndTest`.
 
 ## A1b: what a rest gave each member
 
