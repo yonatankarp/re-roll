@@ -175,10 +175,18 @@ fun Rulebook.recommendedBackground(characterClass: CharacterClass): Background? 
  * The pick a new hero starts on for what [ahead] offers, the first of equals: a weapon the class would start with
  * first, in the order it would take them; a spell that plays in a fight before one only told of, then the one a newcomer
  * gets the most from; a feat a newcomer gets the most from; a skill of an ability the
- * class needs more, then one a newcomer uses more; an invocation whose content plays more than it tells; anything else,
+ * class needs more, then one a newcomer uses more; an invocation whose content plays more than it tells; a level's feat and its increase as a companion takes them; anything else,
  * the first offered.
  */
 internal fun Rulebook.recommended(ahead: PickAhead, characterClass: CharacterClass): Pick {
+    when (ahead.choice) {
+        is CharacterClass.Choice.GeneralFeat, is CharacterClass.Choice.AbilityIncrease -> return chosenOutright(ahead, characterClass)
+        CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells,
+        is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise, is CharacterClass.Choice.WeaponMastery,
+        is CharacterClass.Choice.FightingStyle, is CharacterClass.Choice.Variant, is CharacterClass.Choice.Invocations,
+        is CharacterClass.Choice.SpellsFrom,
+        -> Unit
+    }
     val gear by lazy { startingGear(characterClass, ahead.character.abilities) }
     fun skill(skill: Skill) = characterClass.skillRank(skill)
     fun rank(pick: Pick): Int = when (pick) {
@@ -188,7 +196,7 @@ internal fun Rulebook.recommended(ahead: PickAhead, characterClass: CharacterCla
         is Pick.Proficiency -> skill(pick.skill)
         is Pick.Expertise -> skill(pick.skill)
         is Pick.Invocation -> if (pick.invocation.tells) 1 else 0
-        is Pick.Subclass, is Pick.Variant -> 0
+        is Pick.Subclass, is Pick.Variant, is Pick.GeneralFeat, is Pick.Increase -> 0
     }
     return ahead.picks.minBy(::rank)
 }

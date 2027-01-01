@@ -2,10 +2,12 @@ package com.yonatankarp.reroll.dnd.view.card
 
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.Icon
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.CHAMPION
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.fighterPregen
+import com.yonatankarp.reroll.dnd.feature.ABILITY_SCORE_IMPROVEMENT
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -380,6 +382,42 @@ class MomentsTest {
 
         // When
         val actual = THE_VIEW.moment(told, HOLLIS_CHOSEN)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `two increases of one ability at a level are told as one, summed`() {
+        // Given
+        val three = HOLLIS_CHOSEN.withHollis(hp = 28, build = fighterPregen(3).built())
+        val strength = CharacterBuild.Answer.Abilities(mapOf(Ability.Strength to 1), CharacterBuild.Answer.Abilities.Cap.Twenty)
+        val improved = listOf(CharacterBuild.Answer.Feats(listOf(ABILITY_SCORE_IMPROVEMENT)), strength, strength)
+        val advanced = DndEvent.CharacterAdvanced(ActorId.PLAYER, CharacterBuild.LevelEntry(FIGHTER, improved), 36)
+        val expected = listOf("+2 Strength")
+
+        // When
+        val actual = shown(said(three, advanced))?.members?.single()?.note?.split(" · ", ", ")?.filter { it.startsWith("+") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `increases of two abilities at a level are each told`() {
+        // Given
+        val three = HOLLIS_CHOSEN.withHollis(hp = 28, build = fighterPregen(3).built())
+        val cap = CharacterBuild.Answer.Abilities.Cap.Twenty
+        val improved = listOf(
+            CharacterBuild.Answer.Feats(listOf(ABILITY_SCORE_IMPROVEMENT)),
+            CharacterBuild.Answer.Abilities(mapOf(Ability.Strength to 1), cap),
+            CharacterBuild.Answer.Abilities(mapOf(Ability.Constitution to 1), cap),
+        )
+        val advanced = DndEvent.CharacterAdvanced(ActorId.PLAYER, CharacterBuild.LevelEntry(FIGHTER, improved), 36)
+        val expected = listOf("+1 Strength", "+1 Constitution")
+
+        // When
+        val actual = shown(said(three, advanced))?.members?.single()?.note?.split(" · ", ", ")?.filter { it.startsWith("+") }
 
         // Then
         assertEquals(expected, actual)

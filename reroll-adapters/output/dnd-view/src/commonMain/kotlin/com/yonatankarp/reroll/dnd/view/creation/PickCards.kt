@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.view.creation
 
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.OriginPick
 import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.spellcasting.ListedSpell
@@ -23,11 +24,17 @@ internal class PickCards(private val names: Names, private val words: ContentWor
         is Pick.Proficiency -> card(option, pick.skill.words, pick.skill.ability.words, null)
         is Pick.Expertise -> card(option, pick.skill.words, pick.skill.ability.words, null)
         is Pick.FightingStyle -> entry(option, pick.feat.id.content)
+        is Pick.GeneralFeat -> entry(option, pick.feat.id.content)
+        is Pick.Increase -> card(option, "+1 ${pick.ability.words}", null, null)
         is Pick.Invocation -> entry(option, pick.invocation.feature.id.content)
         is Pick.Subclass -> card(option, pick.subclass.name, null, null)
         is Pick.Mastery -> card(option, names.nameOf(pick.weapon), null, null)
         is Pick.Variant -> card(option, pick.variant.name, null, null)
     }
+
+    /** An increase of [ability] by 1, "+1 Strength", with the score it moves under it: "16 → 17". */
+    fun increase(option: Option.Id, ability: Ability, from: Int): Creation.Choice =
+        card(option, "+1 ${ability.words}", "$from → ${from + 1}", null)
 
     /** An origin's pick as a card: a skill with its ability, a lineage or a feat with how much is in play, an ability by its name. */
     fun of(option: Option.Id, pick: OriginPick): Creation.Choice = when (pick) {

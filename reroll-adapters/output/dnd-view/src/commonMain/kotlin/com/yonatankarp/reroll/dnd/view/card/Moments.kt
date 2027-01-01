@@ -88,7 +88,8 @@ internal class Moments(private val rulebook: Rulebook, private val names: Names)
         is CharacterClass.Choice.Spells -> "a spell"
         is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise -> "a skill"
         is CharacterClass.Choice.WeaponMastery -> "a weapon to master"
-        is CharacterClass.Choice.FightingStyle -> "a feat"
+        is CharacterClass.Choice.FightingStyle, is CharacterClass.Choice.GeneralFeat -> "a feat"
+        is CharacterClass.Choice.AbilityIncrease -> "an ability to increase"
         is CharacterClass.Choice.Variant -> "an option for ${choice.feature.name}"
         is CharacterClass.Choice.Invocations -> "an option"
         is CharacterClass.Choice.SpellsFrom -> if (choice.from.all { it.level.isCantrip }) "a cantrip" else "a spell"
@@ -107,7 +108,7 @@ internal class Moments(private val rulebook: Rulebook, private val names: Names)
         val characterClass = entry.characterClass
         val level = grown.classLevels.getValue(characterClass.id)
         val features = grown.granted.filter { feature -> build.granted.none { it.id == feature.id } }.map { it.nameOn(grown) }
-        val gained = (features + entry.answers.flatMap(::picked)).distinct() + slotsGained(build, grown)
+        val gained = (features + entry.answers.flatMap(::picked) + increased(entry.answers)).distinct() + slotsGained(build, grown)
         val note = listOfNotNull(
             names.nameOf(characterClass.id.content),
             "${now.maxHp(rulebook)} Hit Points",
@@ -123,7 +124,7 @@ internal class Moments(private val rulebook: Rulebook, private val names: Names)
             if (count > before.spellSlots.counts.getOrElse(index) { 0 }) "$count level ${index + 1} spell slot${plural(count)}" else null
         }
 
-    /** What a level's [answer] picked, by name. */
+    /** What a level's [answer] picked, by name; its ability increases are told together ([increased]). */
     private fun picked(answer: CharacterBuild.Answer): List<String> = when (answer) {
         is CharacterBuild.Answer.Skills -> answer.values.map { it.words }
         is CharacterBuild.Answer.Expertise -> answer.values.map { "${it.words} expertise" }
@@ -135,8 +136,13 @@ internal class Moments(private val rulebook: Rulebook, private val names: Names)
         is CharacterBuild.Answer.Lineage -> listOf(answer.lineage.name)
         is CharacterBuild.Answer.SpellAbility -> listOf("${answer.ability.words} for spells")
         is CharacterBuild.Answer.WeaponMastery -> answer.weapons.map { "${names.nameOf(it)} mastery" }
-        is CharacterBuild.Answer.Abilities -> answer.increases.map { (ability, amount) -> "+$amount ${ability.words}" }
+        is CharacterBuild.Answer.Abilities -> emptyList()
     }
+
+    /** "+2 Strength": what [answers] raised, each ability once with its increases summed, as two +1s to one ability. */
+    private fun increased(answers: List<CharacterBuild.Answer>): List<String> =
+        answers.filterIsInstance<CharacterBuild.Answer.Abilities>().flatMap { it.increases.entries }
+            .groupBy({ it.key }, { it.value }).map { (ability, amounts) -> "+${amounts.sum()} ${ability.words}" }
 
     private fun rested(said: List<Said>): Card? {
         val rested = said.mapNotNull { told -> (told.own as? DndEvent.Rested)?.let { it to told.before } }

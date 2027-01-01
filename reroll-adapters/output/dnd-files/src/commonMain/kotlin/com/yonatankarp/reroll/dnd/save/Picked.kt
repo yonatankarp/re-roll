@@ -13,7 +13,7 @@ import com.yonatankarp.reroll.dnd.system.Rulebook
 /**
  * Everything a character's answers can pick in every class, species and background of the [rulebook], offered or not,
  * found by the id a save names it by: the classes' spells, those learned for the story too, and those the invocations
- * and variants ask for, subclasses, Fighting Styles, the classes' and those variants ask for, features with variants
+ * and variants ask for, subclasses, Fighting Styles, the classes' and those variants ask for, the general feats a level asks, features with variants
  * and invocations, the species' lineages and origin feats, and the backgrounds' feats. The first of each id is the one
  * found.
  */
@@ -28,7 +28,7 @@ internal class Picked(rulebook: Rulebook) {
             is CharacterClass.Choice.Invocations -> choice.from
             CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells,
             is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise, is CharacterClass.Choice.WeaponMastery,
-            is CharacterClass.Choice.FightingStyle, is CharacterClass.Choice.Variant, is CharacterClass.Choice.SpellsFrom,
+            is CharacterClass.Choice.FightingStyle, is CharacterClass.Choice.Variant, is CharacterClass.Choice.SpellsFrom, is CharacterClass.Choice.GeneralFeat, is CharacterClass.Choice.AbilityIncrease,
             -> emptyList()
         }
     }
@@ -40,7 +40,7 @@ internal class Picked(rulebook: Rulebook) {
             CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells,
             is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise, is CharacterClass.Choice.WeaponMastery,
             is CharacterClass.Choice.FightingStyle, is CharacterClass.Choice.Invocations,
-            is CharacterClass.Choice.SpellsFrom,
+            is CharacterClass.Choice.SpellsFrom, is CharacterClass.Choice.GeneralFeat, is CharacterClass.Choice.AbilityIncrease,
             -> emptyList()
         }
     }
@@ -51,7 +51,7 @@ internal class Picked(rulebook: Rulebook) {
             CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells,
             is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise, is CharacterClass.Choice.WeaponMastery,
             is CharacterClass.Choice.FightingStyle, is CharacterClass.Choice.Variant,
-            is CharacterClass.Choice.Invocations,
+            is CharacterClass.Choice.Invocations, is CharacterClass.Choice.GeneralFeat, is CharacterClass.Choice.AbilityIncrease,
             -> emptyList()
         }
     }
@@ -66,10 +66,11 @@ internal class Picked(rulebook: Rulebook) {
     } + (choices + thenAsked).flatMap { choice ->
         when (choice) {
             is CharacterClass.Choice.FightingStyle -> choice.feats
+            is CharacterClass.Choice.GeneralFeat -> choice.feats
             CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells,
             is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise,
             is CharacterClass.Choice.WeaponMastery, is CharacterClass.Choice.Variant,
-            is CharacterClass.Choice.Invocations, is CharacterClass.Choice.SpellsFrom,
+            is CharacterClass.Choice.Invocations, is CharacterClass.Choice.SpellsFrom, is CharacterClass.Choice.AbilityIncrease,
             -> emptyList()
         }
     }
@@ -80,7 +81,8 @@ internal class Picked(rulebook: Rulebook) {
             CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells,
             is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise,
             is CharacterClass.Choice.WeaponMastery, is CharacterClass.Choice.FightingStyle,
-            is CharacterClass.Choice.Invocations, is CharacterClass.Choice.SpellsFrom,
+            is CharacterClass.Choice.Invocations, is CharacterClass.Choice.SpellsFrom, is CharacterClass.Choice.GeneralFeat,
+            is CharacterClass.Choice.AbilityIncrease,
             -> null
         }
     }
