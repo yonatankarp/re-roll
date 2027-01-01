@@ -86,7 +86,7 @@ class SecondSlotWorthTest {
     }
 
     @Test
-    fun `with no level 2 slot left the second slot is a level 3 one and costs three slot levels`() {
+    fun `with no level 2 slot left the second slot is a level 3 one, three slot levels beyond mage armor`() {
         // Given: a level 5 wizard, with four level 1 slots, three level 2 and two level 3, the level 2 ones spent
         val expected = 3.0
 
