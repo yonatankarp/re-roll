@@ -18,6 +18,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -32,11 +33,10 @@ import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
 import com.yonatankarp.reroll.ui.frame.TextSize
 import com.yonatankarp.reroll.ui.look.BookTheme
-import com.yonatankarp.reroll.ui.look.Sizes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The scene's lines, the first opened by a drop cap two lines tall, as a Player's Handbook opens a section.
+// The scene's lines, the first opened by a raised initial its first line stands on, as a Player's Handbook opens a section.
 @OptIn(ExperimentalTestApi::class)
 class StoryLinesTest {
     @Test
@@ -80,7 +80,7 @@ class StoryLinesTest {
     }
 
     @Test
-    fun `a scene longer than two lines runs on under its drop cap past one that fits beside it`() = inADesktopWindow {
+    fun `a scene longer than one line runs on under its drop cap past one that fits beside it`() = inADesktopWindow {
         // Given
         setContent { twoScenes(THE_ROAD_READS, THE_AMBUSH_READS) }
         val expected = true
@@ -93,44 +93,70 @@ class StoryLinesTest {
     }
 
     @Test
-    fun `a scene of two lines stands beside its drop cap no taller than a scene of one`() = inADesktopWindow {
+    fun `the first line of a long scene stands on its first letter's baseline`() = inADesktopWindow {
         // Given
-        setContent { twoScenes(TWO_LINES_READ, THE_AMBUSH_READS) }
-        val expected = heightOf(THE_AMBUSH_READS)
+        setContent { oneScene(A_LONG_SCENE_THAT_NEVER_HANGS) }
+        settled()
+        val expected = 0f
 
         // When
-        val actual = heightOf(TWO_LINES_READ)
+        val actual = firstLineFootGapOf(A_LONG_SCENE_THAT_NEVER_HANGS)
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(expected, actual, ONE_PIXEL)
     }
 
     @Test
-    fun `the third line of a scene runs the page's full width under its drop cap`() = inADesktopWindow {
+    fun `on a phone the first line of a long scene stands on its first letter's baseline`() = onAPhone {
         // Given
-        setContent { oneScene(THE_ROAD_READS) }
+        setContent { oneScene(A_LONG_SCENE_THAT_NEVER_HANGS, phone = true) }
+        settled()
+        val expected = 0f
+
+        // When
+        val actual = firstLineFootGapOf(A_LONG_SCENE_THAT_NEVER_HANGS)
+
+        // Then
+        assertEquals(expected, actual, ONE_PIXEL)
+    }
+
+    @Test
+    fun `the second line of a scene runs the page's full width under its drop cap`() = inADesktopWindow {
+        // Given
+        setContent { oneScene(A_LONG_SCENE_THAT_NEVER_HANGS) }
         settled()
         val expected = true
 
         // When
-        val drawn = onNodeWithText(THE_ROAD_READS).captureToImage().toPixelMap()
+        val drawn = onNodeWithText(A_LONG_SCENE_THAT_NEVER_HANGS).captureToImage().toPixelMap()
         val underTheCap = (0 until drawn.height).last { y -> (0 until drawn.width).any { x -> drawn[x, y].isCapInk() } } + 1
-        val actual = (0 until UNDER_THE_CAP).any { x -> (underTheCap until drawn.height).any { y -> drawn[x, y].isTextInk() } }
+        val inked = { y: Int -> (0 until drawn.width).any { x -> drawn[x, y].isTextInk() } }
+        val lineUnder = (underTheCap until drawn.height).first(inked)
+        val firstLineUnder = lineUnder until (lineUnder until drawn.height).first { y -> !inked(y) }
+        val actual = (0 until UNDER_THE_CAP).any { x -> firstLineUnder.any { y -> drawn[x, y].isTextInk() } }
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `the lines beside a drop cap stand clear of it by the cap's gap`() = inADesktopWindow {
+    fun `the first letter stands no further from its word than a word space`() = inADesktopWindow {
         // Given
-        setContent { oneScene(THE_ROAD_READS) }
+        var wordSpace = 0
+        setContent {
+            oneScene(AN_UNQUOTED_SCENE)
+            BookTheme {
+                val measurer = rememberTextMeasurer()
+                val story = MaterialTheme.typography.displayLarge
+                wordSpace = measurer.measure(TWO_WORDS, story).size.width - measurer.measure(TWO_WORDS.replace(" ", ""), story).size.width
+            }
+        }
         settled()
         val expected = true
 
         // When
-        val opening = openingOf(THE_ROAD_READS)
-        val actual = opening.linesStart - opening.capEnds > with(density) { Sizes.capGap.toPx() }
+        val opening = openingOf(AN_UNQUOTED_SCENE)
+        val actual = opening.linesStart - opening.capEnds - 1 <= wordSpace
 
         // Then
         assertEquals(expected, actual)
@@ -218,6 +244,21 @@ class StoryLinesTest {
         return (lineFoot - capFoot).toFloat()
     }
 
+    /**
+     * How many pixels the foot of the first line beside the drop cap stands below the cap's own, in the drawing of the
+     * scene opened by [text]: the first line's ink is the first band of rows with text ink past the cap, and for a scene
+     * with no letter that hangs below the line, as [A_LONG_SCENE_THAT_NEVER_HANGS] has, each foot is its baseline.
+     */
+    private fun ComposeUiTest.firstLineFootGapOf(text: String): Float {
+        val drawn = onNodeWithText(text).captureToImage().toPixelMap()
+        val capEnds = (0 until drawn.width).last { x -> (0 until drawn.height).any { y -> drawn[x, y].isCapInk() } }
+        val capFoot = (0 until drawn.height).last { y -> (0 until drawn.width).any { x -> drawn[x, y].isCapInk() } }
+        val inked = { y: Int -> (capEnds + 1 until drawn.width).any { x -> drawn[x, y].isTextInk() && !drawn[x, y].isCapInk() } }
+        val lineTop = (0 until drawn.height).first(inked)
+        val lineFoot = (lineTop until drawn.height).first { y -> !inked(y) } - 1
+        return (lineFoot - capFoot).toFloat()
+    }
+
     /** Where, in the drawing of the scene opened by [text], its drop cap's ink ends and the lines beside it start. */
     private fun ComposeUiTest.openingOf(text: String): Opening {
         val drawn = onNodeWithText(text).captureToImage().toPixelMap()
@@ -241,11 +282,19 @@ class StoryLinesTest {
     private data class Case(val name: String, val text: String, val expected: String)
 
     private companion object {
-        /** A scene that reads in two lines beside the drop cap on a page [PAGE_WIDTH] wide. */
-        const val TWO_LINES_READ = "The old road climbs east between the pines. Somewhere ahead a crow calls twice."
-
         /** A scene that reads in one line beside its drop cap, with no letter that hangs below the line. */
         const val ONE_LINE_READ = "Make a hero."
+
+        /** A scene of several lines with no letter or mark that hangs below the line. */
+        const val A_LONG_SCENE_THAT_NEVER_HANGS =
+            "The old road climbs to the crest and the wood is still and dark ahead and the horses tread on the stones " +
+                "in the hush and at last the band halts on the old road and listens hard"
+
+        /** Two words a space apart, to measure the space the story's face sets between words. */
+        const val TWO_WORDS = "a a"
+
+        /** How far apart two baselines drawn on the same row may be found, a smoothed edge's pixel. */
+        const val ONE_PIXEL = 1f
 
         /** The pixels a glyph's smoothed edge may add below its baseline. */
         const val SMOOTHING = 2f
