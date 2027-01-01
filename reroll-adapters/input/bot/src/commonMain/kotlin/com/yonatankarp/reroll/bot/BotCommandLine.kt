@@ -62,9 +62,11 @@ private val DIFFICULTY_SETTING = SystemSetting.Id("difficulty")
  *
  * `--check` plays, in their order, the [bands] of every adventure or of the one named, or under `--bands=<file>` those
  * the bands file [readBands] reads at that path lists in their place, each at its difficulty with the tactics and seeds
- * after `bot`, resting wherever a scene allows under `--rests`, the difficulty and seeds' prefix written beside it
- * changing nothing, and tells of each whether it passed: no run failed and its defeats fall within the band. With no
- * bands it is refused, and so is `--bands=` where no bands file can be read, or anywhere but under `--check`. Before
+ * after the prefix, resting wherever a scene allows under `--rests` and keeping clear of endings under
+ * `--avoid-endings` as plain runs do, and tells first the seeds' prefix and whether endings were avoided, then of each
+ * band whether it passed: no run failed and its defeats fall within the band. With no bands it is refused, and so is
+ * `--difficulty=`, since each band names its own, and `--bands=` where no bands file can be read, or anywhere but
+ * under `--check`. Before
  * any is played, a band whose difficulty is not one of the options [settingsFor] gives its adventure's rule system, or
  * one of a bands file whose adventure is not listed, is refused, each named by its place in the bands, counted from 1.
  */
@@ -83,7 +85,7 @@ class BotCommandLine(
      * Plays as [args] ask, writing each line of the reports to [out] and each failure and refusal to [err], an adventure's refusals after its id. Gives the
      * exit code: 0 when every run played well, 1 when one failed, an adventure could not be opened or, under `--check`,
      * a band was missed or the adventure of a band set is not listed, and 2 when the arguments are refused, an adventure
-     * named that is not listed among them or, under `--check`, has no band, the bands file is missing or refused, or a
+     * named that is not listed among them or, under `--check`, has no band, a difficulty is written, the bands file is missing or refused, or a
      * band has a difficulty its rule system does not offer or, read from a bands file, an adventure not listed, so a
      * name written wrong never passes having played nothing.
      */
@@ -101,6 +103,10 @@ class BotCommandLine(
             err("$BANDS names the bands --check plays, so it is read only under --check")
             return 2
         }
+        if (CHECK in flags && flags.any { it.startsWith(DIFFICULTY) }) {
+            err("$DIFFICULTY is refused under --check, which plays each band at the difficulty it names")
+            return 2
+        }
         val checking = if (bandsFile == null) bands else bandsRead(bandsFile, err) ?: return 2
         val runs = words.getOrNull(0)?.let { runsWritten(it) ?: return refusedRuns(it, err) } ?: RUNS
         val prefix = flags.firstOrNull { it.startsWith(PREFIX) }?.removePrefix(PREFIX)?.ifEmpty { null } ?: "bot"
@@ -112,11 +118,12 @@ class BotCommandLine(
             err("No adventure is named ${words[1]}; the adventures are ${listed.joinToString(", ").ifEmpty { "none" }}")
             return 2
         }
-        if (CHECK in flags) return checked(checking, bandsFile, runs, listed, words.getOrNull(1), RESTS in flags, out, err)
+        val avoiding = tryChoice.takeIf { AVOID_ENDINGS in flags }
+        if (CHECK in flags) return checked(checking, bandsFile, runs, listed, words.getOrNull(1), prefix, RESTS in flags, avoiding, out, err)
         var code = 0
         for (adventure in chosen) {
             val tactics = suggestAnswer.takeIf { SMART in flags }
-            val bot = RandomBot(startRun(prefix), answerDecision, replayRun, LIMIT, settings, tactics, rest = RESTS in flags, tryChoice = tryChoice.takeIf { AVOID_ENDINGS in flags })
+            val bot = RandomBot(startRun(prefix), answerDecision, replayRun, LIMIT, settings, tactics, rest = RESTS in flags, tryChoice = avoiding)
             code = when (val tested = bot.test(adventure, runs)) {
                 is Tested.Reported -> told(adventure.value, runs, tested.report, out, err)
                 is Tested.Refused -> 1.also { tested.issues.forEach { err("${adventure.value}: $it") } }
@@ -141,7 +148,9 @@ class BotCommandLine(
         runs: Int,
         listed: List<PluginId>,
         named: String?,
+        prefix: String,
         rest: Boolean,
+        avoiding: TryChoice?,
         out: (String) -> Unit,
         err: (String) -> Unit,
     ): Int {
@@ -155,6 +164,7 @@ class BotCommandLine(
             refused.forEach(err)
             return 2
         }
+        out("Seeds after $prefix, endings ${if (avoiding == null) "not avoided" else "avoided"}")
         var code = 0
         for (band in numbered.map { it.value }) {
             val adventure = band.adventure.value
@@ -164,7 +174,7 @@ class BotCommandLine(
                 continue
             }
             val settings = mapOf(DIFFICULTY_SETTING to band.difficulty)
-            val bot = RandomBot(startRun("bot"), answerDecision, replayRun, LIMIT, settings, suggestAnswer, rest = rest)
+            val bot = RandomBot(startRun(prefix), answerDecision, replayRun, LIMIT, settings, suggestAnswer, rest, avoiding)
             when (val tested = bot.test(band.adventure, runs)) {
                 is Tested.Reported -> {
                     val report = tested.report

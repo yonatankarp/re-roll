@@ -37,7 +37,7 @@ class CommandLineBandsTest {
     @Test
     fun `under rests every band is played resting wherever a scene allows`() {
         // Given
-        val expected = Ran(listOf("ok   haunted-house normal: 0.0% defeats (band 0-0%), 0 failures"), emptyList(), 0)
+        val expected = Ran(listOf("Seeds after bot, endings not avoided", "ok   haunted-house normal: 0.0% defeats (band 0-0%), 0 failures"), emptyList(), 0)
 
         // When
         val actual = ranWith("4", "--check", "--rests", trails = camps, tactics = tactics, bands = houseNormal)
@@ -49,7 +49,7 @@ class CommandLineBandsTest {
     @Test
     fun `without rests no band is played resting`() {
         // Given
-        val expected = Ran(listOf("FAIL haunted-house normal: 100.0% defeats (band 0-0%), 0 failures"), emptyList(), 1)
+        val expected = Ran(listOf("Seeds after bot, endings not avoided", "FAIL haunted-house normal: 100.0% defeats (band 0-0%), 0 failures"), emptyList(), 1)
 
         // When
         val actual = ranWith("4", "--check", trails = camps, tactics = tactics, bands = houseNormal)
@@ -62,7 +62,7 @@ class CommandLineBandsTest {
     fun `the bands of the file named are played in place of those set`() {
         // Given
         val files = mapOf("books/bands.json" to aBandsFile("hard", 100, 100))
-        val expected = Ran(listOf("ok   haunted-house hard: 100.0% defeats (band 100-100%), 0 failures"), emptyList(), 0)
+        val expected = Ran(listOf("Seeds after bot, endings not avoided", "ok   haunted-house hard: 100.0% defeats (band 100-100%), 0 failures"), emptyList(), 0)
 
         // When
         val actual = ranWith("2", "--check", "--bands=books/bands.json", trails = camps, tactics = tactics, bands = houseNormal, bandsFiles = files)
@@ -75,7 +75,7 @@ class CommandLineBandsTest {
     fun `a bands file lets check play where no bands are set`() {
         // Given
         val files = mapOf("bands.json" to aBandsFile("story", 0, 5))
-        val expected = Ran(listOf("ok   haunted-house story: 0.0% defeats (band 0-5%), 0 failures"), emptyList(), 0)
+        val expected = Ran(listOf("Seeds after bot, endings not avoided", "ok   haunted-house story: 0.0% defeats (band 0-5%), 0 failures"), emptyList(), 0)
 
         // When
         val actual = ranWith("2", "--check", "--bands=bands.json", trails = mapOf("haunted-house" to aCrossroadsTo(EndReason.Ending)), bandsFiles = files)

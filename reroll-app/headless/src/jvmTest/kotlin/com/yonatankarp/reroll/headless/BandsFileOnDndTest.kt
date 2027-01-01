@@ -15,6 +15,7 @@ class BandsFileOnDndTest {
         // Given
         val out = mutableListOf<String>()
         val expected = listOf(
+            "Seeds after bot, endings not avoided",
             "ok   haunted-house story: 0.0% defeats (band 0-5%), 0 failures",
             "FAIL haunted-house hard: 0.0% defeats (band 50-100%), 0 failures",
         ) to 1
