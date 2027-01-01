@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.spellcasting.SACRED_FLAME
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -267,6 +268,18 @@ class ChoiceOddsTest {
 
         // When
         val actual = fight.oddsOfThe(PLAYER, TurnChoice.Dodge(TurnChoice.Spending.Action))
+
+        // Then
+        assertNull(actual)
+    }
+
+    @Test
+    fun `forcing a door has no odds`() {
+        // Given
+        val fight = theFighterAtTheDoor(aDoor(MapObject.Door.Locked, forceDc = 15))
+
+        // When
+        val actual = fight.oddsOfThe(PLAYER, TurnChoice.Door(THE_DOOR, TurnChoice.Door.How.Force))
 
         // Then
         assertNull(actual)
