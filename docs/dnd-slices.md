@@ -16634,10 +16634,30 @@ moves.
   Long Rests still bring its diseases a rest nearer their symptoms, as the party's do, without the save a member who
   rests makes. Nothing on the screen yet marks a hero apart beyond its line in the journal ("Hollis Brand is set apart from
   the party.", "Hollis Brand rejoins the party.").
-  A shortcut that is not a weaker rule: a fight's loot goes to the player's character (`FightEnd.kt`,
-  `TreasureFound(PLAYER, …)`) even while it is apart and the companions won the fight, as it does with no one apart;
-  what the book puts in the fight is found, no more and no less, only carried by the player's character. Upgrade when
-  the party's things can be kept with whoever found them.
+- **Loot won while the player's character is apart (#460 F1 (b), owner approved).** It was found by the companions
+  and went straight to the player's character, which could then drink a potion or put on armour won somewhere else.
+  Now it lies where the companions won it until the character rejoins:
+  - A fight won while the player's character is away folds `TreasureFound(PLAYER, gold, items, stowed, held = true)`,
+    which adds to `DndState.held` (its gold summed, its items and stowed appended, so two fights won apart add up)
+    and starts no gear step. The loot is neither carried nor in the party's purse, so nothing of it can be drunk or put
+    on.
+  - Only the player's character's rejoin (`ApartChanged(player, false)`) releases it, all at once: every item into its
+    inventory, the gold into the purse, `held` cleared, and one gear step over it. A second rejoin does nothing, as no
+    one not apart rejoins. A companion's rejoin releases nothing.
+  - No one left away is no release: with every companion dead the loot still lies where they won it. If the story
+    rejoins the character later, the loot arrives then; if it never does, the loot stays held.
+  - The adventure ending while the loot is held ends the run with it held: the save keeps it (its log holds the find
+    held and no rejoin), and the ending's tally counts foes and levels only, loot or not. The player's character dying
+    apart leaves it held too, and no companion takes it. Nothing of it is dropped.
+  - Treasure the player's character finds in its own scene while apart (`dnd5.5e:treasure`) is its own, and reaches it
+    at once. A fight the character apart wins on its own can't be played: one marked `apart: true` is refused, and with
+    every living member apart none is away, so all fight and the loot is theirs at once.
+  - The save: `"held": true` on a `treasureFound` event, written only when true, and `"held": { "gold", "items",
+    "stowed" }` on the dnd5.5e state record, written only when anything is held. Loot held for a character not apart,
+    or a held record of nothing, is malformed at the state; a log holding loot for anyone but the player's character
+    apart is refused at the fold.
+  - The journal tells the find at the fight's end, in its usual words, and not its arrival at the rejoin, which is
+    told only by the rejoin's own line and the gear step.
 - **A fight for those apart (deliberate change, #460, owner approved).** The third validation found that a fight the
   book meant for the member apart (the one shut in meets the vault's guardian) was fought by those not apart, which
   could play stronger than printed, with nothing told. An encounter may now be marked `apart: true`, for those the
@@ -16656,9 +16676,9 @@ moves.
   since a member not in the order is passed over first.
 - **Tests.** `ApartChangedTest` (the fold, a log parting or rejoining during a fight among them), `SetApartTest` (the
   effects and their edges), `ApartFromFightsTest`, `ApartAtRestTest` (the prepared spells after a Long Rest among
-  them), `FightEndFoldTest`'s member dead before the fight, four cases in `SceneDamageTest` and two in
-  `InitiativeSwapAskedTest`; `SetApartReadTest`, `EncounterApartReadTest` and `ApartSavedTest` in dnd-files, the golden
-  save of every kind, `DndCheckApartTest` in installed (the mark broken, an unmarked fight fought by those not apart),
+  them), `FightEndFoldTest`'s member dead before the fight, `LootHeldApartTest`, four cases in `SceneDamageTest` and two in
+  `InitiativeSwapAskedTest`; `SetApartReadTest`, `EncounterApartReadTest`, `ApartSavedTest` and `LootHeldSavedTest` in
+  dnd-files, the golden save of every kind, `DndCheckApartTest` and `LootHeldPlayedTest` in installed (the mark broken, an unmarked fight fought by those not apart),
   and `ApartLinesTest` in dnd-view.
 
 ## #285: Shield against Magic Missile
