@@ -71,17 +71,17 @@ internal class SmallPrint(
         -> null
     }
 
-    /** What the player sees of an object on the map: its Armor Class and how broken it looks, "AC 14, hurt". */
+    /** What the player sees of an object on the map: how broken it looks, "Hurt"; its Armor Class stays the DM's. */
     private fun thing(id: MapObject.Id): String? = combat?.thing(id)?.let { thing ->
-        "AC ${thing.of.ac}, ${broken(Wounds.of(thing.hp, thing.of.maxHp))}"
+        broken(Wounds.of(thing.hp, thing.of.maxHp))
     }
 
     /** How broken an object looks, in the words a DM gives an object's damage, never a creature's blood. */
     private fun broken(wounds: Wounds): String = when (wounds) {
-        Wounds.Unhurt -> "unhurt"
-        Wounds.Wounded -> "hurt"
-        Wounds.Bloodied -> "badly hurt"
-        Wounds.Down -> "destroyed"
+        Wounds.Unhurt -> "Unhurt"
+        Wounds.Wounded -> "Hurt"
+        Wounds.Bloodied -> "Badly hurt"
+        Wounds.Down -> "Destroyed"
     }
 
     /** An attack the creature knows: its numbers, and for a spell what a higher slot adds and the spell's text. */
@@ -206,13 +206,13 @@ internal class SmallPrint(
         const val DODGE =
             "Until your next turn, attacks against you have Disadvantage and you have Advantage on Dexterity saving throws."
         const val HIDE =
-            "A Stealth check against DC 15. On a success you're Invisible until you attack, cast a spell or a foe finds you."
+            "A Stealth check. On a success you're Invisible until you attack, cast a spell or a foe finds you."
         const val SEARCH = "A Perception check. Each hidden foe whose Stealth total it matches is found."
         const val DOUSE = "The light you hold goes out."
         const val STUDY =
-            "A check to recall what you know about a creature. On a DC 15 success you learn its AC and what damage it resists."
+            "A check to recall what you know about a creature. On a success you learn its AC and what damage it resists."
         const val HELP_ATTACK = "On a foe beside you, the next attack an ally makes against it before your next turn has Advantage."
-        const val STABILISE = "On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
+        const val STABILISE = "On a dying ally beside you, a Wisdom (Medicine) check makes them Stable."
         const val GRAPPLE = "An Unarmed Strike. The target makes a Strength or Dexterity saving throw, and on a failure " +
             "it's Grappled, with Speed 0, until it escapes."
         const val SHOVE = "An Unarmed Strike. The target makes a Strength or Dexterity saving throw, and on a failure " +

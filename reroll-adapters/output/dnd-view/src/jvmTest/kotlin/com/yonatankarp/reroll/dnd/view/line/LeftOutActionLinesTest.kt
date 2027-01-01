@@ -59,7 +59,7 @@ class LeftOutActionLinesTest {
             ROADSIDE_GOBLIN_2, D20Face.of(15), 19,
             DndEvent.RollReported.Against.Attack(ActorId.PLAYER, 21, AttackOutcome.Miss, KnownAction.Id.Printed(1)),
         )
-        val expected = "Goblin Warrior 2 uses Scratch on Hollis Brand: rolled 15, total 19 against AC 21, miss."
+        val expected = "Goblin Warrior 2 uses Scratch on Hollis Brand: rolled 15, total 19, miss."
 
         // When
         val actual = DndView(RULEBOOK, ShippedWords).line(Occurrence.Own(roll), THE_ROADSIDE)

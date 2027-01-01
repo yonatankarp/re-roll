@@ -64,7 +64,7 @@ class TacticSmallPrintTest {
         // Given
         val choice = TurnChoice.Hide(TurnChoice.Spending.Action)
         val expected =
-            "A Stealth check against DC 15. On a success you're Invisible until you attack, cast a spell or a foe finds you."
+            "A Stealth check. On a success you're Invisible until you attack, cast a spell or a foe finds you."
 
         // When
         val actual = smallPrintOf(choice)
@@ -162,7 +162,7 @@ class TacticSmallPrintTest {
     fun `stabilizing an ally is a dc 10 medicine check`() {
         // Given
         val choice = TurnChoice.Stabilise(ActorId("ally"))
-        val expected = "On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
+        val expected = "On a dying ally beside you, a Wisdom (Medicine) check makes them Stable."
 
         // When
         val actual = smallPrintOf(choice)

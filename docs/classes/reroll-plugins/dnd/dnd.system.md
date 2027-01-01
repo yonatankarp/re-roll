@@ -1176,6 +1176,13 @@ classDiagram
         +shorter: Boolean
         +walk: Walk
     }
+    class `Odds` {
+        <<enum>>
+        Likely
+        EvenOdds
+        LongShot
+        +of(chance: Double)$ Odds
+    }
     class `Offering`~out T~ {
         <<data>>
         +option: Option

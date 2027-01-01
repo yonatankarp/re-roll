@@ -76,7 +76,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "dying": false,
         "cover": null
@@ -101,7 +100,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "dying": false,
         "cover": {
@@ -129,7 +127,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "dying": false,
         "cover": null
@@ -154,7 +151,6 @@
         "chosen": 0,
         "health": 0,
         "conditions": [],
-        "armour": "Armor Class 15",
         "kind": {
           "name": "Goblin Warrior",
           "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"
@@ -181,7 +177,6 @@
         "chosen": 0,
         "health": 0.7333333333333333,
         "conditions": [],
-        "armour": "Armor Class 17, with half cover",
         "kind": {
           "name": "Goblin Chief",
           "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp"
@@ -214,7 +209,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "dying": false,
         "cover": null
@@ -4869,7 +4863,7 @@
       "roll": {
         "actor": "Corin Vale",
         "label": "Throw Dagger → Goblin Chief",
-        "math": "13 + 6 = 19 vs AC 17",
+        "math": "13 + 6 = 19",
         "outcome": "Hit",
         "kept": {
           "sides": 20,

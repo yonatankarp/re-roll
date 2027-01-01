@@ -52,7 +52,8 @@ import kotlin.test.assertEquals
 // list on the DM's screen, the reaction prompt and the spells drawn with the same row, and every row's words fitting
 // with names as long as the mocks' stress list gives, on a desktop and a phone, at the regular and the largest text.
 // Its attacks and spells are figured (#416): the name, reach and effect, and odds as columns, the detail behind the row's
-// own disclosure, the tactics drawn as before, and a group's heading carrying its note.
+// own disclosure, the tactics drawn as before, and a group's heading carrying its note. The dagger thrown at the chief
+// beyond its 20 feet has Disadvantage, a long shot, told in words after the effect (slice 6).
 @OptIn(ExperimentalTestApi::class)
 class ActionRowsTest {
     private val theTurn = Page.of(aWalkInTheFight())
@@ -111,7 +112,7 @@ class ActionRowsTest {
     fun `on a desktop each row names the number key that picks it`() = inADesktopWindow {
         // Given
         setContent { aPlay(theFight) }
-        val expected = listOf("1", "Throw Dagger", "20/60 ft · 1d4+2 piercing", "+4")
+        val expected = listOf("1", "Throw Dagger", "20/60 ft · 1d4+2 piercing · a long shot", "+4")
 
         // When
         val actual = rowTextsOf(firstRow(), seals = true)
@@ -215,7 +216,7 @@ class ActionRowsTest {
     fun `a row with figures shows its name, its reach and effect, and its odds at the trailing edge`() = inADesktopWindow {
         // Given
         setContent { aPlay(theFight) }
-        val expected = listOf(listOf("Throw Dagger", "20/60 ft · 1d4+2 piercing", "+4"), true)
+        val expected = listOf(listOf("Throw Dagger", "20/60 ft · 1d4+2 piercing · a long shot", "+4"), true)
 
         // When
         val texts = textNodesOf(firstRow())
@@ -231,7 +232,7 @@ class ActionRowsTest {
         // Given
         setContent { aPlay(theFight) }
         val label = theTurn.choices.first().choices.first().label
-        val expected = listOf("$label, 20/60 ft, 1d4+2 piercing, +4")
+        val expected = listOf("$label, 20/60 ft, 1d4+2 piercing, +4, a long shot")
 
         // When
         val actual = firstRow().config[SemanticsProperties.ContentDescription]

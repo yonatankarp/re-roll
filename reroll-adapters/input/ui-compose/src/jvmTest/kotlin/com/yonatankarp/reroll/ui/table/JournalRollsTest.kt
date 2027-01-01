@@ -70,7 +70,7 @@ class JournalRollsTest {
     fun `a roll shows who rolled and what over the arithmetic, then how it came out`() = inADesktopWindow {
         // Given
         setContent { aPlay(theRolls()) }
-        val expected = listOf("Corin Vale Perception check", "11 + 3 = 14 vs DC 12", "Success")
+        val expected = listOf("Corin Vale Perception check", "11 + 3 = 14", "Success")
 
         // When
         val actual = onNodeWithText("Perception check", substring = true).fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }
@@ -84,8 +84,8 @@ class JournalRollsTest {
         // Given
         setContent { aPlay(theRolls()) }
         val expected = listOf(
-            "Corin Vale · Perception check · 11 + 3 = 14 vs DC 12, success",
-            "Oren · Heavy Crossbow → Goblin Chief · 5 + 5 = 10 vs AC 15, miss",
+            "Corin Vale · Perception check · 11 + 3 = 14, success",
+            "Oren · Heavy Crossbow → Goblin Chief · 5 + 5 = 10, miss",
             "Goblin Warrior · Damage taken · 13 radiant",
         )
 
@@ -115,7 +115,7 @@ class JournalRollsTest {
     fun `a ruled line is left blank between two answers' rolls`() = inADesktopWindow {
         // Given: the answers of one roll each, the Perception check, then the throw of the dagger that missed, shown first.
         val perception = THE_AMBUSH_ROLLS.first { answer -> answer.any { it.label == "Perception check" } }
-        val missed = THE_AMBUSH_ROLLS.first { answer -> answer.any { it.math == "8 + 8 = 16 vs AC 17" } }
+        val missed = THE_AMBUSH_ROLLS.first { answer -> answer.any { it.math == "8 + 8 = 16" } }
         var line = 0
         setContent {
             BookTheme { line = Ruled.rulePx() }
@@ -134,7 +134,7 @@ class JournalRollsTest {
     fun `the die that counted leads its row, before who rolled and how it came out`() = inADesktopWindow {
         // Given
         setContent { aPlay(theRolls(listOf(listOf(ASH_STRIKES.copy(round = null))))) }
-        val expected = listOf("11", "Ash Scimitar → Goblin Warrior", "11 + 4 = 15 vs AC 15", "Hit")
+        val expected = listOf("11", "Ash Scimitar → Goblin Warrior", "11 + 4 = 15", "Hit")
 
         // When
         val actual = onNodeWithText("Scimitar →", substring = true).fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }
@@ -207,6 +207,6 @@ class JournalRollsTest {
 
     private companion object {
         /** Ash's scimitar striking a goblin warrior on an 11, in the third round. */
-        val ASH_STRIKES = Roll("Ash", "Scimitar → Goblin Warrior", "11 + 4 = 15 vs AC 15", Roll.Outcome.Hit, Roll.Kept(20, 11), round = 3)
+        val ASH_STRIKES = Roll("Ash", "Scimitar → Goblin Warrior", "11 + 4 = 15", Roll.Outcome.Hit, Roll.Kept(20, 11), round = 3)
     }
 }
