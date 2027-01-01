@@ -18,13 +18,26 @@ import com.yonatankarp.reroll.dnd.feature.ABILITY_SCORE_IMPROVEMENT
 import com.yonatankarp.reroll.dnd.feature.GENERAL_FEATS
 import com.yonatankarp.reroll.dnd.feature.GRAPPLER
 import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.DndFrame
+import com.yonatankarp.reroll.dnd.system.DndResume
+import com.yonatankarp.reroll.dnd.system.DndSystem
 import com.yonatankarp.reroll.dnd.system.LevelChoice
+import com.yonatankarp.reroll.dnd.system.noDice
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.run.state.Happened
 import com.yonatankarp.reroll.run.state.RunEvent
 import com.yonatankarp.reroll.run.state.Stacked
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -61,6 +74,30 @@ private fun DndSave.advanced(): List<CharacterBuild.LevelEntry> = log.single().e
     .mapNotNull { ((it as? Happened.OfSystem)?.occurrence as? Occurrence.Own)?.event as? DndEvent.CharacterAdvanced }
     .map { it.entry }
 
+// The level choice the rules ask next as they run [step] for the hero on its third level of the improving Fighter,
+// Strength at 19; none once the level asks nothing more.
+private fun DndSystem.levelAsked(step: DndFrame): LevelChoice? {
+    val build = buildOf(abilityScores(strength = 19), levels = levels(AN_IMPROVING_FIGHTER, 3)).built()
+    val hero = Actor(
+        ActorId.PLAYER, Actor.Side.Party, 28, 0, Actor.DeathSaves(0, 0), emptyList(), Actor.Exhaustion.of(0),
+        Actor.Budget.Whole, emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), build,
+        heroicInspiration = false, monster = null,
+    )
+    return runFrame(step, DndState(listOf(hero)), noDice()).next
+        .filterIsInstance<Next.Ask<DndFrame, DndResume>>().firstNotNullOfOrNull { it.decision.resume as? LevelChoice }
+}
+
+// This JSON with the last answer of each level choice's answers given again, as a hand-edited save could.
+private fun answeredTwice(json: JsonElement): JsonElement = when (json) {
+    is JsonObject -> JsonObject(
+        json.mapValues { (key, value) ->
+            if (key == "answered" && value is JsonArray && value.isNotEmpty()) JsonArray(value + value.last()) else answeredTwice(value)
+        },
+    )
+    is JsonArray -> JsonArray(json.map(::answeredTwice))
+    is JsonPrimitive -> json
+}
+
 // The JSON of [asked] waiting in a save, with [from] replaced by [to].
 private fun theSaveWith(asked: LevelChoice, from: String, to: String): SavedText {
     val text = dndJsonSaves.write(waitingOn(asked)).text
@@ -69,8 +106,9 @@ private fun theSaveWith(asked: LevelChoice, from: String, to: String): SavedText
 }
 
 // Ability Score Improvement and the feats a level asks, kept in a save: a level waiting between the two increases reads
-// back with the second still to pick, the first counted, and a level taken reads back with its scores and feat; a
-// feat the rules don't hold, or an increase of an ability the feat doesn't raise, is refused as damaged.
+// back with the second still to pick and nothing after it, and a level taken reads back with its scores and feat; a
+// feat the rules don't hold, an increase of an ability the feat doesn't raise, offered or answered, or one past the
+// feat's count, is refused as damaged.
 class AbilityScoreImprovementSavedTest {
     @Test
     fun `a level waiting between the two increases reads back as it was`() {
@@ -86,17 +124,62 @@ class AbilityScoreImprovementSavedTest {
     }
 
     @Test
-    fun `the level read back between the increases has one increase left and strength counted at 20`() {
+    fun `the level read back between the increases asks the second, and nothing once it is answered`() {
         // Given
         val save = waitingOn(THE_SECOND_INCREASE)
-        val expected = listOf(1, 20)
+        val expected = listOf(CharacterClass.Choice.AbilityIncrease(ABILITY_SCORE_IMPROVEMENT) to 1, null)
 
         // When
         val read = dndSaves.read(dndSaves.write(save))
-        val asked = (read as SaveFormat.Read.Saved).save.waitingOn().single()
-        val raised = buildOf(abilityScores(strength = 19), levels = levels(AN_IMPROVING_FIGHTER, 3) + level(AN_IMPROVING_FIGHTER, *asked.answered.toTypedArray()))
-            .built().abilities[Ability.Strength].value
-        val actual = listOf(asked.choice.count - asked.nth, raised)
+        val loaded = (read as SaveFormat.Read.Saved).save.waitingOn().single()
+        val rules = DndSystem(THE_RULEBOOK_WITH_INVOCATIONS)
+        val second = rules.levelAsked(DndFrame.BuildStep(ActorId.PLAYER, loaded.answered))
+        val actual = listOf(
+            second?.let { it.choice to it.nth },
+            second?.let { rules.levelAsked(it.answered(Option.Id("dexterity"))) }?.let { it.choice to it.nth },
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an increase answered for a feat that doesn't raise that ability is refused as damaged`() {
+        // Given
+        val text = SavedText(
+            dndJsonSaves.write(waitingOn(THE_SECOND_INCREASE)).text
+                .replace("srd52:feat/ability-score-improvement\"]", "srd52:feat/grappler\"]").replace("\"Strength\":1", "\"Wisdom\":2"),
+        )
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.1.frame.decision.resume"))
+
+        // When
+        val actual = dndJsonSaves.read(text)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a first increase answered as plus two is refused as damaged`() {
+        // Given
+        val text = theSaveWith(THE_SECOND_INCREASE, "\"Strength\":1", "\"Strength\":2")
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.1.frame.decision.resume"))
+
+        // When
+        val actual = dndJsonSaves.read(text)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a third increase answered for ability score improvement is refused as damaged`() {
+        // Given
+        val text = SavedText(answeredTwice(Json.parseToJsonElement(dndJsonSaves.write(waitingOn(THE_SECOND_INCREASE)).text)).toString())
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.1.frame.decision.resume"))
+
+        // When
+        val actual = dndJsonSaves.read(text)
 
         // Then
         assertEquals(expected, actual)

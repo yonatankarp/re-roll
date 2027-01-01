@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.dnd.character.level
 import com.yonatankarp.reroll.dnd.character.levels
 import com.yonatankarp.reroll.dnd.feature.ABILITY_SCORE_IMPROVEMENT
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
+import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.GENERAL_FEATS
 import com.yonatankarp.reroll.dnd.feature.GRAPPLER
 import com.yonatankarp.reroll.dnd.progression.Level
@@ -26,7 +27,7 @@ import kotlin.test.assertNull
 // below 20 to raise is passed over, so the level never waits on a choice offering nothing.
 class LevelFeatAskedTest {
     // A class whose fourth level asks a general feat of [feats], as the Fighter's Ability Score Improvement.
-    private fun aClassImprovingAt4(vararg feats: com.yonatankarp.reroll.dnd.feature.Feat) = characterClass(
+    private fun aClassImprovingAt4(vararg feats: Feat) = characterClass(
         "srd52:class/fighter",
         choices = mapOf(Level.of(4) to listOf(CharacterClass.Choice.GeneralFeat(feats.toList()))),
         primaryAbilities = listOf(Ability.Strength),

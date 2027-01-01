@@ -16958,10 +16958,21 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
 - **In play.** A feat's Ability Score Increase counts as a part of it played in full, so the pick's card shows
   Ability Score Improvement "In play" (it was "Text only", granting no feature) and Grappler still "Partly in play"
   (`LibraryWords.inPlay`, `LibraryWordsInPlayTest`).
+- **A class's own Ability Score Improvement.** A grant whose name ends in `ability-score-improvement`, as a book class's
+  `bard-ability-score-improvement`, asks the general feat as the SRD's own does; matched by the whole name only, the
+  book classes' companions took no feat and no increase at level 4 (`ClassChoicesTest`).
+- **The level-up card** tells a level's increases summed by ability: two +1s to Strength are "+2 Strength", not "+1
+  Strength" (`MomentsTest`).
 - **Left out (weaker, shortcuts):** a feat granting more than one feature, or whose prerequisite has a part not
   checked yet, is not played and so not offered (the existing `Feats` and `Unchecked` handling). Only Ability Score
   Improvement is repeatable: a book's other repeatable general feat is taken once. Level 19's Epic Boon feature is
-  still text only (epic boons and their 30 cap are not offered).
+  still text only (epic boons and their 30 cap are not offered). The feature offers General feats only: the Origin
+  feats, and a Fighter's, Paladin's or Ranger's Fighting Style feats, which it also allows, are not offered, since a
+  level does not ask yet what those ask as taken (skills, spells).
+- **Answers checked when read.** A level choice read from a save is refused when an ability increase among its
+  answers is not +1, up to 20, to an ability a feat answered before it raises, or goes past that feat's count
+  (`LevelChoice`), so a hand-edited save cannot give Grappler +2 Wisdom. Earlier levels' stored answers are not
+  checked so (a follow-up).
 - **No ability to raise.** An increase with no ability below 20 left to raise is passed over, as any level pick that
   offers nothing is: the feat is still taken and the level never waits on a choice with no options (a hero with every
   ability at 20 takes Ability Score Improvement for nothing, or one with a single ability at 19 gets one +1).

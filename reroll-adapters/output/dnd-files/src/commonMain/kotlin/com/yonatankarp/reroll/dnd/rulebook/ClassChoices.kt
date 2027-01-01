@@ -39,7 +39,9 @@ internal fun choicesOf(entry: ClassEntry, level: ClassEntry.AtLevel, shelf: Shel
                 grant.name.endsWith("subclass") -> add("subclass" to CharacterClass.Choice.Subclass)
                 grant.name.endsWith("fighting-style") && !styled ->
                     add(CharacterClass.Choice.FightingStyle.ID to CharacterClass.Choice.FightingStyle(feats.ofCategory(FeatEntry.Category.FightingStyle)))
-                grant.name == ABILITY_SCORE_IMPROVEMENT ->
+                // shortcut: only General feats are offered, not the Origin feats or a Fighter's, Paladin's or Ranger's
+                // Fighting Style feats the feature also allows; upgrade once a level asks what those feats ask as taken.
+                grant.name.endsWith(ABILITY_SCORE_IMPROVEMENT) ->
                     add("feat" to CharacterClass.Choice.GeneralFeat(feats.ofCategory(FeatEntry.Category.General)))
             }
         }
@@ -65,7 +67,7 @@ internal fun choicesOf(entry: ClassEntry, level: ClassEntry.AtLevel, shelf: Shel
     return level.choices + inferred.filter { (id, _) -> id !in level.stated }.map { (_, choice) -> choice }
 }
 
-// The feature that gives a general feat, as the Fighter's at level 4.
+// The feature that gives a general feat, as the Fighter's at level 4, under its own name or a class's (bard-ability-score-improvement).
 // shortcut: level 19's Epic Boon asks nothing yet and stays text; upgrade with epic boons and their 30 cap.
 private const val ABILITY_SCORE_IMPROVEMENT = "ability-score-improvement"
 

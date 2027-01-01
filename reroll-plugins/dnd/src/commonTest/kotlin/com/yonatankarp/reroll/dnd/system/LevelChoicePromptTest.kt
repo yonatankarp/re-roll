@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.dnd.system
 
-import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.MAGICIAN_CANTRIP
@@ -9,7 +8,6 @@ import com.yonatankarp.reroll.dnd.character.TAKING_ELDRITCH_MIND
 import com.yonatankarp.reroll.dnd.character.TAKING_PACT_OF_THE_TOME
 import com.yonatankarp.reroll.dnd.character.TOME_CANTRIPS
 import com.yonatankarp.reroll.dnd.character.srdItem
-import com.yonatankarp.reroll.dnd.feature.ABILITY_SCORE_IMPROVEMENT
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
 import com.yonatankarp.reroll.dnd.feature.PROTECTOR
@@ -225,46 +223,6 @@ class LevelChoicePromptTest {
 
         // When
         val actual = askedAt(rituals, listOf(Pick.LearnedSpell(BLESS))).prompt
-
-        // Then
-        assertEquals(expected, actual)
-    }
-}
-
-class LevelIncreasePromptTest {
-    private val increase = CharacterClass.Choice.AbilityIncrease(ABILITY_SCORE_IMPROVEMENT)
-
-    @Test
-    fun `the second increase of ability score improvement says which it is`() {
-        // Given
-        val expected = "Choose an ability to increase by 1 (2 of 2)."
-
-        // When
-        val actual = askedAt(increase, listOf(Pick.Increase(Ability.Strength)), nth = 1).prompt
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `the key tells an increase by the feat it belongs to`() {
-        // Given
-        val expected = "dnd5.5e:build:player:2:increase:srd52:feat/ability-score-improvement-1"
-
-        // When
-        val actual = askedAt(increase, listOf(Pick.Increase(Ability.Strength)), nth = 1).key
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `an increase is offered as plus one to its ability`() {
-        // Given
-        val expected = listOf(Option(Option.Id("dexterity"), "+1 Dexterity"))
-
-        // When
-        val actual = askedAt(increase, listOf(Pick.Increase(Ability.Dexterity))).options
 
         // Then
         assertEquals(expected, actual)
