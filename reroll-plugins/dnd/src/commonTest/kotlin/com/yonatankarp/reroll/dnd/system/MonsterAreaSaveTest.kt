@@ -2,10 +2,13 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.monster.printed
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -65,6 +68,19 @@ private fun DndState.offered(): List<String> =
     requireNotNull(ARENA_RULES.nextDecision(this)).options.map { it.id.value }.filter { it.startsWith("monster:") }
 
 class MonsterAreaSaveTest {
+    @Test
+    fun `no area is aimed at a foe the breather does not see, though none of its saves prints sight of its target`() {
+        // Given: the fighter two squares east, within every area's reach, invisible
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER, listOf(given(Condition.Invisible, by = PLAYER))) to Square(3, 3))
+        val expected = emptyList<String>()
+
+        // When
+        val actual = fight.offered()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a cone catches every creature in it, the foe aimed at first, the breathers own side too, and none past it`() {
         // Given: aimed east at the fighter two squares off; the party's ally at the cone's far edge on one side, a goblin
@@ -244,13 +260,17 @@ class MonsterAreaSaveTest {
         assertEquals(expected, actual)
     }
 
+    // #285: a cube spreads from a point on its face toward the breather (owner ruling 2026-12-27), not from the foe's
+    // square, so a wall inside the cube between that point and a creature spares it.
     @Test
-    fun `a cube spreads from the foe aimed at, so a wall between the breather and a creature beside that foe spares nothing`() {
-        // Given: a wall along row 4 up to the fighter's square, between the breather and a goblin in the cube's square
-        // south of the fighter, with nothing between the fighter and the goblin
-        val walled = groundWith(walls = (3..9).map { Square(it, 4) }.toSet())
-        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(10, 4), aGoblin() to Square(10, 5), terrain = walled)
-        val expected = listOf(PLAYER, GOBLIN)
+    fun `a creature behind total cover from the point on the cube's face toward the breather is not caught`() {
+        // Given: aimed at the fighter on 10,1, the cube spans columns 10 and 11 of rows 1 and 2 and spreads from its
+        // south-west corner, 10,3, the point of its face nearest the breather's square; walls on its two southern
+        // squares stand in the way of all four lines from that point to the party's ally on 11,1, beside the fighter,
+        // whom a point on another face would catch
+        val walled = groundWith(walls = setOf(Square(10, 2), Square(11, 2)))
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(10, 1), anAlly() to Square(11, 1), terrain = walled)
+        val expected = listOf(PLAYER)
 
         // When
         val actual = fight.caughtBy(BOX, PLAYER)
@@ -392,6 +412,44 @@ class MonsterAreaSaveTest {
         // When
         val after = fight.breathed(STING, PLAYER, 2, 20, 1)
         val actual = after.gave(GOBLIN, Condition.Poisoned) to after.gave(GOBLIN, Condition.Unconscious)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cube round a foe at the map's west edge, its maker inside it, spreads from its faces on the map`() {
+        // Given: a 20-foot cube round the fighter on 0,3 spans columns -1 to 2 of rows 2 to 5, its west face off the
+        // map and the breather on 1,3 inside it, so caught too; a goblin on 2,5 in it, and nothing in the way
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(0, 3), aGoblin() to Square(2, 5))
+        val cube = Monster.SaveAction(
+            "Big Box", 30, Monster.Save(Ability.Constitution, Dc.of(12), listOf(printed("1d6", null, DamageType.Cold)), halved = false),
+            area = Monster.SaveAction.Area.Cube(20),
+        )
+        val expected = listOf(PLAYER, BREATHER, GOBLIN)
+
+        // When
+        val actual = fight.caughtAiming(fight.actors.getValue(BREATHER), cube, BOX.index, fight.actors.getValue(PLAYER)).map { it.id }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a stat block's cube spreads from the point of its face that spares its own side, where both catch the same foes`() {
+        // Given: a 20-foot cube round the fighter on 10,3 spans columns 9 to 12 of rows 2 to 5, its west face toward the
+        // breather offering 9,3 and 9,4; walls on 8,3 and 9,3 stand in the way of every line from 9,4 to a goblin on
+        // 9,2, whom 9,3 sees, and both see the fighter
+        val walled = groundWith(walls = setOf(Square(8, 3), Square(9, 3)))
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(10, 3), aGoblin() to Square(9, 2), terrain = walled)
+        val cube = Monster.SaveAction(
+            "Big Box", 30, Monster.Save(Ability.Constitution, Dc.of(12), listOf(printed("1d6", null, DamageType.Cold)), halved = false),
+            area = Monster.SaveAction.Area.Cube(20),
+        )
+        val expected = listOf(PLAYER)
+
+        // When
+        val actual = fight.caughtAiming(fight.actors.getValue(BREATHER), cube, BOX.index, fight.actors.getValue(PLAYER)).map { it.id }
 
         // Then
         assertEquals(expected, actual)

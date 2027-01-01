@@ -43,6 +43,12 @@ interface Session {
     /** The decision the run waits on, the player's to answer; none once the story has ended. */
     val pending: Decision<*, *>?
 
+    /**
+     * What the decision waited on asks, in the words the rule system draws it in, else in its own; none once the story
+     * has ended.
+     */
+    val prompt: String? get() = pending?.prompt
+
     /** How the story ended, or none while it goes on. */
     val ended: EndReason?
 
@@ -102,9 +108,10 @@ interface Session {
 
     /**
      * The options of the scene waited on that the player takes from a row of a sheet rather than among its choices,
-     * such as changing gear or drinking a potion; none for the rule system's decisions.
+     * such as changing gear, drinking a potion or casting a spell between fights, each in the words the rule system
+     * draws it in; none for the rule system's decisions.
      */
-    val actions: Set<Option.Id> get() = emptySet()
+    val actions: List<ChoiceGroup.Choice> get() = emptyList()
 
     /**
      * The player's sheet first, then the rest of the party's, as the rule system shows them. A row keeps its answer

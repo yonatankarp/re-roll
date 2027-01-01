@@ -14,7 +14,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
  * What the party member whose [turn] it is does with it:
  * - Prone, it stands up first. (Dying, its Death Saving Throw is all it is offered.)
  * - Offered flight (only the player is), it runs when the foes still standing have more than three times the Hit Points
- *   of its own side still standing.
+ *   of its own side still standing, unless the party has run from this fight before: the way out leads back to it
+ *   as it was left, so running again would only bring the same fight round again.
  * - It picks up a weapon lying within reach, which is free.
  * - Offered nothing aimed at a foe still standing or at a party member down or to be revived, it attacks an object a
  *   foe still standing gives up over ([objectiveSmash]).
@@ -61,7 +62,7 @@ private fun DndState.chosen(
     offered: List<TurnChoice>,
     rulebook: Rulebook,
 ): TurnChoice {
-    choices.firstOrNull { it.kind == ChoiceKind.Flee }?.let { if (outlasted(actor, rulebook)) return it }
+    choices.firstOrNull { it.kind == ChoiceKind.Flee }?.let { if (!ranFromBefore && outlasted(actor, rulebook)) return it }
     choices.firstOrNull { it.kind == ChoiceKind.PickUp }?.let { return it }
     objectiveSmash(actor, offered)?.let { return it }
     val move = choices.firstOrNull { it.kind == ChoiceKind.Move }
@@ -72,6 +73,9 @@ private fun DndState.chosen(
     if (move != null && actor.budget.action && stepToward(actor, rulebook) != null) return move
     return choices.last()
 }
+
+/** Whether the party has run from the fight going on before, and has not won or lost it since. */
+private val DndState.ranFromBefore: Boolean get() = combat?.let { it.encounter in retreats } ?: false
 
 /**
  * Whether the foes still standing that [actor]'s side knows of have more than three times the Hit Points of its side

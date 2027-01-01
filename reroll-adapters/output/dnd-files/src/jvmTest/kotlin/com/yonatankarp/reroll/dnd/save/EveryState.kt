@@ -427,6 +427,7 @@ private fun aStateOfEveryKind(
     fight: Combat = THE_FIGHT,
     pending: List<PendingCondition> = emptyList(),
     levelUpHp: LevelUpHp = LevelUpHp.Average,
+    approval: Map<ActorId, Int> = emptyMap(),
 ) = DndState(
     actors,
     Coins.of(12345),
@@ -440,6 +441,7 @@ private fun aStateOfEveryKind(
     ambient = ambient,
     pending = pending,
     levelUpHp = levelUpHp,
+    approval = approval,
 )
 
 /** A state holding something of every kind it keeps. */
@@ -448,6 +450,7 @@ val EVERY_STATE = aStateOfEveryKind(
     theFight(THE_PLAN, THE_FIGHT_AMONG_OBJECTS.objects, died = mapOf(THE_FALLEN.id to 1, THE_WIZARD.id to 1), lair = THE_GOBLIN),
     listOf(PendingCondition(THE_ROGUE, Condition.Poisoned)),
     LevelUpHp.Roll,
+    mapOf(THE_THIEF.id to 3, THE_WIZARD.id to -1),
 )
 
 /** The goblin warriors' stat block, which a fear the story leaves may be of. */

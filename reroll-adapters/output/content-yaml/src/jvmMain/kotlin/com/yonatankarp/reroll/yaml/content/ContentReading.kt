@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.yaml.content
 
-import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.application.port.input.picture.Likeness
 import com.yonatankarp.reroll.application.port.output.Presentation
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.content.ContentEntry
@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.yaml.adventure.StoryFiles
 import com.yonatankarp.reroll.yaml.adventure.StoryRead
 import com.yonatankarp.reroll.yaml.adventure.presentationOf
 import com.yonatankarp.reroll.yaml.adventure.readAdventure
+import com.yonatankarp.reroll.yaml.art.borrowingNone
 import com.yonatankarp.reroll.yaml.art.chapters
 import com.yonatankarp.reroll.yaml.art.classPictures
 import com.yonatankarp.reroll.yaml.art.people
@@ -45,6 +46,9 @@ private const val MANIFEST = "plugin.yaml"
 // An adventure's pictures, and the clips that read its scenes aloud, are not content.
 private val NOT_CONTENT_OF_AN_ADVENTURE = setOf("assets", "narration")
 
+// A rules plugin's pictures, such as the icons its classes are shown by, are not content either.
+private const val ASSETS = "assets"
+
 // A rules plugin's book library, the text its rules are read in, is not content.
 private const val LIBRARY = "library"
 
@@ -59,7 +63,8 @@ private const val LIBRARY = "library"
  * that play are known, each adventure's encounters are weighed against them through [story], and what of them is not
  * played yet is told after everything else. What is wrong with
  * the precedence the plugins' manifests set is told before all that reading the files finds. A world plugin's lore,
- * and the folders of a rules plugin the system leaves unread ([SystemFiles.leftUnread]), are read by no rule system, so
+ * a rules plugin's library and pictures, and the folders of a rules plugin the system leaves unread
+ * ([SystemFiles.leftUnread]), are read by no rule system, so
  * they are not read here: only a folder of a world plugin that holds no world kind is told.
  */
 fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter> readContent(
@@ -120,6 +125,8 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     val declared = handed.groupBy({ it.plugin }, { it.entry })
     val run = selected.order.mapNotNull { catalog.plugin(it.id) }
     val tokens = tokens(storage, run)
+    // The plugin asked for loads last, after all it requires, so an adventure it requires lists nobody in its fights.
+    val borrowingNone = borrowingNone(storage, run.last())
     return when (val library = Library.of(selected, declared, named)) {
         is Library.Result.Built -> {
             val issues = precedence.issues + issuesOf(told, emptyList())
@@ -129,13 +136,15 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
             if (issues.isNotEmpty()) Content.Refused(issues)
             else Content.Read(
                 library.library, adventures, presentations,
-                tokens, portraits(people(storage, run), stats, tokens),
+                tokens, portraits(people(storage, run), stats.filterKeys { "$it" !in borrowingNone }, tokens),
                 selected.order.mapNotNull { catalog.plugin(it.id) }.associate { it.manifest.id to it.root },
                 entries, derived, notPlayed,
                 { stampsOf(storage, catalog, selected.order) },
                 { creditsOf(storage, catalog, selected.order) },
                 links,
                 classPictures(storage, run),
+                borrowingNone,
+                encounters.mapValues { it.value.second },
             ) { folder -> unreadHeadings(storage, selected.order.mapNotNull { catalog.plugin(it.id) }, files, folder) }
         }
         is Library.Result.Refused -> Content.Refused(precedence.issues + issuesOf(told, library.findings))
@@ -154,7 +163,7 @@ private fun npcStats(plugin: PluginId, npcs: Yaml?): Map<ContentId, ContentId> =
  * The picture each person shows: the one the art indexes give them in [people], else, for an npc whose [stats] are a
  * monster's, that monster's token from [tokens]; none for anyone else.
  */
-internal fun portraits(people: Map<ContentId, PicturePath>, stats: Map<ContentId, ContentId>, tokens: Map<ContentId, PicturePath>): Map<ContentId, PicturePath> =
+internal fun portraits(people: Map<ContentId, Likeness>, stats: Map<ContentId, ContentId>, tokens: Map<ContentId, Likeness>): Map<ContentId, Likeness> =
     stats.mapNotNull { (npc, monster) -> tokens[monster]?.let { npc to it } }.toMap() + people
 
 // The library headings of each entry, by id, in the [folder] of the [plugins] that are rules plugins, when the system
@@ -240,7 +249,7 @@ private fun <T : ContentEntry> told(
             found
         }
         adventure && folder in NOT_CONTENT_OF_AN_ADVENTURE -> emptyList()
-        kind == null && plugin.folder == KindFolder.Rules && folder == LIBRARY -> emptyList()
+        kind == null && plugin.folder == KindFolder.Rules && (folder == LIBRARY || folder == ASSETS) -> emptyList()
         plugin.folder == KindFolder.Worlds ->
             if (folder in WORLD_KINDS) emptyList() else listOf(Told.UnknownFolder(id, path, folder, system.id))
         plugin.folder == KindFolder.Rules && folder in files.leftUnread -> emptyList()

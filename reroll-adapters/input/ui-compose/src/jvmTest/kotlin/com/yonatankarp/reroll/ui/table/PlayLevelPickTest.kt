@@ -21,7 +21,7 @@ import kotlin.test.assertTrue
 // Where the "Level up!" card stands while the player picks: on a desktop in the party's place under the painting, the
 // picks on the right page; on a phone above the picks, as its mock has it.
 /** What the first of the party under the painting is read out as: their name and their first figure by its label. */
-private val PARTY_ROW: String = aWalkAtTheLevel().party.first().let { "${it.title}, ${it.summary.first().label} ${it.summary.first().value}" }
+private val PARTY_ROW: String = aWalkAtTheLevel().party.first().let { "${it.title}, $YOURS, ${it.summary.first().label} ${it.summary.first().value}" }
 
 @OptIn(ExperimentalTestApi::class)
 class PlayLevelPickTest {

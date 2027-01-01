@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.GameSystem
+import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.RunSetup
 import com.yonatankarp.reroll.kernel.system.SystemDefinition
 import com.yonatankarp.reroll.kernel.system.SystemResult
@@ -39,8 +40,9 @@ internal data object OnGuard : Resume<Lunge> {
 /**
  * Fencing: before anything else the player lunges high or low, once, and the riposte rolls a d6. With [tactics], its
  * tactics suggest a line drawn on the asker's dice; without, they suggest none. With [faulting], asking its tactics throws it.
+ * With [refusing], the lunge the answer stacks is refused as the run settles, as a damaged save's answer is.
  */
-internal class Fencing(private val tactics: Boolean, private val faulting: Throwable? = null) :
+internal class Fencing(private val tactics: Boolean, private val faulting: Throwable? = null, private val refusing: Refusal? = null) :
     GameSystem<Bout, Nothing, Nothing, Lunge, Nothing, Nothing, Lunged, OnGuard>(
         SystemDefinition(
             PluginId.of("fencing"), Version.of("1.0.0"), CaretRange.of("^1"),
@@ -53,7 +55,7 @@ internal class Fencing(private val tactics: Boolean, private val faulting: Throw
         if (state.lunged == null) Decision("guard", ActorId.PLAYER, "Where do you lunge?", LINES, OnGuard) else null
 
     override fun runFrame(frame: Lunge, state: Bout, dice: Dice): SystemResult<Lunged, Lunge, OnGuard> =
-        SystemResult(listOf(Occurrence.Own(Lunged(frame.line, dice.roll(6)))))
+        if (refusing != null) throw refusing else SystemResult(listOf(Occurrence.Own(Lunged(frame.line, dice.roll(6)))))
 
     override fun applyEvent(state: Bout, event: Lunged): Bout = Bout(event.line, event.riposte)
 

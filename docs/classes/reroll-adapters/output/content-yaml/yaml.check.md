@@ -14,6 +14,12 @@ classDiagram
         <<sealed interface>>
         +issue: Issue
     }
+    class `PackFinding.BookIndexBorrowers` {
+        <<data>>
+        +book: String
+        +file: String
+        +issue: Issue
+    }
     class `PackFinding.BookIndexNotAList` {
         <<data>>
         +book: String
@@ -135,6 +141,13 @@ classDiagram
         +issue: Issue
         +plugin: PluginId
     }
+    class `PackFinding.NoSuchFighter` {
+        <<data>>
+        +fighter: String
+        +file: String
+        +issue: Issue
+        +plugin: PluginId
+    }
     class `PackFinding.NoSuchNpc` {
         <<data>>
         +file: String
@@ -149,6 +162,13 @@ classDiagram
         +issue: Issue
         +picture: String
         +plugin: PluginId
+    }
+    class `PackFinding.NotAFace` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +owner: String
+        +picture: String
     }
     class `PackFinding.NotAPicture` {
         <<data>>
@@ -226,6 +246,7 @@ classDiagram
         <<sealed interface>>
     }
     class `RunBound.Linking`~in C : Check~ {
+        +fighters: Set#lt;String#gt;
         +linked: Function1#lt;SceneLinks#lt;C#gt;, List#lt;String#gt;#gt;
     }
     class `RunBound.Refused` {
@@ -246,6 +267,7 @@ classDiagram
     class `Written.Unreadable` {
         +reason: String
     }
+    `PackFinding.Broken` <|.. `PackFinding.BookIndexBorrowers`
     `PackFinding.Broken` <|.. `PackFinding.BookIndexNotAList`
     `PackFinding.Broken` <|.. `PackFinding.BookIndexNotAPicture`
     `PackFinding.Broken` <|.. `PackFinding.BookIndexNotLoaded`
@@ -263,8 +285,10 @@ classDiagram
     `PackFinding.Broken` <|.. `PackFinding.Lint`
     `PackFinding.Broken` <|.. `PackFinding.Misshapen`
     `PackFinding.Broken` <|.. `PackFinding.NoLicence`
+    `PackFinding.Broken` <|.. `PackFinding.NoSuchFighter`
     `PackFinding.Broken` <|.. `PackFinding.NoSuchNpc`
     `PackFinding.Broken` <|.. `PackFinding.NoSuchPicture`
+    `PackFinding.Broken` <|.. `PackFinding.NotAFace`
     `PackFinding.Broken` <|.. `PackFinding.NotAPicture`
     `PackFinding.Broken` <|.. `PackFinding.NotLoadedContent`
     `PackFinding.Broken` <|.. `PackFinding.Refused`

@@ -11,11 +11,11 @@ classDiagram
         +BADGE_LETTER_SHARE: Float
         +CAPTION_LINES: Int
         +CUE_RISE: Float
-        +DOOR_SHARE: Float
         +DOWN_ALPHA: Float
         +GLOW_SHARE: Float
         +INITIAL_SHARE: Float
         +MOST_ZOOM: Float
+        +NUMBER_SHARE: Float
         +SHEET_LOWERED: Float
         +SHEET_RAISED: Float
         +TOKEN_SHARE: Float
@@ -47,9 +47,7 @@ classDiagram
         +deepWater: Color
         +difficult: Color
         +dim: Color
-        +door: Color
-        +doorEdge: Color
-        +doorSwing: Color
+        +dot: Dp
         +friendHealth: Color
         +grid(onMap: Boolean) Color
         +gridLine: Dp
@@ -70,13 +68,15 @@ classDiagram
         +movementBar: Dp
         +movementHatch: Dp
         +movementTrack: Color
-        +orderEntry: Dp
         +orderToken: Dp
+        +ownHealth: Color
         +panel: Dp
         +pointed: Color
         +reach: Color
         +reachEdge: Color
         +remembered: Color
+        +ripple: Color
+        +rippleHeight: Dp
         +risky: Color
         +riskyRoute: Color
         +route: Color
@@ -92,9 +92,12 @@ classDiagram
         +slip: Color
         +spot: Color
         +spotEdge: Color
+        +stipple: Dp
+        +stippled: Color
         +swatch: Dp
         +tokenRing: Dp
         +turnMark: Dp
+        +turnRing: Color
         +unseen(x: Int, y: Int) Color
         +wall: Color
         +water: Color
@@ -125,11 +128,20 @@ classDiagram
         +NUMBER_FROM: Float
         +NUMBER_SHARE: Float
         +SET_ASIDE_ALPHA: Float
+        +flight: Dp
+        +gained: Dice.Pill
+        +glowWidth: Dp
+        +harm: Dice.Pill
         +highest: Dice.Body
+        +lost: Dice.Pill
         +lowest: Dice.Body
+        +perfect: Dice.Pill
+        +pillWidth: Dp
         +plain: Dice.Body
+        +ringWidth: Dp
         +setAside: Dp
         +thrown: Dp
+        +told: Dice.Pill
     }
     class `Dice.Body` {
         <<data>>
@@ -137,6 +149,18 @@ classDiagram
         +light: Color
         +numbers: Color
         +shade: Color
+    }
+    class `Dice.Halo` {
+        <<data>>
+        +glow: Color
+        +ring: Color
+    }
+    class `Dice.Pill` {
+        <<data>>
+        +halo: Dice.Halo?
+        +mark: Color
+        +rim: Color
+        +words: Color
     }
     class `Faces` {
         +body: FontFamily
@@ -181,6 +205,7 @@ classDiagram
         Return
         Rest
         Party
+        Silhouette
         Journal
         Save
         Menu
@@ -320,6 +345,7 @@ classDiagram
         +pageDeep: Color
         +panel: Color
         +parchment: Color
+        +scrim: Color
         +shade: Color
         +stitch: Color
         +table: Color
@@ -344,6 +370,7 @@ classDiagram
         +cardLift: Dp
         +choice: Dp
         +coin: Dp
+        +compactSeatBar: Dp
         +control: Dp
         +cover: Dp
         +drawer: Dp
@@ -370,6 +397,7 @@ classDiagram
         +moulding: Dp
         +near: Dp
         +number: Dp
+        +ownMedallion: Dp
         +pagePad: Dp
         +pageStack: Dp
         +phoneBar: Dp
@@ -382,6 +410,8 @@ classDiagram
         +rule: Dp
         +seal: Dp
         +sealOut: Dp
+        +seatBar: Dp
+        +seatBarHeight: Dp
         +sheetFoot: Dp
         +smallMedallion: Dp
         ~spaces: List#lt;Dp#gt;
@@ -423,5 +453,6 @@ classDiagram
     }
     `Key` <|.. `Key.Drawn`
     `Key` <|.. `Key.Typed`
+    `Dice.Pill` --> `Dice.Halo` : halo
     `Key.Drawn` --> `Glyph` : glyph
 ```

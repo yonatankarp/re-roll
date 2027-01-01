@@ -2,9 +2,13 @@ package com.yonatankarp.reroll.ui
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.yonatankarp.reroll.application.port.input.content.InstallZip
 import com.yonatankarp.reroll.application.port.input.content.ZipInstalled
 import com.yonatankarp.reroll.application.port.input.save.SaveCard
@@ -178,9 +182,12 @@ class ContentFolderPicturesTest {
         coversDrawn(covers)
     }
 
-    // A zip installed by its button, and what came of it, [told], on the shelf.
+    // A zip installed by its button, scrolled to where the page scrolls (a phone's, below its cards), and what came of
+    // it, [told], on the shelf.
     private fun ComposeUiTest.install(told: String) {
-        onAllNodesWithText(INSTALL_ZIP).onFirst().performClick()
+        val button = onAllNodesWithText(INSTALL_ZIP).onFirst()
+        if (onAllNodes(hasText(INSTALL_ZIP) and hasAnyAncestor(hasScrollAction())).fetchSemanticsNodes().isNotEmpty()) button.performScrollTo()
+        button.performClick()
         waitUntil(timeoutMillis = PATIENCE) { shows(told) }
     }
 

@@ -90,6 +90,8 @@ internal data class BoundSession<
 
     override val pending: Decision<*, *>? get() = waiting.decision
 
+    override val prompt: String? get() = waiting?.let { table.view.prompt(it, state.system) } ?: pending?.prompt
+
     override val ended: EndReason? get() = state.story.ended
 
     override val scene: String? get() = game.sceneText(state)
@@ -134,10 +136,10 @@ internal data class BoundSession<
     override val camp: Map<Option.Id, Rest>
         get() = rests.mapNotNull { rest -> table.view.rest(rest.option, state.system)?.let { rest.option to it } }.toMap()
 
-    override val actions: Set<Option.Id>
+    override val actions: List<ChoiceGroup.Choice>
         get() = when (waiting) {
-            is Pending.OfStory -> waiting.actions
-            is Pending.OfSystem, null -> emptySet()
+            is Pending.OfStory -> shown().flatMap { it.choices }.filter { it.option in waiting.actions }
+            is Pending.OfSystem, null -> emptyList()
         }
 
     /** The options of the decision waited on as the rule system shows them, the scene's rests and actions among them. */

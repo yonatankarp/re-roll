@@ -117,4 +117,17 @@ class StrikeMarksTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `while shield is asked against the goblin's magic missile, no one is marked`() {
+        // Given
+        val offer = ReactionOffer(ActorId.PLAYER, Trigger.Targeted(ActorId.PLAYER, ROADSIDE_GOBLIN_1, spellId("magic-missile")), listOf(Reaction.Cast(spellId("shield"), Spell.Level.of(1))))
+        val expected = mapOf<ActorId, Combat.Fighter.Strike?>(ActorId.PLAYER to null, ROADSIDE_GOBLIN_1 to null, ROADSIDE_GOBLIN_2 to null)
+
+        // When
+        val actual = theBoardWhile(offer).strikes()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

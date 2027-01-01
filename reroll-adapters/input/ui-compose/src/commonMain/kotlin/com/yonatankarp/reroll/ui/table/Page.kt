@@ -108,7 +108,7 @@ data class Page(
                 session.camp,
                 // A level's pick asks its own question beside the card that tells of the level; a card telling of the party
                 // after a rest says nothing of what is asked either; a level's intro that says it stands in for it.
-                session.pending?.prompt?.takeIf {
+                session.prompt?.takeIf {
                     it != session.scene &&
                         session.card.let { card -> card == null || card.members.isNotEmpty() } &&
                         session.shop == null &&

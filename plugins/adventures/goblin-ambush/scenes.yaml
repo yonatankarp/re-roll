@@ -89,6 +89,7 @@
       results:
         success:
           - { kind: adjustAttitude, npc: peddler, by: 1 }
+          - { kind: system, effect: "dnd5.5e:approval", args: { by: 1 } }
           - { kind: setFlag, flag: told-tam-stories }
         failure:
           - { kind: setFlag, flag: told-tam-stories }

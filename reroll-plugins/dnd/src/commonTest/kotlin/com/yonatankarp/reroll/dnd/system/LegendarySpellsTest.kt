@@ -129,6 +129,23 @@ class LegendarySpellsTest {
     }
 
     @Test
+    fun `a drake whose mind needle prints no sight of its target jolts a fighter it cannot see`() {
+        // Given: 3 and 4 on the damage, 2 on the save
+        val unseen = anAlly().copy(effects = listOf(anEffectOn(ActiveEffect.What.Has(Condition.Invisible))))
+        val wisdom = unseen.saveBonus(Ability.Wisdom, LEGENDARY_RULEBOOK)
+        val expected = legendarySpent(place = 0) + listOf(
+            aSave(ALLY, Ability.Wisdom, 13, 2, 2 + wisdom),
+            DndEvent.Damaged(ALLY, 7, false, false, DamageType.Psychic),
+        ) to listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.LegendaryMoment(DRAKE)))
+
+        // When
+        val actual = momentWith(aDrake(statBlock = SIGHTLESS_JOLTING_DRAKE), 3, 4, 2, fighter = unseen)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the drake does not jolt a fighter past the needle's 120 feet`() {
         // Given: 125 feet south of the drake
         val expected = NOTHING_TAKEN

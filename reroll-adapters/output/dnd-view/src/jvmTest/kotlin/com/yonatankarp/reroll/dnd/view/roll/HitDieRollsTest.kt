@@ -20,7 +20,10 @@ class HitDieRollsTest {
     @Test
     fun `hollis's hit die is thrown as the hero's, its die of its sides leading the sum`() {
         // Given
-        val expected = Roll("Hollis Brand", "Hit Die", "7 + 2 = 9", Roll.Outcome.None, Roll.Kept(10, 7), mine = true)
+        val expected = Roll(
+            "Hollis Brand", "Hit Die", "7 + 2 = 9", Roll.Outcome.None, Roll.Kept(10, 7), mine = true, bonus = 2,
+            said = "Hollis rolls the Hit Die.",
+        )
 
         // When
         val actual = THE_VIEW.roll(aHitDie(ActorId.PLAYER, 10, 7, 2), THE_ROADSIDE)

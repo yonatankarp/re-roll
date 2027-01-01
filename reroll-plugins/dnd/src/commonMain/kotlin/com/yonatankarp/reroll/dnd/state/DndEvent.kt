@@ -379,6 +379,13 @@ sealed interface DndEvent : SystemEvent {
         }
     }
 
+    /** The [companion] thinks [by] better of the player's choice, or worse when it is below 0. */
+    data class Approved(val companion: ActorId, val by: Int) : DndEvent {
+        init {
+            require(by != 0) { "Approval moves by more or less than 0" }
+        }
+    }
+
     /** The [actor] now has [spells] of its spellbook prepared, in the order it prepared them: all it has prepared. */
     class SpellsPrepared(override val actor: ActorId, spells: List<Spell.Id>) : ToActor {
         val spells: List<Spell.Id> = spells.toList()
@@ -584,6 +591,12 @@ sealed interface DndEvent : SystemEvent {
      * one. It changes nothing.
      */
     data class SearchedBlind(val searcher: ActorId) : DndEvent
+
+    /**
+     * [target]'s ward, a spell it cast that answers [spell], stopped that spell: none of it reached [target]. It changes
+     * nothing.
+     */
+    data class Warded(val target: ActorId, val spell: Spell.Id) : DndEvent
 
     /**
      * [attacker]'s attack with its [action] at [target] was lost, not made, for the reason [why]: nothing is rolled or spent

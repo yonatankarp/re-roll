@@ -614,7 +614,7 @@
           "x": 5,
           "y": 4
         },
-        "picture": null,
+        "picture": "plugins/rules/srd52/assets/wizard.webp",
         "aimedAt": [
           "item:srd52:item/spell-scroll-magic-missile|pick",
           "item:srd52:item/spell-scroll-magic-missile|all",
@@ -650,7 +650,7 @@
           "x": 5,
           "y": 6
         },
-        "picture": null,
+        "picture": "plugins/rules/srd52/assets/cleric.webp",
         "aimedAt": [],
         "reach": 1,
         "whyNot": null,

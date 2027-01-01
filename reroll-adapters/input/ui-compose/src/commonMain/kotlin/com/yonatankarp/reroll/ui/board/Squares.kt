@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -14,11 +15,15 @@ import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.Battle.coverEdge
 import com.yonatankarp.reroll.ui.look.Battle.difficult
 import com.yonatankarp.reroll.ui.look.Battle.grid
+import com.yonatankarp.reroll.ui.look.Battle.ripple
 import com.yonatankarp.reroll.ui.look.Battle.risky
 import com.yonatankarp.reroll.ui.look.Battle.safe
+import com.yonatankarp.reroll.ui.look.Battle.stippled
 import com.yonatankarp.reroll.ui.look.Battle.wall
 import com.yonatankarp.reroll.ui.look.Scheme
+import kotlin.math.PI
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * [board] as [view] places it, in [scheme]'s colours: its battle [map], cropped to the board, or bare parchment with
@@ -49,9 +54,15 @@ internal fun DrawScope.drawBoard(board: Combat.Board, map: Pair<Combat.Board.Bat
             Combat.Board.Ground.Kind.Difficult -> hatch(corner, view.side, scheme.difficult)
             Combat.Board.Ground.Kind.HalfCover -> edge(corner, view.side, scheme.coverEdge, Battle.markLine.toPx())
             Combat.Board.Ground.Kind.ThreeQuartersCover -> edge(corner, view.side, scheme.coverEdge, Battle.markLine.toPx() * 2)
-            Combat.Board.Ground.Kind.Water -> drawRect(Battle.water, corner, view.square)
+            Combat.Board.Ground.Kind.Water -> {
+                drawRect(Battle.water, corner, view.square)
+                ripples(corner, view.side, view.offset.x, scheme.ripple)
+            }
             Combat.Board.Ground.Kind.DeepWater -> drawRect(Battle.deepWater, corner, view.square)
-            Combat.Board.Ground.Kind.Dim -> drawRect(Battle.dim, corner, view.square)
+            Combat.Board.Ground.Kind.Dim -> {
+                drawRect(Battle.dim, corner, view.square)
+                stipple(corner, view.side, scheme.stippled)
+            }
             Combat.Board.Ground.Kind.Dark -> drawRect(Battle.dark, corner, view.square)
             Combat.Board.Ground.Kind.Lit -> drawRect(Battle.lit, corner, view.square)
             Combat.Board.Ground.Kind.OpenDoor, Combat.Board.Ground.Kind.ClosedDoor, Combat.Board.Ground.Kind.LockedDoor ->
@@ -103,6 +114,48 @@ internal fun DrawScope.hatch(corner: Offset, side: Float, colour: Color) {
             drawLine(colour, Offset(corner.x + along, corner.y), Offset(corner.x + along - side, corner.y + side), line)
             along += gap
         }
+    }
+}
+
+/**
+ * A square of shallow water from [corner], [side] across, crossed by wavy ripples [Battle.hatch] apart, their waves
+ * a hatch long in [colour] and in step from the board's left edge at [left], so a row of water squares ripples as one
+ * and the waves stay put on the board as it is panned.
+ */
+private fun DrawScope.ripples(corner: Offset, side: Float, left: Float, colour: Color) {
+    val gap = Battle.hatch.toPx()
+    val height = Battle.rippleHeight.toPx()
+    clipRect(corner.x, corner.y, corner.x + side, corner.y + side) {
+        var along = gap / 2
+        while (along < side) {
+            val y = corner.y + along
+            val ripple = Path()
+            var x = corner.x
+            ripple.moveTo(x, y + height * sin(2 * PI.toFloat() * (x - left) / gap))
+            while (x < corner.x + side) {
+                x += 1f
+                ripple.lineTo(x, y + height * sin(2 * PI.toFloat() * (x - left) / gap))
+            }
+            drawPath(ripple, colour, style = Stroke(Battle.markLine.toPx()))
+            along += gap
+        }
+    }
+}
+
+/** A square from [corner], [side] across, stippled with dots [Battle.stipple] apart in [colour], each row set off by half. */
+private fun DrawScope.stipple(corner: Offset, side: Float, colour: Color) {
+    val gap = Battle.stipple.toPx()
+    val radius = Battle.dot.toPx()
+    var row = 0
+    var down = gap / 2
+    while (down < side) {
+        var across = if (row % 2 == 0) gap / 2 else gap
+        while (across < side) {
+            drawCircle(colour, radius, Offset(corner.x + across, corner.y + down))
+            across += gap
+        }
+        down += gap
+        row++
     }
 }
 

@@ -103,7 +103,7 @@ internal class Cues(
             is DndEvent.Moved -> Cue.Moved(
                 event.actor, Combat.Square(event.to.x, event.to.y), event.path.map { Combat.Square(it.x, it.y) },
             )
-            is DndEvent.CharacterChosen, is DndEvent.XpAwarded, is DndEvent.Rested, is DndEvent.TempHpGained,
+            is DndEvent.CharacterChosen, is DndEvent.XpAwarded, is DndEvent.Approved, is DndEvent.Rested, is DndEvent.TempHpGained,
             is DndEvent.EffectEnded, is DndEvent.HaltEnded, is DndEvent.EffectExtended, is DndEvent.ExhaustionChanged,
             is DndEvent.ExhaustedToDeath, is DndEvent.ConditionRemoved, is DndEvent.ConcentrationStarted,
             is DndEvent.ConcentrationEnded, is DndEvent.Stabilized, is DndEvent.InspirationGranted, is DndEvent.SpellsPrepared,
@@ -111,7 +111,7 @@ internal class Cues(
             is DndEvent.GearChanged, is DndEvent.CharacterAdvanced, is DndEvent.BudgetSpent, is DndEvent.ActionRegained,
             is DndEvent.ReactionRegained, is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored,
             is DndEvent.RestFinished, is DndEvent.SurpriseSet, is DndEvent.ConditionPending, is DndEvent.InspirationSpent, is DndEvent.SquaresSeen,
-            is DndEvent.DamageShareLowered, is DndEvent.WeaponThrown, is DndEvent.DieRolled, is DndEvent.SearchedBlind,
+            is DndEvent.DamageShareLowered, is DndEvent.WeaponThrown, is DndEvent.DieRolled, is DndEvent.SearchedBlind, is DndEvent.Warded,
             is DndEvent.ItemPickedUp, DndEvent.CombatEnded, is DndEvent.Retreated,
             is DndEvent.InitiativeSwapped, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut,
             is DndEvent.EffectNarrowed, is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted, is DndEvent.ToolMissing,

@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.look
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -45,13 +46,10 @@ object Battle {
     val leastInitial = 0.1.sp
     val mostInitial = 120.sp
 
-    /** The most room one fighter takes in the turn order, its name and how it stands wrapping under its token. */
-    val orderEntry = 120.dp
-
     /** A token's ring, the colour of its side. */
     val tokenRing = 3.dp
 
-    /** The gilt ring around the token whose turn it is, outside its side's ring. */
+    /** The ink ring around the token whose turn it is, outside its side's ring. */
     val actingRing = 3.dp
 
     /** A grid line. */
@@ -60,10 +58,19 @@ object Battle {
     /** A line of a mark: a hatch, the edge of cover. */
     val markLine = 1.5.dp
 
-    /** The space between the lines of a hatched square. */
+    /** The space between the lines of a hatched square, and between the ripples of a square of shallow water. */
     val hatch = 8.dp
 
-    /** The turn order's tokens. */
+    /** How far a ripple on shallow water rises and falls about its line. */
+    val rippleHeight = 1.5.dp
+
+    /** The space between the dots a square in dim light is stippled with. */
+    val stipple = 5.dp
+
+    /** A stipple dot's radius. */
+    val dot = 0.9.dp
+
+    /** The tokens in the column of fighters at the board's edge. */
     val orderToken = 40.dp
 
     /** How faint a board's button is drawn while it does nothing, as fully zoomed in. */
@@ -102,11 +109,23 @@ object Battle {
     /** Water's wash. */
     val water: Color = ally.copy(alpha = 0.3f)
 
+    /**
+     * The ripples drawn over shallow water's wash, so it reads apart from dim light without its colour: the party's deep
+     * blue on the day's parchment, lifted halfway to the page's ink on the night's, where the deep blue would sink.
+     */
+    val Scheme.ripple: Color get() = lerp(ally, ink, if (ink.luminance() > parchment.luminance()) HALF else 0f).copy(alpha = 0.9f)
+
+    /** Halfway, as the night's ripple is lifted toward the ink. */
+    private const val HALF = 0.5f
+
     /** Deep water's wash, darker than the shallows'. */
     val deepWater: Color = ally.copy(alpha = 0.55f)
 
     /** The shade of dim light. */
     val dim: Color = Color.Black.copy(alpha = 0.22f)
+
+    /** The stipple over dim light's shade, in the page's ink, so it reads apart from water without its colour. */
+    val Scheme.stippled: Color get() = ink.copy(alpha = 0.6f)
 
     /** The shade of darkness. */
     val dark: Color = Color.Black.copy(alpha = 0.5f)
@@ -123,8 +142,11 @@ object Battle {
     /** How thick a door's slab is drawn, as a share of its square. */
     const val DOOR_SHARE = 0.26f
 
-    /** The warm glow of a lit square, lamplight over the map. */
-    val lit: Color = Color(0xFFF2A93B).copy(alpha = 0.38f)
+    /**
+     * The warm glow of a lit square, lamplight over the map: a soft, pale gold glaze, so the parchment, the grid and the
+     * marks on the ground read through it and a lit area never sits on the map as a flat block.
+     */
+    val lit: Color = Color(0xFFEFC47E).copy(alpha = 0.3f)
 
     /**
      * The aged parchment over the square [x] across and [y] down that the party has never seen, mottled a little square
@@ -207,8 +229,14 @@ object Battle {
     /** What a foe's token has left of its hit points, on the ring round it. */
     val health: Color = Color(0xFFD9533A)
 
-    /** What a friend's token has left of its hit points: the gold of the player's own side, so red stays the foes'. */
-    val Scheme.friendHealth: Color get() = gold
+    /** What the player's own token has left of its hit points: gold, which is only ever theirs. */
+    val Scheme.ownHealth: Color get() = gold
+
+    /** What a companion's token has left of its hit points: parchment, neither the player's gold nor the foes' red. */
+    val Scheme.friendHealth: Color get() = parchment
+
+    /** The ring round the one whose turn it is: ink, never the player's gold, with a hairline of parchment inside it. */
+    val Scheme.turnRing: Color get() = ink
 
     /** The track a token's health drains along, dark under the map's light. */
     val healthTrack: Color = Color(0xFF1A110B)
@@ -221,6 +249,9 @@ object Battle {
 
     /** How tall a badge's letters are, as a share of the badge. */
     const val BADGE_LETTER_SHARE = 0.5f
+
+    /** How tall the figures of a token's number are, as a share of its badge: two of them fit across it. */
+    const val NUMBER_SHARE = 0.65f
 
     /** A condition's badge, dark oxblood, its letters and edge parchment. */
     val badgeFill: Color = Color(0xFF3A120C)

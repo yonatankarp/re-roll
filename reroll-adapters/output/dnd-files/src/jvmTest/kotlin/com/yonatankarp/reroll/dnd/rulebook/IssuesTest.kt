@@ -54,6 +54,21 @@ class IssuesTest {
     }
 
     @Test
+    fun `a pregen whose background's increase adds up to more than 3 is told what it adds`() {
+        // Given
+        val finding = Assembled.Finding.BuildRefused(id("srd52:pregen/x"), CharacterBuild.Finding.IncreaseBeyondBackground(4))
+        val expected = listOf(
+            Issue("srd52", null, "srd52:pregen/x cannot be built: its background's increase adds 4, more than +2 and +1 or +1 to three"),
+        )
+
+        // When
+        val actual = toldOf(finding)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `content with no pregen and nothing to make a hero from is told under the adventure`() {
         // Given
         val finding = Assembled.Finding.OfTheRules(Rulebook.Finding.NoPregen)

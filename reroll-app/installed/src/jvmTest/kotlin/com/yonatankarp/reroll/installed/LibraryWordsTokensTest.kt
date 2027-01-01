@@ -24,7 +24,7 @@ class LibraryWordsTokensTest {
             is Selection.Refused -> error("Refused: ${selection.findings}")
         }
         return when (content) {
-            is Content.Read -> LibraryWords(content.library, content.tokens, content.portraits, content.roots.getValue(PluginId.of("goblin-ambush")), BookSections.under(Folders(repository), listOf("plugins")), content.classPictures)
+            is Content.Read -> LibraryWords(content.library, content.tokens, content.portraits, content.roots.getValue(PluginId.of("goblin-ambush")), BookSections.under(Folders(repository), listOf("plugins")), content.classPictures, content.borrowingNone)
             is Content.Refused -> error("Refused: ${content.issues}")
         }
     }
@@ -41,7 +41,7 @@ class LibraryWordsTokensTest {
         )
 
         // When
-        val actual = monsters.map { words.token(requireNotNull(ContentId.parse(it)))?.value }
+        val actual = monsters.map { words.token(requireNotNull(ContentId.parse(it)))?.path?.value }
 
         // Then
         assertEquals(expected, actual)

@@ -193,6 +193,22 @@ private val STRIKING_BACK: List<DndFrame> = listOf(
     DndFrame.LetPass(THE_ROGUE, Trigger.Damaged(THE_ROGUE, PLAYER, 3)),
 )
 
+/** A goblin's Magic Missile at the player, as the player is offered Shield against it, since #285. */
+internal val A_SPELL_OFFERED: Trigger.Targeted = Trigger.Targeted(PLAYER, THE_GOBLIN, MAGIC_MISSILE.id)
+
+/** Shield cast with a level 1 slot, as offered against a spell and taken since #285. */
+internal val SHIELD_AT_A_SPELL: Reaction = Reaction.Cast(SHIELD.id, Spell.Level.of(1))
+
+/**
+ * The offer of a ward against a spell, the player's taken, another's let pass, and the goblin's sure action done once
+ * they were answered, since #285.
+ */
+private val WARDING: List<DndFrame> = listOf(
+    DndFrame.OfferReaction(A_SPELL_OFFERED), DndFrame.React(PLAYER, SHIELD_AT_A_SPELL, A_SPELL_OFFERED),
+    DndFrame.LetPass(THE_ROGUE, Trigger.Targeted(THE_ROGUE, THE_GOBLIN, MAGIC_MISSILE.id)),
+    DndFrame.SureDone(THE_GOBLIN, KnownAction.Id.Printed(0), PLAYER),
+)
+
 /** The saves left after a target struck back, holding two damage types and a step released before them, since D31c2. */
 private val SAVES_LEFT: DndFrame = DndFrame.SavesAgainst(
     PLAYER, MAGIC_MISSILE.id, mapOf(DamageType.Fire to 7, DamageType.Thunder to 2), listOf(THE_GOBLIN, THE_ROGUE),
@@ -294,4 +310,4 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.GiveCondition(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, Condition.Deafened) +
         DndFrame.BuildStep(PLAYER, listOf(skills(Skill.Insight)), DndFrame.BuildStep.HitPointsPick.Roll) +
         // A move by the shorter way the player chose, since #416.
-        DndFrame.Move(PLAYER, Square(3, 6), shorter = true) + SAVES_AGAINST_AN_ACTION
+        DndFrame.Move(PLAYER, Square(3, 6), shorter = true) + SAVES_AGAINST_AN_ACTION + WARDING

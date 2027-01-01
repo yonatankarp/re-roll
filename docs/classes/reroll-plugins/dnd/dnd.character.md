@@ -22,7 +22,9 @@ classDiagram
     }
     class `Background` {
         +abilities: Set#lt;Ability#gt;
+        +choices: List#lt;OriginChoice#gt;
         +feat: Feat?
+        +givesAFeat: Boolean
         +id: ContentId
         +skills: Set#lt;Skill#gt;
         +tool: ContentId?
@@ -176,6 +178,10 @@ classDiagram
         +face: Int
         +index: Int
     }
+    class `CharacterBuild.Finding.IncreaseBeyondBackground` {
+        <<data>>
+        +total: Int
+    }
     class `CharacterBuild.Finding.IncreaseOutOfRange` {
         <<data>>
         +ability: Ability
@@ -236,6 +242,11 @@ classDiagram
         <<sealed interface>>
         +count: Int
     }
+    class `CharacterClass.Choice.AbilityIncrease` {
+        <<data>>
+        +count: Int
+        +feat: Feat
+    }
     class `CharacterClass.Choice.Cantrips` {
         <<data>>
         +count: Int
@@ -251,6 +262,10 @@ classDiagram
         +count: Int
         +feats: List#lt;Feat#gt;
         +id: String
+    }
+    class `CharacterClass.Choice.GeneralFeat` {
+        +count: Int
+        +feats: List#lt;Feat#gt;
     }
     class `CharacterClass.Choice.Invocations` {
         +count: Int
@@ -363,6 +378,16 @@ classDiagram
         +answer: CharacterBuild.Answer
         +feat: Feat
     }
+    class `Pick.GeneralFeat` {
+        <<data>>
+        +answer: CharacterBuild.Answer
+        +feat: Feat
+    }
+    class `Pick.Increase` {
+        <<data>>
+        +ability: Ability
+        +answer: CharacterBuild.Answer
+    }
     class `Pick.Invocation` {
         <<data>>
         +answer: CharacterBuild.Answer
@@ -431,6 +456,7 @@ classDiagram
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Variant`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.WeaponMastery`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.HitDieFace`
+    `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.IncreaseBeyondBackground`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.IncreaseOutOfRange`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.IncreaseOutsideBackground`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.NoLevelData`
@@ -438,9 +464,11 @@ classDiagram
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.TooManyLevels`
     `CharacterBuild.Result` <|.. `CharacterBuild.Result.Built`
     `CharacterBuild.Result` <|.. `CharacterBuild.Result.Refused`
+    `CharacterClass.Choice` <|.. `CharacterClass.Choice.AbilityIncrease`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.Cantrips`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.Expertise`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.FightingStyle`
+    `CharacterClass.Choice` <|.. `CharacterClass.Choice.GeneralFeat`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.Invocations`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.Skills`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.SpellsFrom`
@@ -455,6 +483,8 @@ classDiagram
     `OriginPick` <|.. `OriginPick.SpellAbility`
     `Pick` <|.. `Pick.Expertise`
     `Pick` <|.. `Pick.FightingStyle`
+    `Pick` <|.. `Pick.GeneralFeat`
+    `Pick` <|.. `Pick.Increase`
     `Pick` <|.. `Pick.Invocation`
     `Pick` <|.. `Pick.LearnedSpell`
     `Pick` <|.. `Pick.Mastery`
@@ -508,6 +538,8 @@ classDiagram
     `OriginPick` --> `CharacterBuild.Answer` : answer
     `Pick.Expertise` --> `CharacterBuild.Answer` : answer
     `Pick.FightingStyle` --> `CharacterBuild.Answer` : answer
+    `Pick.GeneralFeat` --> `CharacterBuild.Answer` : answer
+    `Pick.Increase` --> `CharacterBuild.Answer` : answer
     `Pick.Invocation` --> `CharacterBuild.Answer` : answer
     `Pick.Invocation` --> `Invocation` : invocation
     `Pick.LearnedSpell` --> `CharacterBuild.Answer` : answer

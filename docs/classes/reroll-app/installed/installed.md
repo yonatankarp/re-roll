@@ -36,16 +36,17 @@ classDiagram
         +story: StoryFiles#lt;E, P, C, N#gt;
     }
     class `LibraryWords` {
+        +borrowsNoPicture(fighter: ActorId) Boolean
         +casting(entry: ContentId) ContentWords.Casting?
-        +classPicture(characterClass: ContentId, species: ContentId?) PicturePath?
+        +classPicture(characterClass: ContentId, species: ContentId?) Likeness?
         +inPlay(entry: ContentId) InPlay?
         +name(entry: ContentId) String?
         +picture(image: String) PicturePath?
-        +portrait(person: ContentId) PicturePath?
+        +portrait(person: ContentId) Likeness?
         +sections(entry: ContentId) List#lt;String#gt;
         +size(entry: ContentId) String?
         +text(entry: ContentId) String?
-        +token(monster: ContentId) PicturePath?
+        +token(monster: ContentId) Likeness?
         +weight(entry: ContentId) Double?
     }
     `Bound` <|.. `Bound.Ready` : Bound#lt;S, C, N, F, E, P, V, R#gt;

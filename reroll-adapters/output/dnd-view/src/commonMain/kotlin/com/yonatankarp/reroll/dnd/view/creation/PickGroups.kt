@@ -77,7 +77,8 @@ private val Pick.what: String
     get() = when (this) {
         is Pick.LearnedSpell -> if (spell.level.isCantrip) "a cantrip" else "a spell"
         is Pick.Proficiency, is Pick.Expertise -> "a skill"
-        is Pick.FightingStyle -> "a feat"
+        is Pick.FightingStyle, is Pick.GeneralFeat -> "a feat"
+        is Pick.Increase -> "an ability to increase by 1"
         is Pick.Subclass -> "a subclass"
         is Pick.Mastery -> "a weapon to master"
         is Pick.Invocation, is Pick.Variant -> "an option"

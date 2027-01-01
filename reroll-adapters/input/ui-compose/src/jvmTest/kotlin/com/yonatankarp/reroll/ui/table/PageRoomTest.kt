@@ -1,9 +1,12 @@
 package com.yonatankarp.reroll.ui.table
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -30,7 +33,9 @@ import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.largerBy
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.tagged
+import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.theSettings
 import com.yonatankarp.reroll.ui.fixtures.titleOf
@@ -153,6 +158,26 @@ class PageRoomTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `on a page with room the scene's first letter rises over its first line`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadAt("road")) }
+        settled()
+        val expected = true
+
+        // When
+        val drawn = onNodeWithText(THE_ROAD_READS).captureToImage().toPixelMap()
+        val inkTop = (0 until drawn.height).first { y -> (0 until drawn.width).any { x -> drawn[x, y].isInk() } }
+        val risen = inkTop until inkTop + RISE
+        val actual = (0 until drawn.width).last { x -> risen.any { y -> drawn[x, y].isInk() } } < drawn.width / QUARTERS
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /** Drawn in the book's dark ink. */
+    private fun Color.isInk(): Boolean = alpha > HALF && red < HALF
+
     private fun ComposeUiTest.intoTheFight(size: TextSize) {
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
@@ -197,6 +222,15 @@ class PageRoomTest {
         const val LINE = 25f
 
         const val PERCENT = 100f
+
+        /** Pixels from the top of a scene's ink that its raised initial alone reaches, above any letter of its line. */
+        const val RISE = 8
+
+        /** The opening's top [RISE] pixels are inked only in the first of this many parts of its width. */
+        const val QUARTERS = 4
+
+        /** Half of a colour channel's or the alpha's full measure: ink is dark and drawn. */
+        const val HALF = 0.5f
 
         const val TABLET_WIDTH = 700
         const val NARROWEST = 360

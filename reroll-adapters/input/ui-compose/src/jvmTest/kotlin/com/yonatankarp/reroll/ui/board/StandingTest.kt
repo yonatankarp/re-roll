@@ -1,8 +1,10 @@
 package com.yonatankarp.reroll.ui.board
 
+import com.yonatankarp.reroll.application.port.input.picture.Likeness
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.ui.fixtures.CHIEF_TOKEN
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -28,6 +30,18 @@ class StandingTest {
         gained.combat.picking,
     )
 
+    private fun Combat.withTheChiefASilhouette() = withTheChief(picture = null, silhouette = true)
+
+    private fun Combat.withTheChief(picture: Likeness?, silhouette: Boolean = false) = Combat(
+        title,
+        fighters.map { fighter ->
+            if (fighter.id != THE_CHIEF) fighter
+            else with(fighter) { Combat.Fighter(id, name, side, acting, details, square, picture, health = health, conditions = conditions, silhouette = silhouette) }
+        },
+        board,
+        picking,
+    )
+
     private fun List<Combat.Fighter>.of(id: ActorId): Combat.Fighter = single { it.id == id }
 
     /** How a fighter stands: its health, square, whether it is its turn, and its conditions. */
@@ -42,6 +56,37 @@ class StandingTest {
 
         // When
         val actual = standing(struck, roundTwo.combat, roundTwo.cues, NONE_PLAYED).map { it.stance }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a chief drawn as a silhouette stays one through every cue of the answer`() {
+        // Given
+        val before = struck.withTheChiefASilhouette()
+        val after = roundTwo.combat.withTheChiefASilhouette()
+        val steps = NONE_PLAYED..roundTwo.cues.lastIndex
+        val expected = steps.map { true }
+
+        // When
+        val actual = steps.map { standing(before, after, roundTwo.cues, it).of(THE_CHIEF).silhouette }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a chief shown by his face keeps it through every cue of the answer`() {
+        // Given
+        val shownBy = Likeness(CHIEF_TOKEN, Likeness.Face.of(x = 0.5, y = 0.25, size = 0.4))
+        val before = struck.withTheChief(shownBy)
+        val after = roundTwo.combat.withTheChief(shownBy)
+        val steps = NONE_PLAYED..roundTwo.cues.lastIndex
+        val expected = steps.map { shownBy }
+
+        // When
+        val actual = steps.map { standing(before, after, roundTwo.cues, it).of(THE_CHIEF).picture }
 
         // Then
         assertEquals(expected, actual)

@@ -63,7 +63,7 @@ class ShippedAdventureTest {
     }
 
     @Test
-    fun `its effects are inspiration, treasure, a level, two rests and the peddlers shop at two prices`() {
+    fun `its effects are inspiration, treasure, a level, two rests, the peddlers shop at two prices and a companions approval`() {
         // Given
         val expected = listOf(
             DndEffect.GrantInspiration,
@@ -73,6 +73,7 @@ class ShippedAdventureTest {
             DndEffect.LongRest,
             tamsShop(discount = 0),
             tamsShop(discount = 20),
+            DndEffect.Approval(1),
         )
 
         // When

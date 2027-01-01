@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.application.port.input.shown
 
+import com.yonatankarp.reroll.application.port.input.picture.Likeness
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -28,17 +29,19 @@ data class Combat private constructor(
     /**
      * One of those in the fight: its [id], its [name], the [side] it fights on, whether it is the one whose turn it is
      * ([acting]), the rule system's words for how it stands ([details], such as its hit points or a condition), the
-     * [square] it stands on, none while it is off the board, and its token's [picture], none to draw its initials. While the
-     * player is asked what to do, the options of the decision aimed at it ([aimedAt]; for the player's own token, those
-     * aimed at no one in particular), how many squares round it its melee reaches ([reach], none where it has none to
-     * show), the [cover] it has against the player, none where it has none, and, where nothing can be aimed at it now,
-     * the system's words for why ([whyNot], such as its being out of reach), none where it has none to say; while
-     * the player picks targets, how many times it is [chosen] so far, 0 where it is not; how much of its hit points it
-     * has left ([health], from 0 to 1, none where it has none to show), the [conditions] it is under, and the [kind] of
-     * creature it is as the party first sees it, none where it has no picture of its own; whether it is [dying], down
-     * with none of its hit points left and not yet dead or stable, as one making death saves; and, while the player is
-     * asked whether to react to an attack that hits, such as by casting Shield, the part it has in that attack
-     * ([strike]), none where it has none.
+     * [square] it stands on, none while it is off the board, and its token's [picture], with the face in it to show,
+     * none to draw its initials. While the player is asked what to do, the options of the decision aimed at it
+     * ([aimedAt]; for the player's own token, those aimed at no one in particular), how many squares round it its melee
+     * reaches ([reach], none where it has none to show), the [cover] it has against the player, none where it has none,
+     * and, where nothing can be aimed at it now, the system's words for why ([whyNot], such as its being out of reach),
+     * none where it has none to say; while the player picks targets, how many times it is [chosen] so far, 0 where it
+     * is not; how much of its hit points it has left ([health], from 0 to 1, none where it has none to show), the
+     * [conditions] it is under, and the [kind] of creature it is as the party first sees it, none where it has no
+     * picture of its own; whether it is [dying], down with none of its hit points left and not yet dead or stable, as
+     * one making death saves; and, while the player is asked whether to react to an attack that hits, such as by
+     * casting Shield, the part it has in that attack ([strike]), none where it has none; and whether its token draws a
+     * plain figure in place of its initials ([silhouette]), as someone whose looks no picture shows, so never beside a
+     * [picture].
      */
     @ConsistentCopyVisibility
     data class Fighter private constructor(
@@ -48,7 +51,7 @@ data class Combat private constructor(
         val acting: Boolean,
         val details: List<String>,
         val square: Square?,
-        val picture: PicturePath?,
+        val picture: Likeness?,
         val aimedAt: List<Option.Id>,
         val reach: Int?,
         val cover: Cover?,
@@ -60,12 +63,14 @@ data class Combat private constructor(
         val armour: String?,
         val dying: Boolean,
         val strike: Strike?,
+        val silhouette: Boolean,
     ) {
         init {
             require(reach == null || reach > 0) { "A reach is at least a square, not $reach" }
             require(chosen >= 0) { "A fighter is chosen no times or more, not $chosen" }
             require(health == null || health in 0f..1f) { "What is left of a fighter's hit points is a share from 0 to 1, not $health" }
             require(!dying || health == null || health == 0f) { "A fighter dying has none of its hit points left, not $health" }
+            require(!silhouette || picture == null) { "A fighter drawn as a plain figure has no picture, not ${picture?.path}" }
         }
 
         /** A kind of creature, such as a goblin chief, by its [name] and the [picture] the party first sees it in. */
@@ -88,7 +93,7 @@ data class Combat private constructor(
                 acting: Boolean,
                 details: List<String>,
                 square: Square?,
-                picture: PicturePath?,
+                picture: Likeness?,
                 aimedAt: List<Option.Id> = emptyList(),
                 reach: Int? = null,
                 cover: Cover? = null,
@@ -100,7 +105,8 @@ data class Combat private constructor(
                 armour: String? = null,
                 dying: Boolean = false,
                 strike: Strike? = null,
-            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot, chosen, health, conditions.toList(), kind, armour, dying, strike)
+                silhouette: Boolean = false,
+            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot, chosen, health, conditions.toList(), kind, armour, dying, strike, silhouette)
         }
     }
 
@@ -230,7 +236,8 @@ data class Combat private constructor(
          * where an area is aimed there, the squares it lands on ([area]), empty where it is not; the share of the
          * turn's whole movement walking there [spends], from 0 to 1, none where the system shows none; and where a
          * shorter way there gives more Opportunity Attacks than the one walked by default (the one [route] shows), that
-         * way ([shorter]), none where there is no other.
+         * way ([shorter]), none where there is no other; and the words warning that walking there by default gives the
+         * foes the party sees an Opportunity Attack, naming them ([warning]), none where it gives none.
          */
         @ConsistentCopyVisibility
         data class Spot private constructor(
@@ -242,6 +249,7 @@ data class Combat private constructor(
             val area: Set<Square>,
             val spends: Float?,
             val shorter: Way?,
+            val warning: String?,
         ) {
             init {
                 require(answers.isNotEmpty()) { "A square answers something, not nothing at $square" }
@@ -295,7 +303,8 @@ data class Combat private constructor(
                     area: Set<Square> = emptySet(),
                     spends: Float? = null,
                     shorter: Way? = null,
-                ): Spot = Spot(square, answers.toList(), said, cost, route.toList(), area.toSet(), spends, shorter)
+                    warning: String? = null,
+                ): Spot = Spot(square, answers.toList(), said, cost, route.toList(), area.toSet(), spends, shorter, warning)
             }
         }
 

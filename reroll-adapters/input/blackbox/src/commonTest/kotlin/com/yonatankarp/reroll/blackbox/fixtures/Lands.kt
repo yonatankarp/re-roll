@@ -11,7 +11,8 @@ import com.yonatankarp.reroll.story.state.EndReason
 
 /**
  * A way on from a crossing: the option [id] with its [label] and its small print, if any ([detail]), to the place
- * [to], telling [telling] on the way, drawn under the heading [group], none for a plain list.
+ * [to], telling [telling] on the way, drawn under the heading [group], none for a plain list. The rule system labels
+ * the option [ruled] where its view words it otherwise, as [label].
  */
 internal data class Way(
     val id: String,
@@ -20,6 +21,7 @@ internal data class Way(
     val telling: List<Line>,
     val detail: String? = null,
     val group: String? = null,
+    val ruled: String = label,
 )
 
 /** A place a made-up run can stand: what its scene reads, and what comes next. */
@@ -27,8 +29,9 @@ internal sealed interface Ground {
     val text: String
 
     /**
-     * A decision, asking [prompt], between its [ways] in the order offered, with the moment shown above them ([card])
-     * and the fight going on ([fight]), none unless given.
+     * A decision, asking [prompt], between its [ways] in the order offered and then the [actions] a sheet's rows answer,
+     * with the moment shown above them ([card]) and the fight going on ([fight]), none unless given. The rule system asks
+     * it as [ruled], by its ids, where the view words it otherwise.
      */
     data class Crossing(
         override val text: String,
@@ -36,7 +39,12 @@ internal sealed interface Ground {
         val ways: List<Way>,
         val card: Card? = null,
         val fight: Combat? = null,
-    ) : Ground
+        val actions: List<Way> = emptyList(),
+        val ruled: String = prompt,
+    ) : Ground {
+        /** Every way it offers, its choices then its actions. */
+        val offered: List<Way> get() = ways + actions
+    }
 
     /** The story ends here for [reason], with the player's hero dead or not ([playerDied]). */
     data class End(override val text: String, val reason: EndReason, val playerDied: Boolean = false) : Ground
@@ -57,7 +65,7 @@ internal class Lands(val places: Map<String, Ground>, val party: List<Sheet> = e
         return when (val ground = at(name)) {
             is Ground.Crossing -> Screen(
                 ground.text, told, "scene:$name", ActorId.PLAYER, ground.prompt,
-                ground.ways.map { Option(Option.Id(it.id), it.label) }, null,
+                ground.offered.map { Option(Option.Id(it.id), it.label) }, null,
                 log, ground.ways.mapNotNull { way -> way.detail?.let { Option.Id(way.id) to it } }.toMap(), party, false, emptySet(), null, null, null,
             )
             is Ground.End -> Screen(ground.text, told, null, null, null, emptyList(), ground.reason, log, emptyMap(), party, ground.playerDied, emptySet(), null, null, null)
@@ -188,13 +196,30 @@ internal fun theDuel(): Lands = Lands(
 )
 
 /**
+ * A camp by the road whose one way on is to sleep, where the hero's sheet also lets the companion Wren cast a ward, an
+ * action the rule system labels by its ids and its view words by name; casting it leads back to the camp.
+ */
+internal fun theWardedCamp(): Lands = Lands(
+    linkedMapOf(
+        "camp" to Ground.Crossing(
+            "The fire is low.", "Rest?", listOf(way("sleep", "Sleep", "inn", INN)),
+            actions = listOf(
+                Way("cast:wren:ward", "Wren: cast Mage Armor", "camp", listOf(scene("The fire is low.")), ruled = "Cast spell/mage-armor"),
+            ),
+        ),
+        "inn" to Ground.End(INN, EndReason.Ending),
+    ),
+)
+
+/**
  * A skirmish under way: a treasure card above its one way on, and a fight of three in turn order, the hero Wren on her
- * turn, a goblin bloodied and Hollis down and dying, each with the rule system's words for how it stands.
+ * turn, a goblin bloodied and Hollis down and dying, each with the rule system's words for how it stands, and Wren's
+ * turn asked by her id where the view words it by her name.
  */
 internal fun theSkirmish(): Lands = Lands(
     linkedMapOf(
         "skirmish" to Ground.Crossing(
-            "Goblins spill from the ditch.", "Your move?", listOf(way("on", "Press on", "inn", INN)),
+            "Goblins spill from the ditch.", "Round 2: Wren's turn (9 HP).", listOf(way("on", "Press on", "inn", INN)),
             card = Card("Found", null, listOf("12 gp", "A rope"), "Purse: 12 gp"),
             fight = Combat(
                 "Initiative, round 2",
@@ -205,6 +230,7 @@ internal fun theSkirmish(): Lands = Lands(
                 ),
                 board = null,
             ),
+            ruled = "Round 2: wren's turn (9 HP).",
         ),
         "inn" to Ground.End(INN, EndReason.Ending),
     ),

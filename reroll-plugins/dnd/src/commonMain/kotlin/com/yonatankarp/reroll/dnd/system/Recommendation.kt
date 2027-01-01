@@ -17,6 +17,9 @@ import com.yonatankarp.reroll.dnd.feature.OriginChoice
 /** The class a hero built from nothing starts as, while the content has it. */
 private const val FIRST_CLASS = "fighter"
 
+/** How many abilities a background's increase raises at most. */
+private const val RAISED = 3
+
 /** The species a new hero of each class starts as, by name, to match the class's own pictures. Any species is as strong. */
 private val SPECIES_FOR = mapOf(
     "barbarian" to "goliath",
@@ -154,26 +157,36 @@ fun recommendedIncrease(characterClass: CharacterClass, background: Background):
 
 /**
  * The background that raises what [characterClass] needs most, the abilities weighed by the square of how high they
- * stand in its priority, and for a class that casts spells one whose feat teaches more, by 20. Only a background that
- * gives a feat is recommended; the first of equals; null when none does.
+ * stand in its priority, and for a class that casts spells one whose own feat teaches more, by 20. Only a background
+ * that gives a feat, or asks for one, is recommended; the first of equals; null when none does.
  */
 fun Rulebook.recommendedBackground(characterClass: CharacterClass): Background? {
     val priority = characterClass.priority
     fun worth(background: Background): Int {
         val spells = if (characterClass.spellcastingAbility != null && background.feat?.teachesSpells == true) 20 else 0
-        return spells + background.abilities.sumOf { (Ability.entries.size - priority.indexOf(it)).let { it * it } }
+        // A background whose increase goes to any ability is weighed by the three it would raise, as one of three is.
+        val raised = priority.filter { it in background.abilities }.take(RAISED)
+        return spells + raised.sumOf { (Ability.entries.size - priority.indexOf(it)).let { it * it } }
     }
-    return backgrounds.filter { it.feat != null }.maxByOrNull(::worth)
+    return backgrounds.filter { it.givesAFeat }.maxByOrNull(::worth)
 }
 
 /**
  * The pick a new hero starts on for what [ahead] offers, the first of equals: a weapon the class would start with
  * first, in the order it would take them; a spell that plays in a fight before one only told of, then the one a newcomer
  * gets the most from; a feat a newcomer gets the most from; a skill of an ability the
- * class needs more, then one a newcomer uses more; an invocation whose content plays more than it tells; anything else,
+ * class needs more, then one a newcomer uses more; an invocation whose content plays more than it tells; a level's feat and its increase as a companion takes them; anything else,
  * the first offered.
  */
 internal fun Rulebook.recommended(ahead: PickAhead, characterClass: CharacterClass): Pick {
+    when (ahead.choice) {
+        is CharacterClass.Choice.GeneralFeat, is CharacterClass.Choice.AbilityIncrease -> return chosenOutright(ahead, characterClass)
+        CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells,
+        is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise, is CharacterClass.Choice.WeaponMastery,
+        is CharacterClass.Choice.FightingStyle, is CharacterClass.Choice.Variant, is CharacterClass.Choice.Invocations,
+        is CharacterClass.Choice.SpellsFrom,
+        -> Unit
+    }
     val gear by lazy { startingGear(characterClass, ahead.character.abilities) }
     fun skill(skill: Skill) = characterClass.skillRank(skill)
     fun rank(pick: Pick): Int = when (pick) {
@@ -183,7 +196,7 @@ internal fun Rulebook.recommended(ahead: PickAhead, characterClass: CharacterCla
         is Pick.Proficiency -> skill(pick.skill)
         is Pick.Expertise -> skill(pick.skill)
         is Pick.Invocation -> if (pick.invocation.tells) 1 else 0
-        is Pick.Subclass, is Pick.Variant -> 0
+        is Pick.Subclass, is Pick.Variant, is Pick.GeneralFeat, is Pick.Increase -> 0
     }
     return ahead.picks.minBy(::rank)
 }

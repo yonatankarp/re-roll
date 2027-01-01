@@ -52,8 +52,16 @@ sealed interface Trigger {
         override val letPass: String get() = "Take the hit"
     }
 
+    /** A trigger offered from its own queued frame ([DndFrame.OfferReaction]), before or after what set it off. */
+    sealed interface Queued : Trigger
+
     /** [bearer] taking [amount] damage from [source], which a Reaction may strike back at. */
-    data class Damaged(val bearer: ActorId, override val source: ActorId, val amount: Int) : Trigger {
+    data class Damaged(val bearer: ActorId, override val source: ActorId, val amount: Int) : Queued {
+        override val letPass: String get() = "Let it pass"
+    }
+
+    /** [target] targeted by [source]'s [spell], which a Reaction (Shield) may answer before any of it lands. */
+    data class Targeted(val target: ActorId, override val source: ActorId, val spell: Spell.Id) : Queued {
         override val letPass: String get() = "Let it pass"
     }
 }

@@ -22,7 +22,8 @@ import com.yonatankarp.reroll.run.turn.Pending
  * cost of winning through, the goblin's purse with the luck there is; the cost itself as a step of making the hero;
  * every story choice as a pedlar's stall, its purse the luck there is, each choice a ware; and the hero standing alone
  * on a duelling ground, the luck there is beside their name, whatever is waited on, luck spent played as a blow to the
- * one who spent it, and above the choices of any answer that changed the luck, by how much; a foe defeated as its going down, and luck gained as their coming under luck's favour.
+ * one who spent it, and above the choices of any answer that changed the luck, by how much; a foe defeated as its going down, and luck gained as their coming under luck's favour; the cost asked with the luck there is, and the story's
+ * choices asked in the story's own words.
  */
 internal object Showcase : SystemView<D6State, D6Frame, ChooseCost, LuckChanged> by Chronicle {
     override fun card(pending: Pending<D6Frame, ChooseCost>, state: D6State): Card? = when (pending) {
@@ -36,6 +37,11 @@ internal object Showcase : SystemView<D6State, D6Frame, ChooseCost, LuckChanged>
     // Delegated to Chronicle, the moment while a decision waits would read Chronicle's own moment, not this one.
     override fun moment(said: List<Telling.Said<D6State, LuckChanged>>, pending: Pending<D6Frame, ChooseCost>, state: D6State): Card? =
         moment(said, state)
+
+    override fun prompt(pending: Pending<D6Frame, ChooseCost>, state: D6State): String? = when (pending) {
+        is Pending.OfStory -> null
+        is Pending.OfSystem -> theCostAsked(state.luckOfTheHero())
+    }
 
     override fun shop(pending: Pending<D6Frame, ChooseCost>, state: D6State): Shop? = when (pending) {
         is Pending.OfStory -> thePedlarsStall(state.luckOfTheHero(), pending.decision.options)
@@ -102,3 +108,6 @@ internal fun theDuel(luck: Long) = Combat(
     listOf(Combat.Fighter(ActorId.PLAYER, "The hero", Combat.Side.Ally, acting = true, listOf("$luck luck"), Combat.Square(0, 0), null)),
     Combat.Board(2, 1, null, emptySet(), emptyList(), emptySet()),
 )
+
+/** The cost of winning through asked with the [luck] there is. */
+internal fun theCostAsked(luck: Long): String = "What will it cost, with $luck luck to spend?"
