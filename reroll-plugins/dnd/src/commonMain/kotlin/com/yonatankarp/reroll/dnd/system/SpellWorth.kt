@@ -57,8 +57,8 @@ internal fun Judge.riderWorth(actor: Actor, action: KnownAction, target: Actor, 
 /**
  * What casting [cast], a spell cast without an attack roll, is worth: a save's damage and what a failure leaves
  * besides ([saveRiderWorth]), all its darts at one creature, or spread as
- * [spread] spends them, chosen one by one or at the weakest; less the price of the slot's level, or of a use of the
- * feature that casts it without a slot. Null for choosing targets one by one when the caster would pick no one
+ * [spread] spends them, chosen one by one or at the weakest; less the price of the slots' levels ([slotsPrice]), or of
+ * a use of the feature that casts it without a slot. Null for choosing targets one by one when the caster would pick no one
  * ([nextPick]), and for a spell attack's beams spread.
  */
 internal fun Judge.castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
@@ -102,7 +102,7 @@ internal fun Judge.castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
     }
     if (gained <= 0) return gained
     val use = if (cast.free) A_USE else 0.0
-    return gained - ((level?.let { slotPrice * it.value } ?: 0.0) + use) * reference(actor)
+    return gained - (slotsPrice(actor, spell, level) + use) * reference(actor)
 }
 
 /**
