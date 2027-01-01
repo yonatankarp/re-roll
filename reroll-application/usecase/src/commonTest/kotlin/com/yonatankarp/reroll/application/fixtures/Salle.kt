@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.application.fixtures
 
 import com.yonatankarp.reroll.application.usecase.BoundTable
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.adventure.AdventureResult
 import com.yonatankarp.reroll.story.party.Party
@@ -23,8 +24,8 @@ internal val salle: Adventure<Nothing, Nothing, Nothing, Nothing> = when (
     is AdventureResult.Refused -> error("The salle does not hold together: ${result.findings}")
 }
 
-/** The salle set out under fencing, with tactics or without. */
-internal fun theSalle(tactics: Boolean, faulting: Throwable? = null) = BoundTable(
-    PluginId.of("salle"), Fencing(tactics, faulting), salle, KeptSaves<Bout, Lunge, OnGuard, Nothing, Lunged>(),
+/** The salle set out under fencing, with tactics or without, its tactics [faulting] or its lunge [refusing] where given. */
+internal fun theSalle(tactics: Boolean, faulting: Throwable? = null, refusing: Refusal? = null) = BoundTable(
+    PluginId.of("salle"), Fencing(tactics, faulting, refusing), salle, KeptSaves<Bout, Lunge, OnGuard, Nothing, Lunged>(),
     ShowsNothing<Bout, Lunge, OnGuard, Lunged>(), NOTHING_SHOWN,
 )
