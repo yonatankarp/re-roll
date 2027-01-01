@@ -9,7 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // What the rule system draws above the choices in a skirmish: the treasure card, and the fight's turn order, each
-// fighter by its name, side, turn and words, one dying told so apart from them.
+// fighter by its name, side, turn and words, one dying told so apart from them, and the turn asked in the view's words.
 class DrawnTest {
     private val Played.screen: Screen
         get() = when (this) {
@@ -26,6 +26,18 @@ class DrawnTest {
 
         // When
         val actual = playedInTheSkirmish().card
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the turn is asked in the words the view draws it in not by the ids the rules ask it by`() {
+        // Given
+        val expected = "Round 2: Wren's turn (9 HP)."
+
+        // When
+        val actual = playedInTheSkirmish().prompt
 
         // Then
         assertEquals(expected, actual)

@@ -20,6 +20,7 @@ import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theLevelBeingPicked
 import com.yonatankarp.reroll.ui.fixtures.theLevelPickedAlone
 import com.yonatankarp.reroll.ui.fixtures.theLevelsAllTaken
+import com.yonatankarp.reroll.ui.fixtures.theSecondLevelBeingPicked
 import com.yonatankarp.reroll.ui.frame.LocalWidthClass
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
@@ -59,6 +60,19 @@ class LevelCardFoldTest {
             onAllNodesWithContentDescription(", choosing", substring = true).fetchSemanticsNodes().size,
             onAllNodesWithText("Tobin, Bram and Oren are done").fetchSemanticsNodes().size,
         )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hero still choosing for a second level is not named among those done`() = onAPhone {
+        // Given
+        setContent { aCardAt(WidthClass.Phone, theSecondLevelBeingPicked()) }
+        val expected = 1
+
+        // When
+        val actual = onAllNodesWithText("Tobin, Bram and Oren are done").fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)

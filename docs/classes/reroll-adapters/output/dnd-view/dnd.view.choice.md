@@ -52,6 +52,9 @@ classDiagram
         +spellOf(choice: TurnChoice)$ Spell.Id?
         +title: String
     }
+    class `Prompts` {
+        +of(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) String?
+    }
     class `SmallPrint` {
         +action(id: KnownAction.Id) String?
         +drink(potion: ContentId) String
