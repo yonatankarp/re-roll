@@ -84,6 +84,19 @@ class PromptsTest {
     }
 
     @Test
+    fun `the turn of a creature the fight does not hold keeps its prompt`() {
+        // Given: a creature that never joined the roadside's fight
+        val stranger = ActorId("roadside:stranger")
+        val expected: String? = null
+
+        // When
+        val actual = asked(TurnOf(stranger, listOf(TurnChoice.Pass)), actor = stranger)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a turn that offers only a death saving throw asks who is dying`() {
         // Given
         val dying = THE_ROADSIDE.withHollis(hp = 0)

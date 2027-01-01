@@ -2,7 +2,7 @@
   "decision": {
     "id": "dnd5.5e:turn:player:1:ab0",
     "actor": "player",
-    "prompt": "Round 1: player's turn (1 HP).",
+    "prompt": "Round 1: Hollis Brand's turn (1 HP).",
     "options": [
       "weapon:srd52:item/longsword|glade:unicorn-1",
       "weapon:srd52:item/shortbow|glade:unicorn-1",

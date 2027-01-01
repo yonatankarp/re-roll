@@ -30,7 +30,8 @@ internal sealed interface Ground {
 
     /**
      * A decision, asking [prompt], between its [ways] in the order offered and then the [actions] a sheet's rows answer,
-     * with the moment shown above them ([card]) and the fight going on ([fight]), none unless given.
+     * with the moment shown above them ([card]) and the fight going on ([fight]), none unless given. The rule system asks
+     * it as [ruled], by its ids, where the view words it otherwise.
      */
     data class Crossing(
         override val text: String,
@@ -39,6 +40,7 @@ internal sealed interface Ground {
         val card: Card? = null,
         val fight: Combat? = null,
         val actions: List<Way> = emptyList(),
+        val ruled: String = prompt,
     ) : Ground {
         /** Every way it offers, its choices then its actions. */
         val offered: List<Way> get() = ways + actions
@@ -211,12 +213,13 @@ internal fun theWardedCamp(): Lands = Lands(
 
 /**
  * A skirmish under way: a treasure card above its one way on, and a fight of three in turn order, the hero Wren on her
- * turn, a goblin bloodied and Hollis down and dying, each with the rule system's words for how it stands.
+ * turn, a goblin bloodied and Hollis down and dying, each with the rule system's words for how it stands, and Wren's
+ * turn asked by her id where the view words it by her name.
  */
 internal fun theSkirmish(): Lands = Lands(
     linkedMapOf(
         "skirmish" to Ground.Crossing(
-            "Goblins spill from the ditch.", "Your move?", listOf(way("on", "Press on", "inn", INN)),
+            "Goblins spill from the ditch.", "Round 2: Wren's turn (9 HP).", listOf(way("on", "Press on", "inn", INN)),
             card = Card("Found", null, listOf("12 gp", "A rope"), "Purse: 12 gp"),
             fight = Combat(
                 "Initiative, round 2",
@@ -227,6 +230,7 @@ internal fun theSkirmish(): Lands = Lands(
                 ),
                 board = null,
             ),
+            ruled = "Round 2: wren's turn (9 HP).",
         ),
         "inn" to Ground.End(INN, EndReason.Ending),
     ),

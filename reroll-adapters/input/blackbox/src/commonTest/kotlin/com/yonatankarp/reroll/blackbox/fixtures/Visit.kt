@@ -52,8 +52,14 @@ internal data class Visit(val lands: Lands, override val seed: Seed, val at: Str
     override val pending: Decision<*, *>?
         get() = when (val ground = lands.at(at)) {
             is Ground.Crossing -> Decision(
-                "scene:$at", ActorId.PLAYER, ground.prompt, ground.offered.map { Option(Option.Id(it.id), it.ruled) }, visitedOn,
+                "scene:$at", ActorId.PLAYER, ground.ruled, ground.offered.map { Option(Option.Id(it.id), it.ruled) }, visitedOn,
             )
+            is Ground.End -> null
+        }
+
+    override val prompt: String?
+        get() = when (val ground = lands.at(at)) {
+            is Ground.Crossing -> ground.prompt
             is Ground.End -> null
         }
 
