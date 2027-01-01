@@ -309,8 +309,10 @@ sealed interface DndEvent : SystemEvent {
     data class SurpriseSet(val caught: Actor.Side) : DndEvent
 
     /**
-     * The story set the party's [actor] apart from the rest of it, or brought it back when not [apart]: one apart is not
-     * placed in the party's fights, caught by a scene's damage or resting with the party until it rejoins.
+     * The story set the party's [actor] apart from the rest of it, or brought it back when not [apart], only between
+     * fights: one apart is not placed in the party's fights, caught by a scene's damage aimed at the party or resting
+     * with the party until it rejoins, unless every living member is apart, when those apart are the party and none is
+     * away from it. Damage aimed at the player's character catches it apart.
      */
     data class ApartChanged(override val actor: ActorId, val apart: Boolean) : ToActor
 
