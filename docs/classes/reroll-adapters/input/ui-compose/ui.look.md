@@ -11,6 +11,7 @@ classDiagram
         +BADGE_LETTER_SHARE: Float
         +CAPTION_LINES: Int
         +CUE_RISE: Float
+        +DOOR_SHARE: Float
         +DOWN_ALPHA: Float
         +GLOW_SHARE: Float
         +INITIAL_SHARE: Float
@@ -47,6 +48,9 @@ classDiagram
         +deepWater: Color
         +difficult: Color
         +dim: Color
+        +door: Color
+        +doorEdge: Color
+        +doorSwing: Color
         +dot: Dp
         +friendHealth: Color
         +grid(onMap: Boolean) Color
