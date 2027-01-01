@@ -26,7 +26,7 @@ import com.yonatankarp.reroll.yaml.system.Values
  * no square brighter than Dim. Its `lair` is whose lair it is fought in: `true` for the one legendary creature it
  * fields, the id of a monster it fields, whose first creature it is, or `false` for no one's. An encounter marked
  * `apart: true` is fought by those the story set apart from the party alone, and one not marked is the fight of those
- * not apart; a marked one must say what happens if they lose, which the rulebook holds it to. Once its keys read
+ * not apart; the rulebook refuses a marked one that says nothing of their losing it. Once its keys read
  * well, what the rules find wrong with the encounter as a whole is told at the key it is about.
  */
 internal fun readEncounter(encounter: Yaml.Mapping): Decoded<DndEncounter> {

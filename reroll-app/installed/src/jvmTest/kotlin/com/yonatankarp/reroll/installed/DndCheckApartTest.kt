@@ -88,12 +88,69 @@ private fun Session.answering(option: String): Session = when (val answered = an
     is Answered.Refused -> error("Refused: ${answered.reason}")
 }
 
+/** How the game tells of the ambush marked for those set apart with nothing said of their losing it. */
+private val NO_DEFEAT = Issue("a", null, "ambush is a fight for those set apart and needs what happens if they lose (onDefeat)")
+
+/** What keeps the installed game from opening the adventure a in [storage]: nothing when it opens. */
+private fun issuesOpening(storage: Path): List<Issue> = when (val opened = installed(Folders(storage), listOf("plugins"), InstalledDnd).open(PluginId.of("a"))) {
+    is Opened.Ready -> emptyList()
+    is Opened.Refused -> opened.issues
+}
+
 /** What the story does when the party loses the ambush, as the adventure a writes it after a fight's mark. */
 private const val IF_LOST = ", onDefeat: [{ kind: setFlag, flag: lost }]"
 
 // A fight the content marks as for those the story set apart is fought by them alone, and must say what happens if they
 // lose; one not marked is the rest's own, fought by those not apart.
 class DndCheckApartTest {
+    @Test
+    fun `a fight marked for those set apart that says nothing of their losing it is broken in the check`() {
+        // Given
+        val expected = listOf(NO_DEFEAT)
+
+        // When
+        val actual = brokenIn(aPartingAmbush(", apart: true"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight marked for those set apart that says nothing of their losing it refuses the adventure as it opens`() {
+        // Given
+        val expected = listOf(NO_DEFEAT)
+
+        // When
+        val actual = issuesOpening(aPartingAmbush(", apart: true"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight marked for those set apart that says what happens if they lose opens`() {
+        // Given
+        val expected = emptyList<Issue>()
+
+        // When
+        val actual = issuesOpening(aPartingAmbush(", apart: true$IF_LOST"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight not marked that says nothing of losing it opens`() {
+        // Given
+        val expected = emptyList<Issue>()
+
+        // When
+        val actual = issuesOpening(aPartingAmbush(""))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a fight marked for those set apart that says what happens if they lose is nothing broken`() {
         // Given

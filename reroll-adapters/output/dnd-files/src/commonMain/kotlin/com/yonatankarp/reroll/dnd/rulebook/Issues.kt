@@ -19,6 +19,8 @@ fun Assembled.Refused.issues(adventure: PluginId): List<Issue> = findings.map { 
         is Assembled.Finding.BuildRefused ->
             Issue(finding.pregen.plugin.value, null, "${finding.pregen} cannot be built: ${wordsFor(finding.finding)}")
         is Assembled.Finding.OfTheRules -> Issue(adventure.value, null, wordsFor(finding.finding))
+        is Assembled.Finding.ApartWithoutDefeat ->
+            Issue(adventure.value, null, "${finding.encounter} is a fight for those set apart and needs what happens if they lose (onDefeat)")
     }
 }
 

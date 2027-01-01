@@ -58,7 +58,7 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate, out C : Check, ou
     private val secrets: List<Secret> = secrets.toList()
     internal val variants: List<Variant<E>> = variants.toList()
     internal val beats: List<Beat<P>> = beats.toList()
-    private val encounters: List<EncounterOutcomes<E, N>> = encounters.toList()
+    val encounters: List<EncounterOutcomes<E, N>> = encounters.toList()
 
     init {
         for ((resource, amount) in this.resources) {

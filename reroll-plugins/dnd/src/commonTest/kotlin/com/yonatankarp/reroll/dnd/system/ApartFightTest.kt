@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.PendingCondition
+import com.yonatankarp.reroll.dnd.state.damaged
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.encounter.Encounter
@@ -56,6 +57,29 @@ private val A_SUNLIT_GLADE_APART =
         is DndEncounter.Result.Built -> result.encounter
         is DndEncounter.Result.Refused -> error("Refused: ${result.findings}")
     }
+
+private val THE_ORDER_REFUSED = "A fight's order is not everyone in it once"
+
+/**
+ * This run as [encounter], the road's fight for those apart unless told otherwise, would begin from it, but with the
+ * fight's order changed by [reordered]:
+ * the log a fight never writes.
+ */
+private fun DndState.startingWithTheOrder(encounter: DndEncounter = ROADSIDE_APART, reordered: (List<ActorId>) -> List<ActorId>): DndState {
+    val begun = THE_RULES.startEncounter(encounter, NO_WAY_OUT, this, seeded("start-0")).events
+        .filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }.filterIsInstance<DndEvent.CombatStarted>().single()
+    return apply(
+        DndEvent.CombatStarted(
+            begun.encounter, begun.monsters, reordered(begun.order), begun.placement, begun.terrain, begun.options, begun.loot, begun.partyShare,
+        ),
+    )
+}
+
+/** This run once those apart have beaten the road's fight for them, both goblins downed by a blow. */
+private fun DndState.roadsideWonApart(): DndState {
+    val fight = fighting(ROADSIDE_APART, "start-0").afterAll(damaged(ROADSIDE_GOBLIN_1, 100), damaged(ROADSIDE_GOBLIN_2, 100))
+    return fight.after(THE_RULES.runFrame(DndFrame.CheckCombatEnd, fight, noDice()).events)
+}
 
 private val ROADSIDE = Encounter.Id("roadside")
 
@@ -128,7 +152,7 @@ class ApartFightTest {
     }
 
     @Test
-    fun `an ally down alone apart loses the fight, and the story carries on from its defeat`() {
+    fun `an ally dying alone apart loses the fight, and the story carries on from its defeat`() {
         // Given
         val fight = theFighterAndItsAlly().withApart(ALLY).fighting(ROADSIDE_APART, "start-0", options = LOST_GOES_ON)
         val expected = LOST_ON_THE_ROAD
@@ -224,15 +248,76 @@ class ApartFightTest {
     fun `a log leaving out of a fight both a member set apart and one not is refused`() {
         // Given
         val run = theFighterAndItsAlly().withApart(ALLY)
-        val begun = THE_RULES.startEncounter(ROADSIDE_APART, NO_WAY_OUT, run, seeded("start-0")).events
-            .filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }.filterIsInstance<DndEvent.CombatStarted>().single()
-        val withNeither = DndEvent.CombatStarted(
-            begun.encounter, begun.monsters, begun.order - ALLY, begun.placement, begun.terrain, begun.options, begun.loot, begun.partyShare,
-        )
-        val expected = "A fight's order is not everyone in it once"
+        val expected = THE_ORDER_REFUSED
 
         // When
-        val actual = assertFailsWith<Refusal> { run.apply(withNeither) }.message
+        val actual = assertFailsWith<Refusal> { run.startingWithTheOrder { it - ALLY } }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a log leaving out of a fight for the player's character apart one ally not apart while the other fights is refused`() {
+        // Given
+        val run = aRunAs(SRD_FIGHTER).joinedBy(aCompanion(ALLY), aCompanion(ALLY_2)).withApart(PLAYER)
+        val expected = THE_ORDER_REFUSED
+
+        // When
+        val actual = assertFailsWith<Refusal> { run.startingWithTheOrder { listOf(PLAYER, ALLY) + it.drop(1) } }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a log leaving out of a fight both a member set apart and one not, while another apart fights, is refused`() {
+        // Given
+        val run = aRunAs(SRD_FIGHTER).joinedBy(aCompanion(ALLY), aCompanion(ALLY_2)).withApart(PLAYER).withApart(ALLY)
+        val expected = THE_ORDER_REFUSED
+
+        // When
+        val actual = assertFailsWith<Refusal> { run.startingWithTheOrder { it - ALLY } }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ally left out of the fight for those apart, dying with a failed death save, is left so by its end`() {
+        // Given
+        val run = aRunAs(SRD_FIGHTER).joinedBy(aCompanion(ALLY, hp = 0, failures = 1)).withApart(PLAYER)
+        val expected = run.actors.getValue(ALLY)
+
+        // When
+        val actual = run.roadsideWonApart().actors.getValue(ALLY)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ally left out of the fight for those apart keeps an effect that ends with a fight`() {
+        // Given
+        val run = aRunAs(SRD_FIGHTER).joinedBy(aCompanion(ALLY, effects = listOf(conditioned(Condition.Poisoned)))).withApart(PLAYER)
+        val expected = run.actors.getValue(ALLY).effects
+
+        // When
+        val actual = run.roadsideWonApart().actors.getValue(ALLY).effects
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a log of a fight with no one of the party in it is refused`() {
+        // Given
+        val expected = THE_ORDER_REFUSED
+
+        // When
+        val actual = assertFailsWith<Refusal> {
+            theFighterAndItsAlly().startingWithTheOrder(ROADSIDE_FIGHT) { order -> order.filter { it != PLAYER && it != ALLY } }
+        }.message
 
         // Then
         assertEquals(expected, actual)

@@ -15,6 +15,10 @@ classDiagram
     class `Assembled.Finding` {
         <<sealed interface>>
     }
+    class `Assembled.Finding.ApartWithoutDefeat` {
+        <<data>>
+        +encounter: Encounter.Id
+    }
     class `Assembled.Finding.BuildRefused` {
         <<data>>
         +finding: CharacterBuild.Finding
@@ -76,6 +80,7 @@ classDiagram
         +subclasses: LinkedHashMap#lt;ContentId, SubclassEntry#gt;
         +unplayed: Set#lt;ContentId#gt;
     }
+    `Assembled.Finding` <|.. `Assembled.Finding.ApartWithoutDefeat`
     `Assembled.Finding` <|.. `Assembled.Finding.BuildRefused`
     `Assembled.Finding` <|.. `Assembled.Finding.NotPlayed`
     `Assembled.Finding` <|.. `Assembled.Finding.OfTheRules`

@@ -109,16 +109,19 @@ class DndState(
 
     // Everyone rolls Initiative as a fight begins and no one joins later, so its order names each creature there once:
     // every monster and every member of the party, but one already dead when it began, who never rolled, and the living
-    // members on one side of the split the story made: those set apart, from the party's fight, or those not, from a
-    // fight for those apart, which holds at least one of them.
+    // members on one side of the split the story made: those set apart, from the party's fight, or every one not, from
+    // a fight for those apart, which holds at least one of them and no living member not apart.
 
     /** Whether the fight's order names everyone in it once; true out of a fight. */
     val ordersEveryoneInItsFight: Boolean
         get() = combat?.order?.let { order ->
             val leftOut = actors.values.filter { it.id !in order }
-            val livingLeftOut = leftOut.filter { !it.isDead }
+            val living = actors.values.filter { it.side == Actor.Side.Party && !it.isDead }
+            val leftOutNotApart = living.any { it.id !in order && it.id !in apart }
+            val forThoseApart = living.none { it.id !in order && it.id in apart } &&
+                living.none { it.id in order && it.id !in apart } && order.any { it in apart }
             order.distinct() == order && order.all(actors::containsKey) && leftOut.all { it.side == Actor.Side.Party } &&
-                (livingLeftOut.all { it.id in apart } || (livingLeftOut.none { it.id in apart } && order.any { it in apart }))
+                (!leftOutNotApart || forThoseApart)
         } ?: true
 
     /**
@@ -467,9 +470,10 @@ class DndState(
     private fun ended(): DndState = copy(
         retreats = combat?.let { retreats - it.encounter } ?: retreats,
         actors = gatheredUp().filter { it.side == Actor.Side.Party }.map {
-            // A member set apart and not in the fight keeps its death saves, its Concentration and its effects; one dead
-            // before the fight began loses what does not outlast it, as one in it does.
-            if (it.id in apart && combat?.order?.contains(it.id) == false) return@map it
+            // A living member not in the fight, on either side of the party's split, keeps its Hit Points, its death
+            // saves, its Concentration and its effects; one dead before the fight began loses what does not outlast it,
+            // as one in it does.
+            if (combat?.order?.contains(it.id) == false && !it.isDead) return@map it
             it.copy(
                 hp = if (it.isDown && !it.isDead) 1 else it.hp,
                 deathSaves = if (it.isDead) it.deathSaves else Actor.DeathSaves.None,
