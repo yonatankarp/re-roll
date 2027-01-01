@@ -503,10 +503,10 @@ internal fun DndState.commanded(frame: DndFrame.GiveCommand, rulebook: Rulebook)
 
 /**
  * What [caster] pays to cast [spell] besides the part of its turn, which is its choice's cost ([castingCost]): the
- * [slot], the components it consumes ([materialSpent]), its hiding given away, and what a spell cast ends on it.
+ * [slot] and any second slot it spends besides ([slotsSpentOn]), the components it consumes ([materialSpent]), its hiding given away, and what a spell cast ends on it.
  */
 private fun DndState.paidFor(caster: Actor, slot: Spell.Level?, spell: Spell, rulebook: Rulebook): List<Occurrence<DndEvent>> =
-    (slot?.let { caster.slotSpent(it, this) }.orEmpty() + caster.materialSpent(spell, rulebook) + caster.givenAway() + caster.endedByItsDeeds(Deed.SpellCast)).map { Occurrence.Own(it) }
+    (slot?.let { caster.slotsSpentOn(spell, it, this) }.orEmpty() + caster.materialSpent(spell, rulebook) + caster.givenAway() + caster.endedByItsDeeds(Deed.SpellCast)).map { Occurrence.Own(it) }
 
 /**
  * [caster] begins to concentrate on its [spell], ending any Concentration it had, and gives each of the [targets] each
