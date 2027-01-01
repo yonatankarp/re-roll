@@ -16970,3 +16970,57 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
 - Mutation: 8 mutants, all killed after the validator's round: no price as free, the price bound strict, the bound
   reversed, the class's and the background's tools held to a price, the focus held to a price (which also fails the
   recorded glade's bard), the shield's price check dropped, and `listed` dropped.
+
+## #314 Ability Score Improvement and feats as level choices
+
+- **Why.** A level granting the Ability Score Improvement feature (the Fighter's 4, 6, 8, 12, 14 and 16, the Rogue's
+  4, 8, 10, 12 and 16, the others' 4, 8, 12 and 16) told its text and gave nothing: no ability increase and no feat,
+  weaker than printed. It is now a level's pick, like a subclass or a Fighting Style.
+- **The pick.** The feature asks a general feat (`CharacterClass.Choice.GeneralFeat`, worked out in the rules
+  adapter's `choicesOf` from the grant, of the run's feats of category general): those the hero may take, read as feat
+  prerequisites already are (`mayTake`, slice I), and not taken yet unless repeatable. The Ability Score Improvement
+  feat is read by its name (`Feats`), as Two-Weapon Fighting is: two increases of any ability, repeatable.
+- **The increase.** A feat taken at a level with an Ability Score Increase then asks it (`CharacterClass.Choice.AbilityIncrease`,
+  straight after the choice the feat was taken in, before the level's other picks, as the Fighter's weapon mastery,
+  the owner's choice (2027-01-01; it came after the invocations' and variants' asks, so a level-4 Fighter picked a
+  mastery between the feat and its increases)): +1 to one of its abilities below 20, once for a half-feat as Grappler
+  (Strength or Dexterity), twice for Ability Score Improvement, the same ability again or another, so +2 to one or +1
+  to two. Each is a `CharacterBuild.Answer.Abilities` of +1 capped at 20, which the build already folds.
+- **Companions** take it without dice: the feat that raises most (Ability Score Improvement), the first of equals,
+  then the ability their class needs most among those offered (`CharacterClass.priority`). The player's suggestion is
+  the same.
+- **In play.** A feat's Ability Score Increase counts as a part of it played in full, so the pick's card shows
+  Ability Score Improvement "In play" (it was "Text only", granting no feature) and Grappler still "Partly in play"
+  (`LibraryWords.inPlay`, `LibraryWordsInPlayTest`).
+- **A class's own Ability Score Improvement.** A grant whose name ends in `ability-score-improvement`, as a book class's
+  `bard-ability-score-improvement`, asks the general feat as the SRD's own does; matched by the whole name only, the
+  book classes' companions took no feat and no increase at level 4 (`ClassChoicesTest`).
+- **The increase's card** shows the score it moves on its own muted line under the ability, the level's increases
+  before it counted: "+1 Strength" over "16 → 17", then over "17 → 18" for the second (the owner, 2027-01-01). The view works it out from the build going up
+  with the answers so far (`Creations`, `LevelIncreaseCardsTest`); the option's own label stays "+1 Strength".
+- **The level-up card** tells a level's increases summed by ability: two +1s to Strength are "+2 Strength", not "+1
+  Strength" (`MomentsTest`).
+- **Left out (weaker, shortcuts):** a feat granting more than one feature, or whose prerequisite has a part not
+  checked yet, is not played and so not offered (the existing `Feats` and `Unchecked` handling). Only Ability Score
+  Improvement is repeatable: a book's other repeatable general feat is taken once. Level 19's Epic Boon feature is
+  still text only (epic boons and their 30 cap are not offered). The feature offers General feats only: the Origin
+  feats, and a Fighter's, Paladin's or Ranger's Fighting Style feats, which it also allows, are not offered, since a
+  level does not ask yet what those ask as taken (skills, spells).
+- **Answers checked as taken up.** A level's answers are played again through the level's own choices each time the
+  level goes on (`asksInTurn` in `buildStepped`): each must be a pick the level offered where it stood, and none left
+  over, else the answer is refused. So a hand-edited save cannot answer Ability Score Improvement twice, give Grappler
+  +1 Wisdom, raise two abilities in one increase, cap one at 30, or add a mastery past the level's count
+  (`LevelAnswersTakenUpTest`). The save reader has no character to play them against, so such a save loads and its
+  next answer is refused, not the load; the stored `nth` only names the pick in its prompt and is not checked.
+  Earlier levels' stored answers are not checked so (a follow-up).
+- **No ability to raise.** An increase with no ability below 20 left to raise is passed over, as any level pick that
+  offers nothing is: the feat is still taken and the level never waits on a choice with no options (a hero with every
+  ability at 20 takes Ability Score Improvement for nothing, or one with a single ability at 19 gets one +1).
+- **The save**, by addition in formatVersion 1 (approved by the coordinator): a level's pick `generalFeat { feat }` and
+  `increase { ability }`; its choice `generalFeat { feats }` and `abilityIncrease { feat }`; the answers are the
+  existing `feats` and `abilities`. The `abilityIncrease` record holds no count: the increases left are the feat's
+  less the `nth` the level choice already stores, and the first increase counts towards the cap from the choice's
+  stored `answered`. A feat the rules don't hold, or an increase of an ability its feat doesn't raise (`LevelChoice`
+  refuses a pick its choice can't offer), is a malformed save.
+- Tests: `GeneralFeatOffersTest`, `LevelFeatAskedTest`, `CompanionFeatPolicyTest`, `LevelIncreasePromptTest`, `LevelIncreaseCardsTest`,
+  `ShippedImprovementTest`, `AbilityScoreImprovementSavedTest`, `LevelAnswersTakenUpTest`; the golden save of every kind holds both new choices.

@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.GENERAL_FEATS
 import com.yonatankarp.reroll.dnd.feature.MAGICIAN
 import com.yonatankarp.reroll.dnd.feature.PRIMAL_ORDER
 import com.yonatankarp.reroll.dnd.feature.featId
@@ -67,6 +68,13 @@ val A_LIGHT_BEARER: CharacterClass = characterClass(
     choices = mapOf(Level.of(1) to listOf(CharacterClass.Choice.Cantrips(1))), spellList = listOf(LIGHT),
 )
 
+/** A Fighter whose fourth level asks a general feat, then a weapon's mastery, as the shipped Fighter's does. */
+val AN_IMPROVING_FIGHTER: CharacterClass = characterClass(
+    "srd52:class/improving-fighter", CharacterClass.HitDie.D10,
+    choices = mapOf(Level.of(4) to listOf(CharacterClass.Choice.GeneralFeat(GENERAL_FEATS), CharacterClass.Choice.WeaponMastery(1))),
+    primaryAbilities = listOf(Ability.Strength),
+)
+
 /** A torch, which a save names by its id alone when a turn offers to light it. */
 val A_TORCH = srdItem("torch")
 
@@ -99,11 +107,11 @@ private val A_ROPE_AND_A_CLOAK = mapOf(
 )
 
 /**
- * The SRD's four classes, the invoking druid and the light bearer, every species, the SRD's backgrounds, and every item a save of every
+ * The SRD's four classes, the invoking druid, the light bearer and the improving fighter, every species, the SRD's backgrounds, and every item a save of every
  * kind carries: the SRD's gear and tools, its potion, ring and scroll, a rope and a Cloak of Protection; and a disease.
  */
 val THE_RULEBOOK_WITH_INVOCATIONS: Rulebook = aRulebookWithCompanions(
-    classes = listOf(CLERIC, FIGHTER, ROGUE, WIZARD, AN_INVOKING_DRUID, A_LIGHT_BEARER),
+    classes = listOf(CLERIC, FIGHTER, ROGUE, WIZARD, AN_INVOKING_DRUID, A_LIGHT_BEARER, AN_IMPROVING_FIGHTER),
     species = EVERY_SRD_SPECIES,
     items = SRD_PRICES + SrdItems.catalogue + A_ROPE_AND_A_CLOAK,
     diseases = listOf(A_DISEASE),

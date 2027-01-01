@@ -1,6 +1,9 @@
 package com.yonatankarp.reroll.dnd.view.creation
 
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.dnd.ability.AbilityScores
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.CastOn
@@ -46,7 +49,7 @@ internal class Creations(rulebook: Rulebook, private val names: Names, words: Co
     fun of(pending: Pending<DndFrame, DndResume>, state: DndState): Creation? = when (pending) {
         is Pending.OfStory -> null
         is Pending.OfSystem -> when (val resume = pending.decision.resume) {
-            is LevelChoice -> levelUp(resume)
+            is LevelChoice -> levelUp(resume, state)
             is HitPointsChoice -> hitPoints(resume, pending.decision.prompt, pending.decision.options, state)
             is PrepareChoice -> preparing(resume, pending.decision.options, state)
             is ChooseCharacter -> waysIn.of(resume, state)
@@ -82,12 +85,18 @@ internal class Creations(rulebook: Rulebook, private val names: Names, words: Co
         }
     }
 
-    /** A level's pick: the level reached, and a card for each pick offered, in the order offered. */
-    private fun levelUp(choice: LevelChoice): Creation = Creation(
+    /**
+     * A level's pick: the level reached, and a card for each pick offered, in the order offered, an increase with the
+     * score it moves, the level's increases before it counted.
+     */
+    private fun levelUp(choice: LevelChoice, state: DndState): Creation = Creation(
         steps = emptyList(),
         heading = "Level ${choice.level.value}",
         intro = null,
-        choices = choice.offered.map { (pick, option) -> cards.of(option.id, pick) },
+        choices = choice.offered.map { (pick, option) ->
+            (pick as? Pick.Increase)?.let { increase -> scoresGoingUp(choice, state)?.let { cards.increase(option.id, increase.ability, it[increase.ability].value) } }
+                ?: cards.of(option.id, pick)
+        },
         summary = emptyList(),
         doors = emptyList(),
         groups = emptyList(),
@@ -96,6 +105,16 @@ internal class Creations(rulebook: Rulebook, private val names: Names, words: Co
         review = emptyList(),
         next = null,
     )
+
+    // The character's scores with the level's picks so far, or none where it has no character to go up.
+    private fun scoresGoingUp(choice: LevelChoice, state: DndState): AbilityScores? {
+        val build = state.actors[choice.actor]?.build ?: return null
+        val going = CharacterBuild.LevelEntry(build.levels.last().characterClass, choice.answered)
+        return when (val result = CharacterBuild.of(build.base, build.species, build.background, build.backgroundIncrease, build.levels + going)) {
+            is CharacterBuild.Result.Built -> result.build.abilities
+            is CharacterBuild.Result.Refused -> null
+        }
+    }
 
     /**
      * How a level's Hit Points are taken, where the run asks each time: the level reached, what the system asks under it,

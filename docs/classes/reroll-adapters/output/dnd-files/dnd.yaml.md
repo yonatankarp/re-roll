@@ -215,6 +215,7 @@ classDiagram
         +category: FeatEntry.Category?
         +grants: List#lt;ContentId#gt;
         +id: ContentId
+        +improvesAnyAbility: Boolean
         +library: List#lt;String#gt;
         +name: String
         +ownRules: Boolean

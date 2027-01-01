@@ -126,14 +126,14 @@ internal class HeroSheets(private val rulebook: Rulebook, private val names: Nam
     private fun Pick.spellName(): String? = when (this) {
         is Pick.LearnedSpell -> names.nameOf(spell.id.content)
         is Pick.Proficiency, is Pick.Expertise, is Pick.FightingStyle, is Pick.Invocation, is Pick.Subclass,
-        is Pick.Mastery, is Pick.Variant,
+        is Pick.Mastery, is Pick.Variant, is Pick.GeneralFeat, is Pick.Increase,
         -> null
     }
 
     private fun Pick.skill() = when (this) {
         is Pick.Proficiency -> skill
         is Pick.LearnedSpell, is Pick.Expertise, is Pick.FightingStyle, is Pick.Invocation, is Pick.Subclass,
-        is Pick.Mastery, is Pick.Variant,
+        is Pick.Mastery, is Pick.Variant, is Pick.GeneralFeat, is Pick.Increase,
         -> null
     }
 
@@ -146,10 +146,11 @@ internal class HeroSheets(private val rulebook: Rulebook, private val names: Nam
     private fun Pick.named(): String? = when (this) {
         is Pick.LearnedSpell -> names.nameOf(spell.id.content)
         is Pick.FightingStyle -> names.nameOf(feat.id.content)
+        is Pick.GeneralFeat -> names.nameOf(feat.id.content)
         is Pick.Invocation -> names.nameOf(invocation.feature.id.content)
         is Pick.Subclass -> subclass.name
         is Pick.Mastery -> names.nameOf(weapon)
-        is Pick.Proficiency, is Pick.Expertise, is Pick.Variant -> null
+        is Pick.Proficiency, is Pick.Expertise, is Pick.Variant, is Pick.Increase -> null
     }
 
     private fun OriginPick.named(): String? = when (this) {
