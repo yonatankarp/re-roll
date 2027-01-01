@@ -138,4 +138,18 @@ class LevelUpTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an increase's card is read out as the ability and the score it moves together, then its number key`() = inADesktopWindow {
+        // Given
+        val increase = Creation.Choice(Option.Id("strength"), "+1 Strength", "16 → 17", null, selected = false, recommended = false)
+        aLevel(Creation(emptyList(), "Level 4", null, listOf(increase), emptyList(), emptyList(), emptyList(), null, null, emptyList(), null))
+        val expected = listOf("+1 Strength", "16 → 17", "1")
+
+        // When
+        val actual = onNodeWithText("+1 Strength").fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

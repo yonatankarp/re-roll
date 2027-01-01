@@ -27,6 +27,7 @@ import com.yonatankarp.reroll.dnd.system.SrdItems
 import com.yonatankarp.reroll.dnd.system.noDice
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.run.state.Happened
 import com.yonatankarp.reroll.run.state.RunEvent
@@ -54,6 +55,13 @@ private fun takenUpAndAnswered(
     val asked = LevelChoice(ActorId.PLAYER, answered, Level.of(4), choice, listOf(pick), nth)
     val loaded = (dndSaves.read(dndSaves.write(waitingOn(asked))) as SaveFormat.Read.Saved).save.waitingOn().single()
     return DndSystem(THE_RULEBOOK_WITH_INVOCATIONS).levelAsked(loaded.answered(loaded.options.single().id), aRunOfTheHero(hero))
+}
+
+// What the rules' tactics suggest for the level asked [choice], offering [pick] alone, after [answered], of the hero.
+private fun suggestedFor(answered: List<CharacterBuild.Answer>, choice: CharacterClass.Choice, pick: Pick, nth: Int = 0): Option.Id? {
+    val asked = LevelChoice(ActorId.PLAYER, answered, Level.of(4), choice, listOf(pick), nth)
+    val decision = Decision<DndFrame, DndResume>(asked.key, ActorId.PLAYER, asked.prompt, asked.options, asked)
+    return DndSystem(THE_RULEBOOK_WITH_INVOCATIONS).tactical(decision, aRunOfTheHero(), noDice())
 }
 
 // How the level's Hit Points are taken after [answered], asked of the hero in a run that asks each time: kept in a save,
@@ -227,13 +235,40 @@ class LevelAnswersTakenUpTest {
     fun `a companion's pick for answers the level never asked is refused, so no suggestion comes back`() {
         // Given
         val answered = listOf(feats(ABILITY_SCORE_IMPROVEMENT), feats(ABILITY_SCORE_IMPROVEMENT), increase(Ability.Constitution to 1))
-        val asked = LevelChoice(ActorId.PLAYER, answered, Level.of(4), ASI, listOf(Pick.Increase(Ability.Dexterity)), 1)
-        val decision = Decision<DndFrame, DndResume>(asked.key, ActorId.PLAYER, asked.prompt, asked.options, asked)
         val expected = notAsked(answered)
 
         // When
+        val actual = assertFailsWith<Refusal> { suggestedFor(answered, ASI, Pick.Increase(Ability.Dexterity), nth = 1) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion's pick the stored picks don't offer is refused, so no suggestion comes back`() {
+        // Given
+        val expected = "player is not offered ${Pick.Increase(Ability.Strength)}"
+
+        // When
         val actual = assertFailsWith<Refusal> {
-            DndSystem(THE_RULEBOOK_WITH_INVOCATIONS).tactical(decision, aRunOfTheHero(), noDice())
+            suggestedFor(listOf(feats(ABILITY_SCORE_IMPROVEMENT)), ASI, Pick.Increase(Ability.Dexterity))
+        }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion's pick where the stored answers already finish the level is refused, so no suggestion comes back`() {
+        // Given
+        val answered = listOf(
+            feats(ABILITY_SCORE_IMPROVEMENT), increase(Ability.Constitution to 1), increase(Ability.Wisdom to 1), weaponMastery("dagger"),
+        )
+        val expected = "player has no pick ahead"
+
+        // When
+        val actual = assertFailsWith<Refusal> {
+            suggestedFor(answered, CharacterClass.Choice.WeaponMastery(1), Pick.Mastery(SrdItems.mace))
         }.message
 
         // Then

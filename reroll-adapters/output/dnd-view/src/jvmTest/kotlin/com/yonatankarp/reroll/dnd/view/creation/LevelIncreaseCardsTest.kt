@@ -47,18 +47,18 @@ private fun theIncrease(nth: Int, vararg answered: CharacterBuild.Answer) = Leve
     nth,
 )
 
-// The labels of the cards the view draws for [choice], asked of the player in [state].
-private fun labelsOf(choice: LevelChoice, state: DndState = HOLLIS_AT_3): List<String>? =
+// The label and the line under it of each card the view draws for [choice], asked of the player in [state].
+private fun labelsOf(choice: LevelChoice, state: DndState = HOLLIS_AT_3): List<Pair<String, String?>>? =
     THE_VIEW.creation(
         Pending.OfSystem(Decision<DndFrame, DndResume>(choice.key, ActorId.PLAYER, choice.prompt, choice.options, choice)),
         state,
-    )?.choices?.map { it.label }
+    )?.choices?.map { it.label to it.summary }
 
 class LevelIncreaseCardsTest {
     @Test
-    fun `the first increase shows each ability's score and the one it goes to`() {
+    fun `the first increase shows each ability's score and the one it goes to under it`() {
         // Given
-        val expected = listOf("+1 Strength, 16 → 17", "+1 Constitution, 14 → 15")
+        val expected = listOf("+1 Strength" to "16 → 17", "+1 Constitution" to "14 → 15")
 
         // When
         val actual = labelsOf(theIncrease(0))
@@ -70,7 +70,7 @@ class LevelIncreaseCardsTest {
     @Test
     fun `the second increase counts the first`() {
         // Given
-        val expected = listOf("+1 Strength, 17 → 18", "+1 Constitution, 14 → 15")
+        val expected = listOf("+1 Strength" to "17 → 18", "+1 Constitution" to "14 → 15")
 
         // When
         val actual = labelsOf(theIncrease(1, increase(Ability.Strength to 1)))

@@ -32,9 +32,9 @@ internal class PickCards(private val names: Names, private val words: ContentWor
         is Pick.Variant -> card(option, pick.variant.name, null, null)
     }
 
-    /** An increase of [ability] by 1 with the score it moves from: "+1 Strength, 16 → 17". */
+    /** An increase of [ability] by 1, "+1 Strength", with the score it moves under it: "16 → 17". */
     fun increase(option: Option.Id, ability: Ability, from: Int): Creation.Choice =
-        card(option, "+1 ${ability.words}, $from → ${from + 1}", null, null)
+        card(option, "+1 ${ability.words}", "$from → ${from + 1}", null)
 
     /** An origin's pick as a card: a skill with its ability, a lineage or a feat with how much is in play, an ability by its name. */
     fun of(option: Option.Id, pick: OriginPick): Creation.Choice = when (pick) {

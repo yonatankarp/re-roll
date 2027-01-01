@@ -48,11 +48,12 @@ internal fun PickCard(
     bare: Boolean = false,
     details: Modifier = Modifier,
     portrait: ImageBitmap? = null,
+    quietLine: Boolean = false,
 ) {
     val chosen = toggles && choice.selected
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Sizes.line)) {
         BookCard(onPick, Modifier.fillMaxWidth().weight(1f), chosen = choice.selected.takeIf { toggles }, number = number, checks = true) {
-            Face(choice, chosen, bare, portrait)
+            Face(choice, chosen, bare, portrait, quietLine)
         }
         if (onDetails != null && choice.detail != null) {
             BookButton(DETAILS, onDetails, details.fillMaxWidth(), description = "$DETAILS of ${choice.label}")
@@ -62,10 +63,10 @@ internal fun PickCard(
 
 /**
  * What a pick's tile says: its [portrait] or else its picture, where it has one, its label and star, and the line under it unless [bare], all in
- * ink, the picture gilt once [chosen].
+ * ink, the line muted where it is [quietLine], the picture gilt once [chosen].
  */
 @Composable
-private fun Face(choice: Creation.Choice, chosen: Boolean, bare: Boolean, portrait: ImageBitmap?) {
+private fun Face(choice: Creation.Choice, chosen: Boolean, bare: Boolean, portrait: ImageBitmap?, quietLine: Boolean) {
     val struck = Color.Unspecified
     Pictured(choice.icon?.glyph, chosen, portrait) {
         Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
@@ -79,7 +80,7 @@ private fun Face(choice: Creation.Choice, chosen: Boolean, bare: Boolean, portra
                 Icon(Glyph.Star.vector, null, Modifier.size(Sizes.icon).semantics { contentDescription = SUGGESTED }, tint = Palette.brass)
             }
         }
-        if (!bare) choice.summary?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = struck) }
+        if (!bare) choice.summary?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = if (quietLine) Palette.muted else struck) }
     }
 }
 

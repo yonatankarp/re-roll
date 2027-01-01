@@ -16988,8 +16988,8 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
 - **A class's own Ability Score Improvement.** A grant whose name ends in `ability-score-improvement`, as a book class's
   `bard-ability-score-improvement`, asks the general feat as the SRD's own does; matched by the whole name only, the
   book classes' companions took no feat and no increase at level 4 (`ClassChoicesTest`).
-- **The increase's card** shows the score it moves, the level's increases before it counted: "+1 Strength, 16 → 17",
-  then "+1 Strength, 17 → 18" for the second (the owner, 2027-01-01). The view works it out from the build going up
+- **The increase's card** shows the score it moves on its own muted line under the ability, the level's increases
+  before it counted: "+1 Strength" over "16 → 17", then over "17 → 18" for the second (the owner, 2027-01-01). The view works it out from the build going up
   with the answers so far (`Creations`, `LevelIncreaseCardsTest`); the option's own label stays "+1 Strength".
 - **The level-up card** tells a level's increases summed by ability: two +1s to Strength are "+2 Strength", not "+1
   Strength" (`MomentsTest`).
