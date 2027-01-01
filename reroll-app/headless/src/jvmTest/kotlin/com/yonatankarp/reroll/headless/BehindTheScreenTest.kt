@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.headless
 
+import kotlin.io.path.readText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -31,10 +32,10 @@ class BehindTheScreenTest {
     }
 
     @Test
-    fun `a check named with its skill keeps the skill without its dc`() {
+    fun `small print telling a checks dc before it keeps the check`() {
         // Given
-        val recorded = "Stabilize Oren (Medicine, DC 10)"
-        val expected = "Stabilize Oren (Medicine)"
+        val recorded = "On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
+        val expected = "On a dying ally beside you, a Wisdom (Medicine) check makes them Stable."
 
         // When
         val actual = behindTheScreen(recorded)
@@ -44,10 +45,11 @@ class BehindTheScreenTest {
     }
 
     @Test
-    fun `small print telling a checks dc before it keeps the check`() {
+    fun `the study small print as the earlier game recorded it keeps its success without its dc`() {
         // Given
-        val recorded = "On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
-        val expected = "On a dying ally beside you, a Wisdom (Medicine) check makes them Stable."
+        val recording = repository.resolve("testing/blackbox/earlier/dnd/goblin-ambush/smart-story-bot-0.json").readText()
+        val recorded = requireNotNull(Regex("A check to recall what you know about a creature\\. On a DC \\d+ success[^\"]*").find(recording)).value
+        val expected = "A check to recall what you know about a creature. On a success you learn its AC and what damage it resists."
 
         // When
         val actual = behindTheScreen(recorded)

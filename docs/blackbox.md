@@ -245,7 +245,9 @@ line after the case's indented head, so a diff names the step that changed.
   They are kept as the earlier game wrote them, a foe's Armor Class and a check's DC included. This game keeps those
   behind the DM's screen (#416 slice 6, D6 in `docs/ui-slices.md`'s N6), so `DndBlackBoxPartsTest` compares the
   recorded log and small print without that wording alone (`behindTheScreen`: " against AC 15", " against DC 12",
-  "(Stealth, DC 15)" and "a DC 10" before a check), and every other word and number still counts.
+  and "a DC N " in the small print, as in the Stabilize check's "a DC 10 " and the Study text's "On a DC 15 success"),
+  and every other word and number still counts. Today only the log's AC and DC wording moves a pin: the small print
+  first carries a DC at steps where the details are already pinned for other reasons.
 - Recorded afresh on purpose (#464): the D&D command cases, whose commands are the corpus's and so
   unchanged, from the first step each differed at. `map-move` and `save-load-in-combat` at the fight's first turn
   (line 15): the companions are made and fight as this game makes them (D26a1, D30d: the barbarian companion swings

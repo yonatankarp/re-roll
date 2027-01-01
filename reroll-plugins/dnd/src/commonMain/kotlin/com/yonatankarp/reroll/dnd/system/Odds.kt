@@ -33,7 +33,8 @@ enum class Odds {
  * the likely edge ([hitChance]); a spell cast at one creature with a saving throw, the target failing it; a check made
  * to Hide, Stabilize, Study, Escape or Break Free succeeding ([checkChance]); a Grapple or a Shove, the foe failing its
  * save. None for a foe of the party, and none for any other choice: one with no roll, an area, several targets, a
- * scroll's reading, a feature's use or an object smashed.
+ * scroll's reading, a feature's use, an object smashed or a door forced. Forcing a door is a check against its
+ * `forceDc`, but whether and how its odds are shown waits for the owner (#416, "forcing a door").
  */
 fun DndState.oddsOf(actor: Actor, choice: TurnChoice, rulebook: Rulebook): Odds? {
     if (actor.side != Actor.Side.Party) return null
