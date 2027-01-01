@@ -17,6 +17,7 @@ import kotlin.test.assertEquals
 private val PLAYER = ActorId.PLAYER
 private val STABLE = ActorId("stable")
 private val UP = ActorId("up")
+private val FALLEN = ActorId("fallen")
 
 private fun DndState.ended() = after(DndEvent.CombatEnded)
 
@@ -98,6 +99,20 @@ class FightEndFoldTest {
 
         // When
         val actual = rich.ended()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a party member dead before the fight began loses at its end what does not outlast it`() {
+        // Given
+        val fallen = fighter(FALLEN, hp = 0, failures = 3, effects = listOf(conditioned(Condition.Poisoned)))
+        val fight = aFight(fighter(PLAYER), goblin()).let { DndState(it.actors.values.toList() + fallen, combat = it.combat) }
+        val expected = fighter(FALLEN, hp = 0, failures = 3)
+
+        // When
+        val actual = fight.ended().actors.getValue(FALLEN)
 
         // Then
         assertEquals(expected, actual)

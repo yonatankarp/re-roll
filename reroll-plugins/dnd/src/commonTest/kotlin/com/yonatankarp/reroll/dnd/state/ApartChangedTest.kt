@@ -1,5 +1,8 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.system.aFight
+import com.yonatankarp.reroll.dnd.system.fighter
+import com.yonatankarp.reroll.dnd.system.goblin
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.system.Refusal
 import kotlin.test.Test
@@ -101,5 +104,32 @@ class ApartChangedTest {
 
         // Then
         assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `a log setting a member apart in the middle of a fight is refused`() {
+        // Given
+        val fight = aFight(fighter(ActorId.PLAYER), fighter(SCOUT), goblin())
+        val expected = "No one is set apart from the party or rejoins it during a fight"
+
+        // When
+        val actual = assertFailsWith<Refusal> { fight.apply(DndEvent.ApartChanged(SCOUT, apart = true)) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a log bringing a member back in the middle of a fight it is not in is refused`() {
+        // Given
+        val withoutTheScout = aFight(fighter(ActorId.PLAYER), goblin())
+        val fight = DndState(withoutTheScout.actors.values.toList() + fighter(SCOUT), combat = withoutTheScout.combat, apart = setOf(SCOUT))
+        val expected = "No one is set apart from the party or rejoins it during a fight"
+
+        // When
+        val actual = assertFailsWith<Refusal> { fight.apply(DndEvent.ApartChanged(SCOUT, apart = false)) }.message
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

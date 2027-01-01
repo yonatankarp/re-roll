@@ -171,7 +171,9 @@ class DndState(
             copy(xp = xp + event.amount)
         }
         is DndEvent.SurpriseSet -> copy(surprise = event.caught)
+        // The story parts the party only between fights, so a member set apart or brought back mid-fight is a log refused.
         is DndEvent.ApartChanged -> {
+            if (combat != null) throw Refusal("No one is set apart from the party or rejoins it during a fight")
             if (actorNamedBy(event).side != Actor.Side.Party) throw Refusal("Only a member of the party is set apart from it")
             copy(apart = if (event.apart) apart + event.actor else apart - event.actor)
         }
@@ -195,8 +197,8 @@ class DndState(
             }
             copy(
                 surprise = null,
-                // `in apart` guards a member left out of the order for any other reason than being set apart.
-                pending = pending.filter { it.actor in apart && it.actor !in event.order && actors[it.actor]?.isDead == false },
+                // A living member left out of the order is one set apart, as the order's check below holds.
+                pending = pending.filter { it.actor !in event.order && actors[it.actor]?.isDead == false },
                 actors = actors.values.toList() + event.monsters,
                 combat = Combat(
                     encounter = event.encounter,
@@ -387,16 +389,16 @@ class DndState(
         return copy(actors = actors.values.filter { it.id != event.actor }, combat = combat.without(event.actor))
     }
 
-    // Only the party stays once a fight is over, with what it threw back: the downed who fought in it get up, the dead stay dead, and
+    // Only the party stays once a fight is over, with what it threw back: the downed get up, the dead stay dead, and
     // nothing lasts past it, Concentration included, but what lingers. What its monsters were kept as goes with them.
     private fun ended(): DndState = copy(
         retreats = combat?.let { retreats - it.encounter } ?: retreats,
         actors = gatheredUp().filter { it.side == Actor.Side.Party }.map {
-            // A member set apart and not in the fight keeps its death saves, its Concentration and its effects.
+            // A member set apart and not in the fight keeps its death saves, its Concentration and its effects; one dead
+            // before the fight began loses what does not outlast it, as one in it does.
             if (it.id in apart && combat?.order?.contains(it.id) == false) return@map it
             it.copy(
-                // Only one who fought gets up: a fight's end with no fight going on raises no one.
-                hp = if (it.isDown && !it.isDead && combat?.order.orEmpty().contains(it.id)) 1 else it.hp,
+                hp = if (it.isDown && !it.isDead) 1 else it.hp,
                 deathSaves = if (it.isDead) it.deathSaves else Actor.DeathSaves.None,
                 effects = it.effects.filter { effect -> outlasts(effect, it) },
                 concentratingOn = null,
