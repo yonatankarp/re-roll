@@ -427,7 +427,9 @@ private fun aStateOfEveryKind(
     fight: Combat = THE_FIGHT,
     pending: List<PendingCondition> = emptyList(),
     levelUpHp: LevelUpHp = LevelUpHp.Average,
+    apart: Set<ActorId> = emptySet(),
     approval: Map<ActorId, Int> = emptyMap(),
+    held: DndState.Held? = null,
 ) = DndState(
     actors,
     Coins.of(12345),
@@ -441,16 +443,23 @@ private fun aStateOfEveryKind(
     ambient = ambient,
     pending = pending,
     levelUpHp = levelUpHp,
+    apart = apart,
     approval = approval,
+    held = held,
 )
 
-/** A state holding something of every kind it keeps. */
+/**
+ * A state holding something of every kind it keeps, the fallen thief, dead since the fight's first round, set apart from
+ * the party since, and the dying cleric, the player's character, set apart too, with loot held for it.
+ */
 val EVERY_STATE = aStateOfEveryKind(
     listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_HOLDING_SPELLS_LIGHT, THE_FALLEN, THE_WIZARD), listOf(EXTREME_COLD),
     theFight(THE_PLAN, THE_FIGHT_AMONG_OBJECTS.objects, died = mapOf(THE_FALLEN.id to 1, THE_WIZARD.id to 1), lair = THE_GOBLIN),
     listOf(PendingCondition(THE_ROGUE, Condition.Poisoned)),
     LevelUpHp.Roll,
+    setOf(THE_FALLEN.id, ActorId.PLAYER),
     mapOf(THE_THIEF.id to 3, THE_WIZARD.id to -1),
+    DndState.Held(Coins.of(300), listOf(srdItem("dagger"), srdItem("rope")), listOf(srdItem("rope"))),
 )
 
 /** The goblin warriors' stat block, which a fear the story leaves may be of. */

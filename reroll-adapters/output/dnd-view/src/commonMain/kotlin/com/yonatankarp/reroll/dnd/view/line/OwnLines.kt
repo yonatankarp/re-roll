@@ -67,6 +67,8 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.ObjectDestroyed -> "${thing(event.thing)} is destroyed."
         is DndEvent.DoorChanged -> "${thing(event.thing)} ${if (event.to == MapObject.Door.Open) "opens" else "shuts"}."
         is DndEvent.ConditionPending -> waiting(event.pending)
+        is DndEvent.ApartChanged ->
+            if (event.apart) "${name(event.actor)} is set apart from the party." else "${name(event.actor)} rejoins the party."
         is DndEvent.CombatStarted -> shakenOff(event)
         is DndEvent.LeftFight -> when (event.way) {
             DndEvent.LeftFight.Way.Fled -> "${name(event.actor)} flees the fight."

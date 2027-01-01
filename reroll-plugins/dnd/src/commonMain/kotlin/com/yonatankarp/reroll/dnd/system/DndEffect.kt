@@ -154,7 +154,10 @@ sealed interface DndEffect : SystemEffect {
             }
         }
 
-        /** Whom the damage catches: the player's character, or every living character of the party. */
+        /**
+         * Whom the damage catches: the player's character, set apart or not, or every living character of the party none
+         * away from it (every one set apart, unless every living member is, when those apart are the party).
+         */
         enum class Whom { Player, Party }
 
         /** The saving throw of [ability] against [dc] each one caught makes, which takes half the damage or none. */
@@ -235,6 +238,21 @@ sealed interface DndEffect : SystemEffect {
             // Grappled needs a grappler and its escape DC, Invisible would end on nothing, and nothing in a fight reads Deafened.
             val TOLD = setOf(Condition.Grappled, Condition.Invisible, Condition.Deafened)
         }
+    }
+
+    /**
+     * The party's member [who] is set apart from the rest, as a trap or the story parts it from them: until it rejoins,
+     * it is not placed in the party's fights, caught by a scene's damage aimed at the party or resting with the party,
+     * unless every living member is set apart, when those apart are the party and none is away from it. Damage aimed at
+     * the player's character catches it apart.
+     */
+    data class SetApart(val who: ActorId) : DndEffect {
+        override val references: List<ContentId> get() = emptyList()
+    }
+
+    /** The party's member [who], set apart, rejoins the rest. */
+    data class Rejoin(val who: ActorId) : DndEffect {
+        override val references: List<ContentId> get() = emptyList()
     }
 
     /** The player's character gains the character [option], as a supernatural gift. */

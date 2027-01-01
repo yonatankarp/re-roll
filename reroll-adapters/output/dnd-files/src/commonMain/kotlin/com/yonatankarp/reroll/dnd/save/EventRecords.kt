@@ -52,6 +52,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.ExhaustionChanged -> kinded("exhaustionChanged", event.actor, "levels" to event.levels.stored)
         is DndEvent.ExhaustedToDeath -> kinded("exhaustedToDeath", event.actor)
         is DndEvent.OrdealChanged -> kinded("ordealChanged", event.actor, "penalty" to event.penalty.stored)
+        is DndEvent.ApartChanged -> kinded("apartChanged", event.actor, "apart" to event.apart.stored)
         is DndEvent.Revived -> kinded("revived", event.actor, "hp" to event.hp.stored)
         is DndEvent.HitPointsLowered -> kinded("hitPointsLowered", event.actor, "hp" to event.hp.stored)
         is DndEvent.EffectRanOut -> kinded("effectRanOut", event.actor, "effect" to event.effect.stored)
@@ -75,7 +76,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         )
         is DndEvent.TreasureFound -> kinded(
             "treasureFound", event.actor, "gold" to event.gold.stored, "items" to texts(event.items),
-            "stowed" to texts(event.stowed),
+            "stowed" to texts(event.stowed), "held" to true.stored.takeIf { event.held },
         )
         is DndEvent.GearChanged -> kinded(
             "gearChanged",
@@ -241,6 +242,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "exhaustionChanged" to { fields -> DndEvent.ExhaustionChanged(fields.actor(), fields.whole("levels")) },
         "exhaustedToDeath" to { fields -> DndEvent.ExhaustedToDeath(fields.actor()) },
         "ordealChanged" to { fields -> DndEvent.OrdealChanged(fields.actor(), fields.whole("penalty")) },
+        "apartChanged" to { fields -> DndEvent.ApartChanged(fields.actor(), fields.truth("apart")) },
         "revived" to { fields -> DndEvent.Revived(fields.actor(), fields.whole("hp")) },
         "hitPointsLowered" to { fields -> DndEvent.HitPointsLowered(fields.actor(), fields.whole("hp")) },
         "effectRanOut" to { fields -> DndEvent.EffectRanOut(fields.actor(), fields.record("effect") { it.activeEffect() }) },
@@ -272,7 +274,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "treasureFound" to { fields ->
             DndEvent.TreasureFound(
                 fields.actor(), fields.coins("gold"), fields.list("items", Item.value(actors::item)),
-                fields.list("stowed", Item.value(actors::item)),
+                fields.list("stowed", Item.value(actors::item)), fields.truthOrNull("held") ?: false,
             )
         },
         "gearChanged" to { fields ->

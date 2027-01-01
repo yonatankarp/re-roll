@@ -206,19 +206,25 @@ sealed interface DndEvent : SystemEvent {
 
     /**
      * The party found [gold], and the [actor] took the [items], putting the [stowed] ones in its pack and keeping the
-     * rest at hand.
+     * rest at hand; or, [held], the loot of a fight the companions won while the player's character was away, which
+     * lies where they won it until it rejoins the party.
      */
-    class TreasureFound(override val actor: ActorId, val gold: Coins, items: List<ContentId>, stowed: List<ContentId>) :
-        ToActor {
+    class TreasureFound(
+        override val actor: ActorId,
+        val gold: Coins,
+        items: List<ContentId>,
+        stowed: List<ContentId>,
+        val held: Boolean = false,
+    ) : ToActor {
         val items: List<ContentId> = items.toList()
         val stowed: List<ContentId> = stowed.toList()
 
         override fun equals(other: Any?): Boolean = other is TreasureFound && other.actor == actor &&
-            other.gold == gold && other.items == items && other.stowed == stowed
+            other.gold == gold && other.items == items && other.stowed == stowed && other.held == held
 
-        override fun hashCode(): Int = listOf(actor, gold, items, stowed).hashCode()
+        override fun hashCode(): Int = listOf(actor, gold, items, stowed, held).hashCode()
 
-        override fun toString(): String = "TreasureFound(actor=$actor, gold=$gold, items=$items, stowed=$stowed)"
+        override fun toString(): String = "TreasureFound(actor=$actor, gold=$gold, items=$items, stowed=$stowed, held=$held)"
     }
 
     /**
@@ -307,6 +313,14 @@ sealed interface DndEvent : SystemEvent {
 
     /** The story caught the [caught] side unaware in the party's next fight, as after a Stealth check. */
     data class SurpriseSet(val caught: Actor.Side) : DndEvent
+
+    /**
+     * The story set the party's [actor] apart from the rest of it, or brought it back when not [apart], only between
+     * fights: one apart is not placed in the party's fights, caught by a scene's damage aimed at the party or resting
+     * with the party until it rejoins, unless every living member is apart, when those apart are the party and none is
+     * away from it. Damage aimed at the player's character catches it apart.
+     */
+    data class ApartChanged(override val actor: ActorId, val apart: Boolean) : ToActor
 
     /** The story left the [pending] condition on its bearer for the party's next fight. */
     data class ConditionPending(val pending: PendingCondition) : ToActor {
