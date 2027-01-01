@@ -92,4 +92,18 @@ class LootHeldSavedTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `loot held while only a companion is set apart is malformed at the state`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_STATE))
+
+        // When
+        val actual = dndJsonSaves.read(
+            dndJsonSaves.write(aSaveHolding(state = DndState(listOf(THE_DYING_CLERIC, THE_THIEF), apart = setOf(THE_THIEF.id), held = THE_LOOT_HELD))),
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

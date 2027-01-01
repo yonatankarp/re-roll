@@ -236,6 +236,48 @@ class LootHeldApartTest {
     }
 
     @Test
+    fun `the ally falling as the last foe does holds the loot for the player's character apart`() {
+        // Given
+        val fight = theFighterApart().fighting(REARGUARD_FIGHT, "start-0")
+            .afterAll(damaged(REARGUARD_GOBLIN, 100), damaged(REARGUARD_CHIEF, 100), DndEvent.ExhaustedToDeath(ALLY))
+        val expected = Pair(DndState.Held(REARGUARD_LOOT.gold, REARGUARD_LOOT.items, listOf(srdItem("scale-mail"))), emptyList<Pair<Coins, List<ContentId>>>())
+
+        // When
+        val ended = THE_RULES.runFrame(DndFrame.CheckCombatEnd, fight, noDice())
+        val actual = Pair(fight.after(ended.events).held, gearSteps(ended.next.filterIsInstance<Next.Run<DndFrame>>().map { it.frame }))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the armour won apart arrives stowed in the pack at the rejoin`() {
+        // Given
+        val apart = theFighterApart()
+        val expected = apart.actors.getValue(PLAYER).inventory.stowed + srdItem("scale-mail")
+
+        // When
+        val actual = apart.rearguardWon().run.playerRejoined().run.actors.getValue(PLAYER).inventory.stowed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the story bringing the ally back starts no gear step and leaves the loot held`() {
+        // Given
+        val won = theFighterApart().rearguardWon().run.withApart(ALLY)
+        val expected = Pair(won.held, emptyList<Pair<Coins, List<ContentId>>>())
+
+        // When
+        val back = THE_RULES.applyEffect(DndEffect.Rejoin(ALLY), won, noDice())
+        val actual = Pair(won.after(back.events).held, gearSteps(back.next.filterIsInstance<Next.Run<DndFrame>>().map { it.frame }))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a fight won with the player's character there holds nothing`() {
         // Given
         val expected = null
@@ -292,6 +334,32 @@ class LootHeldApartTest {
 
         // When
         val actual = assertFailsWith<Refusal> { aRunAs(SRD_FIGHTER).joinedBy(aCompanion(ALLY)).withApart(ALLY).apply(held) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a log holding loot for a companion apart beside the player's character is refused`() {
+        // Given
+        val held = DndEvent.TreasureFound(ALLY_2, REARGUARD_LOOT.gold, REARGUARD_LOOT.items, emptyList(), held = true)
+        val expected = "Loot is held only for the player's character set apart"
+
+        // When
+        val actual = assertFailsWith<Refusal> { aRunAs(SRD_FIGHTER).joinedBy(aCompanion(ALLY), aCompanion(ALLY_2)).withApart(PLAYER).withApart(ALLY_2).apply(held) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a log holding more gold than can be counted is refused`() {
+        // Given
+        val held = DndEvent.TreasureFound(PLAYER, Coins.of(Int.MAX_VALUE), emptyList(), emptyList(), held = true)
+        val expected = "The gold held can't go past ${Int.MAX_VALUE} copper"
+
+        // When
+        val actual = assertFailsWith<Refusal> { theFighterApart().apply(held).apply(held) }.message
 
         // Then
         assertEquals(expected, actual)

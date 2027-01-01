@@ -16637,10 +16637,11 @@ moves.
 - **Loot won while the player's character is apart (#460 F1 (b), owner approved).** It was found by the companions
   and went straight to the player's character, which could then drink a potion or put on armour won somewhere else.
   Now it lies where the companions won it until the character rejoins:
-  - A fight won while the player's character is away folds `TreasureFound(PLAYER, gold, items, stowed, held = true)`,
-    which adds to `DndState.held` (its gold summed, its items and stowed appended, so two fights won apart add up)
-    and starts no gear step. The loot is neither carried nor in the party's purse, so nothing of it can be drunk or put
-    on.
+  - A fight won while the player's character is apart and not in it folds `TreasureFound(PLAYER, gold, items, stowed,
+    held = true)`, which adds to `DndState.held` (its gold summed, its items and stowed appended, so two fights won
+    apart add up) and starts no gear step. Whether the character was in the fight is read from the fight's order, not
+    from who is alive at its end, so the last companion falling with the last foe still leaves the loot held. The loot
+    is neither carried nor in the party's purse, so nothing of it can be drunk or put on.
   - Only the player's character's rejoin (`ApartChanged(player, false)`) releases it, all at once: every item into its
     inventory, the gold into the purse, `held` cleared, and one gear step over it. A second rejoin does nothing, as no
     one not apart rejoins. A companion's rejoin releases nothing.
@@ -16676,10 +16677,12 @@ moves.
   since a member not in the order is passed over first.
 - **Tests.** `ApartChangedTest` (the fold, a log parting or rejoining during a fight among them), `SetApartTest` (the
   effects and their edges), `ApartFromFightsTest`, `ApartAtRestTest` (the prepared spells after a Long Rest among
-  them), `FightEndFoldTest`'s member dead before the fight, `LootHeldApartTest`, four cases in `SceneDamageTest` and two in
-  `InitiativeSwapAskedTest`; `SetApartReadTest`, `EncounterApartReadTest`, `ApartSavedTest` and `LootHeldSavedTest` in
-  dnd-files, the golden save of every kind, `DndCheckApartTest` and `LootHeldPlayedTest` in installed (the mark broken, an unmarked fight fought by those not apart),
-  and `ApartLinesTest` in dnd-view.
+  them), `FightEndFoldTest`'s member dead before the fight, `LootHeldApartTest` (the loot held, its release at the
+  rejoin and the refused logs), four cases in `SceneDamageTest` and two in `InitiativeSwapAskedTest`; in dnd-files,
+  `SetApartReadTest`, `EncounterApartReadTest`, `ApartSavedTest`, `LootHeldSavedTest` (the held record written, read
+  back and malformed) and the golden save of every kind; in installed, `DndCheckApartTest` (the mark broken, an
+  unmarked fight fought by those not apart) and `LootHeldPlayedTest` (an ending while held, a save taken up, the
+  rejoin after it); and `ApartLinesTest` in dnd-view.
 
 ## #285: Shield against Magic Missile
 
