@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.ui.moment
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -12,6 +14,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.TextLayoutResult
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
@@ -151,5 +154,27 @@ class LevelUpTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an increase's score is drawn in the same small print as a feat's line`() = inADesktopWindow {
+        // Given
+        val feat = Creation.Choice(Option.Id("alert"), "Alert", "In play", null, selected = false, recommended = false)
+        val increase = Creation.Choice(Option.Id("strength"), "+1 Strength", "16 → 17", null, selected = false, recommended = false)
+        aLevel(Creation(emptyList(), "Level 4", null, listOf(feat, increase), emptyList(), emptyList(), emptyList(), null, null, emptyList(), null))
+        val expected = inkOf("In play")
+
+        // When
+        val actual = inkOf("16 → 17")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The colour [text] is drawn in.
+    private fun ComposeUiTest.inkOf(text: String): Color {
+        val laid = mutableListOf<TextLayoutResult>()
+        val _ = onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(laid)
+        return laid.single().layoutInput.style.color
     }
 }

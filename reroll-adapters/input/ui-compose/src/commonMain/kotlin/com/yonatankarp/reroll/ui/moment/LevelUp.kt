@@ -28,7 +28,7 @@ import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
  * A level's choice, a step that makes no hero, drawn in place of the choices: its heading, the words under it, and its
- * picks as tiles, the line under each muted, each with the seal of the number key that takes it where every pick has one, each sent up as pressed
+ * picks as tiles, each with the seal of the number key that takes it where every pick has one, each sent up as pressed
  * ([onPick]); a pick with more to it has Details under its card, which opens it
  * ([onDetails]). As the details shown ([details]) are put away, the keyboard's focus goes back to the Details they were
  * opened by.
@@ -48,7 +48,7 @@ fun LevelUp(creation: Creation, width: WidthClass, details: Creation.Choice?, on
         Grid(creation.choices, width.cardColumns) { choice, room ->
             PickCard(
                 choice, { onPick(choice.option) }, { onDetails(choice) }, room, toggles = false, number = keys.numberOf(choice.option),
-                details = Modifier.focusRequester(opened.getValue(choice)), quietLine = true,
+                details = Modifier.focusRequester(opened.getValue(choice)),
             )
         }
     }
