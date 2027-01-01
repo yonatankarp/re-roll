@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.rulebook
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
@@ -42,7 +43,12 @@ internal class Feats(private val shelf: Shelf) {
             else -> return null
         }
         val choices = originChoices(entry.questions, shelf, this, entry.id) ?: return null
-        return Feat(Feat.Id(entry.id), grant, choices, entry.teachesSpells, entry.abilityIncrease, entry.requires, entry.prerequisite)
+        val improves = entry.improvesAnyAbility
+        return Feat(
+            Feat.Id(entry.id), grant, choices, entry.teachesSpells,
+            if (improves) Ability.entries.toSet() else entry.abilityIncrease, entry.requires, entry.prerequisite,
+            increases = if (improves) 2 else 1, repeatable = improves,
+        )
     }
 
     // Two-Weapon Fighting's own feature, which the rules play from the feat's name.

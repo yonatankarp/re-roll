@@ -117,7 +117,8 @@ class WizardSpellbookGuardTest {
                     CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Skills,
                     is CharacterClass.Choice.Expertise, is CharacterClass.Choice.WeaponMastery,
                     is CharacterClass.Choice.FightingStyle, is CharacterClass.Choice.Variant,
-                    is CharacterClass.Choice.Invocations,
+                    is CharacterClass.Choice.Invocations, is CharacterClass.Choice.GeneralFeat,
+                    is CharacterClass.Choice.AbilityIncrease,
                     -> 0
                 }
             }
