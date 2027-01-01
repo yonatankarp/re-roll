@@ -17,7 +17,7 @@ classDiagram
     }
     class `BoundSession`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         <<data>>
-        +actions: Set#lt;Option.Id#gt;
+        +actions: List#lt;ChoiceGroup.Choice#gt;
         +adventure: PluginId
         +ambience: Ambience
         +answer(option: Option.Id) Answered
@@ -39,6 +39,7 @@ classDiagram
         +pending: Decision#lt;*, *#gt;?
         +picture: PicturePath?
         +playerDied: Boolean
+        +prompt: String?
         +reading: SoundPath?
         +replayed() Replayed
         +rests: List#lt;ChoiceGroup.Choice#gt;

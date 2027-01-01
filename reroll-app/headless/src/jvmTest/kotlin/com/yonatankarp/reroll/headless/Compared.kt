@@ -40,5 +40,5 @@ internal class Compared(private val watched: WatchedCase) {
 /** What the recorded cases keep of a sheet: they keep no sections. */
 private fun Sheet.read(): List<Any?> = listOf(actor, title, subtitle, summary, tags)
 
-/** Every D&D case, compared. */
-internal val comparedCases: List<Compared> by lazy { watchedCases.filter { it.case.listed.pack == "dnd" }.map(::Compared) }
+/** Every D&D case as the earlier game recorded it, compared. */
+internal val comparedCases: List<Compared> by lazy { earlierDndCases.map(::Compared) }

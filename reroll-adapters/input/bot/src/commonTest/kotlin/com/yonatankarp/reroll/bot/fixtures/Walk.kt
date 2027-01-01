@@ -83,10 +83,10 @@ internal data class Walk(
             is Place.End -> emptyList()
         }
 
-    override val actions: Set<Option.Id>
+    override val actions: List<ChoiceGroup.Choice>
         get() = when (val place = trail.at(at)) {
-            is Place.Fork -> place.actions.map(Option::Id).toSet()
-            is Place.End -> emptySet()
+            is Place.Fork -> place.actions.map { ChoiceGroup.Choice(Option.Id(it), it, null) }
+            is Place.End -> emptyList()
         }
 
     override val party: List<Sheet> get() = emptyList()

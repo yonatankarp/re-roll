@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.application.fixtures.aRunOf
 import com.yonatankarp.reroll.application.fixtures.answering
 import com.yonatankarp.reroll.application.fixtures.theAmbush
 import com.yonatankarp.reroll.application.fixtures.theCostAsAStep
+import com.yonatankarp.reroll.application.fixtures.theCostAsked
 import com.yonatankarp.reroll.application.fixtures.theDuel
 import com.yonatankarp.reroll.application.fixtures.theDuelAnswering
 import com.yonatankarp.reroll.application.fixtures.theGoblinsPurse
@@ -42,6 +43,31 @@ class SessionDrawnTest {
 
         // When
         val actual = aRunOf(GOBLIN_AMBUSH, "bot-4", shelf = showcase).answering("0", "takeTime", "spendLuck").shop
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the goblins cost is asked in the words the view draws it in`() {
+        // Given
+        val expected = theCostAsked(luck = 0)
+
+        // When
+        val actual = aRunOf(GOBLIN_AMBUSH, "bot-4", shelf = showcase).answering("0").prompt
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a choice of the story the view does not word is asked as the story asks it`() {
+        // Given
+        val run = aRunOf(GOBLIN_AMBUSH, "bot-4", shelf = showcase)
+        val expected = run.pending?.prompt
+
+        // When
+        val actual = run.prompt
 
         // Then
         assertEquals(expected, actual)

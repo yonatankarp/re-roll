@@ -24,7 +24,7 @@ class DndTallyTest {
 
     /** How the goblin ambush's case [name] ended once its last command is played, and the tally it then shows. */
     private fun endOf(name: String): Pair<EndReason?, List<String>?> {
-        val case = watchedCases.single { it.case.listed.pack == "dnd" && it.case.listed.name == name }.case
+        val case = earlierDndCases.single { it.case.listed.name == name }.case
         return case.playedWatched(case.commands).last().second.let { it?.ended to it?.tally }
     }
 }
