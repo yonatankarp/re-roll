@@ -8648,7 +8648,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-72",
+                            "id": "asked-73",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8682,7 +8682,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-73",
+                            "id": "asked-74",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8723,7 +8723,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-74",
+                            "id": "asked-75",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
