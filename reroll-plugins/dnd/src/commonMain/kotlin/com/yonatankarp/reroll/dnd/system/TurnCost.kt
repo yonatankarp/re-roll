@@ -56,6 +56,10 @@ internal sealed interface TurnCost {
 internal fun TurnChoice.cost(taker: Actor, rulebook: Rulebook): TurnCost = when (this) {
     TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.PickUp, is TurnChoice.Flee -> TurnCost.Free
     is TurnChoice.StandUp -> TurnCost.Movement(feet)
+    is TurnChoice.Door -> when (how) {
+        TurnChoice.Door.How.Open, TurnChoice.Door.How.Close -> TurnCost.Free
+        TurnChoice.Door.How.Force -> TurnCost.Part(Actor.Budget.Part.Action)
+    }
     is TurnChoice.Dash -> TurnCost.Part(spending.part)
     is TurnChoice.Disengage -> TurnCost.Part(spending.part)
     is TurnChoice.Dodge -> TurnCost.Part(spending.part)

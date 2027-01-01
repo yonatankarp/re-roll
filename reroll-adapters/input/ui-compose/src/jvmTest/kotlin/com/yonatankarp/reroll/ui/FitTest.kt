@@ -508,7 +508,7 @@ class FitTest {
         const val FEET = "ft"
         const val CAST_SHIELD = "Cast Shield"
         const val GRUBNAK = "Goblin Chief Grubnak the Unkind's camp"
-        const val VERSUS = "vs AC"
+        const val VERSUS = " → "
         const val FLETCHED = "fletched"
         const val HIT_POINTS = "Hit Points"
         const val SAVED_HERO = "Bramwell Underbough, Dwarf Cleric"

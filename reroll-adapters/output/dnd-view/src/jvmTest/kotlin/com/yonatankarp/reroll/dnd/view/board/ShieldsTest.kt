@@ -9,7 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // What the rules read of each fighter on the board: how far its melee reaches, and the cover it has against Hollis
-// Brand, with the Armor Class a foe has once that cover is counted in, as the old board's shield and armour said it.
+// Brand, as the old board's shield said it; never the Armor Class behind it, which is the DM's.
 
 /** Hollis on 0,0 and a goblin warrior on 4,0 of the row [row] draws, h for half cover and t for three-quarters. */
 private fun theGoblinAcross(row: String): Combat.Fighter =
@@ -17,36 +17,36 @@ private fun theGoblinAcross(row: String): Combat.Fighter =
 
 class ShieldsTest {
     @Test
-    fun `a goblin in the open has no shield and shows its own armor class`() {
+    fun `a goblin in the open has no shield`() {
         // Given
-        val expected = null to "Armor Class 15"
+        val expected = null
 
         // When
-        val actual = theGoblinAcross(".....").let { it.cover to it.armour }
+        val actual = theGoblinAcross(".....").cover
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a goblin behind half cover shows a +2 shield and its armor class with the cover counted in`() {
+    fun `a goblin behind half cover shows a +2 shield`() {
         // Given
-        val expected = Combat.Cover("+2", "Half cover: +2 to AC and Dexterity saves") to "Armor Class 17, with half cover"
+        val expected = Combat.Cover("+2", "Half cover: +2 to AC and Dexterity saves")
 
         // When
-        val actual = theGoblinAcross("..h..").let { it.cover to it.armour }
+        val actual = theGoblinAcross("..h..").cover
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a goblin behind three-quarters cover shows a +5 shield and its armor class with the cover counted in`() {
+    fun `a goblin behind three-quarters cover shows a +5 shield`() {
         // Given
-        val expected = Combat.Cover("+5", "Three-quarters cover: +5 to AC and Dexterity saves") to "Armor Class 20, with three-quarters cover"
+        val expected = Combat.Cover("+5", "Three-quarters cover: +5 to AC and Dexterity saves")
 
         // When
-        val actual = theGoblinAcross("..t..").let { it.cover to it.armour }
+        val actual = theGoblinAcross("..t..").cover
 
         // Then
         assertEquals(expected, actual)

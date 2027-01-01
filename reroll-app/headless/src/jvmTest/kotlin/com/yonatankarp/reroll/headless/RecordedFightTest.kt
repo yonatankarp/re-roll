@@ -188,8 +188,9 @@ class RecordedFightTest {
 
     @Test
     fun `on the hero's first turn a walk that gives an opportunity attack is risky and says so, and no other is`() {
-        // Given: K10 (10,9), risky as recorded by the cheapest way, is reached here by a way round the chief's reach
-        val expected = setOf(Combat.Square(11, 9), Combat.Square(11, 10))
+        // Given: K10 (10,9), risky as recorded by the cheapest way, is reached here by a way round the chief's reach,
+        // and L11 (11,10), risky as recorded, is the shut gate's here, so no walk ends there
+        val expected = setOf(Combat.Square(11, 9))
 
         // When
         val board = firstTurn.combat?.board

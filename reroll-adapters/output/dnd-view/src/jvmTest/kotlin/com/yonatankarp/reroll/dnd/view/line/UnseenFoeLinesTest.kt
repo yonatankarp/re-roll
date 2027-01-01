@@ -78,7 +78,7 @@ class UnseenFoeLinesTest {
             ROADSIDE_GOBLIN_1, D20Face.of(12), 16,
             DndEvent.RollReported.Against.Attack(ActorId.PLAYER, 19, AttackOutcome.Miss),
         )
-        val expected = "Goblin Warrior attacks Hollis Brand: rolled 12, total 16 against AC 19, miss."
+        val expected = "Goblin Warrior attacks Hollis Brand: rolled 12, total 16, miss."
 
         // When
         val actual = told(roll, fight)

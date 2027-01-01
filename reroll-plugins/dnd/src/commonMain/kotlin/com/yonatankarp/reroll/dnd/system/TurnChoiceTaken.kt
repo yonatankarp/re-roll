@@ -153,6 +153,12 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
             TurnChoice.Cast.Aim.Area -> error("A scroll's darts are aimed at creatures, not an area")
         }
     }
+    is TurnChoice.Door -> when (frame.choice.how) {
+        TurnChoice.Door.How.Open, TurnChoice.Door.How.Close ->
+            SystemResult(events = state.doorUsed(frame.actor, frame.choice, rulebook, dice))
+        TurnChoice.Door.How.Force ->
+            SystemResult(events = state.doorUsed(frame.actor, frame.choice, rulebook, dice), next = doneActing(frame.actor))
+    }
     is TurnChoice.Smash ->
         SystemResult(events = state.smashed(frame.actor, frame.choice, rulebook, dice), next = doneActing(frame.actor))
     is TurnChoice.Use -> state.forcedSave(frame.actor, frame.choice, rulebook, dice, frame.luck) ?: state.sureActed(frame.actor, frame.choice, rulebook, dice) ?: run {

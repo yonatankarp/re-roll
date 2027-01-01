@@ -43,7 +43,7 @@ class ShippedAdventuresTest {
         val expected = listOf(
             "dnd5.5e:chooseCharacter" to emptyList(),
             "scene:road" to listOf("You are playing Corin Vale, a Human Wizard.", "Two dead horses block the trail, and the crows have not touched them."),
-            "dnd5.5e:reaction:player:initiative" to listOf("Perception check: rolled 3, total 6 against DC 12, failure.", "A fight breaks out!"),
+            "dnd5.5e:reaction:player:initiative" to listOf("Perception check: rolled 3, total 6, failure.", "A fight breaks out!"),
             "dnd5.5e:turn:player:1:ab0" to emptyList(),
         )
 
@@ -65,7 +65,7 @@ class ShippedAdventuresTest {
                 "Slow footsteps cross the floor above, though the house has no upstairs.",
             ),
             "scene:cellar-door" to listOf("The door is warm to the touch, and something pounds back hard enough to rattle the hinges."),
-            null to listOf("Athletics check: rolled 20, total 19 against DC 13, success.", "Cold air and starlight hit you as you stumble out onto Mere Lane."),
+            null to listOf("Athletics check: rolled 20, total 19, success.", "Cold air and starlight hit you as you stumble out onto Mere Lane."),
         ) to EndReason.Ending
 
         // When

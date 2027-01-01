@@ -24,18 +24,41 @@ internal val DECIDING = AsideInAFight(
 internal val TOKENS = AsideInAFight(fighter = setOf("picture", "kind"))
 
 /** Reach, cover and the walks that give Opportunity Attacks, read from the rules since #284 S6a (R1). */
-internal val RULES_READS = AsideInAFight(fighter = setOf("reach", "cover", "armour"), board = setOf("risky"))
+internal val RULES_READS = AsideInAFight(fighter = setOf("reach", "cover"), board = setOf("risky"))
 
 /** The battle map's picture and crop, kept by the rules since #284 R2 and drawn since S6a. */
 internal val MAP = AsideInAFight(board = setOf("map"))
 
 /**
  * A fight [recorded] and [shown], each with its shares to four places, the recorded one without what is not offered
- * here, and each without the hero's reach nor its walk to K10.
+ * here, and each without the hero's reach, its walk to K10 nor the gate's squares.
  */
 internal fun comparableFights(recorded: Any?, shown: Any?): Pair<Any?, Any?> =
-    withoutTheWalkToK10(withoutHerosReach(withHalfSquareSpheres(withSpends(offeredOnly(sharesRounded(recorded)))))) to
-        withoutTheWalkToK10(withoutHerosReach(shown))
+    withoutTheGate(withoutTheWalkToK10(withoutHerosReach(withHalfSquareSpheres(withSpends(offeredOnly(sharesRounded(recorded))))))) to
+        withoutTheGate(withoutTheWalkToK10(withoutHerosReach(shown)))
+
+/**
+ * [fight] without the gate's two squares, L11 and M11 (11,10 and 12,10), as a wall, a door, a risky square or a square
+ * to walk to: the rearguard's map has had a shut gate there since #416 slice 19, where the recording, older than it,
+ * had an open gap the hero could walk into.
+ */
+private fun withoutTheGate(fight: Any?): Any? = relabelled(fight, "board") { board ->
+    if (board !is Map<*, *>) {
+        board
+    } else {
+        val gate = { square: Any? -> square is Map<*, *> && (square["x"] to square["y"]) in GATE }
+        board.mapValues { (part, value) ->
+            when (part) {
+                "walls", "risky" -> (value as? List<*>)?.filterNot(gate) ?: value
+                "ground", "spots" -> (value as? List<*>)?.filterNot { gate((it as? Map<*, *>)?.get("square")) } ?: value
+                else -> value
+            }
+        }
+    }
+}
+
+/** The gate's squares on the road map, shut in the rearguard fight. */
+private val GATE = setOf(11 to 10, 12 to 10)
 
 /**
  * [fight] with each aim's area as a sphere lands here since #285 (a square is in an area when at least half of it is):

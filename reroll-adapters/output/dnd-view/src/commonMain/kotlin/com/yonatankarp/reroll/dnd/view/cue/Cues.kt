@@ -123,7 +123,7 @@ internal class Cues(
             is DndEvent.MonstersArrived, is DndEvent.LeftFight -> null
             // shortcut: an object damaged or destroyed plays nothing, as the board draws no objects yet; add cues with
             // the board's things (#356 S3e).
-            is DndEvent.ObjectDamaged, is DndEvent.ObjectDestroyed -> null
+            is DndEvent.ObjectDamaged, is DndEvent.ObjectDestroyed, is DndEvent.DoorChanged -> null
         }
     }
 

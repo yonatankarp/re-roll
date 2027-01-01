@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theLightBesideDimAndWater
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
+import com.yonatankarp.reroll.ui.fixtures.theRoadWithTheGate
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.table.Page
@@ -24,10 +25,49 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class LegendTest {
     @Test
+    fun `the legend names the road's shut gate a closed door and no other door`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme(false) { Legend(requireNotNull(theRoadWithTheGate(Combat.Board.Ground.Kind.ClosedDoor).board), CORIN_VALE) } }
+        val expected = listOf(1, 0, 0)
+
+        // When
+        val actual = DOORS.map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the legend names the road's open gate an open door and no other door`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme(false) { Legend(requireNotNull(theRoadWithTheGate(Combat.Board.Ground.Kind.OpenDoor).board), CORIN_VALE) } }
+        val expected = listOf(0, 1, 0)
+
+        // When
+        val actual = DOORS.map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the legend names the road's locked gate a locked door and no other door`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme(false) { Legend(requireNotNull(theRoadWithTheGate(Combat.Board.Ground.Kind.LockedDoor).board), CORIN_VALE) } }
+        val expected = listOf(0, 0, 1)
+
+        // When
+        val actual = DOORS.map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the legend names only the marks the road has`() = inADesktopWindow {
         // Given
         setContent { BookTheme(false) { Legend(requireNotNull(RecordedView.of("combat-first-turn").combat.board), CORIN_VALE) } }
-        val expected = listOf(1, 1, 1, 0, 0, 0, 0)
+        val expected = listOf(1, 1, 1, 0, 0, 0, 0, 0)
 
         // When
         val actual = EVERY_MARK.map { onAllNodesWithText(it).fetchSemanticsNodes().size }
@@ -131,8 +171,11 @@ class LegendTest {
     }
 
     private companion object {
+        /** What the legend calls a door: closed, open and locked. */
+        val DOORS = listOf("Closed door", "Open door", "Locked door")
+
         const val CORIN_VALE = "Corin Vale"
         const val CORIN_VALE_CAN_REACH = "Corin Vale can reach"
-        val EVERY_MARK = listOf(RISKY, "Difficult terrain", "Half cover", "Three-quarters cover", "Dim light", "Darkness", "Water")
+        val EVERY_MARK = listOf(RISKY, "Difficult terrain", "Half cover", "Three-quarters cover", "Dim light", "Darkness", "Water", "Closed door")
     }
 }

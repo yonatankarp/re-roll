@@ -36,4 +36,4 @@ internal fun DndState.studied(
     return rolled.events
 }
 
-private val STUDY_DC = Dc.of(15)
+internal val STUDY_DC = Dc.of(15)

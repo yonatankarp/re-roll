@@ -32,7 +32,7 @@
       "roll": {
         "actor": "Corin Vale",
         "label": "Shortbow → Goblin Chief",
-        "math": "12 + 6 = 18 vs AC 17",
+        "math": "12 + 6 = 18",
         "outcome": "Hit",
         "kept": {
           "sides": 20,

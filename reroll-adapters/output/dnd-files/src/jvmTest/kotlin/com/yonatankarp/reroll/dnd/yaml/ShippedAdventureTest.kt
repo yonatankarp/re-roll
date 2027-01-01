@@ -9,8 +9,8 @@ import com.yonatankarp.reroll.dnd.monster.SrdMonsters
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.system.DndEffect
-import com.yonatankarp.reroll.dnd.system.REARGUARD_FIGHT
-import com.yonatankarp.reroll.dnd.system.ROADSIDE_FIGHT
+import com.yonatankarp.reroll.dnd.system.REARGUARD_FIGHT_AS_SHIPPED
+import com.yonatankarp.reroll.dnd.system.ROADSIDE_FIGHT_AS_SHIPPED
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.content.Content
@@ -99,7 +99,7 @@ class ShippedAdventureTest {
     @Test
     fun `its encounters are the roadside and the rearguard`() {
         // Given
-        val expected = listOf(ROADSIDE_FIGHT.seen(), REARGUARD_FIGHT.seen())
+        val expected = listOf(ROADSIDE_FIGHT_AS_SHIPPED.seen(), REARGUARD_FIGHT_AS_SHIPPED.seen())
 
         // When
         val actual = goblinAmbush.first.encounters.map { it.seen() }
@@ -111,7 +111,7 @@ class ShippedAdventureTest {
     @Test
     fun `its encounters are fought on the road map with every start it writes`() {
         // Given
-        val expected = listOf(ROADSIDE_FIGHT.onTheRoad(), REARGUARD_FIGHT.onTheRoad())
+        val expected = listOf(ROADSIDE_FIGHT_AS_SHIPPED.onTheRoad(), REARGUARD_FIGHT_AS_SHIPPED.onTheRoad())
 
         // When
         val actual = goblinAmbush.first.encounters.map { it.onTheRoad() }

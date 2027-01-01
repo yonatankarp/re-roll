@@ -102,6 +102,7 @@ classDiagram
         +threeQuarters: Set#lt;Square#gt;
         +underwater() Terrain
         +walksFrom(start: Square, swims: Boolean) Map#lt;Square, Int#gt;
+        +walled(squares: Set#lt;Square#gt;) Terrain
         +walls: Walls
         +withDifficult(more: Set#lt;Square#gt;) Terrain
         +withDifficultOnly(squares: Set#lt;Square#gt;) Terrain

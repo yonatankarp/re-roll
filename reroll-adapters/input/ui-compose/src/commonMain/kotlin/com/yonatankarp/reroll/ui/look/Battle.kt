@@ -130,6 +130,18 @@ object Battle {
     /** The shade of darkness. */
     val dark: Color = Color.Black.copy(alpha = 0.5f)
 
+    /** A door's wood, drawn as a slab across its doorway. */
+    val Scheme.door: Color get() = brassDeep
+
+    /** The dark line round a door's slab, so it reads at any zoom. */
+    val Scheme.doorEdge: Color get() = ink
+
+    /** The faint arc an open door's leaf swung through. */
+    val Scheme.doorSwing: Color get() = brassDeep.copy(alpha = 0.45f)
+
+    /** How thick a door's slab is drawn, as a share of its square. */
+    const val DOOR_SHARE = 0.26f
+
     /**
      * The warm glow of a lit square, lamplight over the map: a soft, pale gold glaze, so the parchment, the grid and the
      * marks on the ground read through it and a lit area never sits on the map as a flat block.
