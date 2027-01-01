@@ -14,8 +14,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 // The rearguard's loot, 30 gold pieces, a Potion of Healing, a Ring of Protection and scale mail, won by the fighter's
-// ally while the fighter, hurt to 3 Hit Points, is set apart: it lies where the ally won it until the fighter rejoins
-// the party, and only the rejoin brings it, all at once, whoever is still standing.
+// ally while the fighter, hurt to 3 Hit Points, is set apart: it lies where the ally won it until the rejoin that leaves
+// no living member apart, which brings it all at once, whoever is still standing.
 
 private val PLAYER = ActorId.PLAYER
 
@@ -314,10 +314,10 @@ class LootHeldApartTest {
     }
 
     @Test
-    fun `a log holding loot for the player's character not set apart is refused`() {
+    fun `a log holding loot with no member of the party set apart is refused`() {
         // Given
         val held = DndEvent.TreasureFound(PLAYER, REARGUARD_LOOT.gold, REARGUARD_LOOT.items, emptyList(), held = true)
-        val expected = "Loot is held only for the player's character set apart"
+        val expected = "Loot is held only for the player's character while a member of the party is set apart"
 
         // When
         val actual = assertFailsWith<Refusal> { aRunAs(SRD_FIGHTER).joinedBy(aCompanion(ALLY)).apply(held) }.message
@@ -330,7 +330,7 @@ class LootHeldApartTest {
     fun `a log holding loot for a companion apart is refused`() {
         // Given
         val held = DndEvent.TreasureFound(ALLY, REARGUARD_LOOT.gold, REARGUARD_LOOT.items, emptyList(), held = true)
-        val expected = "Loot is held only for the player's character set apart"
+        val expected = "Loot is held only for the player's character while a member of the party is set apart"
 
         // When
         val actual = assertFailsWith<Refusal> { aRunAs(SRD_FIGHTER).joinedBy(aCompanion(ALLY)).withApart(ALLY).apply(held) }.message
@@ -343,10 +343,68 @@ class LootHeldApartTest {
     fun `a log holding loot for a companion apart beside the player's character is refused`() {
         // Given
         val held = DndEvent.TreasureFound(ALLY_2, REARGUARD_LOOT.gold, REARGUARD_LOOT.items, emptyList(), held = true)
-        val expected = "Loot is held only for the player's character set apart"
+        val expected = "Loot is held only for the player's character while a member of the party is set apart"
 
         // When
         val actual = assertFailsWith<Refusal> { aRunAs(SRD_FIGHTER).joinedBy(aCompanion(ALLY), aCompanion(ALLY_2)).withApart(PLAYER).withApart(ALLY_2).apply(held) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a log holding loot for the player's character with only its ally apart is folded`() {
+        // Given
+        val held = DndEvent.TreasureFound(PLAYER, REARGUARD_LOOT.gold, REARGUARD_LOOT.items, emptyList(), held = true)
+        val expected = DndState.Held(REARGUARD_LOOT.gold, REARGUARD_LOOT.items, emptyList())
+
+        // When
+        val actual = aRunAs(SRD_FIGHTER).joinedBy(aCompanion(ALLY)).withApart(ALLY).apply(held).held
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the player's character rejoining while its ally is still apart leaves the loot held, with no gear step`() {
+        // Given
+        val won = theFighterApart().rearguardWon().run.withApart(ALLY)
+        val expected = Pair(Pair(won.held, won.carriedAndPurse()), emptyList<Pair<Coins, List<ContentId>>>())
+
+        // When
+        val back = won.playerRejoined()
+        val actual = Pair(Pair(back.run.held, back.run.carriedAndPurse()), gearSteps(back.next))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the ally rejoining last brings the loot, to choose what to put on of it`() {
+        // Given
+        val won = theFighterApart().rearguardWon().run.withApart(ALLY)
+        val (carried, purse) = won.carriedAndPurse()
+        val expected = Pair(Pair(carried + REARGUARD_LOOT.items, purse + REARGUARD_LOOT.gold), listOf(Pair(REARGUARD_LOOT.gold, REARGUARD_LOOT.items)))
+
+        // When
+        val waiting = won.playerRejoined().run
+        val back = THE_RULES.applyEffect(DndEffect.Rejoin(ALLY), waiting, noDice())
+        val actual = Pair(waiting.after(back.events).carriedAndPurse(), gearSteps(back.next.filterIsInstance<Next.Run<DndFrame>>().map { it.frame }))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ally dead apart keeps no one from the loot as the player's character rejoins`() {
+        // Given
+        val won = theFighterApart().rearguardWon().run.withApart(ALLY).apply(DndEvent.ExhaustedToDeath(ALLY))
+        val (carried, purse) = won.carriedAndPurse()
+        val expected = Pair(Pair(carried + REARGUARD_LOOT.items, purse + REARGUARD_LOOT.gold), listOf(Pair(REARGUARD_LOOT.gold, REARGUARD_LOOT.items)))
+
+        // When
+        val back = won.playerRejoined()
+        val actual = Pair(back.run.carriedAndPurse(), gearSteps(back.next))
 
         // Then
         assertEquals(expected, actual)

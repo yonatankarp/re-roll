@@ -761,7 +761,7 @@ classDiagram
         +foughtSinceSceneStep: Boolean
         +gold: Coins
         +held: DndState.Held?
-        +holdsOnlyForThePlayerApart: Boolean
+        +holdsOnlyWhileApart: Boolean
         +levelUpHp: LevelUpHp
         +ordersEveryoneInItsFight: Boolean
         ~outlasts(effect: ActiveEffect, bearer: Actor) Boolean

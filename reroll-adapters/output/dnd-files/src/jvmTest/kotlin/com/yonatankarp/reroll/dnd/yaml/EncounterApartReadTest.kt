@@ -8,17 +8,28 @@ import kotlin.test.assertEquals
 
 private const val WARRIOR = "{ monster: 'srd52:monster/goblin-warrior' }"
 
-// An encounter marked `apart: true` is for those the story set apart from the party, which the rules do not play yet:
-// it refuses the adventure, never fought by the rest in their place. One not marked, or marked false, is the fight of
-// those not apart, and reads as it always did.
+// An encounter marked `apart: true` is for those the story set apart from the party alone, and reads with its mark.
+// One not marked, or marked false, is the fight of those not apart, and reads as it always did.
 class EncounterApartReadTest {
     @Test
-    fun `an encounter for those set apart refuses the adventure at its mark`() {
+    fun `an encounter for those set apart is read with its mark`() {
         // Given
-        val expected = listOf("0.apart: not written in any way allowed here")
+        val expected = listOf(Pair(Encounter.Id("e"), true))
 
         // When
-        val actual = fighting("{ id: e, monsters: [$WARRIOR], apart: true }").told()
+        val actual = fighting("{ id: e, monsters: [$WARRIOR], apart: true }").parts().encounters.map { Pair(it.id, it.apart) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an encounter with no mark is read as not for those set apart`() {
+        // Given
+        val expected = listOf(Pair(Encounter.Id("e"), false))
+
+        // When
+        val actual = fighting("{ id: e, monsters: [$WARRIOR] }").parts().encounters.map { Pair(it.id, it.apart) }
 
         // Then
         assertEquals(expected, actual)

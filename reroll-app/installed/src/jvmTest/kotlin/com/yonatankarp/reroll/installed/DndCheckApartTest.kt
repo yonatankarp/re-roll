@@ -4,8 +4,11 @@
 package com.yonatankarp.reroll.installed
 
 import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.Loaded
 import com.yonatankarp.reroll.application.port.input.play.PlaysTheRun
+import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.play.Table
 import com.yonatankarp.reroll.application.port.output.Opened
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -30,11 +33,11 @@ private const val GOBLIN = "srd52:monster/goblin-warrior"
 private const val ENCOUNTERS = "plugins/adventures/a/encounters.yaml"
 
 /**
- * The SRD 5.2 as it ships beside the adventure a, whose one choice sets the party's first companion, Sera, apart from it and
- * starts the ambush of two goblin warriors, written with [mark] among its keys.
+ * The SRD 5.2 as it ships beside the adventure a, whose one choice sets [who] apart from the party, its first companion,
+ * Sera, unless told otherwise, and starts the ambush of two goblin warriors, written with [mark] among its keys.
  */
 @OptIn(ExperimentalPathApi::class)
-private fun aPartingAmbush(mark: String): Path {
+private fun aPartingAmbush(mark: String, who: String = "companion-1"): Path {
     val storage = Files.createTempDirectory("dnd-check-apart").toRealPath()
     Runtime.getRuntime().addShutdownHook(Thread { storage.deleteRecursively() })
     val repository = Path.of(requireNotNull(System.getProperty("reroll.repository")) { "No repository" })
@@ -49,7 +52,7 @@ private fun aPartingAmbush(mark: String): Path {
             "requires:\n  - { plugin: srd52, version: ^1 }\ndistribution: private\n",
         "plugins/adventures/a/adventure.yaml" to "title: T\nstartScene: gate\n",
         "plugins/adventures/a/scenes.yaml" to "- id: gate\n  text: G\n  choices:\n" +
-            "    - { label: Part, effects: [{ kind: system, effect: \"dnd5.5e:setApart\", args: { who: companion-1 } }, " +
+            "    - { label: Part, effects: [{ kind: system, effect: \"dnd5.5e:setApart\", args: { who: $who } }, " +
             "{ kind: startEncounter, encounter: ambush }, { kind: goto, scene: end }] }\n" +
             "- { id: end, text: E }\n",
         ENCOUNTERS to "- { id: ambush, monsters: [{ monster: '$GOBLIN', count: 2 }]$mark }\n",
@@ -62,35 +65,72 @@ private fun aPartingAmbush(mark: String): Path {
 private fun brokenIn(storage: Path): List<Issue> =
     dndCheck(storage, listOf("plugins")).findings.filterIsInstance<PackFinding.Broken>().map { it.issue }
 
-/** The names of everyone in the ambush in [storage], once the SRD's ready wizard, named Ash, has made the choice. */
-private fun theFightersOf(storage: Path): List<String> {
-    val session = when (val opened = installed(Folders(storage), listOf("plugins"), InstalledDnd).open(PluginId.of("a"))) {
-        is Opened.Ready -> opened.table.start(Seed("gate"), emptyMap())
-        is Opened.Refused -> error("Refused: ${opened.issues}")
-    }
-    val atTheGate = listOf("ready:srd52:class/wizard", "name:Ash", "accept").fold(session) { now, option -> now.answering(option) }
-    val inTheFight = atTheGate.answering(requireNotNull(atTheGate.pending).options.first().id.value)
-    return requireNotNull(inTheFight.combat).fighters.map { it.name }.sorted()
+/** The table of the adventure a in [storage]. */
+private fun theTableIn(storage: Path): Table = when (val opened = installed(Folders(storage), listOf("plugins"), InstalledDnd).open(PluginId.of("a"))) {
+    is Opened.Ready -> opened.table
+    is Opened.Refused -> error("Refused: ${opened.issues}")
 }
+
+/** The run of [table] in the ambush, once the SRD's ready wizard, named Ash, has made the choice. */
+private fun inTheAmbush(table: Table): Session {
+    val atTheGate = listOf("ready:srd52:class/wizard", "name:Ash", "accept").fold(table.start(Seed("gate"), emptyMap())) { now, option -> now.answering(option) }
+    return atTheGate.answering(requireNotNull(atTheGate.pending).options.first().id.value)
+}
+
+/** The names of everyone in the fight [session] is in. */
+private fun theFightersIn(session: Session): List<String> = requireNotNull(session.combat).fighters.map { it.name }.sorted()
+
+/** The names of everyone in the ambush in [storage], once the choice is made. */
+private fun theFightersOf(storage: Path): List<String> = theFightersIn(inTheAmbush(theTableIn(storage)))
 
 private fun Session.answering(option: String): Session = when (val answered = answer(Option.Id(option))) {
     is Answered.Next -> answered.session
     is Answered.Refused -> error("Refused: ${answered.reason}")
 }
 
-// A fight the content marks as for those the story set apart is not played yet, so the check of the plugins finds it
-// broken and never has the rest fight it in their place; one not marked is the rest's own, fought by those not apart.
+/** What the story does when the party loses the ambush, as the adventure a writes it after a fight's mark. */
+private const val IF_LOST = ", onDefeat: [{ kind: setFlag, flag: lost }]"
+
+// A fight the content marks as for those the story set apart is fought by them alone, and must say what happens if they
+// lose; one not marked is the rest's own, fought by those not apart.
 class DndCheckApartTest {
     @Test
-    fun `a fight marked for those set apart is broken at its mark, and the scene starting it with it`() {
+    fun `a fight marked for those set apart that says what happens if they lose is nothing broken`() {
         // Given
-        val expected = listOf(
-            Issue("a", ENCOUNTERS, "0.apart: not written in any way allowed here"),
-            Issue("a", "plugins/adventures/a/scenes.yaml", "unknown encounter \"ambush\""),
-        )
+        val expected = emptyList<Issue>()
 
         // When
-        val actual = brokenIn(aPartingAmbush(", apart: true"))
+        val actual = brokenIn(aPartingAmbush(", apart: true$IF_LOST"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight marked for those set apart is fought by the player's character set apart alone`() {
+        // Given
+        val expected = listOf("Ash", "Goblin Warrior 1", "Goblin Warrior 2")
+
+        // When
+        val actual = theFightersOf(aPartingAmbush(", apart: true$IF_LOST", who = "player"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run saved in a fight for those set apart is taken up in the same fight, played again as the same run`() {
+        // Given
+        val table = theTableIn(aPartingAmbush(", apart: true$IF_LOST", who = "player"))
+        val fight = inTheAmbush(table)
+        val expected = Pair(theFightersIn(fight), true)
+
+        // When
+        val taken = when (val loaded = table.load(fight.saved())) {
+            is Loaded.Playing -> loaded.session
+            else -> error("Not taken up: $loaded")
+        }
+        val actual = Pair(theFightersIn(taken), (taken.replayed() as? Replayed.Again)?.same)
 
         // Then
         assertEquals(expected, actual)

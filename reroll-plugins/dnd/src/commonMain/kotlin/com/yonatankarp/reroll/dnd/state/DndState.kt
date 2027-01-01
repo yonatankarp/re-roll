@@ -23,7 +23,7 @@ import com.yonatankarp.reroll.kernel.system.SystemState
  * player chose, the [combat] going on, if any, what each merchant has sold the party, how long since it last had a
  * Long Rest, the player's [xp], the environmental effects the story put the party in, what each encounter's
  * monsters were as the party last ran from its fight, how each companion thinks of the player's choices, the
- * members of the party the story set apart from the rest, and the loot [held] for the player's character apart.
+ * members of the party the story set apart from the rest, and the loot [held] for the player's character while the party is split.
  */
 // The defaults keep the states built before a difficulty was chosen or a fight began as they were.
 class DndState(
@@ -52,8 +52,8 @@ class DndState(
     apart: Set<ActorId> = emptySet(),
     approval: Map<ActorId, Int> = emptyMap(),
     /**
-     * The loot of the fights the companions won while the player's character was away from them, which lies where they
-     * won it until it rejoins the party; none while nothing is.
+     * The loot of the fights won without the player's character while the party was split, which lies where it was won
+     * until no living member is left set apart; none while nothing is.
      */
     val held: Held? = null,
 ) : SystemState {
@@ -88,7 +88,7 @@ class DndState(
     }
 
     /**
-     * The loot of the fights the companions won while the player's character was away: the [gold] and the [items], the
+     * The loot of the fights won without the player's character while the party was split: the [gold] and the [items], the
      * [stowed] of them to go in its pack. Never nothing, as a fight's loot of nothing is not held.
      */
     class Held(val gold: Coins, items: List<ContentId>, stowed: List<ContentId>) {
@@ -108,14 +108,17 @@ class DndState(
     }
 
     // Everyone rolls Initiative as a fight begins and no one joins later, so its order names each creature there once:
-    // every monster and every member of the party, but one already dead when it began, who never rolled, and one the
-    // story set apart, who may not be there.
+    // every monster and every member of the party, but one already dead when it began, who never rolled, and the living
+    // members on one side of the split the story made: those set apart, from the party's fight, or those not, from a
+    // fight for those apart, which holds at least one of them.
 
     /** Whether the fight's order names everyone in it once; true out of a fight. */
     val ordersEveryoneInItsFight: Boolean
         get() = combat?.order?.let { order ->
-            order.distinct() == order && order.all(actors::containsKey) &&
-                actors.values.all { it.id in order || (it.side == Actor.Side.Party && (it.isDead || it.id in apart)) }
+            val leftOut = actors.values.filter { it.id !in order }
+            val livingLeftOut = leftOut.filter { !it.isDead }
+            order.distinct() == order && order.all(actors::containsKey) && leftOut.all { it.side == Actor.Side.Party } &&
+                (livingLeftOut.all { it.id in apart } || (livingLeftOut.none { it.id in apart } && order.any { it in apart }))
         } ?: true
 
     /**
@@ -135,9 +138,9 @@ class DndState(
     // without them cannot take a turn, be targeted, look around or hold a grapple; the player chooses its character
     // before any fight. A member of the party dead before a fight began has no place in its order but is still there.
 
-    /** Whether loot is held only while the player's character is set apart. */
-    val holdsOnlyForThePlayerApart: Boolean
-        get() = held == null || ActorId.PLAYER in apart
+    /** Whether loot is held only while some member of the party, living or dead, is set apart. */
+    val holdsOnlyWhileApart: Boolean
+        get() = held == null || apart.isNotEmpty()
 
     /** Whether only members of the party are set apart. */
     val apartOnlyTheParty: Boolean
@@ -205,7 +208,7 @@ class DndState(
         is DndEvent.ApartChanged -> {
             if (combat != null) throw Refusal("No one is set apart from the party or rejoins it during a fight")
             if (actorNamedBy(event).side != Actor.Side.Party) throw Refusal("Only a member of the party is set apart from it")
-            if (event.apart) copy(apart = apart + event.actor) else copy(apart = apart - event.actor).released(event.actor)
+            if (event.apart) copy(apart = apart + event.actor) else copy(apart = apart - event.actor).released()
         }
         is DndEvent.Approved -> {
             val companion = actors[event.companion] ?: throw Refusal("Unknown actor ${event.companion.value}")
@@ -219,7 +222,7 @@ class DndState(
         is DndEvent.ConditionPending -> copy(pending = pending + event.pending).also { actorNamedBy(event) }
         is DndEvent.EnvironmentEntered -> copy(ambient = event.effects)
         // The surprise and the conditions the story left were for this fight, so they are spent as the fight begins, but
-        // those left on a living member set apart and not in it, which wait for its own next fight.
+        // those left on a living member not in it, on the other side of the party's split, which wait for its own next fight.
         is DndEvent.CombatStarted -> {
             val fielded = event.monsters.map { it.id }
             if (fielded.distinct() != fielded || fielded.any(actors::containsKey)) {
@@ -227,7 +230,7 @@ class DndState(
             }
             copy(
                 surprise = null,
-                // A living member left out of the order is one set apart, as the order's check below holds.
+                // A living member left out of the order is on the other side of the split, as the order's check below holds.
                 pending = pending.filter { it.actor !in event.order && actors[it.actor]?.isDead == false },
                 actors = actors.values.toList() + event.monsters,
                 combat = Combat(
@@ -368,10 +371,11 @@ class DndState(
         held = held,
     )
 
-    // The loot of a fight won while the player's character was away is held for it, adding up over each such fight.
+    // The loot of a fight won without the player's character while the party is split is held for it, adding up over
+    // each such fight.
     private fun heldMore(event: DndEvent.TreasureFound): DndState {
-        if (event.actor != ActorId.PLAYER || ActorId.PLAYER !in apart) {
-            throw Refusal("Loot is held only for the player's character set apart")
+        if (event.actor != ActorId.PLAYER || apart.isEmpty()) {
+            throw Refusal("Loot is held only for the player's character while a member of the party is set apart")
         }
         if (event.gold == Coins.None && event.items.isEmpty()) return this
         val before = held
@@ -387,9 +391,10 @@ class DndState(
         )
     }
 
-    // The player's character rejoining the party takes up all the loot held for it, once.
-    private fun released(rejoining: ActorId): DndState {
-        val loot = held?.takeIf { rejoining == ActorId.PLAYER } ?: return this
+    // The player's character takes up all the loot held for it, once, at the rejoin that leaves no living member apart;
+    // a member dead apart keeps no one from it.
+    private fun released(): DndState {
+        val loot = held?.takeIf { apart.none { actors[it]?.isDead == false } } ?: return this
         val taken = DndEvent.TreasureFound(ActorId.PLAYER, loot.gold, loot.items, loot.stowed)
         return copy(actors = actorsAfter(taken), gold = earned(loot.gold), held = null)
     }

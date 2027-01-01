@@ -4,15 +4,16 @@ import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The loot held for the player's character while it is apart, as a save keeps it: its gold, items and stowed under
-// "held" on the state, written only when anything is held. A save holding loot for a character not apart, or holding
-// nothing, is none the game writes, and is malformed at the state.
+// The loot held for the player's character while the party is split, as a save keeps it: its gold, items and stowed
+// under "held" on the state, written only when anything is held. A save holding loot with no member of the party set
+// apart, living or dead, or holding nothing, is none the game writes, and is malformed at the state.
 
 private const val THE_STATE = "save.log.0.events.0.state.system"
 
@@ -65,7 +66,7 @@ class LootHeldSavedTest {
     }
 
     @Test
-    fun `loot held for the player's character not set apart is malformed at the state`() {
+    fun `loot held with no member of the party set apart is malformed at the state`() {
         // Given
         val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_STATE))
 
@@ -94,14 +95,30 @@ class LootHeldSavedTest {
     }
 
     @Test
-    fun `loot held while only a companion is set apart is malformed at the state`() {
+    fun `loot held while only a companion is set apart reads back as it was`() {
         // Given
-        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_STATE))
+        val save = aSaveHolding(state = DndState(listOf(THE_DYING_CLERIC, THE_THIEF), apart = setOf(THE_THIEF.id), held = THE_LOOT_HELD))
+        val expected = SaveFormat.Read.Saved(save)
 
         // When
-        val actual = dndJsonSaves.read(
-            dndJsonSaves.write(aSaveHolding(state = DndState(listOf(THE_DYING_CLERIC, THE_THIEF), apart = setOf(THE_THIEF.id), held = THE_LOOT_HELD))),
+        val actual = storedAndRead(save)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `loot held while the only one set apart is a dead companion reads back as it was`() {
+        // Given
+        val dead = Actor(
+            THE_ROGUE, Actor.Side.Party, 0, 0, Actor.DeathSaves(0, 3), emptyList(), Actor.Exhaustion.of(0), Actor.Budget.Whole,
+            emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), A_WOOD_ELF_THIEF, false, null,
         )
+        val save = aSaveHolding(state = DndState(listOf(THE_DYING_CLERIC, dead), apart = setOf(dead.id), held = THE_LOOT_HELD))
+        val expected = SaveFormat.Read.Saved(save)
+
+        // When
+        val actual = storedAndRead(save)
 
         // Then
         assertEquals(expected, actual)

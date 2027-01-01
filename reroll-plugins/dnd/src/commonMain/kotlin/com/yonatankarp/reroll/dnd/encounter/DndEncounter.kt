@@ -9,8 +9,9 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
 /**
  * A fight an adventure sets up: the monsters it fields, so many of each in the order listed, the [battlemap] it is
  * fought on, if it has one (without one the two sides face each other in rows), the [loot] the party finds if it
- * wins, whether it is fought under the sky in daylight ([sunlight]), whether it is fought wholly [underwater], and whose
- * [lair] it is fought in, if anyone's. Built only by [DndEncounter.of].
+ * wins, whether it is fought under the sky in daylight ([sunlight]), whether it is fought wholly [underwater], whose
+ * [lair] it is fought in, if anyone's, and whether it is fought by those the story set [apart] from the party alone,
+ * rather than by the rest. Built only by [DndEncounter.of].
  */
 class DndEncounter private constructor(
     override val id: Encounter.Id,
@@ -20,6 +21,7 @@ class DndEncounter private constructor(
     val sunlight: Boolean,
     val underwater: Boolean,
     val lair: Lair?,
+    val apart: Boolean,
 ) : Encounter {
     val fielded: List<Fielded> = fielded.toList()
 
@@ -116,6 +118,7 @@ class DndEncounter private constructor(
             sunlight: Boolean = false,
             underwater: Boolean = false,
             lair: Lair? = null,
+            apart: Boolean = false,
         ): Result {
             val count = fielded.sumOf { it.count.toLong() }
             val starts = battlemap?.monsterStarts?.size
@@ -137,7 +140,7 @@ class DndEncounter private constructor(
                 if (lair is Lair.Of && fielded.none { it.monster == lair.monster }) add(Finding.LairUnfielded(lair.monster))
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)
-            return Result.Built(DndEncounter(id, fielded, battlemap, loot, sunlight, underwater, lair))
+            return Result.Built(DndEncounter(id, fielded, battlemap, loot, sunlight, underwater, lair, apart))
         }
     }
 }

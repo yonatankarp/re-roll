@@ -28,6 +28,9 @@ private const val THE_STATE = "save.log.0.events.0.state.system"
 /** The rearguard fight's order as a save of every kind of state writes it: the player, the goblin, then the ally. */
 private const val THE_ORDER = """"order":["player","rearguard:goblin-warrior-1","ally"]"""
 
+/** Those set apart as a save of every kind of state writes them: the fallen thief and the player's character. */
+private const val THOSE_APART = """"apart":["fallen","player"]"""
+
 /** The rearguard goblin's stat block as a save of every kind of state writes it, first of all, before its fight's plan. */
 private const val THE_GOBLINS_STAT_BLOCK = """"monster":"srd52:monster/goblin-warrior""""
 
@@ -245,12 +248,26 @@ class DamagedFightSaveTest {
     }
 
     @Test
-    fun `a fight's order leaving out the living ally is malformed at the state`() {
+    fun `a fight's order leaving out the living ally, with no one set apart in it, is malformed at the state`() {
         // Given
+        val onlyTheFallenApart = aFightSavedWithTheOrder("""["player","rearguard:goblin-warrior-1"]""").text
+            .replace(THOSE_APART, """"apart":["fallen"]""")
         val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_STATE))
 
         // When
-        val actual = dndJsonSaves.read(aFightSavedWithTheOrder("""["player","rearguard:goblin-warrior-1"]"""))
+        val actual = dndJsonSaves.read(SavedText(onlyTheFallenApart))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight for the player's character set apart, leaving out the living ally not apart, is read`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = dndJsonSaves.read(aFightSavedWithTheOrder("""["player","rearguard:goblin-warrior-1"]""")) is SaveFormat.Read.Saved
 
         // Then
         assertEquals(expected, actual)
