@@ -480,7 +480,7 @@ private fun ColumnScope.Leaf(
                         StoryAndChoices(
                             Modifier.weight(1f).fillMaxWidth(),
                             MaterialTheme.typography.titleSmall.lineHeight * FIGHT_LINES,
-                            story = { StoryLines(happened, phone = true, Modifier.verticalScroll(rememberScrollState())) },
+                            story = { _ -> StoryLines(happened, phone = true, Modifier.verticalScroll(rememberScrollState())) },
                             refusal = refusal,
                             choices = { listing(headed) },
                         )
@@ -496,11 +496,11 @@ private fun ColumnScope.Leaf(
                 StoryAndChoices(
                     Modifier.weight(1f).fillMaxWidth().then(turning),
                     (if (phone) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge).lineHeight * LEAST_LINES,
-                    story = {
+                    story = { roomy ->
                         val scroll = rememberScrollState()
                         // What the scene's books mark to be read aloud is offered under its lines, which scroll above it.
                         Column(verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
-                            StoryLines(page.lines, phone, Modifier.weight(1f, fill = false).testTag(STORY).fadedWhereMore(scroll).verticalScroll(scroll))
+                            StoryLines(page.lines, phone, Modifier.weight(1f, fill = false).testTag(STORY).fadedWhereMore(scroll).verticalScroll(scroll), raised = roomy)
                             FromTheBookButton(screen.fromTheBook, intents::toggleFromTheBook)
                         }
                     },
@@ -517,17 +517,20 @@ private fun ColumnScope.Leaf(
  * the room they need while the lines keep [leastLines] of theirs, scrolling above them, so every choice is in view
  * whatever the fonts measure on the system; choices that need more keep at least [CHOICES_SHARE] of the page and scroll
  * in it, and the lines scroll in the rest. What it needs is the least that shows every choice whole: [leastLines] of
- * the scene, the refusal and the choices.
+ * the scene, the refusal and the choices. The [story] is told whether its lines are left [leastLines] (roomy), so a
+ * page that leaves them less opens its scene with no raised initial, which would take a line's room above the first.
  */
 @Composable
 private fun StoryAndChoices(
     modifier: Modifier,
     leastLines: TextUnit,
-    story: @Composable () -> Unit,
+    story: @Composable (roomy: Boolean) -> Unit,
     refusal: @Composable () -> Unit,
     choices: @Composable () -> Unit,
 ) {
     val gap = Sizes.margin
+    // Known only once the choices are measured; it hangs on them and the page, never on the lines, so it settles at once.
+    var roomy by remember { mutableStateOf(true) }
     val policy = object : MultiContentMeasurePolicy {
         override fun MeasureScope.measure(measurables: List<List<Measurable>>, constraints: Constraints): MeasureResult {
             val (lines, refused, offered) = measurables
@@ -537,6 +540,7 @@ private fun StoryAndChoices(
             val rest = (constraints.maxHeight - told.sumOf { it.height + space } - space).coerceAtLeast(0)
             val wanted = offered.sumOf { it.maxIntrinsicHeight(constraints.maxWidth) }
             val keptForChoices = minOf(wanted, maxOf((constraints.maxHeight * CHOICES_SHARE).toInt(), rest - leastLines.roundToPx()))
+            roomy = rest - keptForChoices >= leastLines.roundToPx()
             val read = lines.map { it.measure(loose.copy(maxHeight = (rest - keptForChoices).coerceAtLeast(0))) }
             val shown = offered.map { it.measure(loose.copy(maxHeight = (rest - read.sumOf { it.height }).coerceAtLeast(0))) }
             val stacked = read + told + shown
@@ -558,7 +562,7 @@ private fun StoryAndChoices(
             return parts.sum() + gap.roundToPx() * (parts.size - 1).coerceAtLeast(0)
         }
     }
-    Layout(listOf(story, refusal, choices), modifier, policy)
+    Layout(listOf({ story(roomy) }, refusal, choices), modifier, policy)
 }
 
 /**

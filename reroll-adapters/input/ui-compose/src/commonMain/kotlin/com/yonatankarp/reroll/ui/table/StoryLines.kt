@@ -23,17 +23,18 @@ import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
  * What was told since the last answer, in order: each scene as it read, in the story's type, a size smaller on a
- * [phone], the first opened by a two-line drop cap in the title face, as a Player's Handbook opens a section; and the
- * rule system's words for what happened, in bold sans, under the scene they came with.
+ * [phone], the first opened by a raised initial in the title face, as a Player's Handbook opens a section; and the
+ * rule system's words for what happened, in bold sans, under the scene they came with. Where the page cannot spare the
+ * initial's rise over the first line, the scene opens plainly instead ([raised] false).
  */
 @Composable
-fun StoryLines(lines: List<Line>, phone: Boolean, modifier: Modifier = Modifier) {
+fun StoryLines(lines: List<Line>, phone: Boolean, modifier: Modifier = Modifier, raised: Boolean = true) {
     val first = lines.indexOfFirst { it.kind == Line.Kind.Scene }
     val story = if (phone) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.apart)) {
         lines.forEachIndexed { index, line ->
             when (line.kind) {
-                Line.Kind.Scene -> if (index == first) Opening(line.text, story) else Text(line.text, style = story)
+                Line.Kind.Scene -> if (index == first && raised) Opening(line.text, story) else Text(line.text, style = story)
                 Line.Kind.Event -> Text(line.text, style = MaterialTheme.typography.titleSmall, color = Palette.muted)
             }
         }
@@ -41,10 +42,10 @@ fun StoryLines(lines: List<Line>, phone: Boolean, modifier: Modifier = Modifier)
 }
 
 /**
- * A scene's text, in [body], opened by a drop cap: its first letter ([capOf]) in the title face, two lines tall, and the
- * first two lines set beside it, the rest under them the page's full width. A scene that takes fewer lines beside the
- * cap than it spans stands on the cap's baseline instead, a raised initial, so its first word reads as one and its line
- * does not hang at the cap's top. It is read out as the one text it is.
+ * A scene's text, in [body], opened by a raised initial: its first letter ([capOf]) in the title face, the first line
+ * set beside it standing on its baseline, as the owner reads a Player's Handbook page, and the rest under them the
+ * page's full width. The split is measured at the page's width, so it holds at every text size. It is read out as the
+ * one text it is. The letter stands no further from its word than the face sets it.
  */
 @Composable
 private fun Opening(text: String, body: TextStyle) {
@@ -54,14 +55,14 @@ private fun Opening(text: String, body: TextStyle) {
     BoxWithConstraints(Modifier.fillMaxWidth().clearAndSetSemantics { this.text = AnnotatedString(text) }) {
         val letter = capOf(text)
         val after = text.drop(letter.length)
-        val capWidth = with(density) { measurer.measure(letter, cap).size.width.toDp() } + Sizes.capGap
+        // The letter's own advance, its side bearing the only gap, so it reads as part of its word.
+        val capWidth = with(density) { measurer.measure(letter, cap).size.width.toDp() }
         val beside = measurer.measure(after, body, constraints = Constraints(maxWidth = constraints.maxWidth - with(density) { capWidth.roundToPx() }))
-        val split = if (beside.lineCount > CAP_LINES) beside.getLineEnd(CAP_LINES - 1) else after.length
-        val raised = beside.lineCount < CAP_LINES
+        val split = beside.getLineEnd(0)
         Column {
             Row {
-                Text(letter, Modifier.width(capWidth).then(if (raised) Modifier.alignByBaseline() else Modifier), style = cap)
-                Text(after.take(split), if (raised) Modifier.alignByBaseline() else Modifier, style = body)
+                Text(letter, Modifier.width(capWidth).alignByBaseline(), style = cap)
+                Text(after.take(split), Modifier.alignByBaseline(), style = body)
             }
             if (split < after.length) Text(after.drop(split).trimStart(), style = body)
         }
@@ -92,6 +93,3 @@ private val OPENING_PUNCTUATION = setOf(
 
 /** The marks that sit on the letter before them. */
 private val MARKS = setOf(CharCategory.NON_SPACING_MARK, CharCategory.COMBINING_SPACING_MARK, CharCategory.ENCLOSING_MARK)
-
-/** How many lines the drop cap stands beside. */
-private const val CAP_LINES = 2
