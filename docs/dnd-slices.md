@@ -17156,6 +17156,17 @@ spell's level or higher per casting).
   (`LevelAnswersTakenUpTest`). The save reader has no character to play them against, so such a save loads and its
   next answer is refused, not the load; the stored `nth` only names the pick in its prompt and is not checked.
   Earlier levels' stored answers are not checked so (a follow-up).
+- **Stored level answers on load (follow-up, the coordinator, 2027-01-01).** A past level's stored answers
+  (`CharacterAdvanced`) are deliberately not checked against the level's choices as they are now, neither as being asked
+  in turn nor as complete: rules updates keep adding choices to levels, and a save whose past level lacks one must still
+  load and play on (`PastLevelsAfterARulesUpdateTest`). A past level the build itself refuses is refused as damaged, as
+  before. The level choice a save waits on is still checked at its next answer, not at the load: no rule-system seam
+  sees a waiting decision while the log is taken up, and adding one to the kernel was declined. Nor are the level's
+  `BuildStep` frames in the log checked as they are taken up, since a save made partway through a level, under rules
+  that have since put a choice before the answers it holds, would be refused though the game wrote it. What a stored
+  level choice can name that the rules cannot take a level for (someone not in the run, a player with no character, a
+  hero who can go no higher in its class, answers the build refuses) is now refused when it is answered or its
+  companion's pick is asked, where it crashed before (`StoredLevelChoiceRefusedTest`).
 - **No ability to raise.** An increase with no ability below 20 left to raise is passed over, as any level pick that
   offers nothing is: the feat is still taken and the level never waits on a choice with no options (a hero with every
   ability at 20 takes Ability Score Improvement for nothing, or one with a single ability at 19 gets one +1).

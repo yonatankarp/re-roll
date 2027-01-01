@@ -70,8 +70,8 @@ internal fun DndState.partyAdvanced(rulebook: Rulebook, dice: Dice): Levelled {
  * when the run asks each time; it then takes the level and is asked what more its spellbook prepares.
  */
 internal fun DndState.buildStepped(step: DndFrame.BuildStep, rulebook: Rulebook, dice: Dice): Levelled {
-    val actor = actors.getValue(step.actor)
-    val build = checkNotNull(actor.build) { "${actor.id.value} has no character to advance" }
+    val actor = actors[step.actor] ?: throw Refusal("${step.actor.value} is not in the run to go up a level")
+    val build = goingUp(actor)
     if (step.hitPoints != null && levelUpHp != LevelUpHp.Ask) throw Refusal("Only a run that asks picks how Hit Points go up")
     rulebook.checkAskedInTurn(actor.id, build, step.answered)
     val next = rulebook.pickAhead(build, step.answered)
@@ -101,7 +101,7 @@ internal fun DndState.buildStepped(step: DndFrame.BuildStep, rulebook: Rulebook,
  * are not the picks it asks in turn, or where it asks nothing more or not what [asked] offers.
  */
 internal fun DndState.levelPolicy(asked: LevelChoice, rulebook: Rulebook, dice: Dice): Option.Id {
-    val build = checkNotNull(actors.getValue(asked.actor).build) { "${asked.actor.value} has no character to advance" }
+    val build = goingUp(actors[asked.actor] ?: throw Refusal("${asked.actor.value} is not in the run to go up a level"))
     rulebook.checkAskedInTurn(asked.actor, build, asked.answered)
     val ahead = rulebook.pickAhead(build, asked.answered) ?: throw Refusal("${asked.actor.value} has no pick ahead")
     val pick = rulebook.policyPick(ahead, build.lastClass, dice)
@@ -115,6 +115,16 @@ private fun Rulebook.checkAskedInTurn(actor: ActorId, build: CharacterBuild, ans
     }
 }
 
+// The character [actor] goes up from: refused, as a damaged save's stored level choice can ask, where it has none or
+// can go no higher in its last class.
+private fun goingUp(actor: Actor): CharacterBuild {
+    val build = actor.build ?: throw Refusal("${actor.id.value} has no character to advance")
+    return when (build.then(CharacterBuild.LevelEntry(build.lastClass, emptyList()))) {
+        is CharacterBuild.Result.Built -> build
+        is CharacterBuild.Result.Refused -> throw Refusal("${actor.id.value} can't go up a level in ${build.lastClass.id}")
+    }
+}
+
 private fun DndState.playerLevel(): Level =
     checkNotNull(actors[ActorId.PLAYER]) { "There is no player in the run" }.build?.level ?: Level.of(1)
 
@@ -122,11 +132,14 @@ private fun DndState.playerLevel(): Level =
 private fun CharacterBuild.nextLevel(): Level =
     checkNotNull(classLevels.getValue(lastClass.id).next) { "${lastClass.id} has no level after" }
 
-/** The build going up a level in its last class with [answered] given there. */
+/**
+ * The build going up a level in its last class with [answered] given there; refused where the build cannot take them,
+ * as a damaged save's stored answers can be.
+ */
 private fun CharacterBuild.goingUpWith(answered: List<CharacterBuild.Answer>): CharacterBuild =
     when (val result = then(CharacterBuild.LevelEntry(lastClass, answered))) {
         is CharacterBuild.Result.Built -> result.build
-        is CharacterBuild.Result.Refused -> error("${lastClass.id} can't go up a level: ${result.findings}")
+        is CharacterBuild.Result.Refused -> throw Refusal("${lastClass.id} can't go up a level with $answered: ${result.findings}")
     }
 
 /** The next pick the level [build] goes up to asks, [answered] given. */
