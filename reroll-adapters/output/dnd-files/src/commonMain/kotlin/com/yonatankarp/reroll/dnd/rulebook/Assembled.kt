@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.rulebook
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 
 /** What D&D makes of the content a run of an adventure loaded: its rulebook, or each thing that keeps it from playing. */
 sealed interface Assembled {
@@ -29,6 +30,12 @@ sealed interface Assembled {
 
         /** The pregen [pregen], whose build the rules refuse for [finding]. */
         data class BuildRefused(val pregen: ContentId, val finding: CharacterBuild.Finding) : Finding
+
+        /**
+         * The adventure's fight [encounter] is for those the story set apart and says nothing of what happens if they
+         * lose it, which they may with the player's character alive elsewhere.
+         */
+        data class ApartWithoutDefeat(val encounter: Encounter.Id) : Finding
 
         /** What the rules find wrong with the whole of what was read, as no pregen and nothing to make a hero from. */
         data class OfTheRules(val finding: Rulebook.Finding) : Finding

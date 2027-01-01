@@ -16642,32 +16642,33 @@ moves.
     apart add up) and starts no gear step. Whether the character was in the fight is read from the fight's order, not
     from who is alive at its end, so the last companion falling with the last foe still leaves the loot held. The loot
     is neither carried nor in the party's purse, so nothing of it can be drunk or put on.
-  - Only the player's character's rejoin (`ApartChanged(player, false)`) releases it, all at once: every item into its
-    inventory, the gold into the purse, `held` cleared, and one gear step over it. A second rejoin does nothing, as no
-    one not apart rejoins. A companion's rejoin releases nothing.
+  - Only the rejoin that leaves no living member set apart releases it, all at once: every item into its inventory, the
+    gold into the purse, `held` cleared, and one gear step over it (changed by #314 F2, below: until then only the
+    player's character's rejoin released it, even with a living companion still apart). A second rejoin does nothing,
+    as no one not apart rejoins. A companion's rejoin while the player's character is still apart releases nothing.
   - No one left away is no release: with every companion dead the loot still lies where they won it. If the story
     rejoins the character later, the loot arrives then; if it never does, the loot stays held.
   - The adventure ending while the loot is held ends the run with it held: the save keeps it (its log holds the find
     held and no rejoin), and the ending's tally counts foes and levels only, loot or not. The player's character dying
     apart leaves it held too, and no companion takes it. Nothing of it is dropped.
   - Treasure the player's character finds in its own scene while apart (`dnd5.5e:treasure`) is its own, and reaches it
-    at once. A fight the character apart wins on its own can't be played: one marked `apart: true` is refused, and with
-    every living member apart none is away, so all fight and the loot is theirs at once.
+    at once, as does the loot of a fight for those apart that it wins (#314 F2). With every living member apart none is
+    away, so all fight and the loot is theirs at once.
   - The save: `"held": true` on a `treasureFound` event, written only when true, and `"held": { "gold", "items",
-    "stowed" }` on the dnd5.5e state record, written only when anything is held. Loot held for a character not apart,
-    or a held record of nothing, is malformed at the state; a log holding loot for anyone but the player's character
-    apart is refused at the fold.
+    "stowed" }` on the dnd5.5e state record, written only when anything is held. Loot held with no member of the party
+    apart, living or dead (#314 F2; before it, with the player's character not apart), or a held record of nothing, is
+    malformed at the state; a log holding loot for anyone but the player's character, or with no member apart, is
+    refused at the fold.
   - The journal tells the find held at the fight's end as "The party keeps for <name>: …", and the rejoin that releases
     it as "<name> rejoins the party and takes: …", listing everything held, the finds of each fight added up; a rejoin
     that releases nothing keeps its own line. The rejoin is read as releasing the loot when the rules leave nothing
     held after it, never from who rejoined. The owner approved this wording (#314). A companion's rejoin that releases
     the loot can't be reached yet, so its words are left unbuilt.
-- **A fight for those apart (deliberate change, #460, owner approved).** The third validation found that a fight the
-  book meant for the member apart (the one shut in meets the vault's guardian) was fought by those not apart, which
-  could play stronger than printed, with nothing told. An encounter may now be marked `apart: true`, for those the
-  story set apart; the rules do not play it yet, so the reader refuses the adventure at the mark, as every story part
-  the rules cannot play at all ("0.apart: not written in any way allowed here"), and `checkPack` finds it broken, the
-  scene that starts it with it (its encounter unknown). It is never fought by the rest in its place. A fight with no
+- **A fight for those apart (deliberate change, #460, owner approved).** The third validation found that a fight
+  meant for the member apart (the one shut in meets a guardian) was fought by those not apart, which could play
+  stronger than printed, with nothing told. An encounter may now be marked `apart: true`, for those the story set
+  apart; until #314 F2 the reader refused the adventure at the mark. F2, below, plays it. It is never fought by the
+  rest in its place. A fight with no
   mark, or `apart: false`, is the others' own: fought by those not apart, as before. The mark is a plain flag rather
   than naming whom the fight is for: whoever is apart is already in the state, set by `setApart`'s `who`, and a name
   written again could disagree with it, while nothing would read it until such a fight plays (rule 5). Any other value
@@ -16686,6 +16687,94 @@ moves.
   back and malformed) and the golden save of every kind; in installed, `DndCheckApartTest` (the mark broken, an
   unmarked fight fought by those not apart) and `LootHeldPlayedTest` (an ending while held, a save taken up, the
   rejoin after it); and `ApartLinesTest` in dnd-view.
+
+## #314 F2: a fight for those set apart
+
+Approved by the coordinator on #314 (design, save change (ii) and two rulings). An encounter marked `apart: true` was
+refused by the reader (#314 F); it now plays, fought by those the story set apart alone.
+
+- **Read.** `apart: true | false` on an encounter, read into `DndEncounter.apart` (false unless written); any other
+  value is refused as written wrong. The reader's refusal of the mark is gone.
+- **Who fights** (`fielded(apart)`). A marked fight fields the living members set apart, in the order they joined the
+  party; an unmarked one those not away, as before. With every living member apart the two are the same. Everything a
+  fight does reads its order (turns, foes, allies, the end), so those left out neither act nor are attacked and keep
+  what the story left them for their own next fight. At its end every living member not in its order, on either side
+  of the split, is left as it was: a downed one does not get up, and it keeps its death saves, its Concentration and
+  the effects that end with a fight (the first validation found those not apart left out of a fight for those apart
+  reset as if they had fought it). One dead before the fight, apart or not, loses what does not outlast it, as one in
+  it does (a change for one dead apart, which #314 F left as it was, to no effect a player sees). Alert swaps only among those fielded. The fold's check of a fight's
+  order now holds that a fight leaving out a living member not apart is a fight for those apart: it leaves out every
+  living member not apart, no living member apart, and holds a member set apart. A log otherwise, as one leaving out
+  one ally not apart while the other fights, or one leaving out a member apart and one not, is refused ("A fight's
+  order is not everyone in it once"), and a save holding such a fight is malformed at the state. Every order a fight
+  writes passes: the party's with no one apart, with some apart or with every living member apart, and one for those
+  apart.
+- **With no one living to fight it** (no one apart, or every one apart dead). Lost unfought (`lostUnfought`): the
+  encounter is told begun and then lost, with no one joining it, no Initiative rolled and no fight in the state, so the
+  story plays its `onDefeat`; with none, the party is defeated, as the player's character is not there to win it. A
+  fight begun with no one of the party in it was tried first and dropped: with no foe fielded either (sunlit, say) it
+  would have no one in it at all, which a fight cannot be, and with no foe standing it would be won. Never stronger
+  than printed, as no one is fielded; the content cannot be refused for it, since who is apart is known only in play.
+  The surprise and the conditions the story left wait for the next fight fought.
+- **A defeat.** The player's character dying, in its fight alone or anywhere, ends the run as any death of it does. A
+  defeat with the player's character alive (a companion apart losing alone, or the fight lost unfought) plays the
+  encounter's `onDefeat`; a marked encounter must have one (below), so the run never ends while the player's character
+  is alive elsewhere. An unmarked fight the companions lose while the player's character is apart is unchanged (#314
+  F): a defeat as any other, ending the run where the encounter has no `onDefeat`.
+- **Loot.** The held find is folded exactly when the player's character is alive and not in the fight's order at its
+  win (`FightEnd`'s `held = PLAYER !in combat.order`, unchanged): which, alive, is the player's character apart in an
+  unmarked fight, or not apart in a marked one. A marked fight the player's character wins is where the loot is, so it
+  is carried at once, with its gear step, as any fight's.
+- **Release (coordinator's ruling).** Loot held is released at a rejoin that leaves no living member set apart, and
+  only then: the player's character rejoining while a living companion is still apart leaves it held (a change to #314
+  F, where the player's character's rejoin released it); a companion dying apart releases nothing by dying, and keeps
+  no one from the release once only the dead are apart. The gear step comes with the release, whoever's rejoin it is.
+- **Save** (validity, no new field). `held` on the state is valid while any member is marked apart, living or dead
+  (`holdsOnlyWhileApart`, in place of `holdsOnlyForThePlayerApart`); the fold's held find is refused unless it is for
+  the player's character and someone is apart ("Loot is held only for the player's character while a member of the
+  party is set apart"). The golden saves are unchanged.
+- **A marked fight needs `onDefeat` (coordinator's ruling, the owner approving the story change).** The adventure is
+  refused as it opens, and `checkPack` finds it broken, for each encounter marked `apart: true` with no `onDefeat`:
+  "<encounter> is a fight for those set apart and needs what happens if they lose (onDefeat)", under the adventure's
+  plugin (`Assembled.Finding.ApartWithoutDefeat`, found by dnd-files' `assembled` after what the entries and the
+  adventure name). The story's `Adventure.encounters` is read outside the story for it, the story's one change (it was
+  private); the story still names no rule system. An unmarked encounter with no `onDefeat` plays as before.
+- **Shipped content.** No shipped plugin marks an encounter.
+- **Tests.** `ApartFightTest` (18), `LootWonApartTest` (7), four added to `LootHeldApartTest` and three messages and
+  names changed there, one added to `InitiativeSwapAskedTest`; in dnd-files `EncounterApartReadTest` (the mark read,
+  none read as false), `LootHeldSavedTest` (loot held with only a companion apart, or a dead one, reads back) and
+  `DamagedFightSaveTest` (an order leaving out the living ally is malformed only with no one apart in the fight, and
+  read for the player's character apart), and `ApartWithoutDefeatTest` (refused, also beside the rules' refusal, with `onDefeat` built, unmarked
+  built) with the refusal's words in `IssuesTest`; in installed `DndCheckApartTest` (a marked fight without `onDefeat`
+  refused as the game opens it and broken in the check, a marked fight with `onDefeat` nothing broken, fought by the player's character apart
+  alone, and saved mid-fight and taken up as the same run).
+- **Mutation pass** (each planted alone, each killed):
+
+  | Defect | Killed by |
+  | --- | --- |
+  | a marked fight fielded as an unmarked one | `the player's character set apart fights it alone, its ally left out` |
+  | the fight's start ignoring the mark | `the player's character set apart fights it alone, its ally left out` |
+  | no unfought loss | `with no one set apart the fight for those apart is lost before anyone joins it` |
+  | the unfought loss always carrying on | `with no one set apart and no defeat planned the fight for those apart lost unfought defeats the party` |
+  | an order leaving out both sides of the split accepted | `a log leaving out of a fight both a member set apart and one not is refused` |
+  | any rejoin releasing the loot held | `the player's character rejoining while its ally is still apart leaves the loot held, with no gear step` |
+  | a member dead apart keeping the loot held | `an ally dead apart keeps no one from the loot as the player's character rejoins` |
+  | the held find folded only with the player's character apart | `the loot the ally wins alone apart is held whole, with no gear step` |
+  | a save's held valid only with the player's character apart | `loot held while only a companion is set apart reads back as it was` |
+  | the gear step only at the player's character's rejoin | `the ally rejoining last brings the loot, to choose what to put on of it` |
+  | Alert's swap ignoring the mark | `in a fight for those set apart a hero with alert apart is asked to swap only with the companion apart beside it` |
+  | the reader dropping the mark | `an encounter for those set apart is read with its mark` |
+  | an order leaving out a living member with no one apart in it accepted | `a fight's order leaving out the living ally, with no one set apart in it, is malformed at the state` |
+  | a marked fight fielding the dead apart | `with the one set apart already dead the fight for those apart is lost before anyone joins it` |
+  | those left out not apart reset at a fight's end (the validation's repro) | `an ally left out of the fight for those apart, dying with a failed death save, is left so by its end` |
+  | the check's "no living member not apart in the fight" dropped | `a log leaving out of a fight for the player's character apart one ally not apart while the other fights is refused` |
+  | the check's "no living member apart left out" dropped | `a log leaving out of a fight both a member set apart and one not, while another apart fights, is refused` |
+  | the check's "someone apart in the order" dropped | `a log of a fight with no one of the party in it is refused` |
+  | a dead member left out kept as it was | `a party member dead before the fight began loses at its end what does not outlast it` |
+  | the refusal reads `onDefeat` alone, not the mark | `a fight not marked that says nothing of losing it plays` |
+  | the refusal reads the mark alone, not `onDefeat` | `a fight for those set apart that says what happens if they lose plays` |
+  | the refusal dropped | `a fight for those set apart that says nothing of their losing it keeps the run from playing` |
+  | the refusal dropped where the rules refuse too | `a fight for those set apart that says nothing of their losing it is told beside what the rules find wrong, with no hero to play` |
 
 ## #285: Shield against Magic Missile
 

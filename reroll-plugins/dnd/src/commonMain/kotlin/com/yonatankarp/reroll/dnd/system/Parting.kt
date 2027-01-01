@@ -16,14 +16,15 @@ internal fun DndState.setApart(who: ActorId): List<Occurrence<DndEvent>> =
     if (actors[who]?.side == Actor.Side.Party && who !in apart) listOf(Occurrence.Own(DndEvent.ApartChanged(who, apart = true))) else emptyList()
 
 /**
- * The party's member [who] back with the rest: nothing for one not apart. The player's character takes up the loot held
- * for it as it rejoins, and chooses what to put on of it.
+ * The party's member [who] back with the rest: nothing for one not apart. Once no living member is left apart, the
+ * player's character takes up the loot held for it, and chooses what to put on of it.
  */
 internal fun DndState.rejoined(who: ActorId): SystemResult<DndEvent, DndFrame, DndResume> {
     if (who !in apart) return SystemResult()
-    val taken = held?.takeIf { who == ActorId.PLAYER }
+    val rejoins = DndEvent.ApartChanged(who, apart = false)
+    val taken = held?.takeIf { apply(rejoins).held == null }
     return SystemResult(
-        events = listOf(Occurrence.Own(DndEvent.ApartChanged(who, apart = false))),
+        events = listOf(Occurrence.Own(rejoins)),
         next = listOfNotNull(taken?.let { Next.Run(DndFrame.GearStep(0, it.gold, it.items)) }),
     )
 }
@@ -40,7 +41,7 @@ internal val DndState.away: Set<ActorId>
 
 /**
  * The living members of the party who take their places in its next fight, in the order they joined it: those not
- * [away] from it.
+ * [away] from it, or for a fight of those set [apart] those set apart alone, none when no living member is.
  */
-internal fun DndState.fielded(): List<Actor> =
-    actors.values.filter { it.side == Actor.Side.Party && !it.isDead && it.id !in away }
+internal fun DndState.fielded(apart: Boolean): List<Actor> =
+    actors.values.filter { it.side == Actor.Side.Party && !it.isDead && if (apart) it.id in this.apart else it.id !in away }

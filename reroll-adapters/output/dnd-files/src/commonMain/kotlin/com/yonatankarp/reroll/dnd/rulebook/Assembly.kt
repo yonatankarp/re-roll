@@ -24,7 +24,8 @@ import com.yonatankarp.reroll.story.adventure.Adventure
  * from declared ones as a version of an item, are found by their ids and never offered as gear. Or everything that
  * keeps the rules from playing the content, in the order found: what the entries name that the rules do not play as
  * what it is named for, as the classes, species, backgrounds and pregens are made, with each pregen's build the rules
- * refuse; then what the adventure names; then what the rules find wrong with the whole.
+ * refuse; then what the adventure names; then each fight for those set apart that says nothing of their losing it;
+ * then what the rules find wrong with the whole.
  */
 fun assembled(
     entries: List<DndEntry>,
@@ -69,9 +70,14 @@ fun assembled(
         shelf.environments,
         shelf.diseases,
     )
+    // A fight for those set apart may be lost with the player's character alive elsewhere, so the story must say what
+    // happens then.
+    val unlost = adventure.encounters.filter { it.encounter.apart && it.onDefeat == null }
+        .map { Assembled.Finding.ApartWithoutDefeat(it.encounter.id) }
+    val found = shelf.findings + unlost
     return when (rulebook) {
-        is Rulebook.Result.Built -> if (shelf.findings.isEmpty()) Assembled.Built(rulebook.rulebook) else Assembled.Refused(shelf.findings)
-        is Rulebook.Result.Refused -> Assembled.Refused(shelf.findings + rulebook.findings.map(Assembled.Finding::OfTheRules))
+        is Rulebook.Result.Built -> if (found.isEmpty()) Assembled.Built(rulebook.rulebook) else Assembled.Refused(found)
+        is Rulebook.Result.Refused -> Assembled.Refused(found + rulebook.findings.map(Assembled.Finding::OfTheRules))
     }
 }
 

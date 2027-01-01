@@ -44,7 +44,7 @@ internal fun startFight(
     rulebook: Rulebook,
     dice: Dice,
 ): List<Occurrence<DndEvent>> {
-    val party = state.fielded()
+    val party = state.fielded(encounter.apart)
     val retreat = state.retreats[encounter.id]
     val gone = mutableListOf<ContentId>()
     val fielded = encounter.fielded.flatMap { line ->

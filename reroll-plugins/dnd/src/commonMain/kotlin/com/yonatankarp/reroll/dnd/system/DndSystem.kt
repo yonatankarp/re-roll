@@ -83,15 +83,19 @@ class DndSystem(private val rulebook: Rulebook) :
         return CheckResult(FAILURE, rolled.events + Occurrence.Told(NarrativeEvent.GmOpportunity))
     }
 
-    /** The fight starts, and the player is then asked whether to swap Initiative with an ally, if it may. */
+    /**
+     * The fight starts, and the player is then asked whether to swap Initiative with an ally, if it may. A fight for
+     * those set apart with no living member apart has no one to fight it, so it is lost unfought ([lostUnfought]).
+     */
     override fun startEncounter(
         encounter: DndEncounter,
         options: Encounter.Options,
         state: DndState,
         dice: Dice,
     ): Result {
+        if (encounter.apart && state.fielded(apart = true).isEmpty()) return SystemResult(lostUnfought(encounter.id, options))
         val started = startFight(encounter, options, state, rulebook, dice)
-        val swap = state.initiativeSwap()?.let { listOf(Next.Ask(it)) }.orEmpty()
+        val swap = state.initiativeSwap(encounter.apart)?.let { listOf(Next.Ask(it)) }.orEmpty()
         return state.revealing(SystemResult(events = started, next = swap), rulebook)
     }
 

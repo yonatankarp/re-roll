@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.kernel.content.Issue
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -73,6 +74,19 @@ class IssuesTest {
         // Given
         val finding = Assembled.Finding.OfTheRules(Rulebook.Finding.NoPregen)
         val expected = listOf(Issue("a", null, "there is no pregen to choose and nothing to make a hero from"))
+
+        // When
+        val actual = toldOf(finding)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight for those set apart with no defeat is told under the adventure, by the encounter and what it needs`() {
+        // Given
+        val finding = Assembled.Finding.ApartWithoutDefeat(Encounter.Id("vault"))
+        val expected = listOf(Issue("a", null, "vault is a fight for those set apart and needs what happens if they lose (onDefeat)"))
 
         // When
         val actual = toldOf(finding)

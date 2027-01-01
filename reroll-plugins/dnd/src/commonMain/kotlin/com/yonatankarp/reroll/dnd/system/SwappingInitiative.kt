@@ -9,12 +9,12 @@ import com.yonatankarp.reroll.kernel.decision.Decision
 /**
  * What the player is asked right after Initiative is rolled for a fight starting in this state: with a feature that
  * lets it swap Initiative, as Alert, and not Incapacitated, whether to swap with an ally of the living party who is
- * neither down nor Incapacitated, or keep its place, each of them in the fight ([fielded]): one set apart is not. Nothing is asked without such a feature or a willing ally. A
+ * neither down nor Incapacitated, or keep its place, each of them in the fight ([fielded], for those set [apart] where it is theirs): one the fight leaves out is not. Nothing is asked without such a feature or a willing ally. A
  * companion keeps its place: a swap inside the party only changes which of it goes first.
  */
-internal fun DndState.initiativeSwap(): Decision<DndFrame, DndResume>? {
+internal fun DndState.initiativeSwap(apart: Boolean): Decision<DndFrame, DndResume>? {
     val player = actors[ActorId.PLAYER] ?: return null
-    val fielded = fielded().map { it.id }
+    val fielded = fielded(apart).map { it.id }
     if (player.isIncapacitated || player.id !in fielded) return null
     val feature = player.build?.features?.firstOrNull { Passive.InitiativeSwap in it.passives } ?: return null
     val allies = actors.values.filter {

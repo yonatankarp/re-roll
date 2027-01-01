@@ -45,8 +45,9 @@ internal fun fightOver(state: DndState, rulebook: Rulebook): SystemResult<DndEve
     var after = state
     val left = givingUp.flatMap { (foe, way) -> after.leaving(foe, way).also { after = after.afterOwn(it) } }
     val loot = combat.loot ?: return SystemResult(left + after.ended(rulebook, Encounter.Outcome.Victory))
-    // Won by the companions while the player's character was apart and not in the fight, the loot lies where they won it
-    // until it rejoins them; who is away is read from the fight's order, as a companion dying at its end leaves none away.
+    // Won without the player's character, by the companions while it was apart or by those apart while it was not, the
+    // loot lies where they won it until no living member is left apart; who was there is read from the fight's order, as
+    // a companion dying at its end leaves none away.
     val away = ActorId.PLAYER !in combat.order
     val found = DndEvent.TreasureFound(ActorId.PLAYER, loot.gold, loot.items, loot.items.filter(rulebook::isGear), held = away)
     if (away) return SystemResult(left + after.ended(rulebook, Encounter.Outcome.Victory) + Occurrence.Own(found))
@@ -55,6 +56,14 @@ internal fun fightOver(state: DndState, rulebook: Rulebook): SystemResult<DndEve
         next = listOf(Next.Run(DndFrame.GearStep(0, loot.gold, loot.items))),
     )
 }
+
+/**
+ * The encounter [id] lost with no one to fight it, before any creature joins it or rolls: a defeat the story carries on
+ * from where its [options] say it does, and otherwise the party's, as the player's character is not there to win it.
+ */
+internal fun lostUnfought(id: Encounter.Id, options: Encounter.Options): List<Occurrence<DndEvent>> =
+    listOf(Occurrence.Told(NarrativeEvent.EncounterStarted(id))) +
+        Occurrence.Told(if (options.defeatContinues) NarrativeEvent.EncounterEnded(id, Encounter.Outcome.Defeat) else NarrativeEvent.PartyDefeated)
 
 /**
  * Whether some line of the fight's encounter has had as many of its creatures fall as win the fight: each down, or
