@@ -289,7 +289,8 @@ val EVERY_RESUME: List<DndResume> =
         // Added last, so no question before them is numbered anew.
         ChooseForm(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/polymorph"), THE_GOBLIN, listOf("frog", "rat").map(::srdMonster)) +
         HitPointsChoice(PLAYER, listOf(skills(Skill.Insight))) +
-        LuckOffer(PLAYER, Passive.Lucky.Test.Save, SAVES_AGAINST_AN_ACTION_LUCKY, 2)
+        LuckOffer(PLAYER, Passive.Lucky.Test.Save, SAVES_AGAINST_AN_ACTION_LUCKY, 2) +
+        ReactionOffer(PLAYER, A_SPELL_OFFERED, listOf(SHIELD_AT_A_SPELL))
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(
@@ -331,6 +332,7 @@ val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = EVERY_EFFECT_AS_FIRST_SAVED + lis
     DndEffect.CastBetween(PLAYER, CURE_WOUNDS.id, ritual = false),
     DndEffect.CastBetween(THE_ROGUE, MAGE_ARMOR.id, ritual = true),
     DndEffect.Douse(PLAYER),
+    DndEffect.Approval(-2),
 )
 
 /** Every question as the first golden save held them, when an area's squares kept only words for whom they caught. */

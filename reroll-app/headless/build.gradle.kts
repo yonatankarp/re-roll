@@ -29,11 +29,12 @@ kotlin {
 
 // The repository, whose testing/d6 holds the d6 packs, whose plugins holds the D&D rules and adventures as they ship, whose testing/blackbox holds the recorded
 // black-box cases, whose testing/bot holds the dice its bot's runs rolled, whose testing/dnd-views holds the D&D views recorded, and whose
-// testing/dnd-legendary holds a test adventure whose fight fields an srd52 monster with Legendary Actions.
+// testing/dnd-legendary holds a test adventure whose fight fields an srd52 monster with Legendary Actions, and whose testing/dnd-flee holds one whose only
+// way on is a fight a lone hero is outlasted in.
 val repository: File = rootDir
 testsReadRepository(
     "testing/d6/rules", "testing/d6/adventures", "plugins/rules", "plugins/adventures", "testing/blackbox",
-    "testing/bot", "testing/dnd-views", "testing/dnd-legendary",
+    "testing/bot", "testing/dnd-views", "testing/dnd-legendary", "testing/dnd-flee",
 )
 
 // The random bot over the d6 packs: ./gradlew :reroll-app:headless:bot --args="[runs] [adventure] [--seed-prefix=<prefix>]".

@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.yaml.art.Credits
 import com.yonatankarp.reroll.yaml.art.NO_BORROWED_PICTURE
 import com.yonatankarp.reroll.yaml.art.borrowingNone
 import com.yonatankarp.reroll.yaml.art.entriesOf
+import com.yonatankarp.reroll.yaml.art.faceIn
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.plugin.Catalog
 import com.yonatankarp.reroll.yaml.plugin.Folders
@@ -24,7 +25,7 @@ internal val PICTURE = Regex("""\.(png|jpe?g|webp|gif)$""", RegexOption.IGNORE_C
 /**
  * What is wrong with the pictures of a [plugin] that loaded, its run's [content] read: its art index names files it
  * holds, pictures, plugins among those [installed], scenes loaded, content loaded and people, each of the [npcs] or
- * content loaded, as a pregen, and heroes of classes and species loaded, and no id in two of its entries, and those it
+ * content loaded, as a pregen, and heroes of classes and species loaded, each face in its picture, and no id in two of its entries, and those it
  * lists as borrowing no picture are npcs of the adventure or among the [fighters] its encounters field; each scene's art
  * is a picture;
  * every picture an encounter names is there; and a shipped plugin credits each picture and sound it holds, and only
@@ -84,6 +85,7 @@ private fun indexed(
         }
         found += people(id.value, file, picture, entry, npcs, { content.library.entry(it) != null }) { PackFinding.NotLoadedContent(id, file, picture, it) }
         found += heroes(id.value, file, picture, entry) { content.library.entry(it) != null }
+        found += face(id.value, file, picture, entry)
         found
     }
 }
@@ -142,6 +144,10 @@ internal fun heroes(owner: String, file: String, picture: String, entry: Yaml.Ma
         names(entry[key]).filter { shown -> ContentId.parse(shown)?.takeIf { it.kind == kind }?.let(loaded) != true }
             .map { PackFinding.HeroOfNothing(owner, file, picture, it, kind) }
     }
+
+// The face the [entry] of the art index [file] of [owner] gives in its [picture], where its numbers cannot be one.
+internal fun face(owner: String, file: String, picture: String, entry: Yaml.Mapping): List<PackFinding> =
+    if (entry["face"] != null && faceIn(entry) == null) listOf(PackFinding.NotAFace(owner, file, picture)) else emptyList()
 
 // The ids of the classes and species an entry of an art index shows heroes of.
 internal fun heroesShownBy(entry: Yaml.Mapping): List<String> = HEROES.flatMap { (key, _) -> names(entry[key]) }

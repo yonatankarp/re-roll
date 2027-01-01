@@ -120,7 +120,7 @@ internal class OriginGroups(private val rulebook: Rulebook, private val names: N
             SheetChange.ChooseClass(characterClass).option.id, names.nameOf(characterClass.id.content), pitchOf(characterClass),
             detail.joinToString("\n\n"), selected = characterClass == sheet.characterClass,
             recommended = characterClass == suggested, icon = classPicture(characterClass.id.content.name),
-            picture = words.classPicture(characterClass.id.content, null),
+            picture = words.classPicture(characterClass.id.content, null)?.path,
         )
     }
 

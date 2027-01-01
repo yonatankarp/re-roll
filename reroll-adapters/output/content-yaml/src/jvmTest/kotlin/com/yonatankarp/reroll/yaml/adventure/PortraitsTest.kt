@@ -21,7 +21,7 @@ class PortraitsTest {
         }
     }
 
-    private fun Content.Read<*, *, *, *, *>.portraitsByName() = portraits.entries.associate { (person, picture) -> "$person" to picture.value }
+    private fun Content.Read<*, *, *, *, *>.portraitsByName() = portraits.entries.associate { (person, picture) -> "$person" to picture.path.value }
 
     @Test
     fun `a person named in an index's people is shown by that picture, over their monster's token`() {
@@ -137,7 +137,7 @@ class PortraitsTest {
         val content = read(index) { file("plugins/assets/tome/index.json", book) }
         val actual = mapOf(
             "people" to content.portraitsByName(),
-            "tokens" to content.tokens.entries.associate { (monster, picture) -> "$monster" to picture.value },
+            "tokens" to content.tokens.entries.associate { (monster, picture) -> "$monster" to picture.path.value },
         )
 
         // Then
@@ -169,7 +169,7 @@ class PortraitsTest {
         // When
         val content = read(index)
         val actual = mapOf(
-            "tokens" to content.tokens.entries.associate { (monster, picture) -> "$monster" to picture.value },
+            "tokens" to content.tokens.entries.associate { (monster, picture) -> "$monster" to picture.path.value },
             "people" to content.portraitsByName(),
         )
 

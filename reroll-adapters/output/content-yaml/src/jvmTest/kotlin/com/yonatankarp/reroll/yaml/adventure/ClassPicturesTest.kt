@@ -22,7 +22,7 @@ class ClassPicturesTest {
             is Content.Read -> read
             is Content.Refused -> error("Refused: ${read.issues}")
         }
-        return content.classPictures.of(id(characterClass), species?.let(::id))?.value
+        return content.classPictures.of(id(characterClass), species?.let(::id))?.path?.value
     }
 
     private fun id(text: String) = requireNotNull(ContentId.parse(text))

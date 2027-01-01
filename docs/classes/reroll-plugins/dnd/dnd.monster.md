@@ -233,6 +233,7 @@ classDiagram
         +feet: Int
         +name: String
         +save: Monster.Save
+        +seen: Boolean
         +spell: Boolean
         +uses: Monster.Action.Uses?
         +within: Int?
@@ -271,7 +272,7 @@ classDiagram
         +bonusAction: Boolean
         +does: Monster.SureAction.Does
         +name: String
-        +spell: Boolean
+        +spell: Spell.Id?
         +uses: Monster.Action.Uses?
     }
     class `Monster.SureAction.Does` {

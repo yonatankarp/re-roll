@@ -142,12 +142,13 @@ classDiagram
         +answers: List#lt;Option.Id#gt;
         +area: Set#lt;Combat.Square#gt;
         +cost: String?
-        +invoke(square: Combat.Square, answers: List#lt;Option.Id#gt;, said: String, cost: String?, route: List#lt;Combat.Square#gt;, area: Set#lt;Combat.Square#gt;, spends: Float?, shorter: Combat.Board.Spot.Way?)$ Combat.Board.Spot
+        +invoke(square: Combat.Square, answers: List#lt;Option.Id#gt;, said: String, cost: String?, route: List#lt;Combat.Square#gt;, area: Set#lt;Combat.Square#gt;, spends: Float?, shorter: Combat.Board.Spot.Way?, warning: String?)$ Combat.Board.Spot
         +route: List#lt;Combat.Square#gt;
         +said: String
         +shorter: Combat.Board.Spot.Way?
         +spends: Float?
         +square: Combat.Square
+        +warning: String?
     }
     class `Combat.Board.Spot.Way` {
         <<data>>
@@ -181,10 +182,10 @@ classDiagram
         +dying: Boolean
         +health: Float?
         +id: ActorId
-        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?, chosen: Int, health: Float?, conditions: List#lt;Combat.Condition#gt;, kind: Combat.Fighter.Kind?, armour: String?, dying: Boolean, strike: Combat.Fighter.Strike?, silhouette: Boolean)$ Combat.Fighter
+        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: Likeness?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?, chosen: Int, health: Float?, conditions: List#lt;Combat.Condition#gt;, kind: Combat.Fighter.Kind?, armour: String?, dying: Boolean, strike: Combat.Fighter.Strike?, silhouette: Boolean)$ Combat.Fighter
         +kind: Combat.Fighter.Kind?
         +name: String
-        +picture: PicturePath?
+        +picture: Likeness?
         +reach: Int?
         +side: Combat.Side
         +silhouette: Boolean

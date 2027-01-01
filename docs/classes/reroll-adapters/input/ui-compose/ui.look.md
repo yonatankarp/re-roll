@@ -15,6 +15,7 @@ classDiagram
         +GLOW_SHARE: Float
         +INITIAL_SHARE: Float
         +MOST_ZOOM: Float
+        +NUMBER_SHARE: Float
         +SHEET_LOWERED: Float
         +SHEET_RAISED: Float
         +TOKEN_SHARE: Float
@@ -344,6 +345,7 @@ classDiagram
         +pageDeep: Color
         +panel: Color
         +parchment: Color
+        +scrim: Color
         +shade: Color
         +stitch: Color
         +table: Color

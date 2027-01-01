@@ -6,6 +6,19 @@ The classes of `com.yonatankarp.reroll.application.port.input.picture`, in `rero
 
 ```mermaid
 classDiagram
+    class `Likeness` {
+        <<data>>
+        +face: Likeness.Face?
+        +path: PicturePath
+    }
+    class `Likeness.Face` {
+        <<data>>
+        +of(x: Double, y: Double, size: Double)$ Likeness.Face
+        +parse(x: Double, y: Double, size: Double)$ Likeness.Face?
+        +size: Double
+        +x: Double
+        +y: Double
+    }
     class `Picture` {
         <<sealed interface>>
     }
@@ -27,4 +40,6 @@ classDiagram
     }
     `Picture` <|.. `Picture.Found`
     `Picture` <|.. `Picture.Missing`
+    `Likeness` *-- `Likeness.Face` : face
+    `Likeness` --> `PicturePath` : path
 ```
