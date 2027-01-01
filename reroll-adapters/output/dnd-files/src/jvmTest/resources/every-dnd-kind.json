@@ -1584,6 +1584,16 @@
                                     "actor": "ally",
                                     "condition": "Poisoned"
                                 }
+                            ],
+                            "approval": [
+                                {
+                                    "actor": "ally",
+                                    "by": 3
+                                },
+                                {
+                                    "actor": "wizard",
+                                    "by": -1
+                                }
                             ]
                         }
                     }
@@ -4372,6 +4382,61 @@
                             }
                         ],
                         "luck": "Spent"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:offerReaction",
+                        "trigger": {
+                            "is": "targeted",
+                            "target": "player",
+                            "source": "rearguard:goblin-warrior-1",
+                            "spell": "srd52:spell/magic-missile"
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:react",
+                        "reactor": "player",
+                        "reaction": {
+                            "is": "cast",
+                            "spell": "srd52:spell/shield",
+                            "slot": 1
+                        },
+                        "trigger": {
+                            "is": "targeted",
+                            "target": "player",
+                            "source": "rearguard:goblin-warrior-1",
+                            "spell": "srd52:spell/magic-missile"
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:letPass",
+                        "reactor": "ally",
+                        "trigger": {
+                            "is": "targeted",
+                            "target": "ally",
+                            "source": "rearguard:goblin-warrior-1",
+                            "spell": "srd52:spell/magic-missile"
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:sureDone",
+                        "actor": "rearguard:goblin-warrior-1",
+                        "action": {
+                            "is": "printed",
+                            "index": 0
+                        },
+                        "target": "player"
                     }
                 },
                 {
@@ -8523,6 +8588,133 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-72",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:reactionOffer",
+                                "reactor": "player",
+                                "trigger": {
+                                    "is": "targeted",
+                                    "target": "player",
+                                    "source": "rearguard:goblin-warrior-1",
+                                    "spell": "srd52:spell/magic-missile"
+                                },
+                                "reactions": [
+                                    {
+                                        "is": "cast",
+                                        "spell": "srd52:spell/shield",
+                                        "slot": 1
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-73",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:levelChoice",
+                                "actor": "player",
+                                "answered": [],
+                                "level": 4,
+                                "choice": {
+                                    "is": "generalFeat",
+                                    "feats": [
+                                        "srd52:feat/ability-score-improvement",
+                                        "srd52:feat/grappler"
+                                    ]
+                                },
+                                "picks": [
+                                    {
+                                        "is": "generalFeat",
+                                        "feat": "srd52:feat/ability-score-improvement"
+                                    },
+                                    {
+                                        "is": "generalFeat",
+                                        "feat": "srd52:feat/grappler"
+                                    }
+                                ],
+                                "nth": 0
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-74",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:levelChoice",
+                                "actor": "player",
+                                "answered": [
+                                    {
+                                        "is": "feats",
+                                        "feats": [
+                                            "srd52:feat/ability-score-improvement"
+                                        ]
+                                    },
+                                    {
+                                        "is": "abilities",
+                                        "increases": {
+                                            "Strength": 1
+                                        },
+                                        "cap": "Twenty"
+                                    }
+                                ],
+                                "level": 4,
+                                "choice": {
+                                    "is": "abilityIncrease",
+                                    "feat": "srd52:feat/ability-score-improvement"
+                                },
+                                "picks": [
+                                    {
+                                        "is": "increase",
+                                        "ability": "Dexterity"
+                                    },
+                                    {
+                                        "is": "increase",
+                                        "ability": "Wisdom"
+                                    }
+                                ],
+                                "nth": 1
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -8847,6 +9039,18 @@
                             {
                                 "kind": "dnd5.5e:douse",
                                 "bearer": "player"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:approval",
+                                "by": -2
                             }
                         ]
                     }
@@ -9697,6 +9901,11 @@
                     }
                 },
                 {
+                    "kind": "dnd5.5e:approved",
+                    "actor": "ally",
+                    "by": -2
+                },
+                {
                     "kind": "dnd5.5e:initiativeSwapped",
                     "actor": "player",
                     "ally": "ally"
@@ -10430,6 +10639,11 @@
                 {
                     "kind": "dnd5.5e:searchedBlind",
                     "searcher": "player"
+                },
+                {
+                    "kind": "dnd5.5e:warded",
+                    "target": "ally",
+                    "spell": "srd52:spell/magic-missile"
                 },
                 {
                     "kind": "dnd5.5e:dieRolled",

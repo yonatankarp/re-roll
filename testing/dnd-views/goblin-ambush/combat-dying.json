@@ -425,7 +425,7 @@
           "x": 5,
           "y": 4
         },
-        "picture": null,
+        "picture": "plugins/rules/srd52/assets/wizard.webp",
         "aimedAt": [
           "item:srd52:item/spell-scroll-magic-missile|pick",
           "item:srd52:item/spell-scroll-magic-missile|all",
@@ -533,7 +533,7 @@
           "x": 5,
           "y": 6
         },
-        "picture": null,
+        "picture": "plugins/rules/srd52/assets/cleric.webp",
         "aimedAt": [],
         "reach": 1,
         "whyNot": null,
@@ -559,7 +559,7 @@
           "x": 5,
           "y": 5
         },
-        "picture": null,
+        "picture": "plugins/rules/srd52/assets/paladin.webp",
         "aimedAt": [
           "spell:srd52:spell/mage-armor|companion-1",
           "tactic:help|companion-1"

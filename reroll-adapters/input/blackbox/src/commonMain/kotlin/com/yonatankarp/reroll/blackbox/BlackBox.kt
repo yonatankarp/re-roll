@@ -172,7 +172,7 @@ class BlackBox(
  * fighter dying told so apart from its words, as the session tells no other way of being down.
  */
 private fun Session.screen(told: List<Line>): Screen = Screen(
-    scene, told.filter { it.kind == Line.Kind.Scene }.map { it.text }, pending?.id, pending?.actor, pending?.prompt,
+    scene, told.filter { it.kind == Line.Kind.Scene }.map { it.text }, pending?.id, pending?.actor, prompt,
     shownOptions(), ended,
     told,
     (choices.flatMap { it.choices } + rests).mapNotNull { choice -> choice.detail?.let { choice.option to it } }.toMap(),
@@ -191,10 +191,10 @@ private fun Session.screen(told: List<Line>): Screen = Screen(
 
 /**
  * The options of the decision waited on, in the order offered, each under the words the rule system draws it in where
- * it draws one (among the choices or the rests), else under its own label.
+ * it draws one (among the choices, the rests or the scene's actions), else under its own label.
  */
 private fun Session.shownOptions(): List<Option> {
-    val drawn = (choices.flatMap { it.choices } + rests).associate { it.option to it.label }
+    val drawn = (choices.flatMap { it.choices } + rests + actions).associate { it.option to it.label }
     return pending?.options.orEmpty().map { option -> drawn[option.id]?.let { option.copy(label = it) } ?: option }
 }
 

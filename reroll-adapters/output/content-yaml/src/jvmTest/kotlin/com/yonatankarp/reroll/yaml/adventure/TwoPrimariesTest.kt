@@ -19,7 +19,7 @@ class TwoPrimariesTest {
         val expected = "plugins/assets/tome/first.webp"
 
         // When
-        val actual = content.classPictures.of(requireNotNull(ContentId.parse("a:class/fighter")), ContentId.parse("a:species/dwarf"))?.value
+        val actual = content.classPictures.of(requireNotNull(ContentId.parse("a:class/fighter")), ContentId.parse("a:species/dwarf"))?.path?.value
 
         // Then
         assertEquals(expected, actual)

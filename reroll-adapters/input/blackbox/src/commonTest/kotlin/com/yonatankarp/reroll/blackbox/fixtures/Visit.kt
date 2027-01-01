@@ -42,7 +42,7 @@ internal val LANDS: PluginId = PluginId.of("lands")
 /**
  * A session of a run through [lands] from [seed], standing at [at], having told [lines] with the last input: the
  * start of the run, or the way it took to get there. Its choices are its ways under their headings, each with its
- * small print; its party is the lands' party, and its hero dies where the lands say.
+ * small print, and its actions apart from them, in the view's words; its party is the lands' party, and its hero dies where the lands say.
  */
 internal data class Visit(val lands: Lands, override val seed: Seed, val at: String, override val lines: List<Line>) : Session {
     override val adventure: PluginId get() = LANDS
@@ -52,8 +52,14 @@ internal data class Visit(val lands: Lands, override val seed: Seed, val at: Str
     override val pending: Decision<*, *>?
         get() = when (val ground = lands.at(at)) {
             is Ground.Crossing -> Decision(
-                "scene:$at", ActorId.PLAYER, ground.prompt, ground.ways.map { Option(Option.Id(it.id), it.label) }, visitedOn,
+                "scene:$at", ActorId.PLAYER, ground.ruled, ground.offered.map { Option(Option.Id(it.id), it.ruled) }, visitedOn,
             )
+            is Ground.End -> null
+        }
+
+    override val prompt: String?
+        get() = when (val ground = lands.at(at)) {
+            is Ground.Crossing -> ground.prompt
             is Ground.End -> null
         }
 
@@ -82,6 +88,12 @@ internal data class Visit(val lands: Lands, override val seed: Seed, val at: Str
             is Ground.Crossing -> ground.ways.groupBy { it.group }.map { (heading, ways) ->
                 ChoiceGroup(heading, ways.map { ChoiceGroup.Choice(Option.Id(it.id), it.label, it.detail) })
             }
+            is Ground.End -> emptyList()
+        }
+
+    override val actions: List<ChoiceGroup.Choice>
+        get() = when (val ground = lands.at(at)) {
+            is Ground.Crossing -> ground.actions.map { ChoiceGroup.Choice(Option.Id(it.id), it.label, it.detail) }
             is Ground.End -> emptyList()
         }
 
@@ -124,7 +136,7 @@ internal data class Visit(val lands: Lands, override val seed: Seed, val at: Str
         }
 
     override fun answer(option: Option.Id): Answered = when (val ground = lands.at(at)) {
-        is Ground.Crossing -> ground.ways.firstOrNull { it.id == option.value }
+        is Ground.Crossing -> ground.offered.firstOrNull { it.id == option.value }
             ?.let { Answered.Next(copy(at = it.to, lines = it.telling)) }
             ?: Answered.Refused(Step.Refused.NotOffered(option))
         is Ground.End -> Answered.Refused(Step.Refused.NothingWaiting)

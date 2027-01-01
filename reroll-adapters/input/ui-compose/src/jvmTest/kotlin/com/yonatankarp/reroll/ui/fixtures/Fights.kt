@@ -38,6 +38,22 @@ fun aWalkInTheFight(
 }
 
 /**
+ * The fight on the road once the wizard has cast Light, fought on a bare grid, with a strip of dim light down the light's
+ * east edge and a pool of shallow water past it, so bright light, dim light and water lie side by side on the parchment.
+ * No shipped map has water or dim light yet, so these squares are added to the recorded board.
+ */
+fun theLightBesideDimAndWater(): Combat {
+    val fight = RecordedView.of("combat-lit").combat
+    val board = requireNotNull(fight.board)
+    val taken = board.walls + board.ground.map { it.square }
+    val dim = (0..8).flatMap { y -> (10..11).map { x -> Combat.Square(x, y) } }
+    val water = (3..7).flatMap { y -> (12..13).map { x -> Combat.Square(x, y) } }
+    val added = dim.filterNot(taken::contains).map { Combat.Board.Ground(it, Combat.Board.Ground.Kind.Dim) } +
+        water.filterNot(taken::contains).map { Combat.Board.Ground(it, Combat.Board.Ground.Kind.Water) }
+    return Combat(fight.title, fight.fighters, Combat.Board(board.columns, board.rows, null, board.walls, board.ground + added, board.risky))
+}
+
+/**
  * The party's sheets as recorded in the first fight, of those [fight] names alike: a fight recorded from another seed,
  * whose companions differ, shows only the sheets of its members that were recorded.
  */

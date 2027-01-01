@@ -30,10 +30,10 @@ classDiagram
         +links: Map#lt;PluginId, Map#lt;Scene.Id, SceneLinks#lt;C#gt;#gt;#gt;
         +notPlayed: List#lt;Content.NotPlayed#gt;
         +plugins: List#lt;PluginStamp#gt;
-        +portraits: Map#lt;ContentId, PicturePath#gt;
+        +portraits: Map#lt;ContentId, Likeness#gt;
         +presentations: Map#lt;PluginId, Presentation#gt;
         +roots: Map#lt;PluginId, String#gt;
-        +tokens: Map#lt;ContentId, PicturePath#gt;
+        +tokens: Map#lt;ContentId, Likeness#gt;
     }
     class `Content.Refused` {
         +issues: List#lt;Issue#gt;

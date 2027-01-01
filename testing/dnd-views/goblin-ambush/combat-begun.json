@@ -56,7 +56,7 @@
           "x": 5,
           "y": 6
         },
-        "picture": null,
+        "picture": "plugins/rules/srd52/assets/cleric.webp",
         "aimedAt": [],
         "reach": 1,
         "whyNot": null,
@@ -82,7 +82,7 @@
           "x": 5,
           "y": 5
         },
-        "picture": null,
+        "picture": "plugins/rules/srd52/assets/paladin.webp",
         "aimedAt": [],
         "reach": 1,
         "whyNot": null,
@@ -105,7 +105,7 @@
           "x": 4,
           "y": 5
         },
-        "picture": null,
+        "picture": "plugins/rules/srd52/assets/ranger.webp",
         "aimedAt": [],
         "reach": 1,
         "whyNot": null,
@@ -183,7 +183,7 @@
           "x": 5,
           "y": 4
         },
-        "picture": null,
+        "picture": "plugins/rules/srd52/assets/wizard.webp",
         "aimedAt": [
           "decline",
           "companion-1",

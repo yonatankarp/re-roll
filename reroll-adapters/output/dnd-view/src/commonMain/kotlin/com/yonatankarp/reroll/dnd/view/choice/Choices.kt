@@ -105,7 +105,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
     private fun reaction(offer: ReactionOffer, options: List<Pair<Option.Id, String>>, state: DndState): List<ChoiceGroup> {
         val hit = when (val trigger = offer.trigger) {
             is Trigger.Hit -> trigger.hit.target.takeIf { it != ActorId.PLAYER }
-            is Trigger.Damaged -> null
+            is Trigger.Damaged, is Trigger.Targeted -> null
         } ?: return plain(options)
         return listOf(ChoiceGroup("${names.of(hit, state)} is hit", options.map(::choice)))
     }
@@ -233,6 +233,6 @@ private val Pick.smallPrint: String?
         is Pick.Proficiency -> skill.ability.words
         is Pick.Expertise -> skill.ability.words
         is Pick.Subclass, is Pick.LearnedSpell, is Pick.Mastery, is Pick.FightingStyle, is Pick.Variant,
-        is Pick.Invocation,
+        is Pick.Invocation, is Pick.GeneralFeat, is Pick.Increase,
         -> null
     }

@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.system.armorClass
 import com.yonatankarp.reroll.dnd.system.maxHp
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.Names
+import com.yonatankarp.reroll.dnd.view.words.likenessOf
 import com.yonatankarp.reroll.dnd.view.words.mark
 import com.yonatankarp.reroll.dnd.view.words.reads
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -16,8 +17,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 /**
  * The party's sheets: the player's first, then each other member who plays a character, in the order they joined;
  * none until the player has a character. Each says who it is, what it is, its Hit Points and Armor Class, how it
- * stands, its sections, and the portrait of the pregen it plays as, where the content has one, else the picture the
- * content shows a hero of its first class and its species by.
+ * stands, its sections, its Hit Points left of its maximum, and the picture it is shown by, the same as its token's on
+ * the board.
  */
 internal class Sheets(private val rulebook: Rulebook, private val names: Names, private val words: ContentWords) {
     private val sections = Sections(rulebook, names, words)
@@ -44,13 +45,15 @@ internal class Sheets(private val rulebook: Rulebook, private val names: Names, 
             names.nameOf(build.background.id),
             "Level ${build.level.value}, $xp XP",
         ).joinToString(" · ")
+        val most = actor.maxHp(rulebook)
         val summary = listOf(
-            Sheet.Row("HP", "${actor.hp}/${actor.maxHp(rulebook)}"),
+            Sheet.Row("HP", "${actor.hp}/$most"),
             Sheet.Row("AC", "${actor.armorClass(rulebook)}"),
         )
         return Sheet(
             actor.id, names.of(actor.id, state), subtitle, summary, tags(actor), sections.of(actor, build, state), nextFight(actor, state),
-            actor.pregen?.let { words.portrait(it.content) } ?: build.levels.firstOrNull()?.let { words.classPicture(it.characterClass.id.content, build.species.id) },
+            words.likenessOf(actor)?.path,
+            Sheet.Health(actor.hp.coerceIn(0, most), most),
         )
     }
 

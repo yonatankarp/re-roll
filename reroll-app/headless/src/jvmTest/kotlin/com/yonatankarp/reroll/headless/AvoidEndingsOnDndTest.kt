@@ -31,7 +31,7 @@ class AvoidEndingsOnDndTest {
         val tactics = SeededDice(RngState.fromSeed("$prefix:tactics"))
         repeat(300) {
             val decision = session.pending ?: return session
-            val choices = decision.options.filter { option -> session.rests.none { it.option == option.id } && option.id !in session.actions }
+            val choices = decision.options.filter { option -> session.rests.none { it.option == option.id } && session.actions.none { it.option == option.id } }
             val suggested = session.suggested(tactics)
             if (trials) {
                 repeat(5) {

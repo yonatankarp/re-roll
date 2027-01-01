@@ -2,7 +2,7 @@
   "decision": {
     "id": "dnd5.5e:turn:player:1:ab0",
     "actor": "player",
-    "prompt": "Round 1: player's turn (1 HP).",
+    "prompt": "Round 1: Hollis Brand's turn (1 HP).",
     "options": [
       "weapon:srd52:item/longsword|glade:unicorn-1",
       "weapon:srd52:item/shortbow|glade:unicorn-1",
@@ -204,7 +204,7 @@
           "x": 7,
           "y": 7
         },
-        "picture": null,
+        "picture": "plugins/rules/srd52/assets/bard.webp",
         "aimedAt": [],
         "reach": 1,
         "whyNot": null,
@@ -230,7 +230,7 @@
           "x": 1,
           "y": 7
         },
-        "picture": null,
+        "picture": "plugins/rules/srd52/assets/fighter.webp",
         "aimedAt": [
           "feature:srd52:feature/second-wind:0|player",
           "tactic:dash",
@@ -260,7 +260,7 @@
           "x": 3,
           "y": 7
         },
-        "picture": null,
+        "picture": "plugins/rules/srd52/assets/paladin.webp",
         "aimedAt": [],
         "reach": 1,
         "whyNot": null,
@@ -283,7 +283,7 @@
           "x": 5,
           "y": 7
         },
-        "picture": null,
+        "picture": "plugins/rules/srd52/assets/warlock.webp",
         "aimedAt": [],
         "reach": 1,
         "whyNot": null,
@@ -5119,7 +5119,19 @@
     }
   ],
   "credits": [
-    "This work includes material from the System Reference Document 5.2 (\"SRD 5.2\") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."
+    "This work includes material from the System Reference Document 5.2 (\"SRD 5.2\") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+    "“Barbarian” by Delapouite (CC BY 3.0), https://game-icons.net/1x1/delapouite/barbarian.html; inked onto a paper ground, WebP",
+    "“Lyre” by Lorc (CC BY 3.0), https://game-icons.net/1x1/lorc/lyre.html; inked onto a paper ground, WebP",
+    "“Holy Symbol” by Lorc (CC BY 3.0), https://game-icons.net/1x1/lorc/holy-symbol.html; inked onto a paper ground, WebP",
+    "“Oak” by Lorc (CC BY 3.0), https://game-icons.net/1x1/lorc/oak.html; inked onto a paper ground, WebP",
+    "“Visored Helm” by Lorc (CC BY 3.0), https://game-icons.net/1x1/lorc/visored-helm.html; inked onto a paper ground, WebP",
+    "“Monk Face” by Delapouite (CC BY 3.0), https://game-icons.net/1x1/delapouite/monk-face.html; inked onto a paper ground, WebP",
+    "“Winged Sword” by Lorc (CC BY 3.0), https://game-icons.net/1x1/lorc/winged-sword.html; inked onto a paper ground, WebP",
+    "“Hood” by Lorc (CC BY 3.0), https://game-icons.net/1x1/lorc/hood.html; inked onto a paper ground, WebP",
+    "“Cloak and Dagger” by Lorc (CC BY 3.0), https://game-icons.net/1x1/lorc/cloak-dagger.html; inked onto a paper ground, WebP",
+    "“Aura” by Lorc (CC BY 3.0), https://game-icons.net/1x1/lorc/aura.html; inked onto a paper ground, WebP",
+    "“Cultist” by Lorc (CC BY 3.0), https://game-icons.net/1x1/lorc/cultist.html; inked onto a paper ground, WebP",
+    "“Wizard Face” by Delapouite (CC BY 3.0), https://game-icons.net/1x1/delapouite/wizard-face.html; inked onto a paper ground, WebP"
   ],
   "unforgiving": true,
   "rolls": [

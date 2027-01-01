@@ -408,6 +408,8 @@ internal class ResumeRecords(
             "feats" to texts(choice.feats.map { it.id }),
             "id" to choice.id.takeIf { it != CharacterClass.Choice.FightingStyle.ID }?.stored,
         )
+        is CharacterClass.Choice.GeneralFeat -> tagged("generalFeat", "feats" to texts(choice.feats.map { it.id }))
+        is CharacterClass.Choice.AbilityIncrease -> tagged("abilityIncrease", "feat" to choice.feat.id.toString().stored)
         is CharacterClass.Choice.Variant -> tagged("variant", "feature" to choice.feature.id.toString().stored)
         is CharacterClass.Choice.Invocations ->
             tagged("invocations", "count" to choice.count.stored, "from" to texts(choice.from.map { it.feature.id }))
@@ -440,6 +442,8 @@ internal class ResumeRecords(
                 fields.textOrNull("id") ?: CharacterClass.Choice.FightingStyle.ID,
             )
         },
+        "generalFeat" to { fields -> CharacterClass.Choice.GeneralFeat(fields.list("feats", Item.value(builds.picked::feat))) },
+        "abilityIncrease" to { fields -> CharacterClass.Choice.AbilityIncrease(fields.value("feat", builds.picked::feat)) },
         "variant" to { fields -> fields.value("feature", builds.picked::varied) },
         "invocations" to { fields ->
             CharacterClass.Choice.Invocations(fields.whole("count"), fields.list("from", Item.value(builds.picked::invocation)))

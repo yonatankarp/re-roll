@@ -83,6 +83,8 @@ internal class BuildRecords(private val rulebook: Rulebook) {
         is Pick.Expertise -> tagged("expertise", "skill" to pick.skill.name.stored)
         is Pick.Mastery -> tagged("mastery", "weapon" to pick.weapon.toString().stored)
         is Pick.FightingStyle -> tagged("fightingStyle", "feat" to pick.feat.id.toString().stored)
+        is Pick.GeneralFeat -> tagged("generalFeat", "feat" to pick.feat.id.toString().stored)
+        is Pick.Increase -> tagged("increase", "ability" to pick.ability.name.stored)
         is Pick.Variant -> tagged("variant", *variant(pick.variant))
         is Pick.Invocation -> tagged("invocation", "feature" to pick.invocation.feature.id.toString().stored)
     }
@@ -106,6 +108,8 @@ internal class BuildRecords(private val rulebook: Rulebook) {
         "expertise" to { fields -> Pick.Expertise(fields.value("skill", ::skill)) },
         "mastery" to { fields -> Pick.Mastery(fields.value("weapon", ContentId::parse)) },
         "fightingStyle" to { fields -> Pick.FightingStyle(fields.value("feat", picked::feat)) },
+        "generalFeat" to { fields -> Pick.GeneralFeat(fields.value("feat", picked::feat)) },
+        "increase" to { fields -> Pick.Increase(fields.value("ability", ::ability)) },
         "variant" to { fields -> Pick.Variant(fields.variant()) },
         "invocation" to { fields -> Pick.Invocation(fields.value("feature", picked::invocation)) },
     )

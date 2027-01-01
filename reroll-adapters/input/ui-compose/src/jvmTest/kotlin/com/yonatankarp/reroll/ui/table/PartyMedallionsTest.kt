@@ -19,7 +19,7 @@ import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// On the desktop the player's portrait, read, shows in the bar's medallion and in the party row under the painting.
+// On the desktop the player's portrait, read, shows in the bar's medallion and in their seat under the painting.
 @OptIn(ExperimentalTestApi::class)
 class PartyMedallionsTest {
     // Made inside the window, once Compose's graphics are there.
@@ -41,7 +41,7 @@ class PartyMedallionsTest {
     }
 
     @Test
-    fun `the player's portrait shows in the bar and in the party row`() {
+    fun `the player's portrait shows in the bar and in their seat`() {
         // Given
         val expected = true to true
 

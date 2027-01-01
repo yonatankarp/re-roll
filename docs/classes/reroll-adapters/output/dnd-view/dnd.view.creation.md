@@ -18,6 +18,7 @@ classDiagram
     }
     class `PickCards` {
         +entry(option: Option.Id, entry: ContentId) Creation.Choice
+        +increase(option: Option.Id, ability: Ability, from: Int) Creation.Choice
         +of(option: Option.Id, pick: OriginPick) Creation.Choice
         +of(option: Option.Id, pick: Pick) Creation.Choice
         +spell(option: Option.Id, spell: ListedSpell) Creation.Choice

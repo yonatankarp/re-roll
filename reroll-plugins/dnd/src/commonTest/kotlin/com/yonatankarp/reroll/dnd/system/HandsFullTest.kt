@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.HEALING_WORD
+import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -12,7 +13,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A hero with a light burning in one hand and a weapon at hand for the other has no hand to spare for a spell that takes
-// one, with a Somatic or a Material component: the shadow wizard's Fire Bolt and the wizard's Shield are written so.
+// one, with a Somatic or a Material component: the shadow wizard's Fire Bolt and the wizard's Shield, at a hit or at
+// Magic Missile, are written so.
 // Healing Word, spoken alone, takes no hand.
 // The wizard on 5,5 first in the order, a goblin on 5,6.
 
@@ -57,6 +59,21 @@ class HandsFullTest {
         // When
         val actual = listOf(true, false).map { burning ->
             aWizard(1).holding(TORCH, A_DAGGER, burning = burning).wardFor(14, 12, critical = false, ARENA_RULEBOOK)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with a torch burning and a dagger at hand the wizard casts no shield at magic missile`() {
+        // Given
+        val torchBurning = listOf(true, false)
+        val expected = listOf(null, Reaction.Cast(SHIELD.id, Spell.Level.of(1)))
+
+        // When
+        val actual = torchBurning.map { burning ->
+            aWizard(1).holding(TORCH, A_DAGGER, burning = burning).wardAgainst(MAGIC_MISSILE.id, ARENA_RULEBOOK)
         }
 
         // Then

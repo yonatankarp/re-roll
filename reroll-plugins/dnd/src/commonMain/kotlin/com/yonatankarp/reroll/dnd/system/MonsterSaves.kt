@@ -26,7 +26,8 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 /**
  * The saving throws [this] monster can force on its turn: each of its stat block's save actions it can afford with the
  * action it still has (and of one of limited use, a use left; of a spell, while nothing bars it from spells), at each foe in the Initiative order it may harm
- * ([foesOf]), within the action's feet, not behind Total Cover, and one it sees, and of a save that deals no damage,
+ * ([foesOf]), within the action's feet, not behind Total Cover, one it sees where the action prints that or fills an
+ * area, and of a save that deals no damage,
  * one not immune to every condition it gives, and not one a save it succeeded on spares from it ([sparedFrom]); action by
  * action in the order printed, foe by foe.
  */
@@ -48,7 +49,8 @@ internal fun Actor.saveActions(state: DndState, rulebook: Rulebook): List<TurnCh
 internal fun Actor.foesSaving(action: Monster.SaveAction, place: Int, state: DndState, rulebook: Rulebook): List<Actor> =
     state.foesOf(this, rulebook)
         .filter { state.feetBetween(this, it) <= action.feet && state.coverAgainst(this, it) != Cover.Total }
-        .filter { state.seesCreature(this, it, rulebook) }
+        // Only a foe it sees where the action prints that; an area is aimed only at a foe it sees.
+        .filter { (!action.seen && action.area == null) || state.seesCreature(this, it, rulebook) }
         // An area is aimed at a foe it would catch there.
         .filter { foe -> action.area == null || state.caughtAiming(this, action, place, foe).any { it.id == foe.id } }
         .filter { action.save.damage.isNotEmpty() || action.save.afflicts.any { given -> !it.immuneTo(given.condition, rulebook) } }
@@ -244,11 +246,10 @@ private fun DndState.immunityOf(giver: Actor, place: Int, immunity: Monster.Immu
  */
 private fun DndState.afflictionOf(giver: Actor, source: ActiveEffect.Source, save: Monster.Save, afflict: Monster.Afflict, target: ActorId): ActiveEffect {
     val round = checkNotNull(combat) { "A stat block forces a save in a fight" }.round
+    val moment = untilAMoment(afflict.lasts, target)
     val (lasts, runsOut, lingers) = when (val lasting = afflict.lasts) {
-        Monster.Lasting.UntilItsNextTurnStarts -> Triple(ActiveEffect.Lasts.UntilCastersNextTurn, null, null)
-        Monster.Lasting.UntilItsNextTurnEnds -> Triple(ActiveEffect.Lasts.UntilCastersNextTurnEnds, null, null)
-        Monster.Lasting.UntilTheTargetsNextTurnEnds ->
-            Triple(ActiveEffect.Lasts.UntilEnded, nextTurnOf(target)?.copy(atItsTurnEnd = true), null)
+        Monster.Lasting.UntilItsNextTurnStarts, Monster.Lasting.UntilItsNextTurnEnds, Monster.Lasting.UntilTheTargetsNextTurnEnds ->
+            Triple(checkNotNull(moment).first, moment.second, null)
         is Monster.Lasting.Minutes -> Triple(
             if (lasting.concentration) ActiveEffect.Lasts.WhileConcentrating else ActiveEffect.Lasts.UntilEnded,
             ActiveEffect.RunsOut(giver.id, round + ROUNDS_A_MINUTE * lasting.minutes),
@@ -267,4 +268,16 @@ private fun DndState.afflictionOf(giver: Actor, source: ActiveEffect.Source, sav
         repeats = ActiveEffect.RepeatedSave(save.ability, save.dc).takeIf { afflict.repeats },
         lingers = lingers,
     )
+}
+
+/**
+ * How an effect a stat block gives on [target] lasts until the moment of the fight [lasting] names, and when it runs out:
+ * until the start or the end of the giver's next turn, or the end of the target's own next turn; null for one kept for
+ * minutes, which no moment ends.
+ */
+internal fun DndState.untilAMoment(lasting: Monster.Lasting, target: ActorId): Pair<ActiveEffect.Lasts, ActiveEffect.RunsOut?>? = when (lasting) {
+    Monster.Lasting.UntilItsNextTurnStarts -> ActiveEffect.Lasts.UntilCastersNextTurn to null
+    Monster.Lasting.UntilItsNextTurnEnds -> ActiveEffect.Lasts.UntilCastersNextTurnEnds to null
+    Monster.Lasting.UntilTheTargetsNextTurnEnds -> ActiveEffect.Lasts.UntilEnded to nextTurnOf(target)?.copy(atItsTurnEnd = true)
+    is Monster.Lasting.Minutes -> null
 }

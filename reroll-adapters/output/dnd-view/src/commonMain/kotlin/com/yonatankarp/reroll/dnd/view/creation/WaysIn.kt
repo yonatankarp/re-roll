@@ -67,7 +67,7 @@ internal class WaysIn(private val rulebook: Rulebook, private val names: Names, 
         val picture = build.levels.firstOrNull()?.let { classPicture(it.characterClass.id.content.name) }
         val portrait = words.portrait(pregen.id.content)
             ?: build.levels.firstOrNull()?.let { words.classPicture(it.characterClass.id.content, build.species.id) }
-        return card(option, pregen.name, summary.joinToString(" · "), "$scores\n\n$gear", picture, portrait)
+        return card(option, pregen.name, summary.joinToString(" · "), "$scores\n\n$gear", picture, portrait?.path)
     }
 
     /**
@@ -81,7 +81,7 @@ internal class WaysIn(private val rulebook: Rulebook, private val names: Names, 
         val label = characterClass.heroName ?: "$species $className"
         return card(
             option, label, "$species $className. ${pitchOf(characterClass)}", null, classPicture(characterClass.id.content.name),
-            words.classPicture(characterClass.id.content, suggested),
+            words.classPicture(characterClass.id.content, suggested)?.path,
         )
     }
 

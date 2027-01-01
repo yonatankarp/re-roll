@@ -19,6 +19,7 @@ classDiagram
         +moment(said: List#lt;Telling.Said#lt;DndState, DndEvent#gt;#gt;, state: DndState) Card?
         +party(state: DndState) List#lt;Sheet#gt;
         +playerDied(state: DndState) Boolean
+        +prompt(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) String?
         +rest(option: Option.Id, state: DndState) Rest?
         +roll(event: DndEvent, before: DndState) Roll?
         +round(state: DndState) Int?

@@ -19,6 +19,7 @@ import com.yonatankarp.reroll.dnd.view.choice.Choices
 import com.yonatankarp.reroll.dnd.view.sheet.Sheets
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.Names
+import com.yonatankarp.reroll.dnd.view.words.likenessOf
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.run.turn.Pending
@@ -120,7 +121,7 @@ internal class Fights(
         val maxHp = actor.maxHp(rulebook)
         val ally = actor.side == Actor.Side.Party
         val looks = if (ally) "HP ${actor.hp} of $maxHp" else Wounds.of(actor.hp, maxHp).name
-        val picture = words.tokenOf(actor)
+        val picture = words.likenessOf(actor)
         return Combat.Fighter(
             id = actor.id,
             name = names.of(actor.id, state),

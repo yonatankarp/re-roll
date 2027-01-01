@@ -69,7 +69,8 @@ class RandomBot(
             val visits = (sceneVisits[session.standsIn] ?: 0) + 1
             sceneVisits[session.standsIn] = visits
             val rests = session.rests.map { it.option }
-            val choices = decision.options.filter { it.id !in rests && it.id !in session.actions }
+            val actions = session.actions.map { it.option }
+            val choices = decision.options.filter { it.id !in rests && it.id !in actions }
             val option = rests.lastOrNull()?.takeIf { rest } ?: tactics?.invoke(session, dice)
                 ?: carryingOn(session, choices, visits).let { it[dice.below(it.size)].id }
             session = when (val answered = answerDecision(session, option)) {

@@ -224,6 +224,11 @@ classDiagram
     class `DndEffect` {
         <<sealed interface>>
     }
+    class `DndEffect.Approval` {
+        <<data>>
+        +by: Int
+        +references: List#lt;ContentId#gt;
+    }
     class `DndEffect.AwardXp` {
         <<data>>
         +amount: Int
@@ -648,7 +653,7 @@ classDiagram
     }
     class `DndFrame.OfferReaction` {
         <<data>>
-        +trigger: Trigger.Damaged
+        +trigger: Trigger.Queued
     }
     class `DndFrame.PassTurn` {
         <<data object>>
@@ -750,6 +755,12 @@ classDiagram
         +item: ContentId
         +step: DndFrame.ChoosingGear
     }
+    class `DndFrame.SureDone` {
+        <<data>>
+        +action: KnownAction.Id.Printed
+        +actor: ActorId
+        +target: ActorId
+    }
     class `DndFrame.SwapInitiative` {
         <<data>>
         +actor: ActorId
@@ -847,6 +858,7 @@ classDiagram
         TargetBlinded
         TargetOpen
         ProneBeside
+        PackTactics
         FavouredSpell
         Crowded
         LongRange
@@ -902,6 +914,9 @@ classDiagram
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.Opened` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.PackTactics` {
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.ProneAway` {
@@ -1642,6 +1657,16 @@ classDiagram
         +source: ActorId
         +total: Int
     }
+    class `Trigger.Queued` {
+        <<sealed interface>>
+    }
+    class `Trigger.Targeted` {
+        <<data>>
+        +letPass: String
+        +source: ActorId
+        +spell: Spell.Id
+        +target: ActorId
+    }
     class `TurnChoice` {
         <<sealed interface>>
         +option: Option
@@ -1963,6 +1988,7 @@ classDiagram
     `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.Ready`
     `DndEffect.SceneDamage.Hits` <|.. `DndEffect.SceneDamage.Hits.Fixed`
     `DndEffect.SceneDamage.Hits` <|.. `DndEffect.SceneDamage.Hits.Rolled`
+    `DndEffect` <|.. `DndEffect.Approval`
     `DndEffect` <|.. `DndEffect.AwardXp`
     `DndEffect` <|.. `DndEffect.CastBetween`
     `DndEffect` <|.. `DndEffect.ChangeGear`
@@ -2048,6 +2074,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.StartSheet`
     `DndFrame` <|.. `DndFrame.Stay`
     `DndFrame` <|.. `DndFrame.Stow`
+    `DndFrame` <|.. `DndFrame.SureDone`
     `DndFrame` <|.. `DndFrame.SwapInitiative`
     `DndFrame` <|.. `DndFrame.TakeForm`
     `DndFrame` <|.. `DndFrame.ThrowWeapon`
@@ -2092,6 +2119,7 @@ classDiagram
     `EdgeRule` <|-- `EdgeRule.InHarmfulLight`
     `EdgeRule` <|-- `EdgeRule.LongRange`
     `EdgeRule` <|-- `EdgeRule.Opened`
+    `EdgeRule` <|-- `EdgeRule.PackTactics`
     `EdgeRule` <|-- `EdgeRule.ProneAway`
     `EdgeRule` <|-- `EdgeRule.ProneBeside`
     `EdgeRule` <|-- `EdgeRule.Sapped`
@@ -2159,8 +2187,10 @@ classDiagram
     `SystemEffect` <|.. `DndEffect`
     `SystemFrame` <|.. `DndFrame`
     `SystemPredicate` <|.. `DndPredicate`
-    `Trigger` <|.. `Trigger.Damaged`
+    `Trigger.Queued` <|.. `Trigger.Damaged`
+    `Trigger.Queued` <|.. `Trigger.Targeted`
     `Trigger` <|.. `Trigger.Hit`
+    `Trigger` <|.. `Trigger.Queued`
     `TurnChoice.Cast.Aim` <|.. `TurnChoice.Cast.Aim.Area`
     `TurnChoice.Cast.Aim` <|.. `TurnChoice.Cast.Aim.At`
     `TurnChoice.Cast.Aim` <|.. `TurnChoice.Cast.Aim.Choose`
@@ -2243,7 +2273,7 @@ classDiagram
     `DndFrame.LegendaryMoment` --> `Luck` : luck
     `DndFrame.LetPass` --> `Trigger` : trigger
     `DndFrame.Lucked` --> `Luck` : luck
-    `DndFrame.OfferReaction` --> `Trigger.Damaged` : trigger
+    `DndFrame.OfferReaction` --> `Trigger.Queued` : trigger
     `DndFrame.PreparePick` --> `DndFrame.PrepareStep.Reason` : reason
     `DndFrame.PrepareStep` *-- `DndFrame.PrepareStep.Reason` : reason
     `DndFrame.React` --> `Reaction` : reaction
