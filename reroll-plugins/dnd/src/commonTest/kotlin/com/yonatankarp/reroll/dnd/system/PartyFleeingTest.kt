@@ -4,13 +4,17 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.Retreat
+import com.yonatankarp.reroll.dnd.state.after
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The player played by the policy, as a bot plays it, in a fight it may run from: it runs when the foes still standing
-// have more than three times the Hit Points of its side still standing, and otherwise plays as a companion would. The
-// fighter player on 5,5, a goblin beside it on 5,4.
+// have more than three times the Hit Points of its side still standing, unless the party has run from this fight
+// before, and otherwise plays as a companion would. The fighter player on 5,5, a goblin beside it on 5,4.
 
 /** The player at [hp] with [effects] on it, beside a goblin at [goblinHp], with [others] about, in a fight it may run from. */
 private fun thePlayerAt(
@@ -25,6 +29,12 @@ private fun thePlayerAt(
 ).withAWayOut()
 
 private val FLEEING = fleeOption().id
+
+/** The run as the party left the fight [encounter] when it ran from it, with no foe of it standing yet. */
+private fun ranFrom(encounter: Encounter.Id) = DndEvent.Retreated(encounter, Retreat(emptyMap(), emptySet()))
+
+/** Another fight than the arena's, one the party ran from elsewhere. */
+private val ANOTHER_FIGHT = Encounter.Id("another")
 
 private val SECOND_WIND = SECOND_WIND_OPTION.id
 
@@ -63,6 +73,32 @@ class PartyFleeingTest {
 
         // When
         val actual = thePlayerAt(3, goblinHp = 9).partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `outlasted in a fight the party has run from before, the player stays and takes its second wind`() {
+        // Given
+        val fight = thePlayerAt(3).after(ranFrom(A_FIGHT))
+        val expected = SECOND_WIND
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `outlasted after running from another fight, the player still flees this one`() {
+        // Given
+        val fight = thePlayerAt(3).after(ranFrom(ANOTHER_FIGHT))
+        val expected = FLEEING
+
+        // When
+        val actual = fight.partyAnswer()
 
         // Then
         assertEquals(expected, actual)

@@ -19,7 +19,7 @@
         <error line="1" column="1" source="standard:filename" />
     </file>
     <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/save/EffectRecords.kt">
-        <error line="67" column="17" source="standard:property-naming" />
+        <error line="68" column="17" source="standard:property-naming" />
     </file>
     <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/save/FrameRecords.kt">
         <error line="398" column="17" source="standard:property-naming" />
@@ -98,7 +98,7 @@
         <error line="78" column="24" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/system/PartyPolicy.kt">
-        <error line="94" column="39" source="standard:mixed-condition-operators" />
+        <error line="98" column="39" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/system/SavingThrow.kt">
         <error line="54" column="24" source="standard:mixed-condition-operators" />

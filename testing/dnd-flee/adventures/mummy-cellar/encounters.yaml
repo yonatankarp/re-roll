@@ -1,0 +1,3 @@
+- id: cellar
+  monsters:
+    - { monster: "srd52:monster/mummy", count: 1 }
