@@ -16657,8 +16657,11 @@ moves.
     "stowed" }` on the dnd5.5e state record, written only when anything is held. Loot held for a character not apart,
     or a held record of nothing, is malformed at the state; a log holding loot for anyone but the player's character
     apart is refused at the fold.
-  - The journal tells the find at the fight's end, in its usual words, and not its arrival at the rejoin, which is
-    told only by the rejoin's own line and the gear step.
+  - The journal tells the find held at the fight's end as "The party keeps for <name>: …", and the rejoin that releases
+    it as "<name> rejoins the party and takes: …", listing everything held, the finds of each fight added up; a rejoin
+    that releases nothing keeps its own line. The rejoin is read as releasing the loot when the rules leave nothing
+    held after it, never from who rejoined. The owner approved this wording (#314). A companion's rejoin that releases
+    the loot can't be reached yet, so its words are left unbuilt.
 - **A fight for those apart (deliberate change, #460, owner approved).** The third validation found that a fight the
   book meant for the member apart (the one shut in meets the vault's guardian) was fought by those not apart, which
   could play stronger than printed, with nothing told. An encounter may now be marked `apart: true`, for those the

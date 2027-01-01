@@ -82,6 +82,32 @@ class HeldLootLinesTest {
     }
 
     @Test
+    fun `the hero rejoining takes up the same item found in two fights twice`() {
+        // Given
+        val before = hollisApartHolding(lootHeld(1200, POTION), lootHeld(500, POTION))
+        val expected = "Hollis Brand rejoins the party and takes: 17 gp, Potion of Healing, Potion of Healing."
+
+        // When
+        val actual = told(BROUGHT_BACK, before)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion set apart while loot is held for the hero is told set apart`() {
+        // Given
+        val before = hollisApartHolding(lootHeld(1200, POTION), from = hollisWithAClericCompanion())
+        val expected = "Dara Wynn is set apart from the party."
+
+        // When
+        val actual = told(DndEvent.ApartChanged(ALLY, apart = true), before)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the hero rejoining with nothing held is told only rejoining`() {
         // Given
         val expected = "Hollis Brand rejoins the party."
