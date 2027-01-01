@@ -45,7 +45,11 @@ internal fun fightOver(state: DndState, rulebook: Rulebook): SystemResult<DndEve
     var after = state
     val left = givingUp.flatMap { (foe, way) -> after.leaving(foe, way).also { after = after.afterOwn(it) } }
     val loot = combat.loot ?: return SystemResult(left + after.ended(rulebook, Encounter.Outcome.Victory))
-    val found = DndEvent.TreasureFound(ActorId.PLAYER, loot.gold, loot.items, loot.items.filter(rulebook::isGear))
+    // Won by the companions while the player's character was apart and not in the fight, the loot lies where they won it
+    // until it rejoins them; who is away is read from the fight's order, as a companion dying at its end leaves none away.
+    val away = ActorId.PLAYER !in combat.order
+    val found = DndEvent.TreasureFound(ActorId.PLAYER, loot.gold, loot.items, loot.items.filter(rulebook::isGear), held = away)
+    if (away) return SystemResult(left + after.ended(rulebook, Encounter.Outcome.Victory) + Occurrence.Own(found))
     return SystemResult(
         events = left + after.ended(rulebook, Encounter.Outcome.Victory) + Occurrence.Own(found),
         next = listOf(Next.Run(DndFrame.GearStep(0, loot.gold, loot.items))),

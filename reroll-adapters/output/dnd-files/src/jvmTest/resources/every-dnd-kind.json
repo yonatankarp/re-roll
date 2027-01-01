@@ -1585,6 +1585,10 @@
                                     "condition": "Poisoned"
                                 }
                             ],
+                            "apart": [
+                                "fallen",
+                                "player"
+                            ],
                             "approval": [
                                 {
                                     "actor": "ally",
@@ -1594,7 +1598,17 @@
                                     "actor": "wizard",
                                     "by": -1
                                 }
-                            ]
+                            ],
+                            "held": {
+                                "gold": 300,
+                                "items": [
+                                    "srd52:item/dagger",
+                                    "srd52:item/rope"
+                                ],
+                                "stowed": [
+                                    "srd52:item/rope"
+                                ]
+                            }
                         }
                     }
                 },
@@ -9049,6 +9063,30 @@
                         "kind": "applyEffects",
                         "effects": [
                             {
+                                "kind": "dnd5.5e:setApart",
+                                "who": "ally"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:rejoin",
+                                "who": "ally"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
                                 "kind": "dnd5.5e:approval",
                                 "by": -2
                             }
@@ -11308,6 +11346,26 @@
                         "endsOnDamage": false,
                         "shaken": false
                     }
+                },
+                {
+                    "kind": "dnd5.5e:apartChanged",
+                    "actor": "ally",
+                    "apart": true
+                },
+                {
+                    "kind": "dnd5.5e:apartChanged",
+                    "actor": "ally",
+                    "apart": false
+                },
+                {
+                    "kind": "dnd5.5e:treasureFound",
+                    "actor": "player",
+                    "gold": 300,
+                    "items": [
+                        "srd52:item/shield"
+                    ],
+                    "stowed": [],
+                    "held": true
                 },
                 {
                     "kind": "runStarted",

@@ -286,6 +286,11 @@ classDiagram
         <<data>>
         +actor: ActorId
     }
+    class `DndEvent.ApartChanged` {
+        <<data>>
+        +actor: ActorId
+        +apart: Boolean
+    }
     class `DndEvent.Approved` {
         <<data>>
         +by: Int
@@ -712,6 +717,7 @@ classDiagram
     class `DndEvent.TreasureFound` {
         +actor: ActorId
         +gold: Coins
+        +held: Boolean
         +items: List#lt;ContentId#gt;
         +stowed: List#lt;ContentId#gt;
     }
@@ -736,6 +742,8 @@ classDiagram
     class `DndState` {
         +actors: Map#lt;ActorId, Actor#gt;
         +ambient: List#lt;ContentId#gt;
+        +apart: Set#lt;ActorId#gt;
+        +apartOnlyTheParty: Boolean
         +apply(event: DndEvent) DndState
         +approval: Map#lt;ActorId, Int#gt;
         +approvesOnlyCompanions: Boolean
@@ -745,6 +753,8 @@ classDiagram
         +fightsOnlyCharactersAndMonsters: Boolean
         +foughtSinceSceneStep: Boolean
         +gold: Coins
+        +held: DndState.Held?
+        +holdsOnlyForThePlayerApart: Boolean
         +levelUpHp: LevelUpHp
         +ordersEveryoneInItsFight: Boolean
         ~outlasts(effect: ActiveEffect, bearer: Actor) Boolean
@@ -757,6 +767,11 @@ classDiagram
         +surprise: Actor.Side?
         ~unweighed() DndState
         +xp: Xp
+    }
+    class `DndState.Held` {
+        +gold: Coins
+        +items: List#lt;ContentId#gt;
+        +stowed: List#lt;ContentId#gt;
     }
     class `FightPlan` {
         +NONE: FightPlan$
@@ -1009,6 +1024,7 @@ classDiagram
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Object`
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Save`
     `DndEvent.ToActor` <|.. `DndEvent.ActionRegained`
+    `DndEvent.ToActor` <|.. `DndEvent.ApartChanged`
     `DndEvent.ToActor` <|.. `DndEvent.BudgetSpent`
     `DndEvent.ToActor` <|.. `DndEvent.CharacterAdvanced`
     `DndEvent.ToActor` <|.. `DndEvent.CharacterChosen`
@@ -1161,6 +1177,7 @@ classDiagram
     `DndEvent.RollReported.Against.Object` --> `AttackOutcome` : outcome
     `DndEvent.RollReported` *-- `DndEvent.RollReported.Against` : against
     `DndEvent.SurpriseSet` --> `Actor.Side` : caught
+    `DndState` *-- `DndState.Held` : held
     `DndState` --> `Actor.Side` : surprise
     `DndState` --> `Actor` : actors
     `DndState` --> `Combat` : combat

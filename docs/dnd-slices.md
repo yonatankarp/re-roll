@@ -16588,6 +16588,102 @@ moves.
   to read, so only the DM's side is handed anything new. A box to be read there is linked from the scene.
 - **Not reached.** An NPC's `motive` and what it `knows` (secrets) go nowhere by it.
 
+## #314 F: a member of the party set apart, and brought back
+
+- **The fault.** The story holds one scene for the whole party, so a trap or a turn of the story that parts one hero
+  from the rest (a vault that shuts one in, a hero carried off) could not be played: the hero shut in still fought every
+  fight, took every hazard's damage beside the others and rested with them. With more heroes in each fight than the
+  book puts there, the whole party moving on together played stronger than printed.
+- **Content.** Two D&D story effects, read from an adventure's YAML: `dnd5.5e:setApart: { who: <member> }` and
+  `dnd5.5e:rejoin: { who: <member> }`, `who` being `player` or `companion-1` to `companion-7`, the place a companion
+  joined the party in (a party is eight at most). Any other `who`, or none, is refused as written wrong. A member the
+  party does not have (a `companion-3` in a party of three), one already apart, and a rejoin of one not apart change
+  nothing and tell nothing. Like every story effect they are dispatched by name in `StoryEffectFile`, not listed in
+  `KnownKinds`, whose sets are the activation and passive unions.
+- **The state.** `DndState.apart`, the ids set apart in the order set apart, folded from `DndEvent.ApartChanged(actor,
+  apart)`; only a member of the party may be set apart (a foe or an unknown actor is a log refused). A save keeps it as
+  `"apart": [actorId…]` on the dnd5.5e state record, written only when someone is apart and read as no one when the key
+  is absent; a save naming someone not of the party is malformed at the state. The first golden save is unchanged; the
+  golden save of every kind grew by the state's `apart`, the two effects and the two events, as additions.
+- **Away from the party.** When every living member is apart, those apart are the party and none is away from it
+  (`away`): they fight, are caught by the party's damage, rest, count for gold and cast between fights as if none were
+  apart, as before this slice, since a party with no one in it would lose its fights unfought and rest as no one. A
+  party of one whose hero is set apart plays as it did. What follows holds for a member away.
+- **What it does.** Until it rejoins, a member apart:
+  - is not placed in a fight (`fielded`): the party's living members not apart take the starts and roll Initiative. A
+    condition the story left on a living member apart waits for its own next fight (one left on a dead member, apart
+    or not, is dropped as the fight starts, as before). A fight it was not in leaves it as it was: one Stable at 0 Hit
+    Points does not get up, one dying keeps its death saves, and it keeps its Concentration and its effects. Alert
+    swaps only among those fielded, and the share of damage a fight weighs counts only the party in its order, so a
+    member apart lends a player low on Hit Points none of its own;
+  - is not caught by a scene's damage aimed at the party. Damage aimed at the player's character still catches it
+    apart, as it still plays the scene (a trap in the vault it is shut in);
+  - begins no rest: it spends no Hit Die, heals nothing and regains nothing, and the camp's preview leaves it out. The
+    player's character finishes no Long Rest it did not begin, so it is not asked to change its prepared spells after
+    the party's. That holds as well for the player's character at 0 Hit Points, which begins no rest either and was
+    asked before this slice: a change of behaviour, since the rules allow the change only on finishing a Long Rest;
+  - is not counted for a treasure's gold for each member, and neither casts between fights nor is cast on.
+  - Dying apart leaves it apart until a rejoin, which brings it back dead.
+- **The player's character apart.** The scenes go on as written: the player still makes the scene's choices and its
+  checks, buys, drinks and changes gear. In a fight the companions fight on their own by the party's policy, the
+  player answering nothing until it ends; lost, it is a defeat as any other, even one lost before anyone acts because
+  every companion fielded is down at 0 Hit Points from an earlier fight, the player standing apart. With no companions,
+  the player is everyone, and fights as before.
+- **Shortcuts.** Weaker than printed, each: a disease, a condition for the next fight and an environment the story
+  gives the party still reach a member apart, and a member apart casts nothing between fights, even on itself. Its
+  Long Rests still bring its diseases a rest nearer their symptoms, as the party's do, without the save a member who
+  rests makes. Nothing on the screen yet marks a hero apart beyond its line in the journal ("Hollis Brand is set apart from
+  the party.", "Hollis Brand rejoins the party.").
+- **Loot won while the player's character is apart (#460 F1 (b), owner approved).** It was found by the companions
+  and went straight to the player's character, which could then drink a potion or put on armour won somewhere else.
+  Now it lies where the companions won it until the character rejoins:
+  - A fight won while the player's character is apart and not in it folds `TreasureFound(PLAYER, gold, items, stowed,
+    held = true)`, which adds to `DndState.held` (its gold summed, its items and stowed appended, so two fights won
+    apart add up) and starts no gear step. Whether the character was in the fight is read from the fight's order, not
+    from who is alive at its end, so the last companion falling with the last foe still leaves the loot held. The loot
+    is neither carried nor in the party's purse, so nothing of it can be drunk or put on.
+  - Only the player's character's rejoin (`ApartChanged(player, false)`) releases it, all at once: every item into its
+    inventory, the gold into the purse, `held` cleared, and one gear step over it. A second rejoin does nothing, as no
+    one not apart rejoins. A companion's rejoin releases nothing.
+  - No one left away is no release: with every companion dead the loot still lies where they won it. If the story
+    rejoins the character later, the loot arrives then; if it never does, the loot stays held.
+  - The adventure ending while the loot is held ends the run with it held: the save keeps it (its log holds the find
+    held and no rejoin), and the ending's tally counts foes and levels only, loot or not. The player's character dying
+    apart leaves it held too, and no companion takes it. Nothing of it is dropped.
+  - Treasure the player's character finds in its own scene while apart (`dnd5.5e:treasure`) is its own, and reaches it
+    at once. A fight the character apart wins on its own can't be played: one marked `apart: true` is refused, and with
+    every living member apart none is away, so all fight and the loot is theirs at once.
+  - The save: `"held": true` on a `treasureFound` event, written only when true, and `"held": { "gold", "items",
+    "stowed" }` on the dnd5.5e state record, written only when anything is held. Loot held for a character not apart,
+    or a held record of nothing, is malformed at the state; a log holding loot for anyone but the player's character
+    apart is refused at the fold.
+  - The journal tells the find at the fight's end, in its usual words, and not its arrival at the rejoin, which is
+    told only by the rejoin's own line and the gear step.
+- **A fight for those apart (deliberate change, #460, owner approved).** The third validation found that a fight the
+  book meant for the member apart (the one shut in meets the vault's guardian) was fought by those not apart, which
+  could play stronger than printed, with nothing told. An encounter may now be marked `apart: true`, for those the
+  story set apart; the rules do not play it yet, so the reader refuses the adventure at the mark, as every story part
+  the rules cannot play at all ("0.apart: not written in any way allowed here"), and `checkPack` finds it broken, the
+  scene that starts it with it (its encounter unknown). It is never fought by the rest in its place. A fight with no
+  mark, or `apart: false`, is the others' own: fought by those not apart, as before. The mark is a plain flag rather
+  than naming whom the fight is for: whoever is apart is already in the state, set by `setApart`'s `who`, and a name
+  written again could disagree with it, while nothing would read it until such a fight plays (rule 5). Any other value
+  (`apart: companion-1`) is refused as written wrong. The save's shape is unchanged.
+- **Only between fights.** The story parts the party only between fights (an encounter's outcome runs once it has
+  ended), so a log that sets a member apart or brings one back during a fight is refused at the fold: "No one is set
+  apart from the party or rejoins it during a fight".
+- **At a fight's end.** A member set apart and not in the fight is left as it was; one dead before the fight began
+  loses what does not outlast it, as one in it does, as before this slice. The downed get up as before this slice,
+  since a member not in the order is passed over first.
+- **Tests.** `ApartChangedTest` (the fold, a log parting or rejoining during a fight among them), `SetApartTest` (the
+  effects and their edges), `ApartFromFightsTest`, `ApartAtRestTest` (the prepared spells after a Long Rest among
+  them), `FightEndFoldTest`'s member dead before the fight, `LootHeldApartTest` (the loot held, its release at the
+  rejoin and the refused logs), four cases in `SceneDamageTest` and two in `InitiativeSwapAskedTest`; in dnd-files,
+  `SetApartReadTest`, `EncounterApartReadTest`, `ApartSavedTest`, `LootHeldSavedTest` (the held record written, read
+  back and malformed) and the golden save of every kind; in installed, `DndCheckApartTest` (the mark broken, an
+  unmarked fight fought by those not apart) and `LootHeldPlayedTest` (an ending while held, a save taken up, the
+  rejoin after it); and `ApartLinesTest` in dnd-view.
+
 ## #285: Shield against Magic Missile
 
 The shape of the #285 comment of 2026-12-26 (8087279903), approved with the owner's choices (Q1: a sure action names its
@@ -16757,6 +16853,7 @@ of the player's choice.
   1280 by 800 and 400 by 860 (`build-older-background-*`, `build-any-raises-*`, `build-background-feat-*`), from the
   recorded goblin-ambush steps changed by hand (`OlderBackground.kt`), as no shipped content reaches them.
 
+
 ## #314 B: a stat block's hit leaves what its `onHit` prints
 
 Approved by the owner on 2026-12-27 (item B on #314). A monster's attack that hits now leaves the effects its stat
@@ -16795,6 +16892,7 @@ block's `onHit` prints, after its damage, in the order printed, each on the crea
   action as "affected by an effect", as a save action's has. Better words wait on the UI track's slice 6.
 - The shipped adventures' monsters (the goblin warriors, the commoners, the ambush's chief) print no `onHit`, so no
   recorded view, black-box case or defeat band changes.
+
 
 ## #344 (#314 item I): a feat is offered only to a character who meets its prerequisite
 

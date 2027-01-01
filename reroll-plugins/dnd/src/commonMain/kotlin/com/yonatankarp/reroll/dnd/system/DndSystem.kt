@@ -188,7 +188,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.CompanionsSpend -> companionsSpent(frame.start, state, rulebook, dice)
         is DndFrame.FinishRest -> SystemResult(
             events = restEnded(frame.rest, frame.start, state, rulebook, dice),
-            next = preparingAfter(frame.rest, state),
+            next = preparingAfter(frame.rest, frame.start),
         )
         is DndFrame.PrepareStep -> state.prepareStepped(frame)
         is DndFrame.PrepareReplace -> state.prepareReplaced(frame)
@@ -213,6 +213,8 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndEffect.SceneDamage -> SystemResult(events = state.sceneDamaged(effect, rulebook, dice))
         is DndEffect.Environment -> SystemResult(events = state.environmentEntered(effect, rulebook, dice))
         is DndEffect.GrantOption -> SystemResult(events = state.optionGranted(effect.option))
+        is DndEffect.SetApart -> SystemResult(events = state.setApart(effect.who))
+        is DndEffect.Rejoin -> state.rejoined(effect.who)
         is DndEffect.Contagion -> SystemResult(events = state.exposedTo(effect, rulebook, dice))
         is DndEffect.StoryCondition -> SystemResult(events = state.leftWith(effect, rulebook, dice))
         is DndEffect.ChangeGear -> changedGear(effect.change, state, rulebook)

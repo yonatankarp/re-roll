@@ -87,7 +87,7 @@ It gives the DM the notes of the sections those NPCs link, for an NPC no choice 
 
 ## Encounters and monsters
 
-An encounter lists monsters by id and count, and may branch on how it ends with `onVictory`, `onDefeat` and `onFlee`. Monsters come from the `srd52` rules plugin (`srd52:monster/goblin-warrior`), or from the adventure's own `monsters/` folder, with ids under its own name (`my-adventure:monster/chief`).
+An encounter lists monsters by id and count, and may branch on how it ends with `onVictory`, `onDefeat` and `onFlee`. Monsters come from the `srd52` rules plugin (`srd52:monster/goblin-warrior`), or from the adventure's own `monsters/` folder, with ids under its own name (`my-adventure:monster/chief`). An encounter written `apart: true` is for those the story set apart from the party (`dnd5.5e:setApart`); the game does not play such a fight yet and refuses the adventure, rather than have the rest of the party fight it. An encounter with no mark is fought by those not set apart.
 
 ## Check it and play it
 

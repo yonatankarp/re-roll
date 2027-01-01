@@ -293,6 +293,11 @@ classDiagram
         <<data object>>
         +references: List#lt;ContentId#gt;
     }
+    class `DndEffect.Rejoin` {
+        <<data>>
+        +references: List#lt;ContentId#gt;
+        +who: ActorId
+    }
     class `DndEffect.SceneDamage` {
         <<data>>
         +bonus: Int
@@ -328,6 +333,11 @@ classDiagram
         <<enum>>
         Player
         Party
+    }
+    class `DndEffect.SetApart` {
+        <<data>>
+        +references: List#lt;ContentId#gt;
+        +who: ActorId
     }
     class `DndEffect.ShortRest` {
         <<data object>>
@@ -1993,7 +2003,9 @@ classDiagram
     `DndEffect` <|.. `DndEffect.GrantOption`
     `DndEffect` <|.. `DndEffect.LevelUp`
     `DndEffect` <|.. `DndEffect.LongRest`
+    `DndEffect` <|.. `DndEffect.Rejoin`
     `DndEffect` <|.. `DndEffect.SceneDamage`
+    `DndEffect` <|.. `DndEffect.SetApart`
     `DndEffect` <|.. `DndEffect.ShortRest`
     `DndEffect` <|.. `DndEffect.SpendGold`
     `DndEffect` <|.. `DndEffect.StoryCondition`
