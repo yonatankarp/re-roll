@@ -52,7 +52,7 @@ fun DndState.oddsOf(actor: Actor, choice: TurnChoice, rulebook: Rulebook): Odds?
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage,
         is TurnChoice.Dodge, TurnChoice.Search, is TurnChoice.LightUp, TurnChoice.Douse, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck,
         is TurnChoice.Shake, is TurnChoice.PickUp, is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.Read, is TurnChoice.MoveMark,
-        is TurnChoice.Extend, is TurnChoice.UseFeature, is TurnChoice.Smash,
+        is TurnChoice.Extend, is TurnChoice.UseFeature, is TurnChoice.Smash, is TurnChoice.Door,
         -> null
     }
     return chance?.let(Odds::of)

@@ -66,7 +66,7 @@ internal class SmallPrint(
         is TurnChoice.OffHand -> OFF_HAND
         // shortcut: no words for Help on a check, not offered until it names a skill (#308 R9c); A1's check sentence then.
         is TurnChoice.HelpCheck,
-        TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.Shake, is TurnChoice.BreakFree, is TurnChoice.PickUp,
+        TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.Shake, is TurnChoice.BreakFree, is TurnChoice.PickUp, is TurnChoice.Door,
         is TurnChoice.Escape, is TurnChoice.Flee,
         -> null
     }

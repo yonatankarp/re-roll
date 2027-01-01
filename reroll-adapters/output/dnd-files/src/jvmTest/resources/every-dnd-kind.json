@@ -1535,6 +1535,23 @@
                                         "resists": [],
                                         "vulnerable": [],
                                         "fills": false
+                                    },
+                                    {
+                                        "id": "door",
+                                        "at": [
+                                            {
+                                                "x": 10,
+                                                "y": 8
+                                            }
+                                        ],
+                                        "ac": 15,
+                                        "hp": 18,
+                                        "maxHp": 18,
+                                        "immune": [],
+                                        "resists": [],
+                                        "vulnerable": [],
+                                        "fills": true,
+                                        "door": "Open"
                                     }
                                 ],
                                 "died": [
@@ -7914,6 +7931,47 @@
                                 "actor": "player",
                                 "choices": [
                                     {
+                                        "is": "door",
+                                        "object": "door",
+                                        "how": "Open"
+                                    },
+                                    {
+                                        "is": "door",
+                                        "object": "door",
+                                        "how": "Close"
+                                    },
+                                    {
+                                        "is": "door",
+                                        "object": "door",
+                                        "how": "Force"
+                                    },
+                                    {
+                                        "is": "pass"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-51",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:turnOf",
+                                "actor": "player",
+                                "choices": [
+                                    {
                                         "is": "light",
                                         "item": "srd52:item/torch"
                                     },
@@ -7933,7 +7991,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-51",
+                            "id": "asked-52",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -7965,7 +8023,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-52",
+                            "id": "asked-53",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8009,7 +8067,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-53",
+                            "id": "asked-54",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8043,7 +8101,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-54",
+                            "id": "asked-55",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8091,7 +8149,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-55",
+                            "id": "asked-56",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8125,7 +8183,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-56",
+                            "id": "asked-57",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8153,7 +8211,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-57",
+                            "id": "asked-58",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8188,7 +8246,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-58",
+                            "id": "asked-59",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8221,7 +8279,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-59",
+                            "id": "asked-60",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8255,7 +8313,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-60",
+                            "id": "asked-61",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8284,7 +8342,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-61",
+                            "id": "asked-62",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8306,7 +8364,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-62",
+                            "id": "asked-63",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8328,7 +8386,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-63",
+                            "id": "asked-64",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8351,7 +8409,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-64",
+                            "id": "asked-65",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8378,7 +8436,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-65",
+                            "id": "asked-66",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8404,7 +8462,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-66",
+                            "id": "asked-67",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8431,7 +8489,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-67",
+                            "id": "asked-68",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8458,7 +8516,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-68",
+                            "id": "asked-69",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8498,7 +8556,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-69",
+                            "id": "asked-70",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8525,7 +8583,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-70",
+                            "id": "asked-71",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8554,7 +8612,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-71",
+                            "id": "asked-72",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8590,7 +8648,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-72",
+                            "id": "asked-73",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8624,7 +8682,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-73",
+                            "id": "asked-74",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -8665,7 +8723,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-74",
+                            "id": "asked-75",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -10452,6 +10510,23 @@
                             "resists": [],
                             "vulnerable": [],
                             "fills": false
+                        },
+                        {
+                            "id": "door",
+                            "at": [
+                                {
+                                    "x": 10,
+                                    "y": 8
+                                }
+                            ],
+                            "ac": 15,
+                            "maxHp": 18,
+                            "immune": [],
+                            "resists": [],
+                            "vulnerable": [],
+                            "fills": true,
+                            "door": "Locked",
+                            "forceDc": 15
                         }
                     ]
                 },
@@ -10510,6 +10585,16 @@
                             "y": 5
                         }
                     ]
+                },
+                {
+                    "kind": "dnd5.5e:doorChanged",
+                    "thing": "door",
+                    "to": "Open"
+                },
+                {
+                    "kind": "dnd5.5e:doorChanged",
+                    "thing": "door",
+                    "to": "Closed"
                 },
                 {
                     "kind": "dnd5.5e:monstersArrived",

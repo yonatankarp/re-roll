@@ -143,6 +143,9 @@ classDiagram
         Dim
         Dark
         Lit
+        OpenDoor
+        ClosedDoor
+        LockedDoor
     }
     class `Combat.Board.Spot` {
         <<data>>
