@@ -417,6 +417,7 @@ private fun aStateOfEveryKind(
     pending: List<PendingCondition> = emptyList(),
     levelUpHp: LevelUpHp = LevelUpHp.Average,
     apart: Set<ActorId> = emptySet(),
+    approval: Map<ActorId, Int> = emptyMap(),
 ) = DndState(
     actors,
     Coins.of(12345),
@@ -431,6 +432,7 @@ private fun aStateOfEveryKind(
     pending = pending,
     levelUpHp = levelUpHp,
     apart = apart,
+    approval = approval,
 )
 
 /**
@@ -443,6 +445,7 @@ val EVERY_STATE = aStateOfEveryKind(
     listOf(PendingCondition(THE_ROGUE, Condition.Poisoned)),
     LevelUpHp.Roll,
     setOf(THE_FALLEN.id),
+    mapOf(THE_THIEF.id to 3, THE_WIZARD.id to -1),
 )
 
 /** The goblin warriors' stat block, which a fear the story leaves may be of. */

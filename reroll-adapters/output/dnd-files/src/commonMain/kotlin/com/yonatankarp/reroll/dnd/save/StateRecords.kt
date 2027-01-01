@@ -17,12 +17,13 @@ import com.yonatankarp.reroll.save.record.Stored
 
 /**
  * The D&D state as a save holds it: its actors, written by [actors], the party's gold, the difficulty, how Hit Points
- * go up at a level (only when not the fixed value), the fight going
- * on, what each merchant has sold, the hours since the last Long Rest, the side caught unaware, the squares seen of
- * each picture, the player's Experience Points, the environmental effects the party is in, what each encounter's
- * monsters were as the party ran from its fight, the conditions the story left it for its next fight and the members
- * the story set apart from it, each of the last four written only when there are any. A fight whose order is not everyone in it once, or that holds
- * an enemy that is no monster or someone who is neither a character nor a monster, is refused.
+ * go up at a level (only when not the fixed value), the fight going on, what each merchant has sold, the hours since
+ * the last Long Rest, the side caught unaware, the squares seen of each picture, the player's Experience Points, the
+ * environmental effects the party is in, what each encounter's monsters were as the party ran from its fight, the
+ * conditions the story left it for its next fight, the members the story set apart from it and how each companion
+ * thinks of the player's choices, each of the last five written only when there are any. A fight whose order is not
+ * everyone in it once, or that holds an enemy that is no monster or someone who is neither a character nor a monster,
+ * is refused, and so is an approval kept for anyone but a companion.
  */
 internal class StateRecords(private val actors: ActorRecords) {
     fun write(state: DndState): Stored.Record = fieldsOf(
@@ -47,6 +48,9 @@ internal class StateRecords(private val actors: ActorRecords) {
             objects(pending) { fieldsOf("actor" to it.actor.value.stored, *it.written()) }
         },
         "apart" to state.apart.takeIf { it.isNotEmpty() }?.let { apart -> texts(apart.map { it.value }) },
+        "approval" to state.approval.takeIf { it.isNotEmpty() }?.let { approval ->
+            objects(approval.entries) { (actor, by) -> fieldsOf("actor" to actor.value.stored, "by" to by.stored) }
+        },
     )
 
     fun read(fields: Fields): DndState = DndState(
@@ -64,9 +68,12 @@ internal class StateRecords(private val actors: ActorRecords) {
         fields.retreats("retreats"),
         fields.valueOrNull("levelUpHp") { named(LevelUpHp.entries, it) } ?: LevelUpHp.Average,
         apart = fields.listOrNull("apart", Item.value(::storedActorId)).orEmpty().toSet(),
+        approval = fields.listOrNull("approval", Item.record { it.value("actor", ::storedActorId) to it.whole("by") }).orEmpty()
+            .let { approval -> approval.toMap().also { require(it.size == approval.size) { "A companion's approval is kept twice" } } },
     ).also {
         require(it.ordersEveryoneInItsFight) { "A fight's order is not everyone in it once" }
         require(it.fightsOnlyCharactersAndMonsters) { "A fight holds someone the rules have no numbers for" }
+        require(it.approvesOnlyCompanions) { "An approval is kept for someone who is no companion" }
         require(it.plansOnlyItsMonsters) { "A fight's plan or lair names someone not among its monsters" }
         require(it.diedOnlyTheDead) { "A fight keeps a death for someone not a dead member of the party" }
         require(it.apartOnlyTheParty) { "Someone not of the party is set apart from it" }

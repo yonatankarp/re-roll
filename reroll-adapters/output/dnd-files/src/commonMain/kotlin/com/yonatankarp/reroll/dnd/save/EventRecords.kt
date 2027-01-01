@@ -107,6 +107,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.CharacterAdvanced ->
             kinded("characterAdvanced", event.actor, "entry" to builds.write(event.entry), "hp" to event.hp.stored)
         is DndEvent.XpAwarded -> Kinded("xpAwarded", fieldsOf("amount" to event.amount.stored).fields)
+        is DndEvent.Approved -> Kinded("approved", fieldsOf("actor" to event.companion.value.stored, "by" to event.by.stored).fields)
         is DndEvent.InspirationGranted -> kinded("inspirationGranted", event.actor)
         is DndEvent.SpellsPrepared -> kinded("spellsPrepared", event.actor, "spells" to texts(event.spells))
         is DndEvent.OptionGranted -> kinded("optionGranted", event.actor, "option" to event.option.toString().stored)
@@ -165,6 +166,9 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             "face" to event.face.stored, "bonus" to event.bonus.stored, "total" to event.total.stored,
         )
         is DndEvent.SearchedBlind -> Kinded("searchedBlind", fieldsOf("searcher" to event.searcher.value.stored).fields)
+        is DndEvent.Warded -> Kinded(
+            "warded", fieldsOf("target" to event.target.value.stored, "spell" to event.spell.toString().stored).fields,
+        )
         is DndEvent.AttackLost -> Kinded(
             "attackLost",
             fieldsOf(
@@ -307,6 +311,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             DndEvent.CharacterAdvanced(fields.actor(), fields.record("entry", builds::levelEntry), fields.whole("hp"))
         },
         "xpAwarded" to { fields -> DndEvent.XpAwarded(fields.whole("amount")) },
+        "approved" to { fields -> DndEvent.Approved(fields.actor(), fields.whole("by")) },
         "inspirationGranted" to { fields -> DndEvent.InspirationGranted(fields.actor()) },
         "spellsPrepared" to { fields -> DndEvent.SpellsPrepared(fields.actor(), fields.list("spells", Item.value(::spellId))) },
         "optionGranted" to { fields -> DndEvent.OptionGranted(fields.actor(), fields.value("option", ContentId::parse)) },
@@ -368,6 +373,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             )
         },
         "searchedBlind" to { fields -> DndEvent.SearchedBlind(fields.value("searcher", ::storedActorId)) },
+        "warded" to { fields -> DndEvent.Warded(fields.value("target", ::storedActorId), fields.value("spell", ::spellId)) },
         "itemPickedUp" to { fields -> DndEvent.ItemPickedUp(fields.actor(), fields.whole("place")) },
         "objectDamaged" to { fields ->
             DndEvent.ObjectDamaged(fields.objectId(), fields.value("by", ::storedActorId), fields.whole("amount"))

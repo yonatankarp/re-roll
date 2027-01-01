@@ -185,6 +185,16 @@ fun theLevelBeingPicked(what: String = "a skill", nth: Int = 0): Card = Card.of(
     fanfare = nth == 0,
 )
 
+/**
+ * The party gone up two levels at once while the player, Corin Vale, picks for the second: their first level's row done,
+ * the second's choosing, the companions done.
+ */
+fun theSecondLevelBeingPicked(): Card = theLevelBeingPicked().let { card ->
+    val hero = card.members.first()
+    val second = hero.copy(heading = "Corin Vale reaches level 3")
+    Card.of(card.title, card.icon, card.aside, listOf(hero.copy(step = Card.Member.Step.Done), second) + card.members.drop(1), card.fanfare)
+}
+
 /** A walk at the level's recorded pick, as [recorded], with [card] beside it. */
 fun aWalkAtTheLevelPicked(card: Card = theLevelBeingPicked(), recorded: String = "level-up-skill"): Walk = aWalkAtTheLevel(recorded).copy(card = card)
 
@@ -198,4 +208,16 @@ private fun Sheet.down(): Sheet {
     val hp = summary.first()
     val down = listOf(hp.copy(value = "0/${hp.value.substringAfter('/')}")) + summary.drop(1)
     return Sheet(actor, title, subtitle, down, tags, sections, nextFight)
+}
+
+/** A hero with no companions gone up to level 2, making the level's first pick, choosing [what]: no one done beside them. */
+fun theLevelPickedAlone(what: String = "a skill"): Card = Card.of(
+    "Level up!", null, null,
+    listOf(Card.Member("Corin Vale", "Corin Vale reaches level 2", null, null, "Wizard · choosing $what", Icon.PointedHat, Card.Member.Step.Choosing)),
+    fanfare = true,
+)
+
+/** The party gone up to level 2 with every pick made, the player's too: each of them done, no one choosing. */
+fun theLevelsAllTaken(): Card = theLevelBeingPicked().let { card ->
+    Card.of(card.title, card.icon, card.aside, card.members.map { it.copy(step = Card.Member.Step.Done) }, card.fanfare)
 }

@@ -20,8 +20,9 @@ import com.yonatankarp.reroll.kernel.system.SystemState
 /**
  * What the D&D rules keep about a run: its actors, each under its own id, the party's [gold], the [difficulty] the
  * player chose, the [combat] going on, if any, what each merchant has sold the party, how long since it last had a
- * Long Rest, the player's [xp], the environmental effects the story put the party in, and what each encounter's
- * monsters were as the party last ran from its fight, and the members of the party the story set apart from the rest.
+ * Long Rest, the player's [xp], the environmental effects the story put the party in, what each encounter's
+ * monsters were as the party last ran from its fight, how each companion thinks of the player's choices, and the
+ * members of the party the story set apart from the rest.
  */
 // The defaults keep the states built before a difficulty was chosen or a fight began as they were.
 class DndState(
@@ -48,8 +49,12 @@ class DndState(
      */
     val foughtSinceSceneStep: Boolean = false,
     apart: Set<ActorId> = emptySet(),
+    approval: Map<ActorId, Int> = emptyMap(),
 ) : SystemState {
     val actors: Map<ActorId, Actor> = actors.associateBy { it.id }
+
+    /** How much better each companion thinks of the player's choices than worse, for each the story has moved. */
+    val approval: Map<ActorId, Int> = approval.toMap()
 
     /** The conditions the story left on the party for its next fight, in the order left: neither a rest nor time ends them. */
     val pending: List<PendingCondition> = pending.toList()
@@ -117,6 +122,10 @@ class DndState(
         get() = combat == null ||
             actors.values.all { it.monster != null || (it.side == Actor.Side.Party && it.build != null) }
 
+    /** Whether only the player's companions have an approval kept, living or dead since. */
+    val approvesOnlyCompanions: Boolean
+        get() = approval.keys.all { actors[it]?.isCompanion == true }
+
     /** The state after [event]. */
     fun apply(event: DndEvent): DndState = applied(event).deathsKept(event, this).attunementEndedByDeath()
 
@@ -165,6 +174,15 @@ class DndState(
         is DndEvent.ApartChanged -> {
             if (actorNamedBy(event).side != Actor.Side.Party) throw Refusal("Only a member of the party is set apart from it")
             copy(apart = if (event.apart) apart + event.actor else apart - event.actor)
+        }
+        is DndEvent.Approved -> {
+            val companion = actors[event.companion] ?: throw Refusal("Unknown actor ${event.companion.value}")
+            if (!companion.isCompanion || companion.isDead) {
+                throw Refusal("Only a living companion approves, not ${event.companion.value}")
+            }
+            val now = (approval[event.companion] ?: 0).toLong() + event.by
+            if (now !in Int.MIN_VALUE..Int.MAX_VALUE) throw Refusal("A companion's approval can't go past ${Int.MAX_VALUE} either way")
+            copy(approval = approval + (event.companion to now.toInt()))
         }
         is DndEvent.ConditionPending -> copy(pending = pending + event.pending).also { actorNamedBy(event) }
         is DndEvent.EnvironmentEntered -> copy(ambient = event.effects)
@@ -233,7 +251,7 @@ class DndState(
             if (combat != null && event.to !in combat.placement.grid) throw Refusal("A creature can't move off the fight's grid")
             copy(combat = combat?.movedTo(event.actor, event.to, event.feet))
         }
-        is DndEvent.AttackLost, is DndEvent.DieRolled, is DndEvent.SearchedBlind -> this
+        is DndEvent.AttackLost, is DndEvent.DieRolled, is DndEvent.SearchedBlind, is DndEvent.Warded -> this
         is DndEvent.WeaponThrown -> copy(
             actors = actors.values.map { if (it.id == event.by) it.without(event.item) else it },
             combat = combat?.landed(event.item, event.at, event.by),
@@ -286,6 +304,7 @@ class DndState(
         pending: List<PendingCondition> = this.pending,
         foughtSinceSceneStep: Boolean = this.foughtSinceSceneStep,
         apart: Set<ActorId> = this.apart,
+        approval: Map<ActorId, Int> = this.approval,
     ) = DndState(
         actors = actors,
         gold = gold,
@@ -302,6 +321,7 @@ class DndState(
         levelUpHp = levelUpHp,
         foughtSinceSceneStep = foughtSinceSceneStep,
         apart = apart,
+        approval = approval,
     )
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
@@ -531,16 +551,17 @@ class DndState(
         other.difficulty == difficulty && other.combat == combat && other.shopBought == shopBought &&
         other.sinceLongRest == sinceLongRest && other.surprise == surprise && other.revealed == revealed &&
         other.xp == xp && other.ambient == ambient && other.retreats == retreats && other.pending == pending &&
-        other.levelUpHp == levelUpHp && other.foughtSinceSceneStep == foughtSinceSceneStep && other.apart == apart
+        other.levelUpHp == levelUpHp && other.foughtSinceSceneStep == foughtSinceSceneStep && other.apart == apart &&
+        other.approval == approval
 
     override fun hashCode(): Int =
-        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient, retreats, pending, levelUpHp, foughtSinceSceneStep, apart)
+        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient, retreats, pending, levelUpHp, foughtSinceSceneStep, apart, approval)
             .hashCode()
 
     override fun toString(): String =
         "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat, shopBought=$shopBought, " +
             "sinceLongRest=$sinceLongRest, surprise=$surprise, revealed=$revealed, xp=$xp, ambient=$ambient, retreats=$retreats, " +
-            "pending=$pending, levelUpHp=$levelUpHp, foughtSinceSceneStep=$foughtSinceSceneStep, apart=$apart)"
+            "pending=$pending, levelUpHp=$levelUpHp, foughtSinceSceneStep=$foughtSinceSceneStep, apart=$apart, approval=$approval)"
 }
 
 // Each effect that lingers for hours has [hours] fewer, and each light burning fuel burns [hours] of it, each ending

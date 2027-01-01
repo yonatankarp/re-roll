@@ -8,11 +8,11 @@ The classes of `com.yonatankarp.reroll.yaml.art`, in `reroll-adapters/output/con
 classDiagram
     class `ClassPictures` {
         +NONE: ClassPictures$
-        +of(characterClass: ContentId, species: ContentId?) PicturePath?
+        +of(characterClass: ContentId, species: ContentId?) Likeness?
     }
     class `ClassPictures.Picture` {
         +classes: Set#lt;ContentId#gt;
-        +path: PicturePath
+        +likeness: Likeness
         +primary: Boolean
         +species: Set#lt;ContentId#gt;
     }

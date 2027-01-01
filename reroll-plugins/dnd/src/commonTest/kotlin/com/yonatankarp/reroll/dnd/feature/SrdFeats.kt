@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.dnd.feature
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 // Feats of plugins/rules/srd52 (feats/*.yaml, features/core.yaml), as far as the rules read them.
@@ -50,3 +52,21 @@ val ALERT =
 
 /** The origin feats, in the content's order: those a human's Versatile is chosen among. */
 val ORIGIN_FEATS = listOf(ALERT, MAGIC_INITIATE_CLERIC, MAGIC_INITIATE_DRUID, MAGIC_INITIATE_WIZARD, SAVAGE_ATTACKER, SKILLED)
+
+/** Ability Score Improvement, at level 4 or later: two increases of any ability, taken at every level that gives a feat. */
+val ABILITY_SCORE_IMPROVEMENT = Feat(
+    featId("ability-score-improvement"), null, abilityIncrease = Ability.entries.toSet(),
+    prerequisite = Feat.Prerequisite.Checked(Level.of(4), null, false), increases = 2, repeatable = true,
+)
+
+/** Grappler, at level 4 or later with Strength or Dexterity 13: +1 to Strength or Dexterity. */
+val GRAPPLER = Feat(
+    featId("grappler"), Feature(featureId("grappler"), "Grappler", emptyList(), null, emptyList()),
+    abilityIncrease = setOf(Ability.Strength, Ability.Dexterity),
+    prerequisite = Feat.Prerequisite.Checked(
+        Level.of(4), Feat.Prerequisite.Minimum(setOf(Ability.Strength, Ability.Dexterity), Ability.Score.of(13)), false,
+    ),
+)
+
+/** The general feats, in the content's order: those Ability Score Improvement is chosen among. */
+val GENERAL_FEATS = listOf(ABILITY_SCORE_IMPROVEMENT, GRAPPLER)

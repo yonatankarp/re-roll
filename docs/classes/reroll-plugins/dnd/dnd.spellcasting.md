@@ -25,6 +25,7 @@ classDiagram
         value Id(id: ContentId)
         value Level(value: Int)
         +acts: Boolean
+        +alsoSpends: Spell.Level?
         +averageDamageAt(tier: CantripTier) Double
         +beamsAt(tier: CantripTier) Int
         +beamsAt(tier: CantripTier, levelsAbove: Int) Int
@@ -321,6 +322,7 @@ classDiagram
         +HIT: Spell.Trigger$
         +on: Spell.Trigger.On
         +seen: Boolean
+        +targetedBy: Spell.Id?
     }
     class `Spell.Trigger.On` {
         <<enum>>
@@ -404,6 +406,7 @@ classDiagram
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.OnFail` : onFail
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.Together` : together
     `Spell.Trigger` *-- `Spell.Trigger.On` : on
+    `Spell.Trigger` ..> `Spell` : targetedBy
     `SpellSlots.Caster` --> `SpellSlots` : slots
     `Spell` *-- `Spell.CastingTime` : castingTime
     `Spell` *-- `Spell.Material` : material

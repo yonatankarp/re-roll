@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.view.words
 
+import com.yonatankarp.reroll.application.port.input.picture.Likeness
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -25,7 +26,7 @@ interface ContentWords {
     fun casting(entry: ContentId): Casting?
 
     /** The picture the content draws the monster [monster]'s token with; null when it draws none. */
-    fun token(monster: ContentId): PicturePath?
+    fun token(monster: ContentId): Likeness?
 
     /**
      * Whether the content has the [fighter] show no picture borrowed from its monster, as someone the monster's picture
@@ -34,13 +35,13 @@ interface ContentWords {
     fun borrowsNoPicture(fighter: ActorId): Boolean
 
     /** The picture the content shows the person [person], a pregen or an adventure's npc, by; null when it has none. */
-    fun portrait(person: ContentId): PicturePath?
+    fun portrait(person: ContentId): Likeness?
 
     /**
      * The picture the content shows a hero of [characterClass] and [species] by, where they have none of their own:
      * one of both, else the class's own; null when it has neither. A [species] alone, or none, shows nothing of it.
      */
-    fun classPicture(characterClass: ContentId, species: ContentId?): PicturePath?
+    fun classPicture(characterClass: ContentId, species: ContentId?): Likeness?
 
     /**
      * The library sections [entry] describes, each `<book>/<section id>` where it is now, in the order its content names

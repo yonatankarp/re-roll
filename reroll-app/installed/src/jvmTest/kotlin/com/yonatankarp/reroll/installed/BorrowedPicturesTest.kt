@@ -3,6 +3,7 @@
 
 package com.yonatankarp.reroll.installed
 
+import com.yonatankarp.reroll.application.port.input.picture.Likeness
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.PlaysTheRun
 import com.yonatankarp.reroll.application.port.input.play.Session
@@ -52,7 +53,7 @@ private fun anAmbushWhere(vararg borrowingNone: String): Path {
             "- { id: end, text: E }\n",
         "plugins/adventures/a/encounters.yaml" to "- { id: ambush, monsters: [{ monster: '$GOBLIN', count: 2 }, { monster: 'srd52:monster/wolf', count: 1 }] }\n",
         "plugins/adventures/a/assets/goblin.webp" to "",
-        INDEX to """[{ "file": "goblin.webp", "monster": "$GOBLIN" }, { "noBorrowedPicture": [${borrowingNone.joinToString { "\"$it\"" }}] }]""",
+        INDEX to """[{ "file": "goblin.webp", "monster": "$GOBLIN", "face": { "x": 0.5, "y": 0.25, "size": 0.4 } }, { "noBorrowedPicture": [${borrowingNone.joinToString { "\"$it\"" }}] }]""",
     )
     for ((name, text) in files) storage.resolve(name).createParentDirectories().writeText(text)
     return storage
@@ -92,7 +93,20 @@ class BorrowedPicturesTest {
         )
 
         // When
-        val actual = theFightersOf(storage).map { Triple(it.name, it.picture?.value, it.silhouette) }
+        val actual = theFightersOf(storage).map { Triple(it.name, it.picture?.path?.value, it.silhouette) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin's token has the face its picture's entry gives, and a hero's icon and a wolf with no picture have none`() {
+        // Given
+        val storage = anAmbushWhere("ambush:goblin-warrior-1")
+        val expected = mapOf("Ash" to null, "Goblin Warrior 1" to null, "Goblin Warrior 2" to Likeness.Face.of(0.5, 0.25, 0.4), "Wolf" to null)
+
+        // When
+        val actual = theFightersOf(storage).filter { it.name in expected }.associate { it.name to it.picture?.face }
 
         // Then
         assertEquals(expected, actual)

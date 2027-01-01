@@ -1,8 +1,10 @@
 package com.yonatankarp.reroll.yaml.art
 
+import com.yonatankarp.reroll.application.port.input.picture.Likeness
 import com.yonatankarp.reroll.yaml.plugin.Shape
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.mapping
+import com.yonatankarp.reroll.yaml.plugin.number
 import com.yonatankarp.reroll.yaml.plugin.sequence
 import com.yonatankarp.reroll.yaml.plugin.text
 
@@ -42,6 +44,12 @@ internal fun entriesOf(index: Yaml?): List<Yaml.Mapping>? = writtenIn(index)?.fi
 /** Those the art [index] lists under [NO_BORROWED_PICTURE], as written; none when it is not a list of entries. */
 internal fun borrowingNone(index: Yaml?): List<String> =
     writtenIn(index).orEmpty().flatMap { it[NO_BORROWED_PICTURE]?.sequence().orEmpty() }.mapNotNull { it.text() }
+
+/** The face in its picture an [entry] of an art index gives, or null where it gives none or its numbers cannot be one. */
+internal fun faceIn(entry: Yaml.Mapping): Likeness.Face? {
+    val (x, y, size) = FACE.map { entry["face"]?.mapping()?.get(it)?.number() ?: return null }
+    return Likeness.Face.parse(x, y, size)
+}
 
 private fun writtenIn(index: Yaml?): List<Yaml.Mapping>? {
     val entries = index?.sequence()?.map { it.mapping() ?: return null } ?: return null

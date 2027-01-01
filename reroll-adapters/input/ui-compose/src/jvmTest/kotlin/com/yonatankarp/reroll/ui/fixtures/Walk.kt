@@ -74,10 +74,13 @@ data class Walk(
         get() = List(taken + 1) { Input.Start(emptyMap()) }.dropLast(if (answered == null) 0 else 1) +
             listOfNotNull(answered?.let { Input.Answer(THE_WAY, it) })
 
-    // Asking what the stop asks of its choices, none where it offers none or the story is over.
+    // Asking of the stop's choices in the rules' own terms, none where it offers none or the story is over.
     override val pending: Decision<*, *>?
         get() = stop.choices.flatMap { it.choices }.map { Option(it.option, it.label) }.takeIf { stop.ended == null && it.isNotEmpty() }
-            ?.let { Decision("walk:$at", ActorId.PLAYER, stop.prompt ?: stop.scene, it, walkedOn) }
+            ?.let { Decision("walk:$at", ActorId.PLAYER, "walk:$at asks", it, walkedOn) }
+
+    // What the stop asks of its choices in the words drawn for it, the scene's own where it asks nothing of its own.
+    override val prompt: String? get() = pending?.let { stop.prompt ?: stop.scene }
 
     override val ended: EndReason? get() = stop.ended
 

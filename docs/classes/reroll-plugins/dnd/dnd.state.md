@@ -130,6 +130,7 @@ classDiagram
         +hp: Int
         +id: ActorId
         +inventory: Actor.Inventory
+        +isCompanion: Boolean
         +isDead: Boolean
         +isDown: Boolean
         +isHamperedInAttacks: Boolean
@@ -289,6 +290,11 @@ classDiagram
         <<data>>
         +actor: ActorId
         +apart: Boolean
+    }
+    class `DndEvent.Approved` {
+        <<data>>
+        +by: Int
+        +companion: ActorId
     }
     class `DndEvent.AttackLost` {
         <<data>>
@@ -717,6 +723,11 @@ classDiagram
     class `DndEvent.TurnAdvanced` {
         <<data object>>
     }
+    class `DndEvent.Warded` {
+        <<data>>
+        +spell: Spell.Id
+        +target: ActorId
+    }
     class `DndEvent.WeaponThrown` {
         <<data>>
         +at: Square
@@ -733,6 +744,8 @@ classDiagram
         +apart: Set#lt;ActorId#gt;
         +apartOnlyTheParty: Boolean
         +apply(event: DndEvent) DndState
+        +approval: Map#lt;ActorId, Int#gt;
+        +approvesOnlyCompanions: Boolean
         +combat: Combat?
         +diedOnlyTheDead: Boolean
         +difficulty: Difficulty
@@ -1044,6 +1057,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.ToolMissing`
     `DndEvent.ToActor` <|.. `DndEvent.Traded`
     `DndEvent.ToActor` <|.. `DndEvent.TreasureFound`
+    `DndEvent` <|.. `DndEvent.Approved`
     `DndEvent` <|.. `DndEvent.AttackLost`
     `DndEvent` <|.. `DndEvent.CombatEnded`
     `DndEvent` <|.. `DndEvent.CombatStarted`
@@ -1068,6 +1082,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.TimePassed`
     `DndEvent` <|.. `DndEvent.ToActor`
     `DndEvent` <|.. `DndEvent.TurnAdvanced`
+    `DndEvent` <|.. `DndEvent.Warded`
     `DndEvent` <|.. `DndEvent.WeaponThrown`
     `DndEvent` <|.. `DndEvent.XpAwarded`
     `Modifier.ImmuneAfterSave.Of` <|.. `Modifier.ImmuneAfterSave.Of.Giver`

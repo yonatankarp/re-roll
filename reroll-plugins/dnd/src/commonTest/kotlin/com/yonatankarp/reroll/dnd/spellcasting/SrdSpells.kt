@@ -364,7 +364,10 @@ val COMMAND = Spell(
     seen = true,
 )
 
-/** Level 1, a Reaction to being hit by an attack roll: the caster's Armor Class is 5 higher until its next turn starts. */
+/**
+ * Level 1, a Reaction to being hit by an attack roll or targeted by Magic Missile: the caster's Armor Class is 5 higher
+ * until its next turn starts.
+ */
 val SHIELD = Spell(
     spellId("shield"), Spell.Level.of(1), 5,
     Automatic.Gives(
@@ -372,6 +375,7 @@ val SHIELD = Spell(
         Automatic.Ward.RaisedArmorClass(5),
     ),
     Spell.CastingTime.Reaction,
+    trigger = Spell.Trigger(Spell.Trigger.On.Hit, targetedBy = MAGIC_MISSILE.id),
     takesAHand = true,
 )
 

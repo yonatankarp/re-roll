@@ -26,6 +26,17 @@ internal val watchedCases: List<WatchedCase> by lazy {
     corpus.map { Case.of(it.pack, it.adventure, it.name) }.map { WatchedCase(it, it.playedWatched()) }
 }
 
+/**
+ * Every D&D case the corpus lists as the earlier game recorded it, each played once and watched: its recording kept
+ * under [EARLIER] where this game has recorded it afresh, its own file otherwise. The earlier game is the oracle these
+ * are compared with.
+ */
+internal val earlierDndCases: List<WatchedCase> by lazy {
+    corpus.filter { it.pack == "dnd" }
+        .map { if (it.keptEarlier()) Case.of(it.pack, it.adventure, it.name, EARLIER) else Case.of(it.pack, it.adventure, it.name) }
+        .map { WatchedCase(it, it.playedWatched()) }
+}
+
 /** The place this command picks a choice by, counted from 1; none for any other command. */
 internal fun Command.place(): Double? = when (this) {
     is Command.Choose -> when (val pick = pick) {

@@ -57,6 +57,9 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -71,6 +74,7 @@ import com.yonatankarp.reroll.ui.look.LocalStill
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.focusRing
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /**
@@ -322,8 +326,13 @@ fun FightBoard(
                 }
                 // The shield shows while the fighter is pointed at, picked, or under the cursor, so a click keeps it.
                 val showing = fighter.id == looked || fighter.id == picked || fighter == atCursor
+                // Its number is kept whole on the board: moved in off the left or the bottom edge, where that would cut it off.
+                val reach = with(density) { numberReach(side.toDp()).toPx() }
+                val left = view.offset.x + square.x * view.side + inset
+                val under = framing.frame.height - (view.offset.y + (square.y + 1) * view.side - inset)
+                val numberIn = with(density) { DpOffset((reach - left).coerceIn(0f, reach).toDp(), (reach - under).coerceIn(0f, reach).toDp()) }
                 Token(
-                    fighter, fighter.picture?.let(pictures::get), with(density) { side.toDp() },
+                    fighter, fighter.picture?.let { pictures[it.path] }, with(density) { side.toDp() },
                     Modifier.offset {
                         val shift = play.shiftOf(fighter.id, square, fighters, view, still)
                         IntOffset(
@@ -333,31 +342,48 @@ fun FightBoard(
                     }.then(looking).then(dragging),
                     shield = fighter.cover?.takeIf { showing && fighter.aimedAt.isNotEmpty() },
                     own = fighter.id == own,
+                    numberIn = numberIn,
                 )
             }
         }
-        // The slip over the square pointed at, or under it where over it would be cut off or cover a fighter.
+        // Where the zooms stand: by touch one row, so a short board keeps room, in a corner where it covers no token nor
+        // the square tapped once, or else never the fighter picked; with a mouse a column at the bottom right.
+        val row = with(density) { Size((Sizes.fingertip * 3 + Sizes.near * 2).toPx(), Sizes.fingertip.toPx()) }
+        val tokenSquares = fighters.mapNotNull { it.square }
+        val zoomsAt = { shown: List<Rect> ->
+            if (!touched) Alignment.BottomEnd else zoomRowAt(framing.frame, row, with(density) { Sizes.near.toPx() }, view, tokenSquares + listOfNotNull(pointed), pickedSquare, shown)
+        }
+        val zoomsShownAt = { corner: Alignment ->
+            with(density) {
+                val across = if (touched) Sizes.fingertip * 3 + Sizes.near * 2 else Sizes.fingertip
+                val down = if (touched) Sizes.fingertip else Sizes.fingertip * 3 + Sizes.near * 2
+                val inset = Sizes.near.roundToPx()
+                val size = IntSize(across.roundToPx(), down.roundToPx())
+                val at = corner.align(size, IntSize(constraints.maxWidth - inset * 2, constraints.maxHeight - inset * 2), LayoutDirection.Ltr)
+                Rect(Offset((at.x + inset).toFloat(), (at.y + inset).toFloat()), size.toSize())
+            }
+        }
+        // The slip beside the square pointed at, over it, under it, left or right of it, clear of the zooms where they
+        // stand before it is shown and of the tokens where there is room.
         val measurer = rememberTextMeasurer()
         val slipStyle = MaterialTheme.typography.titleSmall
+        val warningStyle = MaterialTheme.typography.bodySmall
         val slip = spotAt(pointed ?: offered)?.let { spot ->
-            val words = measurer.measure(spot.cost ?: spot.said, slipStyle).size
-            val size = with(density) { Size(words.width + (Sizes.near * 2).toPx(), words.height + (Sizes.near / 2).toPx()) }
-            val below = slipBelow(spot.square, view, framing.frame.height, size, fighters.mapNotNull { it.square })
-            Cost(spot, view, below)
-            slipAt(spot.square, view, size, below)
+            // The slip is at most the frame's width less a gap each side, its words that less its own padding.
+            val room = with(density) { Constraints(maxWidth = (framing.frame.width - (Sizes.near * 4).toPx()).roundToInt().coerceAtLeast(0)) }
+            val cost = measurer.measure(spot.cost ?: spot.said, slipStyle, constraints = room).size
+            val warning = spot.warning?.let { measurer.measure(it, warningStyle, constraints = room).size }
+            val size = with(density) {
+                Size(maxOf(cost.width, warning?.width ?: 0) + (Sizes.near * 2).toPx(), cost.height + (warning?.height ?: 0) + (Sizes.near / 2).toPx())
+            }
+            slipPlace(spot.square, view, framing.frame, size, tokenSquares, listOf(zoomsShownAt(zoomsAt(emptyList())))).also { Cost(spot, it) }
         }
         // The shorter way's button, not while the hero's token is dragged, which takes a way of its own.
         val offeredSpot = spotAt(offered)?.takeIf { dragged == Offset.Zero }
         offeredSpot?.let { ShorterWayButton(it, view, framing.frame, slip, walk) }
         val button = offeredSpot?.let { density.shorterWayBox(it, view, framing.frame, slip, measurer, slipStyle) }
-        // By touch the zooms are one row, so a short board keeps room, in a corner where it covers no token, nor the square
-        // tapped once, its slip, over it or under it, and its shorter way's button, or else never the fighter picked.
-        val corner = if (!touched) {
-            Alignment.BottomEnd
-        } else {
-            val row = with(density) { Size((Sizes.fingertip * 3 + Sizes.near * 2).toPx(), Sizes.fingertip.toPx()) }
-            zoomRowAt(framing.frame, row, with(density) { Sizes.near.toPx() }, view, fighters.mapNotNull { it.square } + listOfNotNull(pointed), pickedSquare, listOfNotNull(slip, button))
-        }
+        // The zooms clear of the slip and the shorter way's button too; the slip kept clear of their corner, they keep it.
+        val corner = zoomsAt(listOfNotNull(slip, button))
         // An attack's caption runs across the top of the board, or across its foot where the zooms take a top corner.
         val topTaken = corner == Alignment.TopEnd || corner == Alignment.TopStart
         Cues(play, fighters, view, onPlaying, onCuesDone, captionAt = if (topTaken) Alignment.BottomCenter else Alignment.TopCenter)
@@ -375,43 +401,33 @@ fun FightBoard(
             Column(Modifier.align(Alignment.BottomEnd).padding(Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.near)) { zooms() }
         }
         // What lies over the board, such as the player's dice, clear of the tokens and the zooms where it can be.
-        val zoomsShown = with(density) {
-            val across = if (touched) Sizes.fingertip * 3 + Sizes.near * 2 else Sizes.fingertip
-            val down = if (touched) Sizes.fingertip else Sizes.fingertip * 3 + Sizes.near * 2
-            val inset = Sizes.near.roundToPx()
-            val size = IntSize(across.roundToPx(), down.roundToPx())
-            val at = corner.align(size, IntSize(constraints.maxWidth - inset * 2, constraints.maxHeight - inset * 2), LayoutDirection.Ltr)
-            Rect(Offset((at.x + inset).toFloat(), (at.y + inset).toFloat()), size.toSize())
-        }
-        over(fighters.mapNotNull { it.square }.map { Rect(view.corner(it), Size(view.side, view.side)) }, listOf(zoomsShown))
+        over(tokenSquares.map { Rect(view.corner(it), Size(view.side, view.side)) }, listOf(zoomsShownAt(corner)))
     }
 }
 
 /**
- * What walking to [spot] costs, or else what it is, on a dark slip over the middle of its top edge as [view] places it,
- * or under its bottom edge where it stands [below]; read out as it shows.
+ * What walking to [spot] costs, or else what it is, on a dark slip standing [at] its place on the board, with the warning
+ * of the foes the walk lets strike under it where there is one; read out as it shows.
  */
 @Composable
-private fun Cost(spot: Combat.Board.Spot, view: Framing.View, below: Boolean) {
-    Text(
-        spot.cost ?: spot.said,
+private fun Cost(spot: Combat.Board.Spot, at: Rect) {
+    Column(
         Modifier
             .layout { measurable, constraints ->
-                val slip = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
-                val corner = view.corner(spot.square)
-                layout(slip.width, slip.height) {
-                    slip.place((corner.x + view.side / 2 - slip.width / 2f).roundToInt(), (if (below) corner.y + view.side else corner.y - slip.height).roundToInt())
-                }
+                val slip = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = ceil(at.width).toInt()))
+                layout(slip.width, slip.height) { slip.place(at.left.roundToInt(), at.top.roundToInt()) }
             }
             .background(Palette.slip, MaterialTheme.shapes.small)
             .padding(horizontal = Sizes.near, vertical = Sizes.near / 4)
-            .semantics {
-                contentDescription = spot.said
+            .semantics(mergeDescendants = true) {
+                contentDescription = listOfNotNull(spot.said, spot.warning).joinToString(". ")
                 liveRegion = LiveRegionMode.Polite
             },
-        style = MaterialTheme.typography.titleSmall,
-        color = Palette.parchment,
-    )
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(spot.cost ?: spot.said, style = MaterialTheme.typography.titleSmall, color = Palette.parchment, textAlign = TextAlign.Center)
+        spot.warning?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Palette.parchment, textAlign = TextAlign.Center) }
+    }
 }
 
 /**

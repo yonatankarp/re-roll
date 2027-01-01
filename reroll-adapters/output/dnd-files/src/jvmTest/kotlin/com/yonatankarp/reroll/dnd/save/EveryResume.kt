@@ -12,6 +12,8 @@ import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.character.TAKING_PACT_OF_THE_TOME
 import com.yonatankarp.reroll.dnd.character.TOME_CANTRIPS
 import com.yonatankarp.reroll.dnd.character.WOOD_ELF
+import com.yonatankarp.reroll.dnd.character.feats
+import com.yonatankarp.reroll.dnd.character.increase
 import com.yonatankarp.reroll.dnd.character.skills
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.character.srdMonster
@@ -21,9 +23,11 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.disease.Disease
+import com.yonatankarp.reroll.dnd.feature.ABILITY_SCORE_IMPROVEMENT
 import com.yonatankarp.reroll.dnd.feature.ALERT
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
+import com.yonatankarp.reroll.dnd.feature.GENERAL_FEATS
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
 import com.yonatankarp.reroll.dnd.feature.THAUMATURGE
@@ -256,6 +260,15 @@ private val WRITTEN_IDS = listOf(
     CharacterClass.Choice.Expertise(1, listOf(Skill.Arcana), "scholar"),
 ).map { LevelChoice(PLAYER, emptyList(), Level.of(2), it, EVERY_PICK, 0) }
 
+/** A level's general feat and Ability Score Improvement's second increase, asked since the feats a level asks. */
+val LEVEL_FEATS: List<DndResume> = listOf(
+    LevelChoice(PLAYER, emptyList(), Level.of(4), CharacterClass.Choice.GeneralFeat(GENERAL_FEATS), GENERAL_FEATS.map(Pick::GeneralFeat)),
+    LevelChoice(
+        PLAYER, listOf(feats(ABILITY_SCORE_IMPROVEMENT), increase(Ability.Strength to 1)), Level.of(4),
+        CharacterClass.Choice.AbilityIncrease(ABILITY_SCORE_IMPROVEMENT), listOf(Ability.Dexterity, Ability.Wisdom).map(Pick::Increase), 1,
+    ),
+)
+
 /**
  * Every question the rules ask, then those added since the first golden save, and every alternative one holds, every
  * hit die and every look of a hurt foe among them, an attack on an object, each way of asking what to prepare, and the
@@ -289,7 +302,8 @@ val EVERY_RESUME: List<DndResume> =
         // Added last, so no question before them is numbered anew.
         ChooseForm(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/polymorph"), THE_GOBLIN, listOf("frog", "rat").map(::srdMonster)) +
         HitPointsChoice(PLAYER, listOf(skills(Skill.Insight))) +
-        LuckOffer(PLAYER, Passive.Lucky.Test.Save, SAVES_AGAINST_AN_ACTION_LUCKY, 2)
+        LuckOffer(PLAYER, Passive.Lucky.Test.Save, SAVES_AGAINST_AN_ACTION_LUCKY, 2) +
+        ReactionOffer(PLAYER, A_SPELL_OFFERED, listOf(SHIELD_AT_A_SPELL)) + LEVEL_FEATS
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(
@@ -334,6 +348,7 @@ val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = EVERY_EFFECT_AS_FIRST_SAVED + lis
     DndEffect.Douse(PLAYER),
     DndEffect.SetApart(THE_ROGUE),
     DndEffect.Rejoin(THE_ROGUE),
+    DndEffect.Approval(-2),
 )
 
 /** Every question as the first golden save held them, when an area's squares kept only words for whom they caught. */

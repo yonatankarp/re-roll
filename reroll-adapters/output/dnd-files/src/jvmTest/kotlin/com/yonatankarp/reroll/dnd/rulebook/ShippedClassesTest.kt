@@ -35,7 +35,8 @@ class ShippedClassesTest {
                 is CharacterClass.Choice.Variant -> "variant" to choice.feature.id.toString()
                 is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise, is CharacterClass.Choice.Cantrips,
                 is CharacterClass.Choice.Spells, is CharacterClass.Choice.WeaponMastery, CharacterClass.Choice.Subclass,
-                is CharacterClass.Choice.Invocations, is CharacterClass.Choice.SpellsFrom,
+                is CharacterClass.Choice.Invocations, is CharacterClass.Choice.SpellsFrom, is CharacterClass.Choice.GeneralFeat,
+                is CharacterClass.Choice.AbilityIncrease,
                 -> choice
             }
         }
@@ -87,7 +88,8 @@ class ShippedClassesTest {
                     CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells,
                     is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise,
                     is CharacterClass.Choice.WeaponMastery, is CharacterClass.Choice.Variant,
-                    is CharacterClass.Choice.Invocations,
+                    is CharacterClass.Choice.Invocations, is CharacterClass.Choice.GeneralFeat,
+                    is CharacterClass.Choice.AbilityIncrease,
                     -> choice.toString()
                 }
             }

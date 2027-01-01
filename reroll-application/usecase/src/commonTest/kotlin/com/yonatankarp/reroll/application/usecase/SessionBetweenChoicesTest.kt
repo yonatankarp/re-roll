@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.application.usecase
 
 import com.yonatankarp.reroll.application.fixtures.GOBLIN_AMBUSH
 import com.yonatankarp.reroll.application.fixtures.Napping
+import com.yonatankarp.reroll.application.fixtures.Rubbing
 import com.yonatankarp.reroll.application.fixtures.Shelf
 import com.yonatankarp.reroll.application.fixtures.aRunOf
 import com.yonatankarp.reroll.application.fixtures.answering
@@ -35,13 +36,26 @@ class SessionBetweenChoicesTest {
     }
 
     @Test
-    fun `a scene's rests are shown apart as the view words them and its actions are named apart`() {
+    fun `a scene's rests and its actions are each shown apart from its choices`() {
         // Given
-        val expected = listOf(choice("rest:nap", "Nap")) to setOf(Option.Id("rub:charm"))
+        val expected = listOf(choice("rest:nap", "Nap")) to listOf(choice("rub:charm", "Rub the charm"))
 
         // When
         val session = aRunOf(GOBLIN_AMBUSH, "bot-4", shelf = shelf)
         val actual = session.rests to session.actions
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a scene's action is shown in the words the view draws it in, not under the rule system's label`() {
+        // Given
+        val rubbing = Shelf(GOBLIN_AMBUSH to Opened.Ready(theRestingAmbush(Rubbing)))
+        val expected = listOf(choice("rub:charm", Rubbing.WORDS))
+
+        // When
+        val actual = aRunOf(GOBLIN_AMBUSH, "bot-4", shelf = rubbing).actions
 
         // Then
         assertEquals(expected, actual)
@@ -76,7 +90,7 @@ class SessionBetweenChoicesTest {
     @Test
     fun `a decision of the rule system's own has no rests and no actions`() {
         // Given
-        val expected = emptyList<ChoiceGroup.Choice>() to emptySet<Option.Id>()
+        val expected = emptyList<ChoiceGroup.Choice>() to emptyList<ChoiceGroup.Choice>()
 
         // When
         val cost = aRunOf(GOBLIN_AMBUSH, "bot-4", shelf = shelf).answering("0")
@@ -89,7 +103,7 @@ class SessionBetweenChoicesTest {
     @Test
     fun `a rest taken is shown no more in the same scene, while the action stays`() {
         // Given
-        val expected = emptyList<ChoiceGroup.Choice>() to setOf(Option.Id("rub:charm"))
+        val expected = emptyList<ChoiceGroup.Choice>() to listOf(choice("rub:charm", "Rub the charm"))
 
         // When
         val rested = aRunOf(GOBLIN_AMBUSH, "bot-4", shelf = shelf).answering("rest:nap")

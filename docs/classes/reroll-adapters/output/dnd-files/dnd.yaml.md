@@ -88,9 +88,25 @@ classDiagram
         +darts: Int?
         +resolved: SpellResolved
         +roughGround: Boolean
+        +secondSlot: Spell.Level?
         +slot: Boolean
         +time: Spell.CastingTime
         +trigger: Spell.Trigger?
+    }
+    class `CastingCost.Action` {
+        <<data object>>
+    }
+    class `CastingCost.BonusAction` {
+        <<data object>>
+    }
+    class `CastingCost.Reaction` {
+        <<data object>>
+    }
+    class `CastingCost.Slot` {
+        <<data object>>
+    }
+    class `CastingCost.SlotOf` {
+        +level: Spell.Level
     }
     class `ClassEntry` {
         +armorTraining: ArmorTraining
@@ -215,6 +231,7 @@ classDiagram
         +category: FeatEntry.Category?
         +grants: List#lt;ContentId#gt;
         +id: ContentId
+        +improvesAnyAbility: Boolean
         +library: List#lt;String#gt;
         +name: String
         +ownRules: Boolean
@@ -507,6 +524,9 @@ classDiagram
         <<data>>
         +passage: Passage
     }
+    class `MonsterTrait.PackTactics` {
+        <<data object>>
+    }
     class `MonsterTrait.Resists` {
         <<data>>
         +nonmagicalOnly: Boolean
@@ -633,6 +653,7 @@ classDiagram
         +feet: Int
         +pool: Pool?
         +save: Monster.Save
+        +seen: Boolean
         +within: Int?
     }
     class `ReadSure` {
@@ -897,6 +918,11 @@ classDiagram
     `Aim` <|.. `Aim.CubeAt`
     `Aim` <|.. `Aim.Cube`
     `Aim` <|.. `Aim.Itself`
+    `CastingCost` <|.. `CastingCost.Action`
+    `CastingCost` <|.. `CastingCost.BonusAction`
+    `CastingCost` <|.. `CastingCost.Reaction`
+    `CastingCost` <|.. `CastingCost.SlotOf`
+    `CastingCost` <|.. `CastingCost.Slot`
     `ContentEntry` <|.. `DndEntry`
     `DndEntry` <|.. `BackgroundEntry`
     `DndEntry` <|.. `ClassEntry`
@@ -967,6 +993,7 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.LightSensitive`
     `MonsterTrait` <|.. `MonsterTrait.MagicResistance`
     `MonsterTrait` <|.. `MonsterTrait.MovesThrough`
+    `MonsterTrait` <|.. `MonsterTrait.PackTactics`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
     `OriginQuestion` <|.. `OriginQuestion.Asked`
