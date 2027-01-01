@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -45,6 +46,8 @@ class LibraryStatesTest {
             BookTheme { Library(screen, width, {}, {}, {}, {}, { RulingText.Unreadable }, {}, onRetry) }
         }
     }
+
+    private fun ComposeUiTest.shows(text: String, substring: Boolean = false) = onAllNodesWithText(text, substring).fetchSemanticsNodes().isNotEmpty()
 
     @Test
     fun `a library that cannot be listed is tried again on a desktop`() = inADesktopWindow {
@@ -97,21 +100,37 @@ class LibraryStatesTest {
 
     @Test
     fun `past the most listed at once the headings say how to find the rest`() = inADesktopWindow {
+        // Given
         val many = LibraryBook(SRD, SRD_TITLE, null, (1..SHOWN + 1).map { LibraryBook.Section(listOf("Heading $it"), "$it.md") })
+        val note = "The first $SHOWN of ${SHOWN + 1} headings. Search to find the rest."
+        val pastTheLast = "Heading ${SHOWN + 1}"
+        val expected = true to false
         theLibraryShowing(LibraryScreen.Listed(listOf(many)), WidthClass.Desktop)
+
+        // When
         // One jump to the row past the last heading listed, not a walk down every row to it.
         onNode(hasScrollAction()).performScrollToIndex(SHOWN)
-        onNodeWithText("The first $SHOWN of ${SHOWN + 1} headings. Search to find the rest.").assertExists()
-        onNodeWithText("Heading ${SHOWN + 1}").assertDoesNotExist()
+        val actual = shows(note) to shows(pastTheLast)
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
     fun `at the most listed at once the headings say nothing of the rest`() = inADesktopWindow {
+        // Given
         val all = LibraryBook(SRD, SRD_TITLE, null, (1..SHOWN).map { LibraryBook.Section(listOf("Heading $it"), "$it.md") })
+        val last = "Heading $SHOWN"
+        val note = "Search to find the rest"
+        val expected = true to false
         theLibraryShowing(LibraryScreen.Listed(listOf(all)), WidthClass.Desktop)
+
+        // When
         onNode(hasScrollAction()).performScrollToIndex(SHOWN - 1)
-        onNodeWithText("Heading $SHOWN").assertExists()
-        onNodeWithText("Search to find the rest", substring = true).assertDoesNotExist()
+        val actual = shows(last) to shows(note, substring = true)
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
