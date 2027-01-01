@@ -42,6 +42,14 @@ internal class Judge(internal val state: DndState, side: Actor, internal val rul
     internal val slotPrice = (SLOT_PRICE - SLOT_PRICE * state.pressure(rulebook)).coerceIn(CHEAPEST_SLOT, DEAREST_SLOT)
 
     /**
+     * The price of the slots [actor] spends casting [spell] with a slot of [level]: [slotPrice] for each level of that
+     * slot and of the second one it spends besides ([secondSlotOn]); nothing with no slot. A spell attack spends no second
+     * slot, so [attackWorth] prices its one.
+     */
+    internal fun slotsPrice(actor: Actor, spell: Spell, level: Spell.Level?): Double =
+        level?.let { slotPrice * (it.value + (actor.secondSlotOn(spell, it)?.value ?: 0)) } ?: 0.0
+
+    /**
      * What [choice] on [actor]'s turn is worth: what it does, less what it spends of what the actor can run out of. Null
      * for a choice that is not one of the actor's own actions, potions, scrolls or features, which is weighed otherwise
      * or not at all.

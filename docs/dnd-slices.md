@@ -17032,6 +17032,15 @@ spell's level or higher per casting).
   Casting it at all also needs a `scene` activation read as a between-fights cast with a ten-minute time.
 - **Shortcuts.** A feature's free cast never casts a spell spending a second slot (`canCastFreeNow`), weaker than
   printed: none is written. The fight's row of figures names only the spell's own slot.
+- **In a fight, and weighed by the tactics** (#314, two follow-up lines). A spell spending a second slot is cast on a
+  turn through the fight's own path (`DndFrame.TakeAction`, then `paidFor`): its own slot, the turn's one slot marked,
+  then the second (`SecondSlotInAFightTest`, a test heal like Cure Wounds's spending a level 2 slot besides its own);
+  with no second slot left it is not offered, and a higher slot is offered only where a second is left beside it. The
+  judge prices both slots: `Judge.slotsPrice` is `slotPrice` times the levels of the spell's own slot and of its second
+  (`secondSlotOn`, the one `slotsSpentOn` spends), so a companion weighs such a spell below the same spell spending one,
+  and of the two otherwise equal casts the cheaper one (`SecondSlotWorthTest`). Before, `castWorth` priced only the own
+  slot, so a companion spent two slots as freely as one. A spell attack spends no second slot (`Spell` refuses it),
+  so `attackWorth` still prices its one. No shipped spell spends a second slot, so no play, count or band moves.
 
 ## #285 and #295 (D, E): moving through spaces
 

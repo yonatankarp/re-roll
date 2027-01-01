@@ -83,10 +83,13 @@ internal fun Actor.slotSpent(level: Spell.Level, state: DndState): List<DndEvent
 internal fun Actor.slotsSpentOn(spell: Spell, level: Spell.Level, state: DndState): List<DndEvent> =
     slotSpent(level, state) + listOfNotNull(
         spell.alsoSpends?.let {
-            val second = checkNotNull(secondSlotFor(it, level)) { "${id.value} has no second slot left for ${spell.id}" }
+            val second = checkNotNull(secondSlotOn(spell, level)) { "${id.value} has no second slot left for ${spell.id}" }
             DndEvent.ResourceSpent(id, spellSlot(second), 1)
         },
     )
+
+/** The second slot casting [spell] with a slot of [first] spends besides it ([secondSlotFor]); null where it spends none or none is left. */
+internal fun Actor.secondSlotOn(spell: Spell, first: Spell.Level): Spell.Level? = spell.alsoSpends?.let { secondSlotFor(it, first) }
 
 /**
  * The second slot a spell spends besides its own of [first], of [least] level or higher, as Contingency spends the
