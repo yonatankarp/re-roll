@@ -5,7 +5,6 @@ import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Invocation
 import com.yonatankarp.reroll.dnd.character.Pick
-import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.ListedSpell
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -33,13 +32,6 @@ class LevelChoice(
     init {
         require(this.picks.isNotEmpty()) { "A level's choice offers something" }
         require(this.picks.all { it.fits(choice) }) { "A level's choice offers only its own kind of pick: $picks for $choice" }
-        val increasesLeft = requireNotNull(increasesLeft(this.answered)) {
-            "A level's increases are each +1 to an ability a feat taken before raises: $answered"
-        }
-        if (choice is CharacterClass.Choice.AbilityIncrease) {
-            val (feat, left) = requireNotNull(increasesLeft.firstOrNull { it.second > 0 }) { "No feat taken asks $choice" }
-            require(feat == choice.feat && nth == feat.increases - left) { "$choice is not the increase asked next: pick $nth" }
-        }
     }
 
     /** One for each pick, in the order offered. */
@@ -78,30 +70,6 @@ private fun Pick.fits(choice: CharacterClass.Choice): Boolean = when (choice) {
     is CharacterClass.Choice.FightingStyle, is CharacterClass.Choice.Variant, is CharacterClass.Choice.Invocations,
     is CharacterClass.Choice.SpellsFrom, is CharacterClass.Choice.GeneralFeat,
     -> true
-}
-
-// The increases each feat among a level's [answered] has left to ask, in the order the feats were taken; null when an
-// ability increase among them is not one a feat taken before it asks: +1 up to 20 to an ability the feat raises,
-// taken in the order its feats were, none past the feat's own count.
-private fun increasesLeft(answered: List<CharacterBuild.Answer>): List<Pair<Feat, Int>>? {
-    val left = mutableListOf<Pair<Feat, Int>>()
-    for (answer in answered) {
-        when (answer) {
-            is CharacterBuild.Answer.Feats -> answer.feats.filter { it.abilityIncrease.isNotEmpty() }.forEach { left += it to it.increases }
-            is CharacterBuild.Answer.Abilities -> {
-                val at = left.indexOfFirst { it.second > 0 }.takeIf { it >= 0 } ?: return null
-                val (feat, count) = left[at]
-                val (ability, amount) = answer.increases.entries.singleOrNull() ?: return null
-                if (amount != 1 || answer.cap != CharacterBuild.Answer.Abilities.Cap.Twenty || ability !in feat.abilityIncrease) return null
-                left[at] = feat to count - 1
-            }
-            is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Spells,
-            is CharacterBuild.Answer.Subclass, is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.Invocation,
-            is CharacterBuild.Answer.Lineage, is CharacterBuild.Answer.SpellAbility, is CharacterBuild.Answer.WeaponMastery,
-            -> Unit
-        }
-    }
-    return left
 }
 
 internal val CharacterClass.Choice.key: String

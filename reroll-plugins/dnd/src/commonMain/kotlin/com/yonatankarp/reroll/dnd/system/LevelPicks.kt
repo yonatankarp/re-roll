@@ -57,6 +57,19 @@ internal fun Rulebook.nextPick(
     return along(asked.thenAsked(answered.take(taken)))
 }
 
+/**
+ * Whether [answered] are, one by one, a pick [level] of [characterClass] offers where it stands, and no more than it
+ * asks: a stored level's answers taken as given could otherwise give what the level never offers.
+ */
+internal fun Rulebook.asksInTurn(
+    characterClass: CharacterClass,
+    level: Level,
+    answered: List<CharacterBuild.Answer>,
+    answering: (List<CharacterBuild.Answer>) -> CharacterBuild,
+): Boolean = answered.indices.all { at ->
+    nextPick(characterClass, level, answered.take(at), answering)?.picks?.any { it.answer == answered[at] } == true
+}
+
 // The Ability Score Increase of each feat among these answers that has one, in the order taken.
 private fun List<CharacterBuild.Answer>.increasesAsked(): List<CharacterClass.Choice> =
     flatMap { it.summary.feats }.filter { it.abilityIncrease.isNotEmpty() }.map(CharacterClass.Choice::AbilityIncrease)

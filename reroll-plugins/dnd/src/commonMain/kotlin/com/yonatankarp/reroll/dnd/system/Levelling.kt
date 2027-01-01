@@ -73,6 +73,9 @@ internal fun DndState.buildStepped(step: DndFrame.BuildStep, rulebook: Rulebook,
     val actor = actors.getValue(step.actor)
     val build = checkNotNull(actor.build) { "${actor.id.value} has no character to advance" }
     if (step.hitPoints != null && levelUpHp != LevelUpHp.Ask) throw Refusal("Only a run that asks picks how Hit Points go up")
+    if (!rulebook.asksInTurn(build.lastClass, build.nextLevel(), step.answered, build::goingUpWith)) {
+        throw Refusal("${actor.id.value}'s level answers are not the picks it asks in turn: ${step.answered}")
+    }
     val next = rulebook.pickAhead(build, step.answered)
     if (next == null) {
         val pick = step.hitPoints ?: when (levelUpHp) {

@@ -16974,10 +16974,13 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
   still text only (epic boons and their 30 cap are not offered). The feature offers General feats only: the Origin
   feats, and a Fighter's, Paladin's or Ranger's Fighting Style feats, which it also allows, are not offered, since a
   level does not ask yet what those ask as taken (skills, spells).
-- **Answers checked when read.** A level choice read from a save is refused when an ability increase among its
-  answers is not +1, up to 20, to an ability a feat answered before it raises, or goes past that feat's count
-  (`LevelChoice`), so a hand-edited save cannot give Grappler +2 Wisdom. Earlier levels' stored answers are not
-  checked so (a follow-up).
+- **Answers checked as taken up.** A level's answers are played again through the level's own choices each time the
+  level goes on (`asksInTurn` in `buildStepped`): each must be a pick the level offered where it stood, and none left
+  over, else the answer is refused. So a hand-edited save cannot answer Ability Score Improvement twice, give Grappler
+  +1 Wisdom, raise two abilities in one increase, cap one at 30, or add a mastery past the level's count
+  (`LevelAnswersTakenUpTest`). The save reader has no character to play them against, so such a save loads and its
+  next answer is refused, not the load; the stored `nth` only names the pick in its prompt and is not checked.
+  Earlier levels' stored answers are not checked so (a follow-up).
 - **No ability to raise.** An increase with no ability below 20 left to raise is passed over, as any level pick that
   offers nothing is: the feat is still taken and the level never waits on a choice with no options (a hero with every
   ability at 20 takes Ability Score Improvement for nothing, or one with a single ability at 19 gets one +1).
@@ -16988,4 +16991,4 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
   stored `answered`. A feat the rules don't hold, or an increase of an ability its feat doesn't raise (`LevelChoice`
   refuses a pick its choice can't offer), is a malformed save.
 - Tests: `GeneralFeatOffersTest`, `LevelFeatAskedTest`, `CompanionFeatPolicyTest`, `LevelIncreasePromptTest`, `LevelIncreaseCardsTest`,
-  `ShippedImprovementTest`, `AbilityScoreImprovementSavedTest`; the golden save of every kind holds both new choices.
+  `ShippedImprovementTest`, `AbilityScoreImprovementSavedTest`, `LevelAnswersTakenUpTest`; the golden save of every kind holds both new choices.
