@@ -210,7 +210,7 @@ internal fun DndState.releasedGrapples(rulebook: Rulebook): List<DndEvent> = com
 }
 
 /** The better of [this] creature's Strength and Dexterity saves: Strength unless Dexterity's is higher. */
-private fun Actor.betterSave(rulebook: Rulebook): Ability =
+internal fun Actor.betterSave(rulebook: Rulebook): Ability =
     if (saveBonus(Ability.Dexterity, rulebook) > saveBonus(Ability.Strength, rulebook)) Ability.Dexterity else Ability.Strength
 
 /** Its size: its species' for a character, its stat block's for a monster; null where neither is written. */

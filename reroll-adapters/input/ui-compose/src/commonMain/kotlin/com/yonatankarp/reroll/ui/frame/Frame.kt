@@ -34,7 +34,8 @@ import com.yonatankarp.reroll.ui.look.paper
  * Menu is the frame's own, put away as each screen is shown. The keys work from the moment a screen is shown, in its
  * drawers too: Ctrl or ⌘ with `=` or `+` raises the text size, with `-` lowers it and with `0` sets it back to the
  * book's own, and during a run the bar's own keys ([barKeys]). Each change of the text size or the sound is sent up
- * ([onTextSize], [onSound]).
+ * ([onTextSize], [onSound]), and of whether the odds are written in words ([onOddsInWords]), which the screens read
+ * ([LocalOddsInWords]).
  */
 @Composable
 fun Frame(
@@ -44,6 +45,8 @@ fun Frame(
     sound: SoundSettings,
     onSound: (SoundSettings) -> Unit,
     game: GameBar? = null,
+    oddsInWords: Boolean = true,
+    onOddsInWords: (Boolean) -> Unit = {},
     screens: NavGraphBuilder.(NavController) -> Unit,
 ) {
     val width = WidthClass.current()
@@ -52,7 +55,7 @@ fun Frame(
     val scaled = Density(density.density, density.fontScale * textSize.percent / 100f)
     val showing by navigation.currentBackStackEntryAsState()
     var menuOpen by rememberSaveable(showing?.id) { mutableStateOf(false) }
-    CompositionLocalProvider(LocalWidthClass provides width, LocalDensity provides scaled) {
+    CompositionLocalProvider(LocalWidthClass provides width, LocalDensity provides scaled, LocalOddsInWords provides oddsInWords) {
         Bars(
             // The frame holds the keyboard whenever a screen comes and takes it for none of its own, so the keys work
             // on a screen just opened, before anything in it was clicked.
@@ -62,7 +65,7 @@ fun Frame(
             menuOpen,
             onMenu = { menuOpen = it },
             keys = { event -> textSize.keyed(event)?.also(onTextSize) != null },
-            menu = { MenuItems(game, textSize, onTextSize, sound, onSound) },
+            menu = { MenuItems(game, textSize, onTextSize, sound, onSound, oddsInWords, onOddsInWords) },
         ) { NavHost(navigation, start) { screens(navigation) } }
     }
 }
@@ -85,7 +88,7 @@ internal fun Bars(
     menu: @Composable () -> Unit,
     screen: @Composable () -> Unit,
 ) {
-    val menuShown = game?.open == GameBar.Opened.Menu || game == null && menuOpen
+    val menuShown = game?.open == GameBar.Opened.Menu || (game == null && menuOpen)
     val toggleMenu = { game?.intents?.toggleMenu() ?: onMenu(!menuOpen) }
     val close = { game?.intents?.close() ?: onMenu(false) }
     val shortcuts = { event: KeyEvent -> keys(event) || game?.let { barKeys(event, it) } == true }

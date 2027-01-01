@@ -664,7 +664,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "cover": null
       },
@@ -688,7 +687,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "cover": {
           "mark": "+2",
@@ -715,7 +713,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "cover": null
       },
@@ -739,7 +736,6 @@
         "chosen": 0,
         "health": 0,
         "conditions": [],
-        "armour": "Armor Class 15",
         "kind": {
           "name": "Goblin Warrior",
           "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"
@@ -765,7 +761,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": "Armor Class 17, with half cover",
         "kind": {
           "name": "Goblin Chief",
           "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp"
@@ -796,7 +791,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "cover": null
       }

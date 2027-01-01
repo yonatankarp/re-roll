@@ -123,7 +123,17 @@ internal fun likelySaveDamage(
 
 /** The chance [this] creature's saving throw of [ability] reaches [dc]: a d20 plus its save bonus, kept to 0 to 1. */
 internal fun Actor.saveChance(ability: Ability, dc: Int, rulebook: Rulebook): Double =
-    ((D20_PLUS_ONE + saveBonus(ability, rulebook) - dc) / D20_FACES).coerceIn(0.0, 1.0)
+    d20Chance(saveBonus(ability, rulebook), dc)
+
+/** The chance a d20 plus [bonus] reaches [dc], kept to 0 to 1. */
+internal fun d20Chance(bonus: Int, dc: Int): Double = ((D20_PLUS_ONE + bonus - dc) / D20_FACES).coerceIn(0.0, 1.0)
+
+/** The chance of a d20 roll with this edge going its way, where one d20 alone would go so with the chance [once]. */
+internal fun Edge.chance(once: Double): Double = when (this) {
+    Edge.None -> once
+    Edge.Advantage -> 1 - (1 - once) * (1 - once)
+    Edge.Disadvantage -> once * once
+}
 
 /**
  * How a creature's threat is reckoned: [Likely] with every action it knows and the chance each hits, [Free] with only
@@ -217,11 +227,7 @@ internal fun DndState.hitChance(attacker: Actor, target: Actor, action: KnownAct
     val bonus = attacker.attackBonus(action.attack)
     val need = target.armorClass(rulebook) - bonus
     val once = ((D20_PLUS_ONE - need) / D20_FACES).coerceIn(LEAST_CHANCE, MOST_CHANCE)
-    return when (likelyEdge(attacker, target, action, rulebook)) {
-        Edge.None -> once
-        Edge.Advantage -> 1 - (1 - once) * (1 - once)
-        Edge.Disadvantage -> once * once
-    }
+    return likelyEdge(attacker, target, action, rulebook).chance(once)
 }
 
 private const val FOES_WEIGHED = 6

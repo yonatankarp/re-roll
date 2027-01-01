@@ -310,16 +310,4 @@ class FightsTest {
         // Then
         assertEquals(expected, actual)
     }
-
-    @Test
-    fun `a goblin shows its armor class, the party none`() {
-        // Given
-        val expected = listOf("Armor Class 15", null, null)
-
-        // When
-        val actual = fightersOf(aGoblinFirst()).map { it.armour }
-
-        // Then
-        assertEquals(expected, actual)
-    }
 }

@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.grid
 
 import com.yonatankarp.reroll.dnd.grid.area.Area
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
@@ -80,8 +81,14 @@ fun marksOf(rows: List<String>) = Battlemap.Marks(
     threeQuarters = squaresOf(rows, "t").toSet(), dim = squaresOf(rows, "d").toSet(), dark = squaresOf(rows, "x").toSet(),
 )
 
-fun battlemapOf(codes: List<String>, party: List<Square>, monsters: List<Square>, picture: Picture? = null): Battlemap =
-    when (val result = Battlemap.of(codes.first().length, codes.size, marksOf(codes), party, monsters, picture)) {
+fun battlemapOf(
+    codes: List<String>,
+    party: List<Square>,
+    monsters: List<Square>,
+    picture: Picture? = null,
+    objects: List<MapObject> = emptyList(),
+): Battlemap =
+    when (val result = Battlemap.of(codes.first().length, codes.size, marksOf(codes), party, monsters, picture, objects)) {
         is Battlemap.Result.Built -> result.battlemap
         is Battlemap.Result.Refused -> error("The test's map is refused: ${result.findings}")
     }

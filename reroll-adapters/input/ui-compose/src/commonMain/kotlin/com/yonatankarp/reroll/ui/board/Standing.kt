@@ -55,7 +55,7 @@ private fun Combat.Fighter.standing(
     details: List<String> = this.details,
     dying: Boolean = this.dying,
 ) = Combat.Fighter(
-    id, name, side, acting, details, square, picture, aimedAt, reach, cover, whyNot, chosen, health, conditions, kind, armour,
+    id, name, side, acting, details, square, picture, aimedAt, reach, cover, whyNot, chosen, health, conditions, kind,
     // Dying only with none of its hit points left, though the fight after has it dying from a later blow.
     dying && (health ?: 0f) == 0f,
     strike,

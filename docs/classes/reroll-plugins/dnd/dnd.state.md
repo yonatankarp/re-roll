@@ -240,6 +240,7 @@ classDiagram
         ~deathOf(actor: ActorId, dead: Boolean) Combat
         ~destroyed(id: MapObject.Id, opened: Set#lt;Square#gt;) Combat
         +died: Map#lt;ActorId, Int#gt;
+        ~doorChanged(id: MapObject.Id, to: MapObject.Door) Combat
         +dropped: List#lt;Combat.Dropped#gt;
         +encounter: Encounter.Id
         ~hurt() Combat
@@ -276,6 +277,7 @@ classDiagram
     class `Combat.Thing` {
         <<data>>
         +destroyed: Boolean
+        +door: MapObject.Door?
         +hp: Int
         +of: MapObject
     }
@@ -414,6 +416,11 @@ classDiagram
         <<data>>
         +actor: ActorId
         +disease: ContentId
+    }
+    class `DndEvent.DoorChanged` {
+        <<data>>
+        +thing: MapObject.Id
+        +to: MapObject.Door
     }
     class `DndEvent.EffectAdded` {
         <<data>>
@@ -1072,6 +1079,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.ConcentrationEnded`
     `DndEvent` <|.. `DndEvent.DamageShareLowered`
     `DndEvent` <|.. `DndEvent.DieRolled`
+    `DndEvent` <|.. `DndEvent.DoorChanged`
     `DndEvent` <|.. `DndEvent.EnvironmentEntered`
     `DndEvent` <|.. `DndEvent.GoldSpent`
     `DndEvent` <|.. `DndEvent.InitiativeSwapped`

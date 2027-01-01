@@ -51,7 +51,7 @@ class ObjectRollsTest {
         // Given
         val road = theRoadsideWith(THE_CART)
         val expected = Roll(
-            HOLLIS, "Longsword → the supply cart", "12 + 5 = 17 vs AC 15", Roll.Outcome.Hit, Roll.Kept(D20, 12), mine = true, bonus = 5,
+            HOLLIS, "Longsword → the supply cart", "12 + 5 = 17", Roll.Outcome.Hit, Roll.Kept(D20, 12), mine = true, bonus = 5,
             verdict = Roll.Verdict.Gained, said = "The longsword finds the supply cart.",
         )
 
@@ -67,7 +67,7 @@ class ObjectRollsTest {
         // Given
         val road = theRoadsideWith(THE_CART)
         val expected = Roll(
-            HOLLIS, "Longsword → the supply cart", "1 + 5 = 6 vs AC 15, natural 1", Roll.Outcome.Miss, Roll.Kept(D20, 1), mine = true, bonus = 5,
+            HOLLIS, "Longsword → the supply cart", "1 + 5 = 6, natural 1", Roll.Outcome.Miss, Roll.Kept(D20, 1), mine = true, bonus = 5,
             verdict = Roll.Verdict.Lost, said = "The supply cart turns the longsword aside.",
         )
 
@@ -134,7 +134,7 @@ class ObjectRollsTest {
         val road = theRoadsideWith(THE_CART)
         val expected = listOf(
             Roll(
-                HOLLIS, "Longsword → the supply cart", "12 + 5 = 17 vs AC 15", Roll.Outcome.Hit, Roll.Kept(D20, 12), mine = true, bonus = 5,
+                HOLLIS, "Longsword → the supply cart", "12 + 5 = 17", Roll.Outcome.Hit, Roll.Kept(D20, 12), mine = true, bonus = 5,
                 verdict = Roll.Verdict.Gained, said = "The longsword finds the supply cart.",
             ),
             Roll("The supply cart", "Damage taken", "7", Roll.Outcome.None),

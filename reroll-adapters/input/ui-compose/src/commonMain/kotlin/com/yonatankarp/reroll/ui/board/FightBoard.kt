@@ -346,12 +346,12 @@ fun FightBoard(
                 )
             }
         }
-        // Where the zooms stand: by touch one row, so a short board keeps room, in a corner where it covers no token nor
-        // the square tapped once, or else never the fighter picked; with a mouse a column at the bottom right.
+        // Where the zooms stand: by touch one row, so a short board keeps room, in a corner where it covers no token, no door
+        // nor the square tapped once, or else never the fighter picked; with a mouse a column at the bottom right.
         val row = with(density) { Size((Sizes.fingertip * 3 + Sizes.near * 2).toPx(), Sizes.fingertip.toPx()) }
         val tokenSquares = fighters.mapNotNull { it.square }
         val zoomsAt = { shown: List<Rect> ->
-            if (!touched) Alignment.BottomEnd else zoomRowAt(framing.frame, row, with(density) { Sizes.near.toPx() }, view, tokenSquares + listOfNotNull(pointed), pickedSquare, shown)
+            if (!touched) Alignment.BottomEnd else zoomRowAt(framing.frame, row, with(density) { Sizes.near.toPx() }, view, tokenSquares + board.doors + listOfNotNull(pointed), pickedSquare, shown)
         }
         val zoomsShownAt = { corner: Alignment ->
             with(density) {
