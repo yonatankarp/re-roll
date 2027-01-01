@@ -301,6 +301,13 @@ sealed interface TurnChoice {
         override val option get() = Option(Option.Id("smash:${action.key}|$thing"), "Smash $thing with ${action.key}")
     }
 
+    /** Open, shut or force the door [thing] on the fight's map, as [how] says. */
+    data class Door(val thing: MapObject.Id, val how: How) : TurnChoice {
+        override val option get() = Option(Option.Id("door:${how.id}|$thing"), "${how.name} $thing")
+
+        enum class How(val id: String) { Open("open"), Close("close"), Force("force") }
+    }
+
     /**
      * Cast [spell], cast without an attack roll, as [aim] says; a levelled spell with the higher [slot] chosen, or else
      * with the lowest slot that will do, or, [free], with no slot at all, spending a use of the feature that lets it.

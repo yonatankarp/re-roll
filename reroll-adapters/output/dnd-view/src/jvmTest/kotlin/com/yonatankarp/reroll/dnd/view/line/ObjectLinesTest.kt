@@ -26,7 +26,7 @@ class ObjectLinesTest {
             ActorId.PLAYER, D20Face.of(12), 17,
             DndEvent.RollReported.Against.Object(THE_CART, 15, AttackOutcome.Hit(false), KnownAction.Id.Wielded(srdItem("longsword"))),
         )
-        val expected = "Hollis Brand uses Longsword on the supply cart: rolled 12, total 17 against AC 15, hit."
+        val expected = "Hollis Brand uses Longsword on the supply cart: rolled 12, total 17, hit."
 
         // When
         val actual = told(rolled)
@@ -43,7 +43,7 @@ class ObjectLinesTest {
             ActorId.PLAYER, D20Face.of(12), 17,
             DndEvent.RollReported.Against.Object(named.id, 15, AttackOutcome.Hit(false), KnownAction.Id.Wielded(srdItem("longsword"))),
         )
-        val expected = "Hollis Brand uses Longsword on the quartermaster's cart: rolled 12, total 17 against AC 15, hit."
+        val expected = "Hollis Brand uses Longsword on the quartermaster's cart: rolled 12, total 17, hit."
 
         // When
         val actual = told(rolled, theRoadsideWith(named))

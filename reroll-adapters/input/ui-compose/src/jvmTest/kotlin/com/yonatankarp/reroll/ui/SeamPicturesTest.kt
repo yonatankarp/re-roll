@@ -222,10 +222,10 @@ class SeamPicturesTest {
                 aWalkIntoTheFight().copy(
                     rolls = listOf(
                         listOf(
-                            Roll("Corin Vale", "Fire Bolt → Goblin Warrior", "14 + 5 = 19 vs AC 15", Roll.Outcome.Hit, Roll.Kept(20, 14), round = 1),
-                            Roll("Goblin Warrior", "Scimitar → Ash", "17 + 4 = 21 vs AC 16", Roll.Outcome.Hit, Roll.Kept(20, 17), foe = true, round = 1),
-                            Roll("Ash", "Scimitar → Goblin Warrior", "3 + 5 = 8 vs AC 15", Roll.Outcome.Miss, Roll.Kept(20, 3), round = 2),
-                            Roll("Wren", "Dexterity saving throw", "12 + 2 = 14 vs DC 13", Roll.Outcome.Success, Roll.Kept(20, 12), round = 2),
+                            Roll("Corin Vale", "Fire Bolt → Goblin Warrior", "14 + 5 = 19", Roll.Outcome.Hit, Roll.Kept(20, 14), round = 1),
+                            Roll("Goblin Warrior", "Scimitar → Ash", "17 + 4 = 21", Roll.Outcome.Hit, Roll.Kept(20, 17), foe = true, round = 1),
+                            Roll("Ash", "Scimitar → Goblin Warrior", "3 + 5 = 8", Roll.Outcome.Miss, Roll.Kept(20, 3), round = 2),
+                            Roll("Wren", "Dexterity saving throw", "12 + 2 = 14", Roll.Outcome.Success, Roll.Kept(20, 12), round = 2),
                             Roll("Goblin Warrior", "Damage → Ash", "5 slashing", Roll.Outcome.None, foe = true, round = 2),
                         ),
                     ),

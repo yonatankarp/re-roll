@@ -65,6 +65,7 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
             "${thing(event.thing)} takes ${event.amount} damage."
         }
         is DndEvent.ObjectDestroyed -> "${thing(event.thing)} is destroyed."
+        is DndEvent.DoorChanged -> "${thing(event.thing)} ${if (event.to == MapObject.Door.Open) "opens" else "shuts"}."
         is DndEvent.ConditionPending -> waiting(event.pending)
         is DndEvent.ApartChanged ->
             if (event.apart) "${name(event.actor)} is set apart from the party." else "${name(event.actor)} rejoins the party."
@@ -137,22 +138,22 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
 
     /**
      * A roll names who rolled and against whom by name, seen or not, since the party saw the roll made, and what was
-     * rolled: the check's skill or ability, and the attack's weapon, spell or action. A save from before rolls kept
-     * that tells a plain check, and an attack without its weapon.
+     * rolled: the check's skill or ability, and the attack's weapon, spell or action, never the DC or Armor Class it had to
+     * reach, which stays behind the DM's screen. A save from before rolls kept that tells a plain check, and an attack
+     * without its weapon.
      */
     private fun rolled(event: DndEvent.RollReported): String? {
         val rolled = "rolled ${event.natural}, total ${event.total}"
         return when (val against = event.against) {
             is DndEvent.RollReported.Against.Check -> "${against.made?.let { checked(it, event.success) } ?: "Check"}: " +
-                "$rolled against DC ${against.dc.value}, ${if (event.success) "success" else "failure"}."
+                "$rolled, ${if (event.success) "success" else "failure"}."
             is DndEvent.RollReported.Against.Attack -> {
                 val attacks = against.action?.let { "uses ${names.actionOf(event.actor, it, before)} on" } ?: "attacks"
-                "${name(event.actor)} $attacks ${name(against.target)}: $rolled against AC ${against.armorClass}, " +
-                    "${if (event.success) "hit" else "miss"}."
+                "${name(event.actor)} $attacks ${name(against.target)}: $rolled, ${if (event.success) "hit" else "miss"}."
             }
             is DndEvent.RollReported.Against.Object ->
                 "${name(event.actor)} uses ${names.actionOf(event.actor, against.action, before)} on ${names.objectOf(against.thing, before)}: " +
-                    "$rolled against AC ${against.armorClass}, ${if (event.success) "hit" else "miss"}."
+                    "$rolled, ${if (event.success) "hit" else "miss"}."
             is DndEvent.RollReported.Against.Save -> null
         }
     }

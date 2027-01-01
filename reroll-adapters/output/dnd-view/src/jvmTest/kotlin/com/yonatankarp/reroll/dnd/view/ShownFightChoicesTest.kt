@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.view
 
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup.Choice.Band
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup.Choice.Figures
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup.Choice.Odds
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -9,8 +10,8 @@ import kotlin.test.assertEquals
 
 // The choices drawn on the way through the shipped fights played by the script.
 
-private fun choice(id: String, label: String, detail: String? = null, figures: Figures? = null) =
-    ChoiceGroup.Choice(Option.Id(id), label, detail, figures)
+private fun choice(id: String, label: String, detail: String? = null, figures: Figures? = null, band: Band? = null) =
+    ChoiceGroup.Choice(Option.Id(id), label, detail, figures, band)
 
 private fun text(entry: String) = SHIPPED_TEXTS.getValue(entry)
 
@@ -27,7 +28,7 @@ private const val DODGE =
     "Until your next turn, attacks against you have Disadvantage and you have Advantage on Dexterity saving throws."
 private const val DISENGAGE = "Your movement doesn't provoke Opportunity Attacks for the rest of this turn."
 private const val STUDY =
-    "A check to recall what you know about a creature. On a DC 15 success you learn its AC and what damage it resists."
+    "A check to recall what you know about a creature. On a success you learn its AC and what damage it resists."
 
 private fun Shown.choicesOf(decision: String): List<ChoiceGroup> = asked.first { it.decision == decision }.choices
 
@@ -54,6 +55,9 @@ class ShownFightChoicesTest {
         assertEquals(expected, actual)
     }
 
+    // Dara Wynn's odds, from her sheet: the shortbow's +2 against a goblin's AC 15 hits on 8 in 20, Guiding Bolt's +5 on 11,
+    // a goblin's Dexterity save of +2 against her DC 13 fails on 10, and her Arcana of +2 (Thaumaturge) meets DC 15 on 8:
+    // each from 40 in 100 to 60, even odds.
     @Test
     fun `the clerics first turn is drawn under attacks cantrips actions spells and the rest each with its small print`() {
         // Given
@@ -61,8 +65,8 @@ class ShownFightChoicesTest {
             ChoiceGroup(
                 "Attacks",
                 listOf(
-                    choice("weapon:srd52:item/shortbow|roadside:goblin-warrior-1", "Shortbow: Goblin Warrior 1 (unhurt)", figures = SHORTBOW.at(1)),
-                    choice("weapon:srd52:item/shortbow|roadside:goblin-warrior-2", "Shortbow: Goblin Warrior 2 (unhurt)", figures = SHORTBOW.at(2)),
+                    choice("weapon:srd52:item/shortbow|roadside:goblin-warrior-1", "Shortbow: Goblin Warrior 1 (unhurt)", figures = SHORTBOW.at(1), band = Band.EvenOdds),
+                    choice("weapon:srd52:item/shortbow|roadside:goblin-warrior-2", "Shortbow: Goblin Warrior 2 (unhurt)", figures = SHORTBOW.at(2), band = Band.EvenOdds),
                 ),
             ),
             ChoiceGroup(
@@ -73,12 +77,14 @@ class ShownFightChoicesTest {
                         "Sacred Flame: Goblin Warrior 1 (unhurt)",
                         SACRED_FLAME,
                         SACRED_FLAMES.at(1),
+                        Band.EvenOdds,
                     ),
                     choice(
                         "spell:srd52:spell/sacred-flame|roadside:goblin-warrior-2",
                         "Sacred Flame: Goblin Warrior 2 (unhurt)",
                         SACRED_FLAME,
                         SACRED_FLAMES.at(2),
+                        Band.EvenOdds,
                     ),
                 ),
             ),
@@ -88,8 +94,8 @@ class ShownFightChoicesTest {
                     choice("tactic:dash", "Dash (30 ft more this turn)", DASH),
                     choice("tactic:dodge", "Dodge (attacks against you have Disadvantage)", DODGE),
                     choice("tactic:disengage", "Disengage (no Opportunity Attacks this turn)", DISENGAGE),
-                    choice("tactic:study|roadside:goblin-warrior-1", "Study Goblin Warrior 1 (Arcana)", STUDY),
-                    choice("tactic:study|roadside:goblin-warrior-2", "Study Goblin Warrior 2 (Arcana)", STUDY),
+                    choice("tactic:study|roadside:goblin-warrior-1", "Study Goblin Warrior 1 (Arcana)", STUDY, band = Band.EvenOdds),
+                    choice("tactic:study|roadside:goblin-warrior-2", "Study Goblin Warrior 2 (Arcana)", STUDY, band = Band.EvenOdds),
                 ),
             ),
             ChoiceGroup(
@@ -118,12 +124,14 @@ class ShownFightChoicesTest {
                         "Guiding Bolt: Goblin Warrior 1 (unhurt)",
                         GUIDING_BOLT,
                         GUIDING_BOLTS.at(1),
+                        Band.EvenOdds,
                     ),
                     choice(
                         "spell:srd52:spell/guiding-bolt|roadside:goblin-warrior-2",
                         "Guiding Bolt: Goblin Warrior 2 (unhurt)",
                         GUIDING_BOLT,
                         GUIDING_BOLTS.at(2),
+                        Band.EvenOdds,
                     ),
                 ),
                 "2 slots",

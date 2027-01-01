@@ -43,7 +43,6 @@
                 "chosen": 0,
                 "health": 1.0,
                 "conditions": [],
-                "armour": null,
                 "kind": null,
                 "cover": null,
                 "dying": false
@@ -68,7 +67,6 @@
                 "chosen": 0,
                 "health": 1.0,
                 "conditions": [],
-                "armour": null,
                 "kind": null,
                 "cover": {
                     "mark": "+2",
@@ -96,7 +94,6 @@
                 "chosen": 0,
                 "health": 1.0,
                 "conditions": [],
-                "armour": null,
                 "kind": null,
                 "cover": null,
                 "dying": false
@@ -121,7 +118,6 @@
                 "chosen": 0,
                 "health": 0.0,
                 "conditions": [],
-                "armour": "Armor Class 15",
                 "kind": {
                     "name": "Goblin Warrior",
                     "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"
@@ -148,7 +144,6 @@
                 "chosen": 0,
                 "health": 0.8,
                 "conditions": [],
-                "armour": "Armor Class 17, with half cover",
                 "kind": {
                     "name": "Goblin Chief",
                     "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp"
@@ -181,7 +176,6 @@
                 "chosen": 0,
                 "health": 1.0,
                 "conditions": [],
-                "armour": null,
                 "kind": null,
                 "cover": null,
                 "dying": false
@@ -1703,6 +1697,14 @@
                     "y": 10
                 },
                 {
+                    "x": 11,
+                    "y": 10
+                },
+                {
+                    "x": 12,
+                    "y": 10
+                },
+                {
                     "x": 13,
                     "y": 10
                 },
@@ -1820,16 +1822,26 @@
                         "y": 9
                     },
                     "kind": "HalfCover"
+                },
+                {
+                    "square": {
+                        "x": 11,
+                        "y": 10
+                    },
+                    "kind": "ClosedDoor"
+                },
+                {
+                    "square": {
+                        "x": 12,
+                        "y": 10
+                    },
+                    "kind": "ClosedDoor"
                 }
             ],
             "risky": [
                 {
                     "x": 11,
                     "y": 9
-                },
-                {
-                    "x": 11,
-                    "y": 10
                 }
             ],
             "spots": [
@@ -4912,46 +4924,6 @@
                         }
                     ],
                     "area": []
-                },
-                {
-                    "square": {
-                        "x": 11,
-                        "y": 10
-                    },
-                    "answers": [
-                        "move",
-                        "11,10"
-                    ],
-                    "said": "30 ft, gives an Opportunity Attack",
-                    "cost": "30 ft",
-                    "spends": 1.0,
-                    "route": [
-                        {
-                            "x": 6,
-                            "y": 5
-                        },
-                        {
-                            "x": 7,
-                            "y": 6
-                        },
-                        {
-                            "x": 8,
-                            "y": 7
-                        },
-                        {
-                            "x": 9,
-                            "y": 8
-                        },
-                        {
-                            "x": 10,
-                            "y": 9
-                        },
-                        {
-                            "x": 11,
-                            "y": 10
-                        }
-                    ],
-                    "area": []
                 }
             ]
         }
@@ -4968,7 +4940,7 @@
             "roll": {
                 "actor": "Corin Vale",
                 "label": "Throw Dagger → Goblin Chief",
-                "math": "14 + 8 = 22 vs AC 17",
+                "math": "14 + 8 = 22",
                 "outcome": "Hit",
                 "kept": {
                     "sides": 20,

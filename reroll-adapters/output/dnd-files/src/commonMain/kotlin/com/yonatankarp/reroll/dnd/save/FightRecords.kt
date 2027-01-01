@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.save
 
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
@@ -103,6 +104,8 @@ private fun MapObject.storedWith(hp: Int?): Stored.Record = fieldsOf(
     "fills" to fills.stored,
     "burst" to burst?.stored,
     "name" to name?.stored,
+    "door" to door?.name?.stored,
+    "forceDc" to forceDc?.value?.stored,
 )
 
 private val MapObject.Burst.stored: Stored.Record
@@ -136,6 +139,8 @@ internal fun Fields.mapObject(): MapObject = MapObject(
     truth("fills"),
     recordOrNull("burst") { it.burst() },
     valueOrNull("name") { it.takeIf(String::isNotBlank) },
+    valueOrNull("door") { named(MapObject.Door.entries, it) },
+    wholeOrNull("forceDc")?.let(Dc::of),
 )
 
 internal fun Fields.thing(): Combat.Thing = Combat.Thing(mapObject(), whole("hp"))

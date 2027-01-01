@@ -58,7 +58,7 @@ class ObjectWordsTest {
     @Test
     fun `the small print of an attack on an object tells its armor class and how broken it looks, then the weapon`() {
         // Given
-        val expected = "AC 15, badly hurt"
+        val expected = "Badly hurt"
 
         // When
         val actual = smallPrintAt(9)
@@ -70,7 +70,7 @@ class ObjectWordsTest {
     @Test
     fun `an object with more than half its hit points left looks hurt, not wounded`() {
         // Given
-        val expected = "AC 15, hurt"
+        val expected = "Hurt"
 
         // When
         val actual = smallPrintAt(10)
@@ -82,7 +82,7 @@ class ObjectWordsTest {
     @Test
     fun `an object not yet struck looks unhurt`() {
         // Given
-        val expected = "AC 15, unhurt"
+        val expected = "Unhurt"
 
         // When
         val actual = smallPrintAt(18)

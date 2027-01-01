@@ -10,6 +10,7 @@ class PreferencesTest {
         TextSize.Huge,
         SoundSettings(volume = 0.25f, ambience = false, music = false, effects = false, narration = true),
         Preferences.Window(1440, 900),
+        oddsInWords = false,
     )
 
     @Test
@@ -60,6 +61,7 @@ class PreferencesTest {
             "narration=" to chosen.copy(sound = chosen.sound.copy(narration = SoundSettings().narration)),
             "window=1440x1000001" to chosen.copy(window = null),
             "window=wide" to chosen.copy(window = null),
+            "odds-in-words=maybe" to chosen.copy(oddsInWords = true),
         )
 
         // When

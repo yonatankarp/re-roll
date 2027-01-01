@@ -246,7 +246,7 @@ class PlayedOnTheDesktopTest {
 
         /** The dagger's miss kept, and as the page tells it. */
         const val KEEP_THE_MISS = "Keep the miss"
-        const val MISSED = "rolled 8, total 16 against AC 17, miss."
+        const val MISSED = "rolled 8, total 16, miss."
         const val END_YOUR_TURN = "End your turn"
 
         /** How far into the others' turns the picture of a cue is taken, in milliseconds. */

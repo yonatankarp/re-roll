@@ -82,8 +82,9 @@ private val cropped: Reads<Picture.Crop> = Keys.map {
 /**
  * An object on the map that can be broken: its `id`, the `name` the player knows it by, as a sentence names it after a
  * verb (words; its id spaced unless written), the squares it stands `at`, its Armor Class (`ac`) and Hit Points (`hp`), the damage types it is
- * `immune` to, `resists` and is `vulnerable` to, its damage `threshold`, whether it `fills` its squares, and what it
- * `bursts` in when destroyed.
+ * `immune` to, `resists` and is `vulnerable` to, its damage `threshold`, whether it `fills` its squares, what it
+ * `bursts` in when destroyed, and, for a door, which must fill its squares, how it starts the fight (`door`: open,
+ * closed or locked) and the DC a Strength (Athletics) check forces it at (`forceDc`).
  */
 private val mapObject: Reads<MapObject> = Keys.map {
     val id = required("id", Values.words)
@@ -97,10 +98,16 @@ private val mapObject: Reads<MapObject> = Keys.map {
     val threshold = optional("threshold", Values.whole(least = 1))
     val fills = optional("fills", Values.trueOrFalse) ?: false
     val burst = optional("bursts", bursting)
+    val door = optional("door", Values.oneOf(DOORS))
+    val forceDc = optional("forceDc", difficulty)
+    val doorWell = door != null || !has("door")
+    if (door != null && !fills) refuse("fills", Problem.NotOneOf(listOf("true")))
+    if (forceDc != null && door == null) refuse("forceDc", Problem.InvalidInput)
     val named = name != null || !has("name")
     val burstWell = burst != null || !has("bursts")
-    if (id != null && at != null && ac != null && hp != null && named && burstWell) {
-        MapObject(MapObject.Id(id), at.toSet(), ac, hp, immune, resists, vulnerable, threshold, fills, burst, name)
+    val doorFits = (door == null || fills) && (forceDc == null || door != null) && doorWell
+    if (id != null && at != null && ac != null && hp != null && named && burstWell && doorFits) {
+        MapObject(MapObject.Id(id), at.toSet(), ac, hp, immune, resists, vulnerable, threshold, fills, burst, name, door, forceDc)
     } else {
         null
     }
@@ -124,6 +131,8 @@ private val bursting: Reads<MapObject.Burst> = Keys.map {
         null
     }
 }
+
+private val DOORS = mapOf("open" to MapObject.Door.Open, "closed" to MapObject.Door.Closed, "locked" to MapObject.Door.Locked)
 
 private val damageTypes: Reads<Set<DamageType>> = { value, at, found ->
     Values.list(Values.oneOf(Words.damageTypes))(value, at, found)?.toSet()

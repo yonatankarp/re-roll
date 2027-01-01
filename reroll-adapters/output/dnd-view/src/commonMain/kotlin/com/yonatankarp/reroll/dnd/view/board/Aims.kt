@@ -101,7 +101,7 @@ internal object Aims {
      * which no creature answers (the option list offers it until the board shows objects, #356 S3e).
      */
     private fun targetOf(choice: TurnChoice, actor: ActorId): ActorId? = when (choice) {
-        is TurnChoice.Move, is TurnChoice.Smash -> null
+        is TurnChoice.Move, is TurnChoice.Smash, is TurnChoice.Door -> null
         TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search, is TurnChoice.LightUp, TurnChoice.Douse, is TurnChoice.StandUp,
         is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, is TurnChoice.Flee, is TurnChoice.PickUp,
         -> actor

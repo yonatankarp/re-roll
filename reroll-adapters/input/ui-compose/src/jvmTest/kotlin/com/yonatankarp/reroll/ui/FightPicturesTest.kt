@@ -44,6 +44,7 @@ import com.yonatankarp.reroll.ui.fixtures.theFightWithAWarband
 import com.yonatankarp.reroll.ui.fixtures.theFightWithReachWarnings
 import com.yonatankarp.reroll.ui.fixtures.theLightBesideDimAndWater
 import com.yonatankarp.reroll.ui.fixtures.theRoadInAFog
+import com.yonatankarp.reroll.ui.fixtures.theRoadWithTheGate
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
 import com.yonatankarp.reroll.ui.look.Battle
@@ -55,7 +56,8 @@ import kotlin.test.Test
  * as pictures at a desktop's 1280 by 800 and a phone's 400 by 860: the board on the road's battle map with the squares
  * that give the chief an Opportunity Attack, the same fight on a bare grid with its walls, the wizard's Light making
  * its squares lit, and on a bare grid beside a strip of dim light and a pool of shallow water, rippled and stippled
- * apart (fitted whole on a phone), a warband making the turn order longer than the page, and the board zoomed in two
+ * apart (fitted whole on a phone), the roadside map's gate shut and open (fitted whole on a phone, where the board
+ * opens zoomed on the hero), a warband making the turn order longer than the page, and the board zoomed in two
  * notches and, on a phone, which opens zoomed, fitted whole; the route and its cost to a square pointed at or tapped
  * once, red where it gives the chief an Opportunity Attack, and there the warning that he
  * may strike on the slip; the chief pointed at or tapped, its reach and its cover
@@ -79,6 +81,22 @@ class FightPicturesTest {
 
     @Test
     fun `the fight on a bare grid on a phone`() = onAPhone { pictured("fight-bare-grid-phone", aWalkInTheFight(combat = theFightOnABareGrid())) }
+
+    @Test
+    fun `the road's gate shut on a desktop`() = inADesktopWindow { pictured("fight-gate-shut-desktop", aWalkInTheFight(combat = theRoadWithTheGate(Combat.Board.Ground.Kind.ClosedDoor))) }
+
+    @Test
+    fun `the road's gate shut fitted whole on a phone`() = onAPhone {
+        pictured("fight-gate-shut-phone", aWalkInTheFight(combat = theRoadWithTheGate(Combat.Board.Ground.Kind.ClosedDoor))) { press("Fit the map") }
+    }
+
+    @Test
+    fun `the road's gate open on a desktop`() = inADesktopWindow { pictured("fight-gate-open-desktop", aWalkInTheFight(combat = theRoadWithTheGate(Combat.Board.Ground.Kind.OpenDoor))) }
+
+    @Test
+    fun `the road's gate open fitted whole on a phone`() = onAPhone {
+        pictured("fight-gate-open-phone", aWalkInTheFight(combat = theRoadWithTheGate(Combat.Board.Ground.Kind.OpenDoor))) { press("Fit the map") }
+    }
 
     @Test
     fun `the wizard's light on a desktop`() = inADesktopWindow { pictured("fight-lit-desktop", aWalkInTheFight("combat-lit")) }

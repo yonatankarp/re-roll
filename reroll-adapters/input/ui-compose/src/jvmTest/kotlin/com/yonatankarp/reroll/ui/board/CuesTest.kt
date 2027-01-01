@@ -40,7 +40,7 @@ class CuesTest {
         // Given
         mainClock.autoAdvance = false
         setContent { aPlay(theCuesPlaying) }
-        val expected = "Goblin Warrior · Shortbow → Corin Vale · 3 + 4 = 7 vs AC 12, miss"
+        val expected = "Goblin Warrior · Shortbow → Corin Vale · 3 + 4 = 7, miss"
 
         // When
         mainClock.advanceTimeBy(A_MOMENT)

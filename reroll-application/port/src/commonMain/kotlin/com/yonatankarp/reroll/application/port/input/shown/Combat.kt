@@ -60,7 +60,6 @@ data class Combat private constructor(
         val health: Float?,
         val conditions: List<Condition>,
         val kind: Kind?,
-        val armour: String?,
         val dying: Boolean,
         val strike: Strike?,
         val silhouette: Boolean,
@@ -102,11 +101,10 @@ data class Combat private constructor(
                 health: Float? = null,
                 conditions: List<Condition> = emptyList(),
                 kind: Kind? = null,
-                armour: String? = null,
                 dying: Boolean = false,
                 strike: Strike? = null,
                 silhouette: Boolean = false,
-            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot, chosen, health, conditions.toList(), kind, armour, dying, strike, silhouette)
+            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot, chosen, health, conditions.toList(), kind, dying, strike, silhouette)
         }
     }
 
@@ -216,6 +214,15 @@ data class Combat private constructor(
 
                 /** In bright light some source casts, such as a torch or a spell. */
                 Lit,
+
+                /** An open door, walked and seen through. */
+                OpenDoor,
+
+                /** A shut door, a wall until it is opened. */
+                ClosedDoor,
+
+                /** A locked door, a wall until it is forced or broken. */
+                LockedDoor,
             }
         }
 
