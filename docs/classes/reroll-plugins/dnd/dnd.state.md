@@ -717,6 +717,7 @@ classDiagram
     class `DndEvent.TreasureFound` {
         +actor: ActorId
         +gold: Coins
+        +held: Boolean
         +items: List#lt;ContentId#gt;
         +stowed: List#lt;ContentId#gt;
     }
@@ -752,6 +753,8 @@ classDiagram
         +fightsOnlyCharactersAndMonsters: Boolean
         +foughtSinceSceneStep: Boolean
         +gold: Coins
+        +held: DndState.Held?
+        +holdsOnlyForThePlayerApart: Boolean
         +levelUpHp: LevelUpHp
         +ordersEveryoneInItsFight: Boolean
         ~outlasts(effect: ActiveEffect, bearer: Actor) Boolean
@@ -764,6 +767,11 @@ classDiagram
         +surprise: Actor.Side?
         ~unweighed() DndState
         +xp: Xp
+    }
+    class `DndState.Held` {
+        +gold: Coins
+        +items: List#lt;ContentId#gt;
+        +stowed: List#lt;ContentId#gt;
     }
     class `FightPlan` {
         +NONE: FightPlan$
@@ -1169,6 +1177,7 @@ classDiagram
     `DndEvent.RollReported.Against.Object` --> `AttackOutcome` : outcome
     `DndEvent.RollReported` *-- `DndEvent.RollReported.Against` : against
     `DndEvent.SurpriseSet` --> `Actor.Side` : caught
+    `DndState` *-- `DndState.Held` : held
     `DndState` --> `Actor.Side` : surprise
     `DndState` --> `Actor` : actors
     `DndState` --> `Combat` : combat

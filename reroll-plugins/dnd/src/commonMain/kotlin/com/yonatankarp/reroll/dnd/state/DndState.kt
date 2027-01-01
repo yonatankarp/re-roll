@@ -21,8 +21,8 @@ import com.yonatankarp.reroll.kernel.system.SystemState
  * What the D&D rules keep about a run: its actors, each under its own id, the party's [gold], the [difficulty] the
  * player chose, the [combat] going on, if any, what each merchant has sold the party, how long since it last had a
  * Long Rest, the player's [xp], the environmental effects the story put the party in, what each encounter's
- * monsters were as the party last ran from its fight, how each companion thinks of the player's choices, and the
- * members of the party the story set apart from the rest.
+ * monsters were as the party last ran from its fight, how each companion thinks of the player's choices, the
+ * members of the party the story set apart from the rest, and the loot [held] for the player's character apart.
  */
 // The defaults keep the states built before a difficulty was chosen or a fight began as they were.
 class DndState(
@@ -50,6 +50,11 @@ class DndState(
     val foughtSinceSceneStep: Boolean = false,
     apart: Set<ActorId> = emptySet(),
     approval: Map<ActorId, Int> = emptyMap(),
+    /**
+     * The loot of the fights the companions won while the player's character was away from them, which lies where they
+     * won it until it rejoins the party; none while nothing is.
+     */
+    val held: Held? = null,
 ) : SystemState {
     val actors: Map<ActorId, Actor> = actors.associateBy { it.id }
 
@@ -81,6 +86,26 @@ class DndState(
         require(this.actors.size == actors.size) { "Two actors share an id" }
     }
 
+    /**
+     * The loot of the fights the companions won while the player's character was away: the [gold] and the [items], the
+     * [stowed] of them to go in its pack. Never nothing, as a fight's loot of nothing is not held.
+     */
+    class Held(val gold: Coins, items: List<ContentId>, stowed: List<ContentId>) {
+        val items: List<ContentId> = items.toList()
+        val stowed: List<ContentId> = stowed.toList()
+
+        init {
+            require(gold != Coins.None || this.items.isNotEmpty()) { "Loot held holds something" }
+        }
+
+        override fun equals(other: Any?): Boolean =
+            other is Held && other.gold == gold && other.items == items && other.stowed == stowed
+
+        override fun hashCode(): Int = listOf(gold, items, stowed).hashCode()
+
+        override fun toString(): String = "Held(gold=$gold, items=$items, stowed=$stowed)"
+    }
+
     // Everyone rolls Initiative as a fight begins and no one joins later, so its order names each creature there once:
     // every monster and every member of the party, but one already dead when it began, who never rolled, and one the
     // story set apart, who may not be there.
@@ -108,6 +133,10 @@ class DndState(
     // A creature's numbers come from its character or its stat block, and an enemy's from its stat block alone, so one
     // without them cannot take a turn, be targeted, look around or hold a grapple; the player chooses its character
     // before any fight. A member of the party dead before a fight began has no place in its order but is still there.
+
+    /** Whether loot is held only while the player's character is set apart. */
+    val holdsOnlyForThePlayerApart: Boolean
+        get() = held == null || ActorId.PLAYER in apart
 
     /** Whether only members of the party are set apart. */
     val apartOnlyTheParty: Boolean
@@ -175,7 +204,7 @@ class DndState(
         is DndEvent.ApartChanged -> {
             if (combat != null) throw Refusal("No one is set apart from the party or rejoins it during a fight")
             if (actorNamedBy(event).side != Actor.Side.Party) throw Refusal("Only a member of the party is set apart from it")
-            copy(apart = if (event.apart) apart + event.actor else apart - event.actor)
+            if (event.apart) copy(apart = apart + event.actor) else copy(apart = apart - event.actor).released(event.actor)
         }
         is DndEvent.Approved -> {
             val companion = actors[event.companion] ?: throw Refusal("Unknown actor ${event.companion.value}")
@@ -270,7 +299,7 @@ class DndState(
             }
             copy(combat = combat.destroyed(event.thing, event.opened))
         }
-        is DndEvent.TreasureFound -> copy(actors = actorsAfter(event), gold = earned(event.gold))
+        is DndEvent.TreasureFound -> if (event.held) heldMore(event) else copy(actors = actorsAfter(event), gold = earned(event.gold))
         is DndEvent.Traded -> if (event.bought) {
             copy(
                 actors = actorsAfter(event),
@@ -307,6 +336,7 @@ class DndState(
         foughtSinceSceneStep: Boolean = this.foughtSinceSceneStep,
         apart: Set<ActorId> = this.apart,
         approval: Map<ActorId, Int> = this.approval,
+        held: Held? = this.held,
     ) = DndState(
         actors = actors,
         gold = gold,
@@ -324,7 +354,34 @@ class DndState(
         foughtSinceSceneStep = foughtSinceSceneStep,
         apart = apart,
         approval = approval,
+        held = held,
     )
+
+    // The loot of a fight won while the player's character was away is held for it, adding up over each such fight.
+    private fun heldMore(event: DndEvent.TreasureFound): DndState {
+        if (event.actor != ActorId.PLAYER || ActorId.PLAYER !in apart) {
+            throw Refusal("Loot is held only for the player's character set apart")
+        }
+        if (event.gold == Coins.None && event.items.isEmpty()) return this
+        val before = held
+        if (before != null && event.gold.copper > Int.MAX_VALUE - before.gold.copper) {
+            throw Refusal("The gold held can't go past ${Int.MAX_VALUE} copper")
+        }
+        return copy(
+            held = Held(
+                (before?.gold ?: Coins.None) + event.gold,
+                before?.items.orEmpty() + event.items,
+                before?.stowed.orEmpty() + event.stowed,
+            ),
+        )
+    }
+
+    // The player's character rejoining the party takes up all the loot held for it, once.
+    private fun released(rejoining: ActorId): DndState {
+        val loot = held?.takeIf { rejoining == ActorId.PLAYER } ?: return this
+        val taken = DndEvent.TreasureFound(ActorId.PLAYER, loot.gold, loot.items, loot.stowed)
+        return copy(actors = actorsAfter(taken), gold = earned(loot.gold), held = null)
+    }
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
     // has its whole turn to spend. What runs out as the turn passes is the rules' to log, never worked out here.
@@ -554,16 +611,16 @@ class DndState(
         other.sinceLongRest == sinceLongRest && other.surprise == surprise && other.revealed == revealed &&
         other.xp == xp && other.ambient == ambient && other.retreats == retreats && other.pending == pending &&
         other.levelUpHp == levelUpHp && other.foughtSinceSceneStep == foughtSinceSceneStep && other.apart == apart &&
-        other.approval == approval
+        other.approval == approval && other.held == held
 
     override fun hashCode(): Int =
-        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient, retreats, pending, levelUpHp, foughtSinceSceneStep, apart, approval)
+        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient, retreats, pending, levelUpHp, foughtSinceSceneStep, apart, approval, held)
             .hashCode()
 
     override fun toString(): String =
         "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat, shopBought=$shopBought, " +
             "sinceLongRest=$sinceLongRest, surprise=$surprise, revealed=$revealed, xp=$xp, ambient=$ambient, retreats=$retreats, " +
-            "pending=$pending, levelUpHp=$levelUpHp, foughtSinceSceneStep=$foughtSinceSceneStep, apart=$apart, approval=$approval)"
+            "pending=$pending, levelUpHp=$levelUpHp, foughtSinceSceneStep=$foughtSinceSceneStep, apart=$apart, approval=$approval, held=$held)"
 }
 
 // Each effect that lingers for hours has [hours] fewer, and each light burning fuel burns [hours] of it, each ending

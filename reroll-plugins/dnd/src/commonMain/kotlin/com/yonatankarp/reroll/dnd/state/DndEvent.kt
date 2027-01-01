@@ -206,19 +206,25 @@ sealed interface DndEvent : SystemEvent {
 
     /**
      * The party found [gold], and the [actor] took the [items], putting the [stowed] ones in its pack and keeping the
-     * rest at hand.
+     * rest at hand; or, [held], the loot of a fight the companions won while the player's character was away, which
+     * lies where they won it until it rejoins the party.
      */
-    class TreasureFound(override val actor: ActorId, val gold: Coins, items: List<ContentId>, stowed: List<ContentId>) :
-        ToActor {
+    class TreasureFound(
+        override val actor: ActorId,
+        val gold: Coins,
+        items: List<ContentId>,
+        stowed: List<ContentId>,
+        val held: Boolean = false,
+    ) : ToActor {
         val items: List<ContentId> = items.toList()
         val stowed: List<ContentId> = stowed.toList()
 
         override fun equals(other: Any?): Boolean = other is TreasureFound && other.actor == actor &&
-            other.gold == gold && other.items == items && other.stowed == stowed
+            other.gold == gold && other.items == items && other.stowed == stowed && other.held == held
 
-        override fun hashCode(): Int = listOf(actor, gold, items, stowed).hashCode()
+        override fun hashCode(): Int = listOf(actor, gold, items, stowed, held).hashCode()
 
-        override fun toString(): String = "TreasureFound(actor=$actor, gold=$gold, items=$items, stowed=$stowed)"
+        override fun toString(): String = "TreasureFound(actor=$actor, gold=$gold, items=$items, stowed=$stowed, held=$held)"
     }
 
     /**
