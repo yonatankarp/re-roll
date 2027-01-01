@@ -17161,12 +17161,21 @@ spell's level or higher per casting).
   in turn nor as complete: rules updates keep adding choices to levels, and a save whose past level lacks one must still
   load and play on (`PastLevelsAfterARulesUpdateTest`). A past level the build itself refuses is refused as damaged, as
   before. The level choice a save waits on is still checked at its next answer, not at the load: no rule-system seam
-  sees a waiting decision while the log is taken up, and adding one to the kernel was declined. Nor are the level's
-  `BuildStep` frames in the log checked as they are taken up, since a save made partway through a level, under rules
-  that have since put a choice before the answers it holds, would be refused though the game wrote it. What a stored
-  level choice can name that the rules cannot take a level for (someone not in the run, a player with no character, a
-  hero who can go no higher in its class, answers the build refuses) is now refused when it is answered or its
-  companion's pick is asked, where it crashed before (`StoredLevelChoiceRefusedTest`).
+  sees a waiting decision while the log is taken up, and adding one to the kernel was declined.
+- **What that means for the player.** A save made partway through a level-up is stuck when a rules update has added a
+  choice earlier in that level than the answers it holds. It loads, but its next answer is refused as not asked in
+  turn. The validator showed it: a wizard's second level gained a skill choice before Scholar, and the next answer was
+  refused. Under Normal, Undo is refused too, since a level's choices are not steps that can be gone back over. Under
+  Story, Undo back to before the level works: the level is asked afresh, and the dice come back the same. Otherwise the
+  player's way out is an earlier save, or a restart.
+- **Why the level's `BuildStep` frames in the log are not checked at load.** Such a save's run is stuck at its next
+  answer either way. Refusing it at load would also take away the Story player's Undo, and whether to refuse, and how
+  such a save should be taken up, is the same decision the coordinator is taking to the owner.
+- **A stored level choice the rules cannot take a level for** (it names someone not in the run, a player with no
+  character, or a hero who can go no higher in its class) is now refused when it is answered or its companion's pick
+  is asked, where it crashed before (`StoredLevelChoiceRefusedTest`). Answers the build refuses are also refused now,
+  where they crashed (`goingUpWith`), but that guard is reached by no stored answer today: `asksInTurn` checks each
+  prefix of the answers first, so no test covers it.
 - **No ability to raise.** An increase with no ability below 20 left to raise is passed over, as any level pick that
   offers nothing is: the feat is still taken and the level never waits on a choice with no options (a hero with every
   ability at 20 takes Ability Score Improvement for nothing, or one with a single ability at 19 gets one +1).
