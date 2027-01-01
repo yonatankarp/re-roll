@@ -16632,14 +16632,34 @@ moves.
 - **Shortcuts.** Weaker than printed, each: a disease, a condition for the next fight and an environment the story
   gives the party still reach a member apart, and a member apart casts nothing between fights, even on itself. Its
   Long Rests still bring its diseases a rest nearer their symptoms, as the party's do, without the save a member who
-  rests makes. A fight meant for the member apart (the one shut in meets the vault's guardian) cannot be written
-  yet: it is fought by those not apart, the member apart having no fight of its own until every living member is apart.
-  Nothing on the screen yet marks a hero apart beyond its line in the journal ("Hollis Brand is set apart from
+  rests makes. Nothing on the screen yet marks a hero apart beyond its line in the journal ("Hollis Brand is set apart from
   the party.", "Hollis Brand rejoins the party.").
-- **Tests.** `ApartChangedTest` (the fold), `SetApartTest` (the effects and their edges), `ApartFromFightsTest`,
-  `ApartAtRestTest` (the prepared spells after a Long Rest among them), four cases in `SceneDamageTest` and two in
-  `InitiativeSwapAskedTest`; `SetApartReadTest` and `ApartSavedTest` in dnd-files, the golden save of every kind, and
-  `ApartLinesTest` in dnd-view.
+  A shortcut that is not a weaker rule: a fight's loot goes to the player's character (`FightEnd.kt`,
+  `TreasureFound(PLAYER, …)`) even while it is apart and the companions won the fight, as it does with no one apart;
+  what the book puts in the fight is found, no more and no less, only carried by the player's character. Upgrade when
+  the party's things can be kept with whoever found them.
+- **A fight for those apart (deliberate change, #460, owner approved).** The third validation found that a fight the
+  book meant for the member apart (the one shut in meets the vault's guardian) was fought by those not apart, which
+  could play stronger than printed, with nothing told. An encounter may now be marked `apart: true`, for those the
+  story set apart; the rules do not play it yet, so the reader refuses the adventure at the mark, as every story part
+  the rules cannot play at all ("0.apart: not written in any way allowed here"), and `checkPack` finds it broken, the
+  scene that starts it with it (its encounter unknown). It is never fought by the rest in its place. A fight with no
+  mark, or `apart: false`, is the others' own: fought by those not apart, as before. The mark is a plain flag rather
+  than naming whom the fight is for: whoever is apart is already in the state, set by `setApart`'s `who`, and a name
+  written again could disagree with it, while nothing would read it until such a fight plays (rule 5). Any other value
+  (`apart: companion-1`) is refused as written wrong. The save's shape is unchanged.
+- **Only between fights.** The story parts the party only between fights (an encounter's outcome runs once it has
+  ended), so a log that sets a member apart or brings one back during a fight is refused at the fold: "No one is set
+  apart from the party or rejoins it during a fight".
+- **At a fight's end.** A member set apart and not in the fight is left as it was; one dead before the fight began
+  loses what does not outlast it, as one in it does, as before this slice. The downed get up as before this slice,
+  since a member not in the order is passed over first.
+- **Tests.** `ApartChangedTest` (the fold, a log parting or rejoining during a fight among them), `SetApartTest` (the
+  effects and their edges), `ApartFromFightsTest`, `ApartAtRestTest` (the prepared spells after a Long Rest among
+  them), `FightEndFoldTest`'s member dead before the fight, four cases in `SceneDamageTest` and two in
+  `InitiativeSwapAskedTest`; `SetApartReadTest`, `EncounterApartReadTest` and `ApartSavedTest` in dnd-files, the golden
+  save of every kind, `DndCheckApartTest` in installed (the mark broken, an unmarked fight fought by those not apart),
+  and `ApartLinesTest` in dnd-view.
 
 ## #285: Shield against Magic Missile
 
