@@ -11,11 +11,13 @@ import com.yonatankarp.reroll.dnd.system.LEGENDARY
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.armorClass
 import com.yonatankarp.reroll.dnd.system.legendaryOptionNamed
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.dnd.view.words.coins
 import com.yonatankarp.reroll.dnd.view.words.reads
 import com.yonatankarp.reroll.dnd.view.words.words
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 
 /** The lines for what happens to the D&D state, told against the run [before] it happened. */
 internal class OwnLines(private val rulebook: Rulebook, private val names: Names, private val before: DndState) {
@@ -67,8 +69,7 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.ObjectDestroyed -> "${thing(event.thing)} is destroyed."
         is DndEvent.DoorChanged -> "${thing(event.thing)} ${if (event.to == MapObject.Door.Open) "opens" else "shuts"}."
         is DndEvent.ConditionPending -> waiting(event.pending)
-        is DndEvent.ApartChanged ->
-            if (event.apart) "${name(event.actor)} is set apart from the party." else "${name(event.actor)} rejoins the party."
+        is DndEvent.ApartChanged -> apart(event)
         is DndEvent.CombatStarted -> shakenOff(event)
         is DndEvent.LeftFight -> when (event.way) {
             DndEvent.LeftFight.Way.Fled -> "${name(event.actor)} flees the fight."
@@ -214,9 +215,25 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
             "level${if (levels == 1) "" else "s"} of Exhaustion."
     }
 
-    private fun found(event: DndEvent.TreasureFound): String? {
-        val found = listOfNotNull(event.gold.takeIf { it.copper > 0 }?.let(::coins)) + event.items.map(names::nameOf)
-        return if (found.isEmpty()) null else "Found: ${found.joinToString(", ")}."
+    /** Loot won while the player's character was away is kept for it: "The party keeps for Hollis Brand: 12 gp, Dagger." */
+    private fun found(event: DndEvent.TreasureFound): String? = listed(event.gold, event.items)?.let {
+        if (event.held) "The party keeps for ${name(event.actor)}: $it." else "Found: $it."
+    }
+
+    /**
+     * A rejoining that releases the loot held takes it all up: "Hollis Brand rejoins the party and takes: 12 gp.". It is
+     * released when the rules leave nothing held after the rejoining.
+     */
+    private fun apart(event: DndEvent.ApartChanged): String {
+        if (event.apart) return "${name(event.actor)} is set apart from the party."
+        val released = before.held?.takeIf { before.apply(event).held == null }?.let { listed(it.gold, it.items) }
+        return "${name(event.actor)} rejoins the party${released?.let { " and takes: $it" }.orEmpty()}."
+    }
+
+    /** The [gold] then each of the [items], or null for nothing. */
+    private fun listed(gold: Coins, items: List<ContentId>): String? {
+        val found = listOfNotNull(gold.takeIf { it.copper > 0 }?.let(::coins)) + items.map(names::nameOf)
+        return if (found.isEmpty()) null else found.joinToString(", ")
     }
 
     private companion object {

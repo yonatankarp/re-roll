@@ -1746,8 +1746,8 @@ dnd.view.creation -> application.port.input.picture, application.port.input.show
 dnd.view.cue -> application.port.input.shown, dnd.action, dnd.state, dnd.system, dnd.view.line, dnd.view.words,
                 kernel.actor, kernel.encounter, kernel.event
 dnd.view.ending -> dnd.state, kernel.actor, kernel.event, run.log
-dnd.view.line -> application.port.input.shown, dnd.grid.battlemap, dnd.state, dnd.system, dnd.view.roll, dnd.view.words,
-                 kernel.actor, kernel.encounter, kernel.event
+dnd.view.line -> application.port.input.shown, dnd.grid.battlemap, dnd.state, dnd.system, dnd.treasure, dnd.view.roll,
+                 dnd.view.words, kernel.actor, kernel.content, kernel.encounter, kernel.event
 dnd.view.rest -> application.port.input.shown, dnd.rest, dnd.state, dnd.system, dnd.view.words, kernel.decision
 dnd.view.roll -> application.port.input.shown, dnd.dice, dnd.state, dnd.view.words, kernel.actor
 dnd.view.sheet -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.feature, dnd.spellcasting,
