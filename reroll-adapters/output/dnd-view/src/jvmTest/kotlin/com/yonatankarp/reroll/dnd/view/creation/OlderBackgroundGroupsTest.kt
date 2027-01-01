@@ -127,13 +127,44 @@ class OlderBackgroundGroupsTest {
     }
 
     @Test
-    fun `with +1 to three taken, +2 and +1 answers with the raise recommended for the class`() {
+    fun `with a three the class does not need taken, +2 and +1 answers the class's raise and stays recommended, +1 to three keeps the three`() {
         // Given
-        val expected = "increase:str:2,dex:1"
+        val expected = listOf("increase:str:2,dex:1" to true, "increase:int:1,wis:1,cha:1" to false)
 
         // When
-        val (shown, _) = shownAfter("at:abilities", "increase:dex:1,str:1,con:1")
-        val actual = shown.group(RAISES).choices.single { it.label == "+2 and +1" }.option.value
+        val (shown, _) = shownAfter("at:abilities", "increase:int:1,wis:1,cha:1")
+        val actual = shown.group(RAISES).choices.map { it.option.value to it.recommended }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with +1 to three taken, no three is recommended, as the class's raise is +2 and +1`() {
+        // Given
+        val expected = emptyList<String>()
+
+        // When
+        val (shown, _) = shownAfter("at:abilities", "increase:int:1,wis:1,cha:1")
+        val actual = shown.group("+1 to three").choices.filter { it.recommended }.map { it.label }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the twenty threes are drawn in the background's order, dexterity first`() {
+        // Given
+        val expected = listOf(
+            "DEX, STR, CON", "DEX, STR, INT", "DEX, STR, WIS", "DEX, STR, CHA", "DEX, CON, INT", "DEX, CON, WIS",
+            "DEX, CON, CHA", "DEX, INT, WIS", "DEX, INT, CHA", "DEX, WIS, CHA", "STR, CON, INT", "STR, CON, WIS",
+            "STR, CON, CHA", "STR, INT, WIS", "STR, INT, CHA", "STR, WIS, CHA", "CON, INT, WIS", "CON, INT, CHA",
+            "CON, WIS, CHA", "INT, WIS, CHA",
+        )
+
+        // When
+        val (shown, _) = shownAfter("at:abilities", "increase:int:1,wis:1,cha:1")
+        val actual = shown.group("+1 to three").choices.map { it.label }
 
         // Then
         assertEquals(expected, actual)
@@ -176,6 +207,20 @@ class OlderBackgroundGroupsTest {
         val (shown, _) = shownAfter("at:background")
         val card = shown?.groups.orEmpty().flatMap { it.choices }.single { it.label == WANDERER }
         val actual = card.detail.orEmpty().lines().contains("Feat: an Origin feat of your choice")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `its card's details say its abilities are any`() {
+        // Given
+        val expected = true
+
+        // When
+        val (shown, _) = shownAfter("at:background")
+        val card = shown?.groups.orEmpty().flatMap { it.choices }.single { it.label == WANDERER }
+        val actual = card.detail.orEmpty().lines().contains("Abilities: any")
 
         // Then
         assertEquals(expected, actual)

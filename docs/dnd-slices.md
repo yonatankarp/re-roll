@@ -16928,22 +16928,33 @@ of the player's choice.
 - **Second validation.** A background's card names a feat only where the background gives one: its summary's
   "an Origin feat", like its detail's line, is left out for a background with no feat and no feat question, which the
   card promised before.
-- **Tests.** Rules: `BackgroundTest` (three or six; six kept), `AnyAbilityBackgroundTest` (4: thirty and twenty
-  increases, +2 CHA +1 STR taken on the sheet, a wizard's recommended +2 INT +1 CON, a build raising abilities a
-  background of three would not allow), `RecommendedBackgroundTest` (2: the soldier listed first stays the fighter's
-  against an any-ability one, a background asking for a feat is recommended), `BackgroundOriginFeatTest` (3: its feat
-  under its own key and Skilled's skills after it, a human's choices first and Alert taken there not offered again, the
-  hero made takes the feat picked and not the other). Files: `BackgroundsTest` (4 new or changed: six read and told
-  nothing, six with a repeat refused, `choices` and `featOr: origin` read, a Dark Gift `featOr` and a choice of tools
-  told), `OlderBackgroundsTest` (4: six abilities play; `featOr: origin` asks one, its own first, and gives none; a
+- **Tests.** Rules: `BackgroundTest` (three or six; six kept), `AnyAbilityBackgroundTest` (6: thirty and twenty
+  increases, a background of three's seven in its order, the twenty threes in the order the background lists its
+  abilities, +2 CHA +1 STR taken on the sheet, a wizard's recommended +2 INT +1 CON, a build raising abilities a
+  background of three would not allow), `RecommendedBackgroundTest` (3: the soldier listed first stays the fighter's
+  against an any-ability one, a background asking for a feat is recommended, one asking only for skills is not),
+  `BackgroundOriginFeatTest` (4: its feat under its own key and Skilled's skills after it, a human's choices first,
+  Alert taken there not offered again, the hero made takes the feat picked and not the other),
+  `CharacterBuildRefusedTest` (an increase of 3 in all allowed and of 4 refused). Files: `BackgroundsTest` (10 new or
+  changed: six read and told nothing, six with a repeat refused, `choices` and `featOr: origin` read, a feat asked
+  twice refused, the ids it names, a Dark Gift `featOr` told and asking nothing, a choice of tools told and asking
+  nothing), `OlderBackgroundsTest` (4: six abilities play; `featOr: origin` asks one, its own first, and gives none; a
   `choices` feat offers every origin feat the rules play, as the human's Versatile; `featOr: darkGift` gives its own),
-  `AssemblyFindingsTest` (the pregen of an any-ability background now plays), `OlderBackgroundSavedTest` (a wanderer
-  with +2 CHA +1 WIS and Skilled taken at its background reads back as it was). View: `OlderBackgroundGroupsTest` (5:
-  the shape and the abilities taken, the +2 pressed on the +1's ability trading them, every raise not taken answering
-  an offered change, the twenty threes with the one taken, the feat under the background's name with Skilled
-  recommended). UI: `CreationPicturesTest`, an older background among the cards, its raises and its feat pick, each at
+  `AssemblyFindingsTest` (2: the pregen of an any-ability background plays, one raising all six by 2 is refused),
+  `IssuesTest` (the refusal told), `OlderBackgroundSavedTest` (a wanderer with +2 CHA +1 WIS and Skilled taken at its
+  background reads back as it was). View: `OlderBackgroundGroupsTest` (15: the shape and the abilities taken, both
+  shape chips' answers and marks with +2 and +1 taken and with a three the class does not need taken, each +2 and +1
+  chip's answer and the recommended ones, every raise not taken answering an offered change, the twenty threes with
+  the one taken, in the background's order and none recommended, the card's summary and its "Abilities: any" and
+  feat lines, a featless card, the feat under the background's name with Skilled recommended). UI:
+  `CreationPicturesTest`, an older background among the cards, its raises and its feat pick, each at
   1280 by 800 and 400 by 860 (`build-older-background-*`, `build-any-raises-*`, `build-background-feat-*`), from the
   recorded goblin-ambush steps changed by hand (`OlderBackground.kt`), as no shipped content reaches them.
+- **Third validation** (tests only). The "+1 to three" state is pinned with a three other than the class's, so the
+  chip answering the class's three, or either shape chip's recommended mark moving, fails a test; so do the threes'
+  chips' marks, the card's "Abilities: any" line and the order of `Background.increases` in the rules and the view.
+  The redundant rows of the "more than 3 in all" table are gone (the code only sums), and the two files tests that
+  each read two pieces at once are split.
 
 
 ## #314 B: a stat block's hit leaves what its `onHit` prints
