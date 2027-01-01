@@ -7,11 +7,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasScrollAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollToIndex
 import com.yonatankarp.reroll.application.port.input.library.LibraryBook
 import com.yonatankarp.reroll.application.port.input.library.RulingText
 import com.yonatankarp.reroll.application.port.input.library.SectionText
@@ -100,8 +99,19 @@ class LibraryStatesTest {
     fun `past the most listed at once the headings say how to find the rest`() = inADesktopWindow {
         val many = LibraryBook(SRD, SRD_TITLE, null, (1..SHOWN + 1).map { LibraryBook.Section(listOf("Heading $it"), "$it.md") })
         theLibraryShowing(LibraryScreen.Listed(listOf(many)), WidthClass.Desktop)
-        onNode(hasScrollAction()).performScrollToNode(hasText("The first $SHOWN of ${SHOWN + 1} headings. Search to find the rest."))
+        // One jump to the row past the last heading listed, not a walk down every row to it.
+        onNode(hasScrollAction()).performScrollToIndex(SHOWN)
+        onNodeWithText("The first $SHOWN of ${SHOWN + 1} headings. Search to find the rest.").assertExists()
         onNodeWithText("Heading ${SHOWN + 1}").assertDoesNotExist()
+    }
+
+    @Test
+    fun `at the most listed at once the headings say nothing of the rest`() = inADesktopWindow {
+        val all = LibraryBook(SRD, SRD_TITLE, null, (1..SHOWN).map { LibraryBook.Section(listOf("Heading $it"), "$it.md") })
+        theLibraryShowing(LibraryScreen.Listed(listOf(all)), WidthClass.Desktop)
+        onNode(hasScrollAction()).performScrollToIndex(SHOWN - 1)
+        onNodeWithText("Heading $SHOWN").assertExists()
+        onNodeWithText("Search to find the rest", substring = true).assertDoesNotExist()
     }
 
     @Test
