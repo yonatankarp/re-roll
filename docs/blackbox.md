@@ -242,6 +242,9 @@ line after the case's indented head, so a diff names the step that changed.
   with the earlier game's, step by step, pinning where each first differs; `RecordedSmallPrintTest` and `DndTallyTest`
   read the same recordings. So `cases/` is the Kotlin game's own recording, its regression suite, and `earlier/` the
   earlier game's, kept so the Kotlin runs are still compared with a game that is not this one.
+  Their logs, labels and small print drop a foe's Armor Class and a check's DC (" against AC 15", " against DC 12",
+  "(Stealth, DC 10)"), which the Kotlin game no longer shows (#416 slice 6, D6 in `docs/ui-slices.md`'s N6); nothing
+  else in them changed.
 - Recorded afresh on purpose (#464): the D&D command cases, whose commands are the corpus's and so
   unchanged, from the first step each differed at. `map-move` and `save-load-in-combat` at the fight's first turn
   (line 15): the companions are made and fight as this game makes them (D26a1, D30d: the barbarian companion swings
