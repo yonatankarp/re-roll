@@ -1578,7 +1578,11 @@ Deviations (D14a as built, branch `claude/kotlin-dnd-rules-d13`, mutants `mutate
   without answering them"), `Passive.ProficiencyToInitiative` (Alert) and `CharacterBuild.initiative`.
 - Deliberate differences and choices:
   - No names: a creature is named by its id in prompts ("Round 1: player's turn (12 HP).", "player is dying.").
-    `Actor` has no name (D13), and names are the UI's.
+    `Actor` has no name (D13), and names are the UI's. Since #464 the view words these prompts, and the effect a
+    command, a condition or a hindrance gives its target ("Which effect on Goblin Warrior 1?"), with each creature's
+    name (`DndView.prompt`, read through `Session.prompt` by the black box, the windowless game and the page): a
+    player read "Round 1: player's turn (12 HP)." where the earlier game said "Round 1: Hollis Brand's turn (12 HP).",
+    which the view now says again. The rules' own prompt stays by ids, and every other decision asks in its words.
   - A turn offers only Pass (and a dying creature only its Death Saving Throw): the turn's other options arrive with
     their slices (Move D15, attacks D16, tactics and features later). The feet moved in the id is always 0 until D15.
   - Not built, each with its reader: `damageToParty` (the fight's share of damage weighed as it starts, D17, with
@@ -5364,6 +5368,9 @@ D30c, parity (as measured, 2026-12-08).
      (Command for Shield of Faith).
   5. "Create a new character", the guided builder D26a1 dropped, which the recorded character list holds (18 options
      against 17 here), so most draws land on another character.
+     Since #464 the D&D bot cases are recorded afresh as this game's runs, and the earlier game's
+     recordings are kept under `testing/blackbox/earlier/` as the oracle `DndBlackBoxPartsTest` compares with
+     (`blackbox.md`, section 4).
 - Hard loses 4.5%, as gaps 1 and 3 leave the companions weaker.
 
 D30d, making picks from the whole of a class's lists (as built, 2026-12-08). It closes most of D30c's gap 1, and on purpose

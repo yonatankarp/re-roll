@@ -19,6 +19,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import java.nio.file.Path
+import kotlin.io.path.exists
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 import kotlin.io.path.readText
@@ -50,11 +51,11 @@ internal class Case(val listed: Listed, val steps: List<Pair<Command, Played.Sho
 
     companion object {
         /**
-         * The case [name] of the [pack]'s [adventure], as recorded; its JSON is read as the YAML it also is. A case
-         * recorded under another contract than the runner's is refused.
+         * The case [name] of the [pack]'s [adventure], as recorded in [folder] of the black box; its JSON is read as the
+         * YAML it also is. A case recorded under another contract than the runner's is refused.
          */
-        fun of(pack: String, adventure: String, name: String): Case {
-            val text = blackbox.resolve("cases/$pack/$adventure/$name.json").readText()
+        fun of(pack: String, adventure: String, name: String, folder: String = "cases"): Case {
+            val text = blackbox.resolve("$folder/$pack/$adventure/$name.json").readText()
             val case = Load().loadOne(text)
             val commands = Json.parseToJsonElement(text).jsonObject.getValue("steps").jsonArray.map { commandOf(it.jsonObject.getValue("command")) }
             val contract = case.at("contract").text()
@@ -80,9 +81,18 @@ internal val corpus: List<Listed> by lazy {
     }
 }
 
-/** Each case of [pack] kept as a file, by the folder of its adventure and its name, whatever the corpus lists. */
-internal fun keptCases(pack: String): List<Pair<String, String>> =
-    blackbox.resolve("cases/$pack").listDirectoryEntries().sorted().flatMap { adventure ->
+/** Where the earlier game's recordings of the D&D cases this game has recorded afresh are kept, as `cases/` keeps a case. */
+internal const val EARLIER = "earlier"
+
+/** Whether the earlier game's recording of this case is kept apart under [EARLIER]. */
+internal fun Listed.keptEarlier(): Boolean = blackbox.resolve("$EARLIER/$pack/$adventure/$name.json").exists()
+
+/**
+ * Each case of [pack] kept as a file in [folder] of the black box, by the folder of its adventure and its name,
+ * whatever the corpus lists.
+ */
+internal fun keptCases(pack: String, folder: String = "cases"): List<Pair<String, String>> =
+    blackbox.resolve("$folder/$pack").listDirectoryEntries().sorted().flatMap { adventure ->
         adventure.listDirectoryEntries().sorted().map { adventure.name to it.name.removeSuffix(".json") }
     }
 

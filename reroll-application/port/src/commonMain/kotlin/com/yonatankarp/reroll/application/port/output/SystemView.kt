@@ -44,6 +44,12 @@ interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : System
     fun choices(pending: Pending<F, R>, state: S): List<ChoiceGroup>
 
     /**
+     * What [pending] asks, in words, at [state], where the rules ask it in words of their own that are not the player's
+     * (a creature by its id); none to keep the decision's own prompt.
+     */
+    fun prompt(pending: Pending<F, R>, state: S): String? = null
+
+    /**
      * The player's sheet first, then the rest of the party's, at [state]; none until the player has a character. A
      * row's answer is given whether or not the decision waited on offers it: the session keeps it where it is offered
      * to the sheet's actor, or where its hint says when it will be.

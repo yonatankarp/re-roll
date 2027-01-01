@@ -73,6 +73,9 @@ fun MomentCard(card: Card, modifier: Modifier = Modifier) {
     var unfolded by rememberSaveable(card.title) { mutableStateOf(false) }
     val done = card.members.filter { it.step == Card.Member.Step.Done }
     val members = if (folds && !unfolded) card.members - done.toSet() else card.members
+    // A hero gaining two levels at once has a finished row beside the one still choosing: they are not done yet.
+    val choosing = card.members.filter { it.step == Card.Member.Step.Choosing }.map { it.name }
+    val doneNames = done.map { it.name }.distinct() - choosing.toSet()
     val title = if (card.fanfare && !folds) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineMedium
     val shape = MaterialTheme.shapes.medium
     val glow = Palette.glow
@@ -140,9 +143,9 @@ fun MomentCard(card: Card, modifier: Modifier = Modifier) {
                     HorizontalDivider(thickness = Sizes.line, color = Palette.cardEdge)
                     MemberRow(member, arriving(card.lines.size + place))
                 }
-                if (folds && done.isNotEmpty()) {
+                if (folds && doneNames.isNotEmpty()) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
-                        Text(doneLine(done.map { it.name }), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+                        Text(doneLine(doneNames), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
                         BookButton(
                             if (unfolded) HIDE else SHOW,
                             { unfolded = !unfolded },
