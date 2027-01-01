@@ -1092,6 +1092,7 @@ classDiagram
         ~reference(actor: Actor) Double
         ~rulebook: Rulebook
         ~slotPrice: Double
+        ~slotsPrice(actor: Actor, spell: Spell, level: Spell.Level?) Double
         ~state: DndState
         ~threat(actor: Actor) Double
         +worth(actor: Actor, choice: TurnChoice) Double?
