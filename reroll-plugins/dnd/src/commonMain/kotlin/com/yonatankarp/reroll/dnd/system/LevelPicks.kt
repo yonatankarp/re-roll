@@ -23,9 +23,10 @@ internal class PickAhead(
 
 /**
  * The next pick that [level] of [characterClass] asks once [answered] are taken: its choices in the order the class
- * asks them, each as many times as it counts, until one offers nothing, which passes over what is left of it; then
- * what the invocations taken there ask, then what the variants picked there ask, alike. None once every pick is
- * answered. [answering] gives the character with some of the level's picks answered.
+ * asks them, each as many times as it counts, until one offers nothing, which passes over what is left of it, the
+ * Ability Score Increase of each feat taken straight after the choice it was taken in; then what the invocations
+ * taken there ask, then what the variants picked there ask, alike. None once every pick is answered. [answering]
+ * gives the character with some of the level's picks answered.
  */
 internal fun Rulebook.nextPick(
     characterClass: CharacterClass,
@@ -37,22 +38,33 @@ internal fun Rulebook.nextPick(
     val offers = { character: CharacterBuild, choice: CharacterClass.Choice ->
         character.offered(choice, characterClass, level, weapons)
     }
-    val walked = when (val own = walk(asked, { it.count }, answered, 0, answering, offers)) {
-        is Walked.Ahead -> own
-        is Walked.Through -> walk(asked.thenAsked(answered.take(own.taken)), { it.count }, answered, own.taken, answering, offers)
+    var taken = 0
+
+    // The pick ahead among [choices], walked from the answers taken so far, or none, counting the answers they took.
+    fun along(choices: List<CharacterClass.Choice>): PickAhead? =
+        when (val walked = walk(choices, { it.count }, answered, taken, answering, offers)) {
+            is Walked.Ahead -> PickAhead(level, walked.choice, walked.nth, walked.picks, walked.character)
+            is Walked.Through -> {
+                taken = walked.taken
+                null
+            }
+        }
+    for (choice in asked) {
+        val from = taken
+        along(listOf(choice))?.let { return it }
+        along(answered.subList(from, taken).increasesAsked())?.let { return it }
     }
-    return when (walked) {
-        is Walked.Ahead -> PickAhead(level, walked.choice, walked.nth, walked.picks, walked.character)
-        is Walked.Through -> null
-    }
+    return along(asked.thenAsked(answered.take(taken)))
 }
 
+// The Ability Score Increase of each feat among these answers that has one, in the order taken.
+private fun List<CharacterBuild.Answer>.increasesAsked(): List<CharacterClass.Choice> =
+    flatMap { it.summary.feats }.filter { it.abilityIncrease.isNotEmpty() }.map(CharacterClass.Choice::AbilityIncrease)
+
 // What the picks among [taken] of these choices ask besides: each invocation's, in the order taken, then each
-// variant's, then the Ability Score Increase of each feat taken that has one.
+// variant's.
 private fun List<CharacterClass.Choice>.thenAsked(taken: List<CharacterBuild.Answer>): List<CharacterClass.Choice> {
     val invocations = taken.flatMap { it.summary.invocation?.asks.orEmpty() }
-    val increases = taken.flatMap { it.summary.feats }.filter { it.abilityIncrease.isNotEmpty() }
-        .map(CharacterClass.Choice::AbilityIncrease)
     val variants = mapNotNull { choice ->
         when (choice) {
             is CharacterClass.Choice.Variant -> choice
@@ -65,7 +77,7 @@ private fun List<CharacterClass.Choice>.thenAsked(taken: List<CharacterBuild.Ans
     }.flatMap { choice ->
         taken.flatMap { answer -> answer.summary.variant?.let { choice.asks[it] }.orEmpty() }
     }
-    return invocations + variants + increases
+    return invocations + variants
 }
 
 /** Every pick that [level] of [characterClass] asks, made as a companion makes them. */

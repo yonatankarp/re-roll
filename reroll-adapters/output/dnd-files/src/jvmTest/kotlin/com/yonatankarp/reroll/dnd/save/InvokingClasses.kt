@@ -68,10 +68,10 @@ val A_LIGHT_BEARER: CharacterClass = characterClass(
     choices = mapOf(Level.of(1) to listOf(CharacterClass.Choice.Cantrips(1))), spellList = listOf(LIGHT),
 )
 
-/** A Fighter whose fourth level asks a general feat, as the shipped Fighter's Ability Score Improvement does. */
+/** A Fighter whose fourth level asks a general feat, then a weapon's mastery, as the shipped Fighter's does. */
 val AN_IMPROVING_FIGHTER: CharacterClass = characterClass(
     "srd52:class/improving-fighter", CharacterClass.HitDie.D10,
-    choices = mapOf(Level.of(4) to listOf(CharacterClass.Choice.GeneralFeat(GENERAL_FEATS))),
+    choices = mapOf(Level.of(4) to listOf(CharacterClass.Choice.GeneralFeat(GENERAL_FEATS), CharacterClass.Choice.WeaponMastery(1))),
     primaryAbilities = listOf(Ability.Strength),
 )
 

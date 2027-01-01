@@ -24,8 +24,18 @@ import kotlin.test.assertNull
 
 // What a level's feat asks once taken: its Ability Score Increase, one +1 at a time, twice for Ability Score
 // Improvement and once for a half-feat as Grappler; a feat with none asks nothing more. An increase with no ability
-// below 20 to raise is passed over, so the level never waits on a choice offering nothing.
+// below 20 to raise is passed over, so the level never waits on a choice offering nothing. The increases come straight
+// after the feat, before the level's other picks, as a weapon's mastery.
 class LevelFeatAskedTest {
+    // A class whose fourth level asks a general feat, then a weapon's mastery, as the Fighter's.
+    private val aClassImprovingThenMastering = characterClass(
+        "srd52:class/fighter",
+        choices = mapOf(
+            Level.of(4) to listOf(CharacterClass.Choice.GeneralFeat(GENERAL_FEATS), CharacterClass.Choice.WeaponMastery(1)),
+        ),
+        primaryAbilities = listOf(Ability.Strength),
+    )
+
     // A class whose fourth level asks a general feat of [feats], as the Fighter's Ability Score Improvement.
     private fun aClassImprovingAt4(vararg feats: Feat) = characterClass(
         "srd52:class/fighter",
@@ -144,5 +154,31 @@ class LevelFeatAskedTest {
 
         // Then
         assertNull(actual)
+    }
+
+    @Test
+    fun `ability score improvement asks its increase before the mastery the level asks after the feat`() {
+        // Given
+        val expected = CharacterClass.Choice.AbilityIncrease(ABILITY_SCORE_IMPROVEMENT) to 0
+
+        // When
+        val actual = nextAsked(aClassImprovingThenMastering, feats(ABILITY_SCORE_IMPROVEMENT))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the mastery the level asks after the feat comes once both increases are taken`() {
+        // Given
+        val expected = CharacterClass.Choice.WeaponMastery(1) to 0
+
+        // When
+        val actual = nextAsked(
+            aClassImprovingThenMastering, feats(ABILITY_SCORE_IMPROVEMENT), increase(Ability.Strength to 1), increase(Ability.Strength to 1),
+        )
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

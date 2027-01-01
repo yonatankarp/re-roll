@@ -106,7 +106,7 @@ private fun theSaveWith(asked: LevelChoice, from: String, to: String): SavedText
 }
 
 // Ability Score Improvement and the feats a level asks, kept in a save: a level waiting between the two increases reads
-// back with the second still to pick and nothing after it, and a level taken reads back with its scores and feat; a
+// back with the second still to pick and the level's mastery after it, and a level taken reads back with its scores and feat; a
 // feat the rules don't hold, an increase of an ability the feat doesn't raise, offered or answered, or one past the
 // feat's count, is refused as damaged.
 class AbilityScoreImprovementSavedTest {
@@ -124,19 +124,25 @@ class AbilityScoreImprovementSavedTest {
     }
 
     @Test
-    fun `the level read back between the increases asks the second, and nothing once it is answered`() {
+    fun `the level read back between the increases asks the second, then the mastery, then nothing`() {
         // Given
         val save = waitingOn(THE_SECOND_INCREASE)
-        val expected = listOf(CharacterClass.Choice.AbilityIncrease(ABILITY_SCORE_IMPROVEMENT) to 1, null)
+        val expected = listOf(
+            CharacterClass.Choice.AbilityIncrease(ABILITY_SCORE_IMPROVEMENT) to 1,
+            CharacterClass.Choice.WeaponMastery(1) to 0,
+            null,
+        )
 
         // When
         val read = dndSaves.read(dndSaves.write(save))
         val loaded = (read as SaveFormat.Read.Saved).save.waitingOn().single()
         val rules = DndSystem(THE_RULEBOOK_WITH_INVOCATIONS)
         val second = rules.levelAsked(DndFrame.BuildStep(ActorId.PLAYER, loaded.answered))
+        val mastery = second?.let { rules.levelAsked(it.answered(Option.Id("dexterity"))) }
         val actual = listOf(
             second?.let { it.choice to it.nth },
-            second?.let { rules.levelAsked(it.answered(Option.Id("dexterity"))) }?.let { it.choice to it.nth },
+            mastery?.let { it.choice to it.nth },
+            mastery?.let { rules.levelAsked(it.answered(it.options.first().id)) }?.let { it.choice to it.nth },
         )
 
         // Then

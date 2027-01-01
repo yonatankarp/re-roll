@@ -16949,7 +16949,9 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
   prerequisites already are (`mayTake`, slice I), and not taken yet unless repeatable. The Ability Score Improvement
   feat is read by its name (`Feats`), as Two-Weapon Fighting is: two increases of any ability, repeatable.
 - **The increase.** A feat taken at a level with an Ability Score Increase then asks it (`CharacterClass.Choice.AbilityIncrease`,
-  after the invocations' and variants' asks): +1 to one of its abilities below 20, once for a half-feat as Grappler
+  straight after the choice the feat was taken in, before the level's other picks, as the Fighter's weapon mastery,
+  the owner's choice (2027-01-01; it came after the invocations' and variants' asks, so a level-4 Fighter picked a
+  mastery between the feat and its increases)): +1 to one of its abilities below 20, once for a half-feat as Grappler
   (Strength or Dexterity), twice for Ability Score Improvement, the same ability again or another, so +2 to one or +1
   to two. Each is a `CharacterBuild.Answer.Abilities` of +1 capped at 20, which the build already folds.
 - **Companions** take it without dice: the feat that raises most (Ability Score Improvement), the first of equals,
@@ -16961,6 +16963,9 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
 - **A class's own Ability Score Improvement.** A grant whose name ends in `ability-score-improvement`, as a book class's
   `bard-ability-score-improvement`, asks the general feat as the SRD's own does; matched by the whole name only, the
   book classes' companions took no feat and no increase at level 4 (`ClassChoicesTest`).
+- **The increase's card** shows the score it moves, the level's increases before it counted: "+1 Strength, 16 → 17",
+  then "+1 Strength, 17 → 18" for the second (the owner, 2027-01-01). The view works it out from the build going up
+  with the answers so far (`Creations`, `LevelIncreaseCardsTest`); the option's own label stays "+1 Strength".
 - **The level-up card** tells a level's increases summed by ability: two +1s to Strength are "+2 Strength", not "+1
   Strength" (`MomentsTest`).
 - **Left out (weaker, shortcuts):** a feat granting more than one feature, or whose prerequisite has a part not
@@ -16982,5 +16987,5 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
   less the `nth` the level choice already stores, and the first increase counts towards the cap from the choice's
   stored `answered`. A feat the rules don't hold, or an increase of an ability its feat doesn't raise (`LevelChoice`
   refuses a pick its choice can't offer), is a malformed save.
-- Tests: `GeneralFeatOffersTest`, `LevelFeatAskedTest`, `CompanionFeatPolicyTest`, `LevelIncreasePromptTest`,
+- Tests: `GeneralFeatOffersTest`, `LevelFeatAskedTest`, `CompanionFeatPolicyTest`, `LevelIncreasePromptTest`, `LevelIncreaseCardsTest`,
   `ShippedImprovementTest`, `AbilityScoreImprovementSavedTest`; the golden save of every kind holds both new choices.
