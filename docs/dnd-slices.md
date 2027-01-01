@@ -16916,6 +16916,31 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
   Tiny creatures sharing one square (four to a square), the Prone condition for ending a turn in another's space (no move
   ends there), and a creature larger than one square.
 
+## #313: the party's tactics run from a fight only once
+
+- **The loop.** The party's tactics (`partyTurn`, which the bot's `--smart` and `SuggestAnswer` play for the player)
+  ran whenever the foes still standing had more than three times the Hit Points of the party still standing. A fight
+  with no flight of the adventure's own (`onFlee`) leads back into the scene it began in, and a fight run from keeps
+  its monsters as the party left them, fresh again after a Long Rest. Where that scene's only way on is the same fight
+  (or the adventure's own flight leads back to it), an outlasted party came back to the fight as it had left it, still
+  outlasted, and ran again: a lone survivor took a Long Rest, began the fight, ran on its first turn and began it
+  again, to the bot's 5000-answer limit (book bands 1, 26 and 32). Nothing in the run changed from one round of it to
+  the next, so no number of tries could end it. A player playing by hand was never caught: only the player is
+  offered flight, and they can always stay.
+- **The change.** The tactics run from a fight only while the party has not run from it before (`ranFromBefore`: the
+  fight's encounter is not among the `retreats`, which a win or a defeat clears). Coming back to a fight it ran from,
+  the party fights it out. Fleeing itself is unchanged; only the tactics' choice of it changes, and staying in a fight
+  plays weaker or the same, never stronger. An adventure's `onFlee` is untouched.
+- **Tests.** `PartyFleeingTest`: outlasted in a fight the party ran from before, the player stays and takes its Second
+  Wind; one it ran from elsewhere does not stop it running from this one. `FleeLoopOnDndTest`, over the test adventure
+  `testing/dnd-flee/adventures/mummy-cellar` (a lone hero, `party: { size: 1 }`, in a cellar whose only way on is a
+  fight with a mummy, with no flight of its own), plays six runs with `--smart --rests` at Normal: before the change
+  each ran the same Long Rest, fight and flight to the answer limit; now each ends.
+- **Measured** (cloud run, 2026-12-28, the shipped plugins). The shipped adventures never showed the loop: their
+  companions keep the party from being outlasted. `dndBot --args="300 --smart --difficulty=normal"` and the soak gave
+  the same report before the change and after it, line for line (0 failures, 0 defeats in the 300 smart runs of each
+  adventure), and `dndBot --check` passes every band. Book bands 1, 26 and 32 are still to be played again on the Mac.
+
 ## Priced starting gear (books #34)
 
 - **Why.** Starting gear counted an item with no price as free (D25b's "no price counts as free"), so a book's

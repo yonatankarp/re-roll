@@ -1,0 +1,11 @@
+- id: cellar
+  title: The Cellar
+  text: A wrapped figure shuffles at the far end of the cellar, and the stair beyond it is the only way on.
+  choices:
+    - label: Go for the stair
+      effects:
+        - { kind: startEncounter, encounter: cellar }
+        - { kind: goto, scene: stair }
+- id: stair
+  title: The Stair
+  text: The stair climbs into daylight.
