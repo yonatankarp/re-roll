@@ -76,7 +76,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         )
         is DndEvent.TreasureFound -> kinded(
             "treasureFound", event.actor, "gold" to event.gold.stored, "items" to texts(event.items),
-            "stowed" to texts(event.stowed),
+            "stowed" to texts(event.stowed), "held" to true.stored.takeIf { event.held },
         )
         is DndEvent.GearChanged -> kinded(
             "gearChanged",
@@ -272,7 +272,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "treasureFound" to { fields ->
             DndEvent.TreasureFound(
                 fields.actor(), fields.coins("gold"), fields.list("items", Item.value(actors::item)),
-                fields.list("stowed", Item.value(actors::item)),
+                fields.list("stowed", Item.value(actors::item)), fields.truthOrNull("held") ?: false,
             )
         },
         "gearChanged" to { fields ->

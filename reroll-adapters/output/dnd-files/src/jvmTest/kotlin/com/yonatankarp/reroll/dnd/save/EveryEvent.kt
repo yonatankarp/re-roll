@@ -232,8 +232,12 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
         ),
     )
 
-/** The ally set apart from the party, then brought back. */
-val EVERY_EVENT_PARTING: List<DndEvent> = listOf(DndEvent.ApartChanged(THE_ROGUE, apart = true), DndEvent.ApartChanged(THE_ROGUE, apart = false))
+/** The ally set apart from the party, then brought back, and the loot of a fight held for the player's character apart. */
+val EVERY_EVENT_PARTING: List<DndEvent> = listOf(
+    DndEvent.ApartChanged(THE_ROGUE, apart = true),
+    DndEvent.ApartChanged(THE_ROGUE, apart = false),
+    DndEvent.TreasureFound(PLAYER, Coins.of(300), listOf(srdItem("shield")), emptyList(), held = true),
+)
 
 /** Bane's d4 taken off a goblin's attack rolls, the dice of a bonus that subtracts. */
 val EVERY_EVENT_SUBTRACTING: List<DndEvent> = listOf(

@@ -1586,7 +1586,8 @@
                                 }
                             ],
                             "apart": [
-                                "fallen"
+                                "fallen",
+                                "player"
                             ],
                             "approval": [
                                 {
@@ -1597,7 +1598,17 @@
                                     "actor": "wizard",
                                     "by": -1
                                 }
-                            ]
+                            ],
+                            "held": {
+                                "gold": 300,
+                                "items": [
+                                    "srd52:item/dagger",
+                                    "srd52:item/rope"
+                                ],
+                                "stowed": [
+                                    "srd52:item/rope"
+                                ]
+                            }
                         }
                     }
                 },
@@ -11345,6 +11356,16 @@
                     "kind": "dnd5.5e:apartChanged",
                     "actor": "ally",
                     "apart": false
+                },
+                {
+                    "kind": "dnd5.5e:treasureFound",
+                    "actor": "player",
+                    "gold": 300,
+                    "items": [
+                        "srd52:item/shield"
+                    ],
+                    "stowed": [],
+                    "held": true
                 },
                 {
                     "kind": "runStarted",
