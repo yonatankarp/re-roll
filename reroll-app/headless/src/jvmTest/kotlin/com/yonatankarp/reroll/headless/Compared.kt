@@ -3,7 +3,10 @@ package com.yonatankarp.reroll.headless
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.blackbox.Screen
 
-/** A D&D case as the recorded game showed it beside how it plays here, compared part by part. */
+/**
+ * A D&D case as the recorded game showed it beside how it plays here, compared part by part, the recorded log and small
+ * print without the Armor Class and DCs this game keeps behind the DM's screen ([behindTheScreen]).
+ */
 internal class Compared(private val watched: WatchedCase) {
     val name: String get() = "${watched.case.listed.adventure}/${watched.case.listed.name}"
 
@@ -17,7 +20,7 @@ internal class Compared(private val watched: WatchedCase) {
     }
 
     /** The first step whose small print differs, but for the rests the recorded scenes offered, which none offers here yet. */
-    val details: Int? get() = firstDiffering { it.recorded.details == it.ours?.details }
+    val details: Int? get() = firstDiffering { it.recorded.details.mapValues { (_, text) -> behindTheScreen(text) } == it.ours?.details }
 
     /** The first step whose party differs. */
     val party: Int? get() = firstDiffering { it.recorded.party.map(Sheet::read) == it.ours?.party?.map(Sheet::read) }
@@ -31,7 +34,7 @@ internal class Compared(private val watched: WatchedCase) {
     private fun firstDiffering(agrees: (Step) -> Boolean): Int? = steps.indices.firstOrNull { !agrees(steps[it]) }
 
     private class Step(val recorded: Screen, val ours: Screen?) {
-        fun recordedLog(): List<Pair<Any, String>> = recorded.log.map { line -> line.kind to line.text }
+        fun recordedLog(): List<Pair<Any, String>> = recorded.log.map { line -> line.kind to behindTheScreen(line.text) }
 
         fun ourLog(): List<Pair<Any, String>>? = ours?.log?.map { line -> line.kind to line.text }
     }
