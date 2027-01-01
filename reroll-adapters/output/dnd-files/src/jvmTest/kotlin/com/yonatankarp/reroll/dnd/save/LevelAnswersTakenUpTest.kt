@@ -17,12 +17,20 @@ import com.yonatankarp.reroll.dnd.feature.ABILITY_SCORE_IMPROVEMENT
 import com.yonatankarp.reroll.dnd.feature.GENERAL_FEATS
 import com.yonatankarp.reroll.dnd.feature.GRAPPLER
 import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.progression.LevelUpHp
 import com.yonatankarp.reroll.dnd.system.DndFrame
+import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.DndSystem
+import com.yonatankarp.reroll.dnd.system.HitPointsChoice
 import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.SrdItems
+import com.yonatankarp.reroll.dnd.system.noDice
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.system.Refusal
+import com.yonatankarp.reroll.run.state.Happened
+import com.yonatankarp.reroll.run.state.RunEvent
+import com.yonatankarp.reroll.run.state.Stacked
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -36,10 +44,26 @@ private val ASI = CharacterClass.Choice.AbilityIncrease(ABILITY_SCORE_IMPROVEMEN
 
 // The level asked [choice], offering [pick] alone, after [answered]: kept in a save, taken up again, and its pick
 // answered as the rules run it.
-private fun takenUpAndAnswered(answered: List<CharacterBuild.Answer>, choice: CharacterClass.Choice, pick: Pick, nth: Int = 0): LevelChoice? {
+private fun takenUpAndAnswered(
+    answered: List<CharacterBuild.Answer>,
+    choice: CharacterClass.Choice,
+    pick: Pick,
+    nth: Int = 0,
+    hero: CharacterBuild = AN_IMPROVING_HERO,
+): LevelChoice? {
     val asked = LevelChoice(ActorId.PLAYER, answered, Level.of(4), choice, listOf(pick), nth)
     val loaded = (dndSaves.read(dndSaves.write(waitingOn(asked))) as SaveFormat.Read.Saved).save.waitingOn().single()
-    return DndSystem(THE_RULEBOOK_WITH_INVOCATIONS).levelAsked(loaded.answered(loaded.options.single().id))
+    return DndSystem(THE_RULEBOOK_WITH_INVOCATIONS).levelAsked(loaded.answered(loaded.options.single().id), aRunOfTheHero(hero))
+}
+
+// How the level's Hit Points are taken after [answered], asked of the hero in a run that asks each time: kept in a save,
+// taken up again, and answered with the fixed value as the rules run it.
+private fun hitPointsTakenUpAndAnswered(answered: List<CharacterBuild.Answer>): LevelChoice? {
+    val read = dndSaves.read(dndSaves.write(aSaveHolding(resumes = listOf(HitPointsChoice(ActorId.PLAYER, answered)))))
+    val loaded = (read as SaveFormat.Read.Saved).save.log.single().events
+        .mapNotNull { ((it as? Happened.OfRun)?.event as? RunEvent.FramePushed)?.frame as? Stacked.Waiting }
+        .firstNotNullOf { it.decision.resume as? HitPointsChoice }
+    return DndSystem(THE_RULEBOOK_WITH_INVOCATIONS).levelAsked(loaded.answered(HitPointsChoice.AVERAGE), aRunOfTheHero(levelUpHp = LevelUpHp.Ask))
 }
 
 // What the rules say when a level's [answers] are not those it asks.
@@ -160,8 +184,57 @@ class LevelAnswersTakenUpTest {
 
         // When
         val actual = DndSystem(THE_RULEBOOK_WITH_INVOCATIONS)
-            .levelAsked(DndFrame.BuildStep(ActorId.PLAYER, listOf(feats(GRAPPLER), feats(ABILITY_SCORE_IMPROVEMENT))), hero)
+            .levelAsked(DndFrame.BuildStep(ActorId.PLAYER, listOf(feats(GRAPPLER), feats(ABILITY_SCORE_IMPROVEMENT))), aRunOfTheHero(hero))
             ?.let { it.choice to it.nth }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a first answer the level never offered is refused, the answers after it fitting`() {
+        // Given
+        val answered = listOf(feats(GRAPPLER))
+        val tooWeakToGrapple = buildOf(abilityScores(), levels = levels(AN_IMPROVING_FIGHTER, 3)).built()
+        val expected = notAsked(answered + increase(Ability.Strength to 1))
+
+        // When
+        val actual = assertFailsWith<Refusal> {
+            takenUpAndAnswered(answered, CharacterClass.Choice.AbilityIncrease(GRAPPLER), Pick.Increase(Ability.Strength), hero = tooWeakToGrapple)
+        }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `hit points taken after a mastery past the one the level asks are refused`() {
+        // Given
+        val answered = listOf(
+            feats(ABILITY_SCORE_IMPROVEMENT), increase(Ability.Constitution to 1), increase(Ability.Wisdom to 1),
+            weaponMastery("dagger"), weaponMastery("mace"),
+        )
+        val expected = notAsked(answered)
+
+        // When
+        val actual = assertFailsWith<Refusal> { hitPointsTakenUpAndAnswered(answered) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion's pick for answers the level never asked is refused, so no suggestion comes back`() {
+        // Given
+        val answered = listOf(feats(ABILITY_SCORE_IMPROVEMENT), feats(ABILITY_SCORE_IMPROVEMENT), increase(Ability.Constitution to 1))
+        val asked = LevelChoice(ActorId.PLAYER, answered, Level.of(4), ASI, listOf(Pick.Increase(Ability.Dexterity)), 1)
+        val decision = Decision<DndFrame, DndResume>(asked.key, ActorId.PLAYER, asked.prompt, asked.options, asked)
+        val expected = notAsked(answered)
+
+        // When
+        val actual = assertFailsWith<Refusal> {
+            DndSystem(THE_RULEBOOK_WITH_INVOCATIONS).tactical(decision, aRunOfTheHero(), noDice())
+        }.message
 
         // Then
         assertEquals(expected, actual)

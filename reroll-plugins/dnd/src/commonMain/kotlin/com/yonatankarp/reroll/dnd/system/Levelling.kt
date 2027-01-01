@@ -73,9 +73,7 @@ internal fun DndState.buildStepped(step: DndFrame.BuildStep, rulebook: Rulebook,
     val actor = actors.getValue(step.actor)
     val build = checkNotNull(actor.build) { "${actor.id.value} has no character to advance" }
     if (step.hitPoints != null && levelUpHp != LevelUpHp.Ask) throw Refusal("Only a run that asks picks how Hit Points go up")
-    if (!rulebook.asksInTurn(build.lastClass, build.nextLevel(), step.answered, build::goingUpWith)) {
-        throw Refusal("${actor.id.value}'s level answers are not the picks it asks in turn: ${step.answered}")
-    }
+    rulebook.checkAskedInTurn(actor.id, build, step.answered)
     val next = rulebook.pickAhead(build, step.answered)
     if (next == null) {
         val pick = step.hitPoints ?: when (levelUpHp) {
@@ -98,12 +96,23 @@ internal fun DndState.buildStepped(step: DndFrame.BuildStep, rulebook: Rulebook,
     return SystemResult(next = listOf(Next.Ask(Decision(asked.key, actor.id, asked.prompt, asked.options, asked))))
 }
 
-/** The pick a companion would make of what [asked] offers. */
+/**
+ * The pick a companion would make of what [asked] offers; refused, as the answer would be, where the level's answers
+ * are not the picks it asks in turn, or where it asks nothing more or not what [asked] offers.
+ */
 internal fun DndState.levelPolicy(asked: LevelChoice, rulebook: Rulebook, dice: Dice): Option.Id {
     val build = checkNotNull(actors.getValue(asked.actor).build) { "${asked.actor.value} has no character to advance" }
-    val ahead = checkNotNull(rulebook.pickAhead(build, asked.answered)) { "${asked.actor.value} has no pick ahead" }
+    rulebook.checkAskedInTurn(asked.actor, build, asked.answered)
+    val ahead = rulebook.pickAhead(build, asked.answered) ?: throw Refusal("${asked.actor.value} has no pick ahead")
     val pick = rulebook.policyPick(ahead, build.lastClass, dice)
-    return asked.offered.first { it.what == pick }.option.id
+    return asked.offered.firstOrNull { it.what == pick }?.option?.id ?: throw Refusal("${asked.actor.value} is not offered $pick")
+}
+
+// Refuses [answered] where they are not, one by one, the picks the level [build] goes up to asks, as a damaged save's can be.
+private fun Rulebook.checkAskedInTurn(actor: ActorId, build: CharacterBuild, answered: List<CharacterBuild.Answer>) {
+    if (!asksInTurn(build.lastClass, build.nextLevel(), answered, build::goingUpWith)) {
+        throw Refusal("${actor.value}'s level answers are not the picks it asks in turn: $answered")
+    }
 }
 
 private fun DndState.playerLevel(): Level =

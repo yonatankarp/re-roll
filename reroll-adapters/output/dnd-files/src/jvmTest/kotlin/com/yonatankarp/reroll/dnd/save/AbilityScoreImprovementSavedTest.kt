@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.dnd.feature.ABILITY_SCORE_IMPROVEMENT
 import com.yonatankarp.reroll.dnd.feature.GENERAL_FEATS
 import com.yonatankarp.reroll.dnd.feature.GRAPPLER
 import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.progression.LevelUpHp
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -72,16 +73,20 @@ private fun DndSave.advanced(): List<CharacterBuild.LevelEntry> = log.single().e
 /** The hero on its third level of the improving Fighter, Strength at 19. */
 val AN_IMPROVING_HERO: CharacterBuild = buildOf(abilityScores(strength = 19), levels = levels(AN_IMPROVING_FIGHTER, 3)).built()
 
-/** The level choice the rules ask next as they run [step] for the hero on [build]; none once the level asks nothing more. */
-fun DndSystem.levelAsked(step: DndFrame, build: CharacterBuild = AN_IMPROVING_HERO): LevelChoice? {
+/** A run of the hero on [build] alone, its level's Hit Points taken as [levelUpHp] says. */
+fun aRunOfTheHero(build: CharacterBuild = AN_IMPROVING_HERO, levelUpHp: LevelUpHp = LevelUpHp.Average): DndState {
     val hero = Actor(
         ActorId.PLAYER, Actor.Side.Party, 28, 0, Actor.DeathSaves(0, 0), emptyList(), Actor.Exhaustion.of(0),
         Actor.Budget.Whole, emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), build,
         heroicInspiration = false, monster = null,
     )
-    return runFrame(step, DndState(listOf(hero)), noDice()).next
-        .filterIsInstance<Next.Ask<DndFrame, DndResume>>().firstNotNullOfOrNull { it.decision.resume as? LevelChoice }
+    return DndState(listOf(hero), levelUpHp = levelUpHp)
 }
+
+/** The level choice the rules ask next as they run [step] in [run]; none once the level asks nothing more. */
+fun DndSystem.levelAsked(step: DndFrame, run: DndState = aRunOfTheHero()): LevelChoice? =
+    runFrame(step, run, noDice()).next
+        .filterIsInstance<Next.Ask<DndFrame, DndResume>>().firstNotNullOfOrNull { it.decision.resume as? LevelChoice }
 
 // The JSON of [asked] waiting in a save, with [from] replaced by [to].
 private fun theSaveWith(asked: LevelChoice, from: String, to: String): SavedText {
