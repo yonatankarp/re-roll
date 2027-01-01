@@ -138,7 +138,7 @@ class ShippedRulebookTest {
                     is Pick.LearnedSpell -> pick.spell.id.toString()
                     is Pick.Subclass, is Pick.Proficiency, is Pick.Expertise, is Pick.Mastery, is Pick.FightingStyle,
                     is Pick.Variant,
-                    is Pick.Invocation,
+                    is Pick.Invocation, is Pick.GeneralFeat, is Pick.Increase,
                     -> pick.toString()
                 }
             }

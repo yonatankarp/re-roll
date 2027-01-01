@@ -93,6 +93,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
             legendary = legendary,
             magicResistance = defences.magicResistance,
             challenge = challenge,
+            packTactics = defences.packTactics,
             passage = defences.passage,
         )
         MonsterEntry(id, replaces, library, name, monster, printed.withIndex().filter { it.value.unmarked }.map { it.index }.toSet())
@@ -154,6 +155,7 @@ private class Defences {
     val advantageDamage = mutableListOf<DiceExpression>()
     var lightSensitivity: LightSensitivity? = null
     var magicResistance = false
+    var packTactics = false
     var passage: Passage? = null
 
     fun take(trait: MonsterTrait) {
@@ -168,6 +170,7 @@ private class Defences {
             is MonsterTrait.AdvantageDamage -> advantageDamage += trait.dice
             is MonsterTrait.LightSensitive -> lightSensitivity = trait.sensitivity
             MonsterTrait.MagicResistance -> magicResistance = true
+            MonsterTrait.PackTactics -> packTactics = true
             is MonsterTrait.MovesThrough -> passage = trait.passage
         }
     }

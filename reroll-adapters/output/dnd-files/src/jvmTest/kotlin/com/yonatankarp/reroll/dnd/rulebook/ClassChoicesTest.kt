@@ -21,6 +21,7 @@ class ClassChoicesTest {
         "{ id: 'a:feature/c-fighting-style', name: Styled, text: T, automation: full, " +
             "variants: [{ id: one, name: One }, { id: two, name: Two }] }",
         "{ id: 'a:feature/d-fighting-style', name: Plain, text: T, automation: full }",
+        "{ id: 'a:feature/bard-ability-score-improvement', name: Ability Score Improvement, text: T, automation: text }",
         "{ id: 'a:feature/e-fighting-style', name: Asking, text: T, automation: full, variants: [" +
             "{ id: feat, name: Feat, choices: [{ kind: feat, id: style, category: fightingStyle }, " +
             "{ kind: spells, id: cantrip, count: 1, maxLevel: 0 }] }, " +
@@ -39,7 +40,8 @@ class ClassChoicesTest {
         is CharacterClass.Choice.Variant -> "variant ${choice.feature.id}"
         is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise, is CharacterClass.Choice.Cantrips,
         is CharacterClass.Choice.Spells, is CharacterClass.Choice.WeaponMastery, CharacterClass.Choice.Subclass,
-        is CharacterClass.Choice.Invocations, is CharacterClass.Choice.SpellsFrom,
+        is CharacterClass.Choice.Invocations, is CharacterClass.Choice.SpellsFrom, is CharacterClass.Choice.GeneralFeat,
+        is CharacterClass.Choice.AbilityIncrease,
         -> choice.toString()
     }
 
@@ -216,11 +218,25 @@ class ClassChoicesTest {
                         is CharacterClass.Choice.SpellsFrom -> "spells ${choice.id}"
                         is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise, is CharacterClass.Choice.Cantrips,
                         is CharacterClass.Choice.Spells, is CharacterClass.Choice.WeaponMastery, CharacterClass.Choice.Subclass,
-                        is CharacterClass.Choice.Invocations, is CharacterClass.Choice.Variant,
+                        is CharacterClass.Choice.Invocations, is CharacterClass.Choice.Variant, is CharacterClass.Choice.GeneralFeat,
+                        is CharacterClass.Choice.AbilityIncrease,
                         -> choice.toString()
                     }
                 }
             }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ability score improvement named for its class asks for a general feat`() {
+        // Given
+        val expected = listOf(listOf("srd52:feat/ability-score-improvement", "srd52:feat/grappler"))
+
+        // When
+        val actual = asked("[{ level: 4, grants: ['a:feature/bard-ability-score-improvement'] }]", level = 4)
+            .filterIsInstance<CharacterClass.Choice.GeneralFeat>().map { choice -> choice.feats.map { it.id.toString() } }
 
         // Then
         assertEquals(expected, actual)

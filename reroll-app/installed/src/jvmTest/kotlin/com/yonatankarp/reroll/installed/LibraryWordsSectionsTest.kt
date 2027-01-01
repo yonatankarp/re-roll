@@ -132,13 +132,13 @@ class LibraryWordsSectionsTest {
     }
 
     @Test
-    fun `a hero of a class is shown by the class's own picture in the books' art, and of a class it has none of by none`() {
+    fun `a hero of a class is shown by the class's own picture in the books' art, and of a class it has none of by the rules' icon`() {
         // Given
         val words = wordsOfTheShelf()
-        val expected = listOf("plugins/assets/b/fighter.webp", null)
+        val expected = listOf("plugins/assets/b/fighter.webp", "plugins/rules/srd52/assets/wizard.webp")
 
         // When
-        val actual = listOf("srd52:class/fighter", "srd52:class/wizard").map { words.classPicture(requireNotNull(ContentId.parse(it)), null)?.value }
+        val actual = listOf("srd52:class/fighter", "srd52:class/wizard").map { words.classPicture(requireNotNull(ContentId.parse(it)), null)?.path?.value }
 
         // Then
         assertEquals(expected, actual)

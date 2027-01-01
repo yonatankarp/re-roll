@@ -161,6 +161,12 @@ classDiagram
         +current()$ WidthClass
         +of(window: WindowSizeClass)$ WidthClass
     }
+    class `WordPlace` {
+        <<enum>>
+        Beside
+        Under
+        None
+    }
     `Route` <|.. `Route.Library`
     `Route` <|.. `Route.Load`
     `Route` <|.. `Route.Play`

@@ -12,7 +12,9 @@ classDiagram
         +choices: List#lt;OriginChoice#gt;
         +grant: Feature?
         +id: Feat.Id
+        +increases: Int
         +prerequisite: Feat.Prerequisite
+        +repeatable: Boolean
         +requires: List#lt;ContentId#gt;
         +teachesSpells: Boolean
     }

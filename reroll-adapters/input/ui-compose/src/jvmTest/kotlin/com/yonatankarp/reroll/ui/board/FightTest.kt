@@ -11,11 +11,10 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.isDisplayed
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Combat
@@ -39,30 +38,53 @@ class FightTest {
 
     private val theirTurn = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, THEIR_TURN)
 
+    /** The one seat or token at the board's edge that tells [name] with a place in the turn order. */
+    private fun toldInTurn(name: String) = hasContentDescription(name, substring = true) and hasContentDescription(" in turn", substring = true)
+
+    /** The place in the turn order [name] is told. */
+    private fun androidx.compose.ui.test.ComposeUiTest.placeOf(name: String): String =
+        onNode(toldInTurn(name)).fetchSemanticsNode().config[SemanticsProperties.ContentDescription]
+            .firstNotNullOf { Regex("(\\w+) in turn").find(it)?.groupValues?.get(1) }
+
     private fun androidx.compose.ui.test.ComposeUiTest.fitted(): Boolean =
         onNodeWithContentDescription(FIT).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Disabled) != null
 
     @Test
-    fun `the turn order says it is the wizards turn and how he stands`() = inADesktopWindow {
+    fun `the wizard's seat says it is his turn, his hit points and his place last in the turn order`() = inADesktopWindow {
         // Given
         setContent { aPlay(theFight) }
-        val expected = listOf("Corin Vale", "HP 8 of 8")
+        val expected = listOf("Corin Vale, you, HP 8/8, 6th in turn")
 
         // When
-        val actual = onNode(theirTurn).fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }
+        val actual = onNode(theirTurn).fetchSemanticsNode().config[SemanticsProperties.ContentDescription]
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `the turn order lists the fighters left to right in the order they act`() = inADesktopWindow {
+    fun `each fighter, seated or at the board's edge, is told their place in the order they act`() = inADesktopWindow {
         // Given
         setContent { aPlay(theFight) }
-        val expected = listOf("Bram", "Tobin", "Oren", "Goblin Warrior", "Goblin Chief", "Corin Vale")
+        val fighters = listOf("Bram", "Tobin", "Oren", "Goblin Warrior", "Goblin Chief", "Corin Vale")
+        val expected = listOf("1st", "2nd", "3rd", "4th", "5th", "6th")
 
         // When
-        val actual = expected.sortedBy { onNodeWithText(it).getUnclippedBoundsInRoot().left }
+        val actual = fighters.map { placeOf(it) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the foes stand in a column at the board's right edge`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        val expected = true
+
+        // When
+        val board = onNodeWithTag(BOARD).getUnclippedBoundsInRoot()
+        val actual = listOf("Goblin Warrior", "Goblin Chief").all { onNode(toldInTurn(it)).getUnclippedBoundsInRoot().left >= board.right }
 
         // Then
         assertEquals(expected, actual)
@@ -137,23 +159,10 @@ class FightTest {
     }
 
     @Test
-    fun `the turn order scrolls along to the wizard whose turn it is`() = inADesktopWindow {
-        // Given
-        setContent { aPlay(theFight) }
-        val expected = true
-
-        // When
-        val actual = onNode(theirTurn).isDisplayed()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `on a phone the turn order reads each token as its fighter and how they stand`() = onAPhone {
+    fun `on a phone the wizard's seat reads as his, with his hit points and place`() = onAPhone {
         // Given
         setContent { aPlay(theFight, WidthClass.Phone) }
-        val expected = listOf("Corin Vale, HP 8 of 8")
+        val expected = listOf("Corin Vale, you, HP 8/8, 6th in turn")
 
         // When
         val actual = onNode(theirTurn).fetchSemanticsNode().config[SemanticsProperties.ContentDescription]

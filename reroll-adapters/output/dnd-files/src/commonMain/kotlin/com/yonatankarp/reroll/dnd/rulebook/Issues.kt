@@ -28,6 +28,8 @@ private fun wordsFor(finding: CharacterBuild.Finding): String = when (finding) {
     is CharacterBuild.Finding.NoLevelData -> "${finding.characterClass} has no level ${finding.level.value}"
     is CharacterBuild.Finding.IncreaseOutsideBackground -> "its background does not raise ${finding.ability}"
     is CharacterBuild.Finding.IncreaseOutOfRange -> "its background raises ${finding.ability} by ${finding.amount}"
+    is CharacterBuild.Finding.IncreaseBeyondBackground ->
+        "its background's increase adds ${finding.total}, more than +2 and +1 or +1 to three"
     is CharacterBuild.Finding.HitDieFace -> "its level ${finding.index + 1} rolled ${finding.face} on its Hit Die, which it can't"
 }
 

@@ -15,6 +15,7 @@ classDiagram
         +GLOW_SHARE: Float
         +INITIAL_SHARE: Float
         +MOST_ZOOM: Float
+        +NUMBER_SHARE: Float
         +SHEET_LOWERED: Float
         +SHEET_RAISED: Float
         +TOKEN_SHARE: Float
@@ -67,8 +68,8 @@ classDiagram
         +movementBar: Dp
         +movementHatch: Dp
         +movementTrack: Color
-        +orderEntry: Dp
         +orderToken: Dp
+        +ownHealth: Color
         +panel: Dp
         +pointed: Color
         +reach: Color
@@ -96,6 +97,7 @@ classDiagram
         +swatch: Dp
         +tokenRing: Dp
         +turnMark: Dp
+        +turnRing: Color
         +unseen(x: Int, y: Int) Color
         +wall: Color
         +water: Color
@@ -343,6 +345,7 @@ classDiagram
         +pageDeep: Color
         +panel: Color
         +parchment: Color
+        +scrim: Color
         +shade: Color
         +stitch: Color
         +table: Color
@@ -367,6 +370,7 @@ classDiagram
         +cardLift: Dp
         +choice: Dp
         +coin: Dp
+        +compactSeatBar: Dp
         +control: Dp
         +cover: Dp
         +drawer: Dp
@@ -393,6 +397,7 @@ classDiagram
         +moulding: Dp
         +near: Dp
         +number: Dp
+        +ownMedallion: Dp
         +pagePad: Dp
         +pageStack: Dp
         +phoneBar: Dp
@@ -405,6 +410,8 @@ classDiagram
         +rule: Dp
         +seal: Dp
         +sealOut: Dp
+        +seatBar: Dp
+        +seatBarHeight: Dp
         +sheetFoot: Dp
         +smallMedallion: Dp
         ~spaces: List#lt;Dp#gt;

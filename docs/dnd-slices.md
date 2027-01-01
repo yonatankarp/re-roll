@@ -38,7 +38,7 @@ Removed with the code it listed.
 | `AnyCheck` | `DndCheck` (sealed: `Skill`, `Ability`, `Tool`, `Feature`) | four shapes |
 | `AnyEncounter` | `DndEncounter` | id, monsters with counts, battlemap, loot, lair, sunlight |
 | `OwnFrame` | `DndFrame` (sealed, ~100 at the end) | one class per frame kind |
-| `Effect` | `DndEffect` (sealed, 24) | `grantInspiration`, `awardXp`, `levelUp`, `shortRest`, `longRest`, `treasure`, `shop`, … |
+| `Effect` | `DndEffect` (sealed, 19) | `grantInspiration`, `awardXp`, `levelUp`, `shortRest`, `longRest`, `treasure`, `shop`, … |
 | `Predicate` | `DndPredicate` (sealed, 3) | `HasInspiration`, `HasGold`, `Understands` |
 | outcomes | `success`, `failure` | no groups |
 
@@ -4529,7 +4529,7 @@ Deviations (D29b as built, part 1c, D29b1c; a census of all 339 spells read (`ce
 - Two kinds of piece are told, as the earlier slices left them out: riders, told and left off while the spell plays
   (what a hit, a miss, a failed or a successful save leaves besides its damage or condition, as Ray of Frost's slow,
   Chill Touch's hold on healing, Vicious Mockery's Disadvantage; a save's `edges`, Sleep's creatures that do not sleep;
-  Shield's `targetedBySpell`; what a cure ends besides conditions, Lesser Restoration's disease; an upcast or cantrip
+  what a cure ends besides conditions, Lesser Restoration's disease; an upcast or cantrip
   step the spell does not take, Aid's `addBonus`; a ritual, the components, the school by its value, `lasting`,
   `scene`, `granted`, `spheres`, `companion`, `familiar`), and pieces in what the spell does, told while the spell
   plays none (any other targeting, area, cost, trigger, resolution, effect kind, amount or duration, `castRounds`,
@@ -16571,6 +16571,175 @@ moves.
   to read, so only the DM's side is handed anything new. A box to be read there is linked from the scene.
 - **Not reached.** An NPC's `motive` and what it `knows` (secrets) go nowhere by it.
 
+## #285: Shield against Magic Missile
+
+The shape of the #285 comment of 2026-12-26 (8087279903), approved with the owner's choices (Q1: a sure action names its
+spell, `spell: <id>`; Q2: the prompt says "<Spell> targets you."; Q3: a stat block's own Shield stays told; Q4: a log
+line when Shield stops the spell, its event approved in #314's comment 8134110527, its words held, see below).
+
+- **Read.** A Reaction spell's trigger keeps the spell it names under `targetedBySpell` (`Spell.Trigger.targetedBy`),
+  no longer told; Shield's is Magic Missile. A stat block's sure action names the spell it casts as its id
+  (`Monster.SureAction.spell: Spell.Id?`, written `spell: srd52:spell/magic-missile`); `spell: true` on a sure action is
+  told by its key and leaves the action out. The 22 srd52 sure spell actions (Magic Missile, Cure Wounds, Healing Word,
+  Invisibility) now name theirs. A save action still writes `spell: true`.
+- **Offered** (`SpellWards.kt`). A creature targeted by a spell may cast the first Reaction spell it knows that answers
+  it and raises its Armor Class (`wardAgainst`), with the same gates as Shield on a hit: a Reaction left, not
+  Incapacitated, hands free enough, the Material components, the lowest slot that will do. None while it is already
+  warded against the spell. A party's darts (`Automatic.Darts`, cast or read from a scroll) put one
+  `DndFrame.OfferReaction(Trigger.Targeted)` before their `Dart` frames for each distinct target with a ward, in the
+  order first aimed at. A stat block's sure spell of damage at a target with a ward pushes `[OfferReaction(Targeted),
+  SureDone]` once its use is spent; with no ward it is done inline as before. The player is asked "<Spell> targets you.
+  Use your Reaction?" (decision `dnd5.5e:reaction:<id>:targeted`, "Cast Shield (level 1 slot)" or "Let it pass"); anyone
+  else casts it at once, and the policy casts it.
+- **Played.** Taking it checks again that it is still offered, else it is let pass; then the ward is cast as on a hit
+  (Reaction, slot, +5 Armor Class until the caster's next turn). A dart or a sure action's damage at a creature that has
+  the effect of its own spell answering the spell (`untouchedBy`) deals nothing, so a second Magic Missile before its
+  next turn deals 0 too, as the spell prints; a Shield cast on a hit wards against Magic Missile as well.
+- **Told** (`DndEvent.Warded`, the target and the spell). Once for each target whose ward stops a spell, however many
+  darts were aimed at it: with the ward's cast when it is raised against the spell (`warded`), or as the spell is cast,
+  darts or a scroll's or a stat block's sure spell of damage, at a target already warded (`wardedAlready`); none for
+  one let pass, nor for one down, which the spell passes by.
+- **Saved** (additions only, `formatVersion` 1): the trigger `{ "is": "targeted", "target", "source", "spell" }` in
+  `offerReaction`, `react`, `letPass` and the `reactionOffer` resume, and the frame `dnd5.5e:sureDone` (`actor`,
+  `action`, `target`). `every-dnd-kind.json` gains 89 lines and changes none; `every-dnd-kind-as-first-saved.json` is
+  untouched. The event `dnd5.5e:warded` (`target`, `spell`) adds 5 more lines.
+- **Weaker than printed, or held.**
+  - `shortcut:` a spell cast with darts by a creature with a build is named in the prompt by its id's name, as the rules
+    hold no spell's name; a stat block's is named by its printed action, "Magic Missile".
+  - The log line "Shield stops the Magic Missile." (Q4) is held: `DndEvent.Warded` has no words yet (`OwnLines` gives
+    it none, nor the rolls or the board's cues), until the UI track's slice 6 lands in `OwnLines.kt`.
+  - A stat block's own Shield (`targetedBySpell` in a monster's Reaction) stays told (Q3).
+- **Removed shortcuts.** `MonsterSureActions.kt`'s "Shield's no damage from Magic Missile is told", and `CastFile.kt`'s
+  `notPlayed("targetedBySpell")`.
+
+## #416 slice 13: companion approval
+
+- **The change (owner, via the UI track, 2026-12-27).** A story choice may move the approval of one of the player's
+  living companions: the effect `approval` (`DndEffect.Approval`, `by` a whole number other than 0). The dice pick the
+  companion, one roll among the party's living characters but the player's, in the party's order; with none alive
+  nothing happens and no die is rolled. It is logged as `DndEvent.Approved(companion, by)` and kept in
+  `DndState.approval`, a total per companion, refused past a whole number's range either way, as Experience Points are.
+  The view tells only "Bram approves." or "Bram disapproves.", by the sign of `by`; an approval of 0 is refused where it
+  is read, so it has no line.
+- **Only a companion approves (UI orchestrator's ruling, 2026-12-27, rule 2).** The fold refuses `Approved` for anyone
+  but a living companion (`Actor.isCompanion`, a character of the party but the player's, and not dead): the player, a
+  creature of the party, an enemy and a dead companion are each refused, as is someone not in the run. A save is
+  refused as malformed at its state when it keeps an approval for anyone but a companion (`approvesOnlyCompanions`).
+  A companion who has died since keeps its approval there: one that approves and then dies is a state a run reaches,
+  so refusing it would refuse saves the game writes. A dying companion, at 0 Hit Points with fewer than three failed
+  Death Saving Throws, is still living and may approve.
+- **Saves.** State `approval`, a list of `{actor, by}`, written only when a companion's approval has moved; event
+  `approved` `{actor, by}`; effect `approval` `{by}`.
+- **Data.** In the goblin ambush, sharing road stories with Tam moves a companion's approval by 1 when the Persuasion
+  check succeeds. "Turn back and warn the village" was tried first and dropped: about half the smart runs end there, so
+  its extra die moved nearly every seed `SmartPlayParityTest` holds.
+
+## #285 Pack Tactics plays
+
+Owner-approved on #285 (2026-12-27, item C). Rules text: `sources/srd52/text/11-monsters-and-animals.txt` (the wolf's,
+the hobgoblin's and the kobold's stat blocks): Advantage on an attack roll against a creature if at least one of the
+creature's allies is within 5 feet of it and doesn't have the Incapacitated condition.
+
+- **Read** (`MonsterPassiveFile`, `MonsterTrait.PackTactics`, `MonsterFile`'s `Defences`). `passives: [{ kind:
+  packTactics }]`, no fields, is read into `Monster.packTactics` (the last constructor parameter, false unless printed)
+  and is no longer told. `Monster.leavingOut` keeps it. 18 srd52 stat blocks print it.
+- **Played** (`EdgeRule.PackTactics`, one entry for the roll as it is made and for the judge's estimate, so `LikelyEdge`
+  and `Threat` weigh it too). The attacker is a creature with no character whose stat block (its form's, if it has
+  taken one) has the trait, and one of its allies in the fight (the attacker's side, never the target's; other than the
+  target) has a square within 5 feet of the target and is neither Incapacitated nor at 0 Hit Points (Unconscious,
+  which incapacitates). It gives Advantage through `Edge.of`, so Disadvantage still cancels it. A party-side creature
+  with the stat block (a summoned beast) gets it as a foe does. The target needs a square too: a creature with no
+  square is 0 feet from everyone elsewhere in the engine, which here would put every ally beside it, so it is beside no
+  one for Pack Tactics, ally or target.
+- **Shortcut** (in `EdgeRule.kt`, weaker than printed): a character never has it (`build == null`), even in a beast's
+  Wild Shape that prints it, which the 2024 rules give it; upgrade when a character in a form takes the form's traits.
+- **Not changed.** No reason words on the roll, no event, no kernel, view or save-record change: the trait is read
+  from content.
+- **Tests.** `PackTacticsTest` (14, the SRD wolf of `HitEffectFixture`):
+  Advantage with a goblin of its side beside the fighter; none with that goblin Incapacitated, at 0 Hit Points, 10 feet
+  off, or in the fight with no square; none with only the fighter's own ally beside the fighter; a goblin warrior
+  without the trait none; a Poisoned wolf one d20; a party wolf Advantage at a goblin the fighter stands beside; a wolf
+  biting its own side's goblin none from that goblin; the judge's estimate Advantage. After the validation's FAIL (3
+  added): none with the goblin beside the wolf but 10 feet from the fighter (an ally measured from the attacker
+  survived), none with the fighter on no square, and a goblin in a wolf's form with Advantage (its own stat block read in
+  place of the form's survived). `MonsterPackTacticsReadTest` (3: read and told nothing; absent is false;
+  the srd52 census of 18, none told of it). `MonsterLeavingOutTest` keeps it.
+  `PlayedKindsTest`: 26 of 262 kinds of passive (25 on main, moveThrough among them).
+
+## #314 H: older books' backgrounds, and what a Custom Lineage-like species still needs
+
+Approved by the owner on 2026-12-27 (item H on #314). Every 2014 background, such as `basic-rules-2014:background/folk-hero`,
+plays by the 2024 rule for backgrounds from older books: its increase goes to any ability, and it gives an Origin feat
+of the player's choice.
+
+- **Any ability.** A background may list all six abilities (`Background`: three or six). Its increases are every +2 and
+  +1 to two different abilities and every +1 to three, in its order (`Background.increases`: 30 and 20; a background
+  of three still has its 6 and 1). `BackgroundFile` reads the six with no told piece (one listed twice is refused), and
+  the assembly no longer leaves such a background out (`Origins`), so a pregen may take one too
+  (`AssemblyFindingsTest`, which pinned the old refusal). The recommended increase is unchanged: +2 to the one the class
+  needs most and +1 to the next. The recommended background weighs an any-ability one by the three it would raise, the
+  class's first three, as a background of three is weighed; weighing all six would have recommended it to every class.
+- **Its raises on the sheet** (`OriginGroups.anyRaises`). Fifty chips were too many, so a background of six is drawn as
+  its shape, "+2 and +1" or "+1 to three" (Segmented), then for the first a "+2 to" and a "+1 to" row of the six
+  abilities, the two trading places where one is pressed on the other's ability, and for the second each of the twenty
+  threes as a chip. Each chip answers with the increase the sheet offers under its own option, so the decision's
+  options are the fifty as before and a save holds the increase in its `increase` record.
+- **An origin feat of the player's choice.** A background's `choices` are read as a species' are (`ORIGIN_QUESTION`),
+  and `featOr: origin` offers any origin feat in place of its own, its own first (`Origins.insteadOf`); the background
+  then gives no feat by itself. `featOr` of another category (general, a Dark Gift…) is told and the background gives its
+  own. The sheet asks a background's choices after the species' and before the feats' (`nextOriginPick`), under the
+  background's name (`originKey`, `originOwner`: "wanderer-feat"), and a feat picked there asks its own choices after,
+  as Skilled its skills. A feat taken already is not offered again. The view draws the pick as a species' is
+  ("Wanderer: a feat") and the background's card says "an Origin feat" and, in its details, "Feat: an Origin feat of
+  your choice". A background that asks for a feat counts as one that gives a feat (`Background.givesAFeat`), for the
+  recommendation and for the rulebook's check that a hero can be made. Saved in the `originPicks` record, an
+  `originFeat` under the background's key; no new record shape.
+- **Not built: a Custom Lineage-like species' size and ability increase.** Its feat (`kind: feat`, origin) and a trait
+  chosen among features (`kind: option`) already play. A chosen size and a chosen ability increase each need a pick the
+  save has no record of, so they are not built (the slice's rule: no new save-record shape). What they would need:
+  - Content: `{ kind: size, id, from: [small, medium] }` and `{ kind: abilityIncrease, id, amount: 2, count: 1, from: [str, dex, con, int, wis, cha] }`.
+  - Domain: `OriginChoice.Size(id, from: List<Size>)` and `OriginChoice.AbilityIncrease(id, amount, count, from)`;
+    `OriginPick.Size(size)` and `OriginPick.AbilityIncrease(ability, amount)`; a build answer `CharacterBuild.Answer.Size(size)`
+    read by `CharacterBuild.size` in place of the species' own (pushes, shoves and grapples read it), and the increase as
+    the existing `CharacterBuild.Answer.Abilities(mapOf(ability to amount), Cap.Twenty)`, applied after the background's.
+  - Save: two new tags in `BuildRecords.write(OriginPick)` and its reader, `{ kind: "size", size: "Small" }` and
+    `{ kind: "abilityIncrease", ability: "Charisma", amount: 2 }`, and one in `write(Answer)`, `{ kind: "size", size: "Small" }`;
+    the increase answer is the existing `abilities` record.
+  - A trait chosen between a feature and a skill (darkvision or one skill) needs a question whose options are of two
+    kinds; neither `option` nor `skills` asks that.
+  Until then a species asking `kind: size` or `kind: abilityIncrease` is refused as before (`NoSuchKind`), so it is not
+  offered, never offered weaker than printed.
+- **Limit: General feats.** A feat question of `category: general` is told and not asked, as before: only Origin feats
+  are offered by a background's or a species' question. #344 has since checked a feat's prerequisite wherever an
+  origin feat is offered (`CharacterBuild.offered`), the background's question among them; asking General feats
+  there is left to a later slice.
+- **Validator's findings (PR #456).** A background gives one feat at most: `choices` asking for a feat beside its own
+  `feat`, beside `featOr: origin`, or twice is refused (`BackgroundFile`), as both would be asked under one key and
+  give two. A pregen's background increase is held to the printed shapes: more than 3 in all (as +2 to two abilities
+  always is) is refused (`CharacterBuild.Finding.IncreaseBeyondBackground`), for a background of three as of six; less
+  is allowed. **Limit: repeatable origin feats.** A feat taken already is not offered again, which holds back Skilled,
+  which the 2024 rules let a character take again (a human who took Skilled by Versatile cannot take it at the
+  background). That is weaker than printed, never stronger; it waits on a feat's "repeatable" being read.
+- **Second validation.** A background's card names a feat only where the background gives one: its summary's
+  "an Origin feat", like its detail's line, is left out for a background with no feat and no feat question, which the
+  card promised before.
+- **Tests.** Rules: `BackgroundTest` (three or six; six kept), `AnyAbilityBackgroundTest` (4: thirty and twenty
+  increases, +2 CHA +1 STR taken on the sheet, a wizard's recommended +2 INT +1 CON, a build raising abilities a
+  background of three would not allow), `RecommendedBackgroundTest` (2: the soldier listed first stays the fighter's
+  against an any-ability one, a background asking for a feat is recommended), `BackgroundOriginFeatTest` (3: its feat
+  under its own key and Skilled's skills after it, a human's choices first and Alert taken there not offered again, the
+  hero made takes the feat picked and not the other). Files: `BackgroundsTest` (4 new or changed: six read and told
+  nothing, six with a repeat refused, `choices` and `featOr: origin` read, a Dark Gift `featOr` and a choice of tools
+  told), `OlderBackgroundsTest` (4: six abilities play; `featOr: origin` asks one, its own first, and gives none; a
+  `choices` feat offers every origin feat the rules play, as the human's Versatile; `featOr: darkGift` gives its own),
+  `AssemblyFindingsTest` (the pregen of an any-ability background now plays), `OlderBackgroundSavedTest` (a wanderer
+  with +2 CHA +1 WIS and Skilled taken at its background reads back as it was). View: `OlderBackgroundGroupsTest` (5:
+  the shape and the abilities taken, the +2 pressed on the +1's ability trading them, every raise not taken answering
+  an offered change, the twenty threes with the one taken, the feat under the background's name with Skilled
+  recommended). UI: `CreationPicturesTest`, an older background among the cards, its raises and its feat pick, each at
+  1280 by 800 and 400 by 860 (`build-older-background-*`, `build-any-raises-*`, `build-background-feat-*`), from the
+  recorded goblin-ambush steps changed by hand (`OlderBackground.kt`), as no shipped content reaches them.
+
 ## #314 B: a stat block's hit leaves what its `onHit` prints
 
 Approved by the owner on 2026-12-27 (item B on #314). A monster's attack that hits now leaves the effects its stat
@@ -16643,6 +16812,38 @@ block's `onHit` prints, after its damage, in the order printed, each on the crea
 - **Tests.** `FeatPrerequisiteTest` (6), `FeatOffersTest` (8), `FeatPrerequisiteReadTest` (7),
   `rulebook/ShippedFeatPrerequisitesTest` (3); `FeatsTest`'s tell of Grappler's prerequisite now finds none.
 
+## #314: a stat block's save asks for sight only where it prints it
+
+Owner-approved on #314 (item J). Until now every save action that plays at foes (`foesSaving`) checked sight, whether or
+not its stat block prints "can see" (recorded above as weaker than printed where it doesn't). The srd52 data writes
+`seen: true` on the targeting of the save actions and casts the SRD prints at a creature the monster can see (71 keys,
+89dee9c9, merged in 1492198d), so the rules can now follow print.
+
+- **Read** (`MonsterSaveActionFile`, `MonsterActionFile`). The `seen` of a save action's foe reach (`Reach.Foe.seen`,
+  read by `ReachFile`) is kept as `Monster.SaveAction.seen` (false unless written). An area's `seen: true` stays told
+  (`MonsterAreaFile`).
+- **Played** (`MonsterSaves.foesSaving`). A save action asks `seesCreature` of a foe only where it prints `seen` or fills
+  an area: an area is still aimed only at a foe the monster sees. A save at an unseen foe in reach is offered and made.
+  Range and Total Cover bar a target as before. The same holds for a stat block's casts (the `spell` flag) and for a
+  Legendary Action that makes a save action (`LegendaryMoment` reads `foesSaving`), and for the others Chain Lightning
+  leaps to (`othersSaving`). The policy picks among the choices `saveActions` offers, and `Threat` reckons damage with
+  no sight test, so the tactics follow the same rule. Sure actions (auto-hits, heals) keep their sight test and still
+  tell `seen` as not played.
+- **srd52.** Of the 90 save actions that play, 17 print `seen`, 71 fill an area, and 2 now reach a foe they cannot see:
+  the quasit's Scare and the lion's Roar (both "one creature within N feet" in print). Every Legendary option that makes
+  a save (the kraken's Storm Bolt, the mummy lord's Glare, the copper and green dragons' Mind Spike) makes one printed
+  with `seen`, so none changes. No not-played count changes.
+- **Not changed.** No event, frame, save record or view.
+- **Tests.** `MonsterSaveActionTest` (a save printing no sight is offered at an Invisible foe). `ChainedSaveActionTest`
+  (a bolt at two foes printing no sight catches an Invisible one). `LegendarySpellsTest` (a Mind Needle printing no sight jolts a fighter the drake cannot see). `MonsterAreaSaveTest`
+  (no area is aimed at an Invisible foe). `MonsterSaveActionReadTest` (`seen: true` reads seen; false or none does not).
+  `ShippedSaveSightTest` (the shipped mummy glares at a fighter it sees, not at an Invisible one; the shipped lion roars
+  at an Invisible one). The fixtures' saves printed "it sees" now write `seen = true`.
+- **Mutation.** 8 mutants, each killed: sight asked always (the old rule), the area's sight dropped, sight never asked,
+  `seen` inverted, Total Cover dropped (the existing cover test), `seen` read false, read true, and not carried onto
+  `Monster.SaveAction`. The validator's survivor, a save at several foes always asking for sight, is killed by the chainer
+  test added after.
+
 ## #285: a cube's caught creatures take Total Cover from its point of origin
 
 Rules text, `sources/srd52/text/08-rules-glossary.txt`: a Cube's point of origin lies anywhere on a face of the Cube;
@@ -16692,6 +16893,9 @@ spell's level or higher per casting).
   of them, is told at the cost (`secondSlot`); one written with `gold`, `resource` or `count` beside it tells those and the
   spell does not play; a level of 0 is a flaw. On a ritual (told at `ritual`), a Reaction or a spell attack (told at
   `activation.cost`), all of whose casts spend one slot, it is told and the spell does not play; `Spell` refuses them.
+  A cantrip spends no slot, so it cannot carry a second one: `Spell` refuses it, and the reader tells a cantrip's second
+  slot and does not play the spell, at the cost (`secondSlot`) where the spell's own slot is missing and at
+  `activation.cost` (`slot`) where that own slot is written, as a cantrip spends none.
 - **Rule as built** (`SpellSlotsLeft.kt`). The spell's own slot is the one it would spend before (the lowest left of its
   level or higher, or the higher one chosen); the second is the lowest left of its least level or higher once the first is
   spent (`secondSlotFor`). Taking the lowest for the first never leaves a second wanting where some pair would do: if a
@@ -16746,3 +16950,105 @@ spell's level or higher per casting).
   Gargantuan one; a size unknown passes nothing by size (weaker than printed). Still not played, and told here: several
   Tiny creatures sharing one square (four to a square), the Prone condition for ending a turn in another's space (no move
   ends there), and a creature larger than one square.
+
+## #313: the party's tactics run from a fight only once
+
+- **The loop.** The party's tactics (`partyTurn`, which the bot's `--smart` and `SuggestAnswer` play for the player)
+  ran whenever the foes still standing had more than three times the Hit Points of the party still standing. A fight
+  with no flight of the adventure's own (`onFlee`) leads back into the scene it began in, and a fight run from keeps
+  its monsters as the party left them, fresh again after a Long Rest. Where that scene's only way on is the same fight
+  (or the adventure's own flight leads back to it), an outlasted party came back to the fight as it had left it, still
+  outlasted, and ran again: a lone survivor took a Long Rest, began the fight, ran on its first turn and began it
+  again, to the bot's 5000-answer limit (book bands 1, 26 and 32). Nothing in the run changed from one round of it to
+  the next, so no number of tries could end it. A player playing by hand was never caught: only the player is
+  offered flight, and they can always stay.
+- **The change.** The tactics run from a fight only while the party has not run from it before (`ranFromBefore`: the
+  fight's encounter is not among the `retreats`, which a win or a defeat clears). Coming back to a fight it ran from,
+  the party fights it out. Fleeing itself is unchanged; only the tactics' choice of it changes, and staying in a fight
+  plays weaker or the same, never stronger. An adventure's `onFlee` is untouched.
+- **Tests.** `PartyFleeingTest`: outlasted in a fight the party ran from before, the player stays and takes its Second
+  Wind; one it ran from elsewhere does not stop it running from this one. `FleeLoopOnDndTest`, over the test adventure
+  `testing/dnd-flee/adventures/mummy-cellar` (a lone hero, `party: { size: 1 }`, in a cellar whose only way on is a
+  fight with a mummy, with no flight of its own), plays six runs with `--smart --rests` at Normal: before the change
+  each ran the same Long Rest, fight and flight to the answer limit; now each ends.
+- **Measured** (cloud run, 2026-12-28, the shipped plugins). The shipped adventures never showed the loop: their
+  companions keep the party from being outlasted. `dndBot --args="300 --smart --difficulty=normal"` and the soak gave
+  the same report before the change and after it, line for line (0 failures, 0 defeats in the 300 smart runs of each
+  adventure), and `dndBot --check` passes every band. Book bands 1, 26 and 32 are still to be played again on the Mac.
+
+## Priced starting gear (books #34)
+
+- **Why.** Starting gear counted an item with no price as free (D25b's "no price counts as free"), so a book's
+  priceless martial weapon from another age, out-hitting every printed one, became the strongest starting weapon of
+  every hero and companion trained in martial weapons: stronger than printed. Now an item with no price is never
+  starting gear (`startingGear`'s `affordable`: a price, and at most Chain Mail's). A weapon or armour with no item entry at all has no price either, so it is
+  passed over too. What a class or background names still comes as named, priced or not: its tools, and its
+  Spellcasting Focus, a kind the class names (SRD's Musical Instrument has no price of its own, only its variants, and
+  a bard keeps it). The companions'
+  kit, the player's sheet and the policies' Weapon Mastery picks all read `startingGear`, so all three follow.
+- **Shops** were already safe: stock with neither its own price nor the item's is refused as a content mistake
+  ("has no cost; give it a price in the stock"), never sold for nothing. The equipment format has no era key, and its
+  `category` and `rarity` change nothing in play, so nothing else marks gear unfit.
+- Shipped content is unchanged in play: every srd52 weapon and armour has a price.
+- Tests: `StartingGearTest` (a priceless 6d8 martial weapon passed over for the battleaxe; the same priced at
+  7500 cp taken; a priceless shield listed before the SRD's passed over; plate armour found only by its id passed over
+  though priced within the cap; a class's and a background's priceless tools still given), `StartingFocusTest` (a
+  priceless holy symbol listed first is still the cleric's; its fixture now prices the SRD gear, since unpriced gear is
+  no longer taken).
+- Mutation: 8 mutants, all killed after the validator's round: no price as free, the price bound strict, the bound
+  reversed, the class's and the background's tools held to a price, the focus held to a price (which also fails the
+  recorded glade's bard), the shield's price check dropped, and `listed` dropped.
+
+## #314 Ability Score Improvement and feats as level choices
+
+- **Why.** A level granting the Ability Score Improvement feature (the Fighter's 4, 6, 8, 12, 14 and 16, the Rogue's
+  4, 8, 10, 12 and 16, the others' 4, 8, 12 and 16) told its text and gave nothing: no ability increase and no feat,
+  weaker than printed. It is now a level's pick, like a subclass or a Fighting Style.
+- **The pick.** The feature asks a general feat (`CharacterClass.Choice.GeneralFeat`, worked out in the rules
+  adapter's `choicesOf` from the grant, of the run's feats of category general): those the hero may take, read as feat
+  prerequisites already are (`mayTake`, slice I), and not taken yet unless repeatable. The Ability Score Improvement
+  feat is read by its name (`Feats`), as Two-Weapon Fighting is: two increases of any ability, repeatable.
+- **The increase.** A feat taken at a level with an Ability Score Increase then asks it (`CharacterClass.Choice.AbilityIncrease`,
+  straight after the choice the feat was taken in, before the level's other picks, as the Fighter's weapon mastery,
+  the owner's choice (2027-01-01; it came after the invocations' and variants' asks, so a level-4 Fighter picked a
+  mastery between the feat and its increases)): +1 to one of its abilities below 20, once for a half-feat as Grappler
+  (Strength or Dexterity), twice for Ability Score Improvement, the same ability again or another, so +2 to one or +1
+  to two. Each is a `CharacterBuild.Answer.Abilities` of +1 capped at 20, which the build already folds.
+- **Companions** take it without dice: the feat that raises most (Ability Score Improvement), the first of equals,
+  then the ability their class needs most among those offered (`CharacterClass.priority`). The player's suggestion is
+  the same.
+- **In play.** A feat's Ability Score Increase counts as a part of it played in full, so the pick's card shows
+  Ability Score Improvement "In play" (it was "Text only", granting no feature) and Grappler still "Partly in play"
+  (`LibraryWords.inPlay`, `LibraryWordsInPlayTest`).
+- **A class's own Ability Score Improvement.** A grant whose name ends in `ability-score-improvement`, as a book class's
+  `bard-ability-score-improvement`, asks the general feat as the SRD's own does; matched by the whole name only, the
+  book classes' companions took no feat and no increase at level 4 (`ClassChoicesTest`).
+- **The increase's card** shows the score it moves on its own muted line under the ability, the level's increases
+  before it counted: "+1 Strength" over "16 → 17", then over "17 → 18" for the second (the owner, 2027-01-01). The view works it out from the build going up
+  with the answers so far (`Creations`, `LevelIncreaseCardsTest`); the option's own label stays "+1 Strength".
+- **The level-up card** tells a level's increases summed by ability: two +1s to Strength are "+2 Strength", not "+1
+  Strength" (`MomentsTest`).
+- **Left out (weaker, shortcuts):** a feat granting more than one feature, or whose prerequisite has a part not
+  checked yet, is not played and so not offered (the existing `Feats` and `Unchecked` handling). Only Ability Score
+  Improvement is repeatable: a book's other repeatable general feat is taken once. Level 19's Epic Boon feature is
+  still text only (epic boons and their 30 cap are not offered). The feature offers General feats only: the Origin
+  feats, and a Fighter's, Paladin's or Ranger's Fighting Style feats, which it also allows, are not offered, since a
+  level does not ask yet what those ask as taken (skills, spells).
+- **Answers checked as taken up.** A level's answers are played again through the level's own choices each time the
+  level goes on (`asksInTurn` in `buildStepped`): each must be a pick the level offered where it stood, and none left
+  over, else the answer is refused. So a hand-edited save cannot answer Ability Score Improvement twice, give Grappler
+  +1 Wisdom, raise two abilities in one increase, cap one at 30, or add a mastery past the level's count
+  (`LevelAnswersTakenUpTest`). The save reader has no character to play them against, so such a save loads and its
+  next answer is refused, not the load; the stored `nth` only names the pick in its prompt and is not checked.
+  Earlier levels' stored answers are not checked so (a follow-up).
+- **No ability to raise.** An increase with no ability below 20 left to raise is passed over, as any level pick that
+  offers nothing is: the feat is still taken and the level never waits on a choice with no options (a hero with every
+  ability at 20 takes Ability Score Improvement for nothing, or one with a single ability at 19 gets one +1).
+- **The save**, by addition in formatVersion 1 (approved by the coordinator): a level's pick `generalFeat { feat }` and
+  `increase { ability }`; its choice `generalFeat { feats }` and `abilityIncrease { feat }`; the answers are the
+  existing `feats` and `abilities`. The `abilityIncrease` record holds no count: the increases left are the feat's
+  less the `nth` the level choice already stores, and the first increase counts towards the cap from the choice's
+  stored `answered`. A feat the rules don't hold, or an increase of an ability its feat doesn't raise (`LevelChoice`
+  refuses a pick its choice can't offer), is a malformed save.
+- Tests: `GeneralFeatOffersTest`, `LevelFeatAskedTest`, `CompanionFeatPolicyTest`, `LevelIncreasePromptTest`, `LevelIncreaseCardsTest`,
+  `ShippedImprovementTest`, `AbilityScoreImprovementSavedTest`, `LevelAnswersTakenUpTest`; the golden save of every kind holds both new choices.

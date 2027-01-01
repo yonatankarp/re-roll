@@ -31,6 +31,7 @@ class LevelChoice(
 
     init {
         require(this.picks.isNotEmpty()) { "A level's choice offers something" }
+        require(this.picks.all { it.fits(choice) }) { "A level's choice offers only its own kind of pick: $picks for $choice" }
     }
 
     /** One for each pick, in the order offered. */
@@ -60,6 +61,17 @@ class LevelChoice(
         "LevelChoice(actor=$actor, answered=$answered, level=${level.value}, choice=$choice, picks=$picks, nth=$nth)"
 }
 
+// Whether this pick is one [choice] can offer: for a feat's increase, an increase of an ability the feat raises; any
+// pick for any other choice, whose offers the rules check as they make them.
+private fun Pick.fits(choice: CharacterClass.Choice): Boolean = when (choice) {
+    is CharacterClass.Choice.AbilityIncrease -> this is Pick.Increase && ability in choice.feat.abilityIncrease
+    CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells,
+    is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise, is CharacterClass.Choice.WeaponMastery,
+    is CharacterClass.Choice.FightingStyle, is CharacterClass.Choice.Variant, is CharacterClass.Choice.Invocations,
+    is CharacterClass.Choice.SpellsFrom, is CharacterClass.Choice.GeneralFeat,
+    -> true
+}
+
 internal val CharacterClass.Choice.key: String
     get() = when (this) {
         CharacterClass.Choice.Subclass -> "subclass"
@@ -69,6 +81,8 @@ internal val CharacterClass.Choice.key: String
         is CharacterClass.Choice.Expertise -> id
         is CharacterClass.Choice.WeaponMastery -> "weapon-mastery"
         is CharacterClass.Choice.FightingStyle -> id
+        is CharacterClass.Choice.GeneralFeat -> "feat"
+        is CharacterClass.Choice.AbilityIncrease -> "increase:${feat.id}"
         is CharacterClass.Choice.Variant -> "variant:${feature.id}"
         is CharacterClass.Choice.Invocations -> "eldritch-invocations"
         is CharacterClass.Choice.SpellsFrom -> id
@@ -81,13 +95,14 @@ private val CharacterClass.Choice.what: String
         is CharacterClass.Choice.Spells -> "a spell"
         is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise -> "a skill"
         is CharacterClass.Choice.WeaponMastery -> "a weapon to master"
-        is CharacterClass.Choice.FightingStyle -> "a feat"
+        is CharacterClass.Choice.FightingStyle, is CharacterClass.Choice.GeneralFeat -> "a feat"
+        is CharacterClass.Choice.AbilityIncrease -> "an ability to increase by 1"
         is CharacterClass.Choice.Variant -> "an option for ${feature.name}"
         is CharacterClass.Choice.Invocations -> "an option"
         is CharacterClass.Choice.SpellsFrom -> if (from.all { it.level.isCantrip }) "a cantrip" else "a spell"
     }
 
-/** A subclass by its id and name, a spell by its id and level, marked when learned for the story only, a skill by its name, a weapon, a feat and an invocation by its feature's id and name, a variant by its own id and name, marked when it plays nothing. */
+/** A subclass by its id and name, a spell by its id and level, marked when learned for the story only, a skill by its name, a weapon, a feat and an invocation by its feature's id and name, an increase by its ability, a variant by its own id and name, marked when it plays nothing. */
 internal val Pick.option: Option
     get() = when (this) {
         is Pick.Subclass -> Option(Option.Id(subclass.id.toString()), subclass.name)
@@ -96,6 +111,8 @@ internal val Pick.option: Option
         is Pick.Expertise -> skill.option
         is Pick.Mastery -> Option(Option.Id(weapon.toString()), weapon.toString())
         is Pick.FightingStyle -> Option(Option.Id(feat.id.toString()), feat.grant?.name ?: feat.id.toString())
+        is Pick.GeneralFeat -> Option(Option.Id(feat.id.toString()), feat.grant?.name ?: feat.id.toString())
+        is Pick.Increase -> Option(Option.Id(ability.name.lowercase()), "+1 ${ability.name}")
         is Pick.Variant -> Option(Option.Id(variant.id), variant.name)
         is Pick.Invocation -> Option(Option.Id(invocation.feature.id.toString()), invocation.label)
     }

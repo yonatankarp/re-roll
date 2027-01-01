@@ -1,12 +1,13 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // What a spell cast with the Reaction answers: being hit by an attack roll, or taking damage from a creature, and
-// whether its caster must see that creature (the trigger's `seen`).
+// whether its caster must see that creature (the trigger's `seen`), and being targeted by a spell it names.
 
 /** A Reaction that strikes a foe within 60 feet with 2d10 Fire on a failed Dexterity save, half on a success, set off by [trigger]. */
 private fun aStrikeBackOn(trigger: String): SpellEntry = aSpellCast(
@@ -22,6 +23,31 @@ class SpellTriggerReadTest {
 
         // When
         val actual = aStrikeBackOn("hitByAttack: true").spell?.trigger
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `being targeted by a spell it names besides being hit keeps that spell, nothing told`() {
+        // Given
+        val expected = Spell.Trigger(Spell.Trigger.On.Hit, targetedBy = Spell.Id(requireNotNull(ContentId.parse("a:spell/darts")))) to emptyList<NotPlayedYet>()
+
+        // When
+        val read = aStrikeBackOn("hitByAttack: true, targetedBySpell: 'a:spell/darts'")
+        val actual = read.spell?.trigger to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the shipped shield answers magic missile besides a hit`() {
+        // Given
+        val expected = Spell.Trigger(Spell.Trigger.On.Hit, targetedBy = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/magic-missile"))))
+
+        // When
+        val actual = shipped<SpellEntry>("srd52:spell/shield").spell?.trigger
 
         // Then
         assertEquals(expected, actual)
