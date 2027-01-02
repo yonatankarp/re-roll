@@ -17734,8 +17734,8 @@ spell's level or higher per casting).
   The tactics weigh what goes past the Temporary Hit Points held, as they weigh healing. New words: "1d8+2 temporary HP".
 - **Slippery Mind** (`srd52:feature/slippery-mind`), whole, and the proficiencies of
   `srd52:feature/disciplined-survivor`: `Passive.SaveProficiency`, never counted twice with the class's own. Disciplined
-  Survivor's reroll is told. The sheet shows the new bonus but marks only the class's saves as proficient, since the
-  view is another lane's.
+  Survivor's reroll is told. The sheet marks them proficient as it does the class's
+  (`isProficientInSavesOf`).
 - **Told:** Stroke of Luck, which needs a question after a failed roll; Superior Hunter's Prey, a choice on a hit,
   which waits for `hitOffer`.
 - Tests: `WoundedFoeTest`, `FoeSlayerTest`, `TirelessTest`, `TirelessVigourTest`, `FightFiguresTest`, `SaveMarksTest`, `SaveProficiencyTest`, `LaterRangerReadTest`.

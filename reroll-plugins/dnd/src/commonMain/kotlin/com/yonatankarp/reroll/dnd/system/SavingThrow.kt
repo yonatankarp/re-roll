@@ -94,7 +94,7 @@ internal fun Actor.savesWithAdvantage(ability: Ability, rulebook: Rulebook): Boo
 fun Actor.saveBonus(ability: Ability, rulebook: Rulebook): Int {
     val build = build
     val bonus = if (build != null) {
-        build.abilities[ability].modifier + if (ability in build.savingThrows || build.passives.any { it is Passive.SaveProficiency && ability in it.abilities }) build.proficiency else 0
+        build.abilities[ability].modifier + if (build.isProficientInSavesOf(ability)) build.proficiency else 0
     } else {
         statBlock(rulebook).saveModifier(ability)
     }
