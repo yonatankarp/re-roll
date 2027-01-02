@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.DWARF
+import com.yonatankarp.reroll.dnd.character.Species
 import com.yonatankarp.reroll.dnd.character.buildOf
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.characterClass
@@ -68,8 +69,8 @@ fun hideOfEmbers(darkvision: Int = 30) = Feature(
     featureId("test-hide-of-embers"), "Hide of Embers", listOf(Passive.Resistance(DamageType.Fire), Passive.Darkvision(darkvision)), null, emptyList(),
 )
 
-/** The dwarf druid of level 5, its class feature seeing [darkvision] feet in the dark, and its class's [others] too. */
-fun aDruid(darkvision: Int = 30, others: List<Feature> = emptyList()): CharacterBuild = buildOf(
+/** The druid of level 5 of [species], a dwarf unless told, its class feature seeing [darkvision] feet in the dark, and its class's [others] too. */
+fun aDruid(darkvision: Int = 30, others: List<Feature> = emptyList(), species: Species = DWARF): CharacterBuild = buildOf(
     base = abilityScores(8, 12, 14, 10, 16, 10),
     levels = levels(
         characterClass(
@@ -78,7 +79,7 @@ fun aDruid(darkvision: Int = 30, others: List<Feature> = emptyList()): Character
         ),
         5,
     ),
-    species = DWARF,
+    species = species,
 ).built()
 
 /** The druid, its class feature seeing 30 feet in the dark. */

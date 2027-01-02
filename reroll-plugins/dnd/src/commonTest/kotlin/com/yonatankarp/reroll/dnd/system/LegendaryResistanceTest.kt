@@ -247,4 +247,17 @@ class LegendaryResistanceTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a legendary goblin names its scimitar used twice a day by the scimitar and not as legendary resistance`() {
+        // Given
+        val goblin = aLegendaryGoblin(statBlock = LIMITED_LEGENDARY_GOBLIN)
+        val expected = "Scimitar"
+
+        // When
+        val actual = goblin.actionSpending(Actor.Resource.of(LEGENDARY_SCIMITARS.name), ARENA_RULEBOOK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

@@ -99,7 +99,7 @@ class PlayedKindsTest {
 
     @Test
     fun `a stat block's action that lands with no roll plays 5 of the 97 kinds of effect`() {
-        // Given: a heal, a condition given, a pull, a Redirect Attack's redirect and, beside the polymorph kinds, a Shape-Shift
+        // Given: a heal, a condition given, a pull, a Redirect Attack's redirect and a Shape-Shift
         val expected = 5 to 97
 
         // When

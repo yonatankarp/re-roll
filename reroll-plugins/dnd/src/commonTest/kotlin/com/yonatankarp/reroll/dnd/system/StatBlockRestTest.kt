@@ -18,7 +18,7 @@ import kotlin.test.assertEquals
 // form's alike, and Legendary Resistance, used so many times a day, on a Long Rest. An ape (Rock, Recharge 6) beside
 // the party, in an ape's form or not; a goblin warrior in an ape's form; the goblin made up with its Scimitar twice a
 // day; the goblin made up with Legendary Resistance three times a day; the gnoll warrior made up with its Rampage
-// once a day; and a shape-changer back in its true shape with its bear shape's Maul spent.
+// once a day; a shape-changer back in its true shape with its bear shape's Maul spent; and the druid in an ape's form.
 
 private val APE = ActorId("ape")
 private val THE_APE = requireNotNull(ContentId.parse("srd52:monster/ape"))
@@ -56,11 +56,11 @@ private fun aMonsterBesideTheParty(
     )
 }
 
-/** What the ape still has spent once a [rest] it began with the fighter is over. */
-private fun Actor.spentAfter(rest: Rest): Actor.Spent {
-    val camp = anArena(this to Square(5, 5), thePlayer(SRD_FIGHTER) to Square(6, 5))
-    return restFinished(rest, camp.restStart(), camp, ARENA_RULEBOOK)
-        .mapNotNull { (it as? Occurrence.Own)?.event as? DndEvent.Rested }.single { it.actor == APE }.spent
+/** What [this] creature still has spent once a [rest] it began alone, or with the fighter, under [rulebook] is over. */
+private fun Actor.spentAfter(rest: Rest, rulebook: Rulebook = ARENA_RULEBOOK): Actor.Spent {
+    val camp = if (id == ActorId.PLAYER) anArena(this to Square(5, 5)) else anArena(this to Square(5, 5), thePlayer(SRD_FIGHTER) to Square(6, 5))
+    return restFinished(rest, camp.restStart(), camp, rulebook)
+        .mapNotNull { (it as? Occurrence.Own)?.event as? DndEvent.Rested }.single { it.actor == id }.spent
 }
 
 class StatBlockRestTest {
@@ -153,13 +153,39 @@ class StatBlockRestTest {
     }
 
     @Test
-    fun `a changer back in its true shape names the maul it spent as a bear and gets it back on a short rest`() {
+    fun `a changer back in its true shape names the maul it spent as a bear`() {
         // Given: its Maul, Recharge 5, is printed for its bear shape alone
         val changer = aMonsterBesideTheParty(A_RECHARGING_CHANGER, shape = "true", spent = mapOf(THE_SPENT_MAUL to 1))
-        val expected = "Maul" to Actor.Spent.Nothing
+        val expected = "Maul"
 
         // When
-        val actual = changer.actionSpending(THE_SPENT_MAUL, ARENA_RULEBOOK) to changer.spentAfter(Rest.Short)
+        val actual = changer.actionSpending(THE_SPENT_MAUL, ARENA_RULEBOOK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a short rest gives a changer back in its true shape the maul it spent as a bear`() {
+        // Given: its Maul, Recharge 5, is printed for its bear shape alone
+        val changer = aMonsterBesideTheParty(A_RECHARGING_CHANGER, shape = "true", spent = mapOf(THE_SPENT_MAUL to 1))
+        val expected = Actor.Spent.Nothing
+
+        // When
+        val actual = changer.spentAfter(Rest.Short)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a short rest gives the druid in an ape's form back the form's spent rock`() {
+        // Given
+        val druid = theDruidIn(Monster.Id(THE_APE)).copy(spent = Actor.Spent(mapOf(THE_FORMS_ROCK to 1)))
+        val expected = Actor.Spent.Nothing
+
+        // When
+        val actual = druid.spentAfter(Rest.Short, FORMS_RULEBOOK)
 
         // Then
         assertEquals(expected, actual)

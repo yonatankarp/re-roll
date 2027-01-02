@@ -17921,3 +17921,20 @@ Its fixes of the plays-stronger findings stood; three rules gaps were left:
   Exhaustion's penalty in a form, a kept class feature's check bonus with no proficiencies kept, and a tiefling's
   Infernal Legacy never kept); `SpeciesTraitUsedTest` (a species trait used with the Bonus Action offered out of a
   form and not in one); `LegendaryResistanceTest` (the use named for a goblin that has it and not for one without).
+
+## #238 SH3, the third validator's findings
+
+The code stood; four of its planted defects lived, and a test now kills each:
+
+- A kept feature's check bonus added to every skill: `FormKeptFeaturesTest`'s druid in a wolf's form keeping its
+  features adds its Nature bonus to no Athletics check.
+- The character's own features read in place of what its form keeps: the same druid, of a made-up species whose
+  trait adds 2 to Nature, adds its class feature's bonus and not the species' keeping its features, and neither
+  keeping its proficiencies and not its features.
+- Any pool of a stat block printing Legendary Resistance named for it: `LegendaryResistanceTest`'s legendary goblin
+  made up with its Scimitar used twice a day names a use of it "Scimitar".
+- A stat block's pools given back only to a creature with no character: `StatBlockRestTest`'s druid in an ape's form
+  gets the form's Rock back on a Short Rest; its changer's naming and rest are now two tests.
+
+Weaker than printed, recorded: a monster with Legendary Resistance in a form that prints none gets none back on a Long
+Rest, since only the stat block played is read for it. Nothing reaches it yet.

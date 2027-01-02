@@ -45,7 +45,8 @@ class MonsterWhollyReadTest {
 
     @Test
     fun `of the stat blocks the srd ships, 118 play wholly`() {
-        // Given: 114 before the Reactions that force a save, the Parries with uses and Redirect Attack played
+        // Given: 114 before four more were read whole: goblin-boss (Redirect Attack), zombie and ogre-zombie (Undead
+        // Fortitude) and shield-guardian (Regeneration)
         val expected = 118
 
         // When
