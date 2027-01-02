@@ -48,7 +48,8 @@ private fun legendaryOption(printed: List<PrintedRead>): Reads<Monster.Legendary
         printed.indexOfFirst { read ->
             when (val action = read.printed) {
                 is Monster.Action -> action.name == named && action.uses == null
-                is Monster.SaveAction -> action.name == named && action.uses == null
+                // A save Reaction is set off by its trigger alone, never made as a Legendary Action.
+                is Monster.SaveAction -> action.name == named && action.uses == null && action.reaction == null
                 // shortcut: a legendary option that makes a sure action is told, weaker than printed; upgrade when
                 // legendary actions play one.
                 is Monster.SureAction, is Monster.Told, is Monster.Parry, is Monster.DamageCut, is Monster.Redirect -> false

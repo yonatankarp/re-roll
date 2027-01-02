@@ -63,11 +63,12 @@ private fun DndState.saveReactionTaken(monster: Actor, place: Int, target: Actor
  */
 internal fun DndState.turnStartReactions(starting: ActorId, rulebook: Rulebook, dice: Dice): Stepped {
     val order = combat?.order ?: return SystemResult()
-    val creature = actors[starting]?.takeUnless { it.isDown } ?: return SystemResult()
     val events = mutableListOf<Occurrence<DndEvent>>()
     val next = mutableListOf<Next<DndFrame, DndResume>>()
     var now = this
     for (id in order) {
+        // The starting creature as the Reactions before left it.
+        val creature = now.actors[starting]?.takeUnless { it.isDown } ?: break
         val monster = now.actors[id]?.takeIf {
             id != starting && now.seesCreature(creature, it, rulebook) && now.seesCreature(it, creature, rulebook)
         } ?: continue

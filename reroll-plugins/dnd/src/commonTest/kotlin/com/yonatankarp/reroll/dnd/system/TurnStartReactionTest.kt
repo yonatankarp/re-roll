@@ -17,7 +17,8 @@ import kotlin.test.assertEquals
 
 // A stat block's Reaction set off by a creature starting its turn near it, as the SRD chain devil's Unnerving Gaze
 // (the staring devil, SaveReactionFixture): a Wisdom save DC 15 at the fighter as its turn starts, the devil's turn
-// passing to it in round 1. The devil on 5,1, a second on 7,1, the fighter on 5,3 (10 feet off) or 5,9 (40 feet).
+// passing to it in round 1. The devil on 5,1, a second on 7,1, the fighter on 5,3 (10 feet off), 5,7 (30 feet), 5,8
+// (35 feet) or 5,9 (40 feet).
 
 private val DEVIL = ActorId("devil")
 private val OTHER_DEVIL = ActorId("other-devil")
@@ -95,6 +96,30 @@ class TurnStartReactionTest {
         // When
         val passed = aFight(at = Square(5, 9)).passed()
         val actual = (gazedBy(DEVIL) in passed.events) to passed.next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fighter starting its turn exactly 30 feet off sets off the gaze`() {
+        // Given
+        val expected = listOf(savesAgainst(DEVIL))
+
+        // When
+        val actual = aFight(at = Square(5, 7)).passed().next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fighter starting its turn 35 feet off sets off no gaze`() {
+        // Given
+        val expected = emptyList<Next<DndFrame, DndResume>>()
+
+        // When
+        val actual = aFight(at = Square(5, 8)).passed().next
 
         // Then
         assertEquals(expected, actual)
