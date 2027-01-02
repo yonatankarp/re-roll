@@ -56,10 +56,10 @@ class MonsterRecoveryReadTest {
     @Test
     fun `regeneration that nothing stops is read untold`() {
         // Given
-        val expected = emptyList<NotPlayedYet>() to 10
+        val expected = emptyList<NotPlayedYet>() to 7
 
         // When
-        val read = aMonsterWith("passives: [{ kind: regeneration, hp: 10, stoppedBy: [] }]")
+        val read = aMonsterWith("passives: [{ kind: regeneration, hp: 7, stoppedBy: [] }]")
         val actual = read.notPlayed to read.monster.regeneration
 
         // Then

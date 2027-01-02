@@ -33,9 +33,10 @@ sealed interface DndEvent : SystemEvent {
     }
 
     /**
-     * The [actor] took [amount] damage of [type] after its defences, as a [critical] hit or not, [massive] enough to kill
+     * The [actor] took damage of [type] after its defences, as a [critical] hit or not, [massive] enough to kill
      * outright or not, leaving its Death Saving Throws [deathSaves] when it changed them; null when it left them as they
-     * were. A save made before damage kept them has none, and since the rules, not the fold, work the failures out, such
+     * were. [amount] is the Hit Points (Temporary ones first) it lost, and [held] the part of the damage Undead Fortitude
+     * kept off, holding it at 1 Hit Point: the damage taken, which the rules weigh, is the two together. A save made before damage kept them has none, and since the rules, not the fold, work the failures out, such
      * a save loads each hit on a dying party member without the Death Saving Throws it failed. The [type] is null in a
      * save from before damage kept its type.
      */
@@ -46,9 +47,11 @@ sealed interface DndEvent : SystemEvent {
         val massive: Boolean,
         val type: DamageType? = null,
         val deathSaves: Actor.DeathSaves? = null,
+        val held: Int = 0,
     ) : ToActor {
         init {
             require(amount >= 0) { "Damage can't be $amount" }
+            require(held >= 0) { "Damage held off can't be $held" }
         }
     }
 

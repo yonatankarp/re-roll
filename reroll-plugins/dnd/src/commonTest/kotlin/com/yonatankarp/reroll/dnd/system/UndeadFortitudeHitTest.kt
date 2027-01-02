@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -50,8 +51,8 @@ private fun DndState.swungAt(vararg faces: Int): Pair<List<Occurrence<DndEvent>>
 }
 
 /** The hexing warlock first in the order on 6,4, the zombie it cursed and the fighter after it. */
-private fun theWarlockHexingTheZombie(): DndState = anArena(
-    aWarlockHexing() to Square(6, 4), aZombie(effects = listOf(hexedInRound())) to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5),
+private fun theWarlockHexingTheZombie(hp: Int = 4): DndState = anArena(
+    aWarlockHexing() to Square(6, 4), aZombie(hp = hp, effects = listOf(hexedInRound())) to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5),
 )
 
 private fun Pair<List<Occurrence<DndEvent>>, List<Int>>.read() = fortitudeOf(first) to second
@@ -65,7 +66,7 @@ class UndeadFortitudeHitTest {
         // Given: a 10 hits Armor Class 8 at 15; Savage Attacker keeps the 5 of its two d8s, 8 damage, so DC 13, which 10 + 3 reaches
         val expected = listOf(
             reported(PLAYER, LONGSWORD, 10, 15, ZOMBIE, 8, A_HIT),
-            theZombieHurt(3, DamageType.Slashing),
+            theZombieHurt(3, DamageType.Slashing, held = 5),
             theZombieHoldingOn(10, 13, 13),
         ) to emptyList<Int>()
 
@@ -81,7 +82,7 @@ class UndeadFortitudeHitTest {
         // Given: the dagger's 3 on its d4, plus Dexterity's 1, is 4 Piercing, and the curse's 2 on its d6 is 2 Necrotic,
         // rolled after it: 6, so DC 11, which 8 + 3 reaches; 3 of the 6 leaves the zombie at 1, all of it Piercing
         val hexed = theWarlockHexingTheZombie()
-        val expected = listOf(theZombieHurt(3, DamageType.Piercing), theZombieHoldingOn(8, 11, 11)) to emptyList<Int>()
+        val expected = listOf(theZombieHurt(3, DamageType.Piercing, held = 3), theZombieHoldingOn(8, 11, 11)) to emptyList<Int>()
 
         // When
         val actual = hexed.theZombieStruck(ALLY, DAGGER, 3, 2, 8).read()
@@ -95,7 +96,7 @@ class UndeadFortitudeHitTest {
         // Given: Savage Attacker keeps the 5 of its two d8s, 8 damage, so DC 13, which 10 + 3 reaches; then Hideous
         // Laughter's save with Advantage, 15 beside 3, reaches 13
         val laughing = theFighterBesideTheZombie(aZombie(effects = LAUGHING_FIT))
-        val expected = listOf(theZombieHurt(3, DamageType.Slashing), theZombieHoldingOn(10, 13, 13)) + theZombieLaughingItOff(15, 3) to emptyList<Int>()
+        val expected = listOf(theZombieHurt(3, DamageType.Slashing, held = 5), theZombieHoldingOn(10, 13, 13)) + theZombieLaughingItOff(15, 3) to emptyList<Int>()
 
         // When
         val actual = laughing.theZombieStruck(PLAYER, LONGSWORD, 5, 1, 10, 15, 3).read()
@@ -147,7 +148,7 @@ class UndeadFortitudeHitTest {
         // Given: Savage Attacker keeps the 5 of its two d8s, 8 damage, so DC 13, which 10 + 3 reaches; none of it leaves
         // its 1 Hit Point; then Hideous Laughter's save with Advantage, 15 beside 3, reaches 13
         val laughing = theFighterBesideTheZombie(aZombie(hp = 1, effects = LAUGHING_FIT))
-        val expected = listOf(theZombieHurt(0, DamageType.Slashing), theZombieHoldingOn(10, 13, 13)) + theZombieLaughingItOff(15, 3) to emptyList<Int>()
+        val expected = listOf(theZombieHurt(0, DamageType.Slashing, held = 8), theZombieHoldingOn(10, 13, 13)) + theZombieLaughingItOff(15, 3) to emptyList<Int>()
 
         // When
         val actual = laughing.theZombieStruck(PLAYER, LONGSWORD, 5, 1, 10, 15, 3).read()
@@ -171,6 +172,42 @@ class UndeadFortitudeHitTest {
         // When
         val events = fight.hit(ALLY, DAGGER, GOBLIN, false, Edge.None, false, null, null, ARENA_RULEBOOK, dice).events
         val actual = fortitudeOf(events) to dice.left
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the hexed zombie held at the 1 hit point it had by the dagger and its curse is told 0 of the curse's damage, the last`() {
+        // Given: 4 Piercing, then 2 Necrotic: 6, so DC 11, which 8 + 3 reaches; none of it leaves its 1 Hit Point, and
+        // the last of it, the curse's, is told
+        val hexed = theWarlockHexingTheZombie(hp = 1)
+        val expected = listOf(
+            Occurrence.Own(DndEvent.Damaged(ZOMBIE, 0, false, false, DamageType.Necrotic, held = 6)),
+            theZombieHoldingOn(8, 11, 11),
+        ) to emptyList<Int>()
+
+        // When
+        val actual = hexed.theZombieStruck(ALLY, DAGGER, 3, 2, 8).read()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the concentrating zombie held at the 1 hit point it had by the longsword saves to keep concentration`() {
+        // Given: a 10 hits; Savage Attacker keeps the 5 of its two d8s, 8 damage, DC 13, which 10 + 3 reaches; none of it
+        // leaves its 1 Hit Point; then Concentration's save against DC 10, 12 + 3
+        val concentrating = aZombie(hp = 1).copy(concentratingOn = ActiveEffect.Source.of("test:kept-up"))
+        val expected = listOf(
+            reported(PLAYER, LONGSWORD, 10, 15, ZOMBIE, 8, A_HIT),
+            theZombieHurt(0, DamageType.Slashing, held = 8),
+            theZombieHoldingOn(10, 13, 13),
+            theZombieHoldingOn(12, 15, 10),
+        ) to emptyList<Int>()
+
+        // When
+        val actual = theFighterBesideTheZombie(concentrating).swungAt(10, 5, 1, 10, 12).read()
 
         // Then
         assertEquals(expected, actual)

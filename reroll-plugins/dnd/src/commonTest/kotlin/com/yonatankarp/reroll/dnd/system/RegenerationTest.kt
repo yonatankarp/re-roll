@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -15,7 +16,8 @@ import kotlin.test.assertEquals
 // The SRD oni (119 Hit Points) regains 10 Hit Points at the start of each of its turns if it has at least 1 Hit Point,
 // never above its maximum. The fighter on 5,5, whose turn it is, and the oni 20 feet north on 5,1, whose turn the
 // fighter's ending starts. Regeneration rolls no dice. One at 0 Hit Points never regenerates: an enemy's turn is
-// passed over, and a party-side one dying takes its turn without it.
+// passed over, and a party-side one dying takes its turn without it; a party-side one standing regenerates, and so
+// does a goblin warrior in the oni's form.
 
 private val ONI = ActorId("oni")
 private val PLAYER = ActorId.PLAYER
@@ -140,6 +142,35 @@ class RegenerationTest {
 
         // When
         val actual = theFighterFacing(dying).theTurnOfEnds(PLAYER)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a party-side oni at 100 hit points regains 10 as its turn starts`() {
+        // Given
+        val ally = aStatBlockCreature(ONI, SRD_ONI, Actor.Side.Party, hp = 100)
+        val expected = listOf(THE_TURN_PASSES, theOniRegains(10))
+
+        // When
+        val actual = theFighterFacing(ally).theTurnOfEnds(PLAYER)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin warrior in the oni's form regenerates up to its own maximum`() {
+        // Given: the form's stat block prints Regeneration of 10; the goblin keeps its own 10 Hit Points' maximum, so
+        // from 3 it regains 7
+        val inForm = ActiveEffect(
+            ActiveEffect.Source.of("test:form"), PLAYER, ActiveEffect.What.Changes(Modifier.Form(Monster.Id(SRD_ONI), emptySet())), ActiveEffect.Lasts.UntilEnded,
+        )
+        val expected = listOf(THE_TURN_PASSES, Occurrence.Own(DndEvent.Healed(GOBLIN, 7)))
+
+        // When
+        val actual = theFighterFacing(aGoblin(hp = 3, effects = listOf(inForm))).theTurnOfEnds(PLAYER)
 
         // Then
         assertEquals(expected, actual)

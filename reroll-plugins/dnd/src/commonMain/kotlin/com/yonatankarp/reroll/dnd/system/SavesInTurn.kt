@@ -69,7 +69,7 @@ internal fun DndState.savedInTurn(
         }.partition { it is DndFrame.ConcentrationSave }
         left += ridden
         now = now.afterOwn(struck.events)
-        val offer = now.strikeBackOffer(target, caster, struck.events.damageTo(target), rulebook)
+        val offer = now.strikeBackOffer(target, caster, struck.events.takenBy(target), rulebook)
         if (offer == null && kept.isEmpty()) return@forEachIndexed
         val rest = targets.drop(index + 1)
         val after = if (rest.isEmpty()) left.map { Next.Run(it) } else listOf(Next.Run(DndFrame.SavesAgainst(caster, spell, rolled, rest, left)))

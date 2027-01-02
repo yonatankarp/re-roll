@@ -175,7 +175,7 @@ internal fun DndState.savesAgainstAction(frame: DndFrame.SavesAgainstAction, rul
         events += struck.events
         now = now.afterOwn(spent + struck.events)
         // Striking back at the monster comes right after the damage, before Concentration, as after a save spell's.
-        val offer = now.strikeBackOffer(target, frame.actor, struck.events.damageTo(target), rulebook)
+        val offer = now.strikeBackOffer(target, frame.actor, struck.events.takenBy(target), rulebook)
         if (offer == null && struck.next.isEmpty()) return@forEachIndexed
         val rest = frame.targets.drop(index + 1)
         val after = if (rest.isEmpty()) {

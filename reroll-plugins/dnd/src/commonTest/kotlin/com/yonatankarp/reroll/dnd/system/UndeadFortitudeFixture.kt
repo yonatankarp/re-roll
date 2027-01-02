@@ -46,9 +46,9 @@ fun aZombie(hp: Int = 4, tempHp: Int = 0, side: Actor.Side = Actor.Side.Enemy, e
 fun theFighterBesideTheZombie(zombie: Actor = aZombie()): DndState =
     anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), zombie to Square(5, 4))
 
-/** [amount] of [type] hurting the zombie, from a [critical] hit or not. */
-fun theZombieHurt(amount: Int, type: DamageType, critical: Boolean = false): Occurrence<DndEvent> =
-    Occurrence.Own(DndEvent.Damaged(ZOMBIE, amount, critical, massive = false, type = type))
+/** [amount] of [type] hurting the zombie, from a [critical] hit or not, with [held] more held off by Undead Fortitude. */
+fun theZombieHurt(amount: Int, type: DamageType, critical: Boolean = false, held: Int = 0): Occurrence<DndEvent> =
+    Occurrence.Own(DndEvent.Damaged(ZOMBIE, amount, critical, massive = false, type = type, held = held))
 
 /** The zombie's Constitution save of Undead Fortitude against [dc], rolled [natural] for a [total]. */
 fun theZombieHoldingOn(natural: Int, total: Int, dc: Int): Occurrence<DndEvent> = Occurrence.Own(

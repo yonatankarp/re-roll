@@ -92,7 +92,7 @@ internal fun DndState.hit(
     // The hit's damage, all its parts, is one instance of damage: Undead Fortitude weighs it once, and then, once it
     // hurt the target, the saves damage gives it again are made once. It hurt the target however little of it Undead
     // Fortitude left told.
-    val hurt = parted.drop(events.size).damageTo(target) > 0
+    val hurt = parted.drop(events.size).takenBy(target) > 0
     val fortified = events + afterOwn(events).fortified(target, parted.drop(events.size), critical, rulebook, dice)
     val struck = if (hurt) {
         val after = afterOwn(fortified)
@@ -171,7 +171,7 @@ internal fun DndState.dealt(
     val events = fortified(target, loop, critical, rulebook, dice)
     state = afterOwn(events)
     // It was hurt however little of the damage Undead Fortitude left told.
-    if (loop.damageTo(target) <= 0) return events
+    if (loop.takenBy(target) <= 0) return events
     val saved = events + state.savedOnDamage(state.actors.getValue(target), rulebook, dice).map { Occurrence.Own(it) }
     return if (laughs) saved + state.laughed(target, hits.filterValues { it > 0 }.keys, rulebook, dice) else saved
 }
@@ -221,7 +221,15 @@ private fun hurtBy(
 internal fun DndState.partyShare(target: Actor, amount: Int): Int =
     if (target.side == Actor.Side.Party) (combat?.partyShare ?: difficulty.share).of(amount) else amount
 
-/** The damage these events deal [target], all told. */
+/**
+ * The damage taken by [target] in these events, all told: the Hit Points it lost and what Undead Fortitude held off.
+ * Every rule that weighs the damage a creature took reads it here.
+ */
+internal fun List<Occurrence<DndEvent>>.takenBy(target: ActorId): Int = sumOf { occurrence ->
+    ((occurrence as? Occurrence.Own)?.event as? DndEvent.Damaged)?.takeIf { it.actor == target }?.let { it.amount + it.held } ?: 0
+}
+
+/** The Hit Points these events take off [target], all told. */
 internal fun List<Occurrence<DndEvent>>.damageTo(target: ActorId): Int = sumOf { occurrence ->
     when (occurrence) {
         is Occurrence.Own -> occurrence.event.damageTo(target)

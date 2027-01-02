@@ -1,11 +1,17 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
+import com.yonatankarp.reroll.dnd.dice.face
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -17,7 +23,7 @@ import kotlin.test.assertEquals
 // told cut to what leaves it there, temporary Hit Points included; on a failure it is defeated; either way the saves
 // damage gives it again come after. Radiant damage, a Critical Hit's, damage that leaves it standing, damage to a zombie
 // already at 0 and massive damage killing a party-side zombie outright give no save, and neither does a goblin warrior,
-// which has no Undead Fortitude.
+// which has no Undead Fortitude, unless it has taken the zombie's form. A party-side zombie held at 1 is not downed.
 
 /** [hits] dealt to the zombie on d20s showing [faces]: the events and the faces left. */
 private fun DndState.zombieTakes(hits: Map<DamageType, Int>, vararg faces: Int, critical: Boolean = false): Pair<List<Occurrence<DndEvent>>, List<Int>> {
@@ -29,7 +35,7 @@ class UndeadFortitudeTest {
     @Test
     fun `the zombie dropped by 6 damage saves on an 8 against DC 11 and is left at 1 hit point`() {
         // Given
-        val expected = listOf(theZombieHurt(3, DamageType.Slashing), theZombieHoldingOn(8, 11, 11)) to emptyList<Int>()
+        val expected = listOf(theZombieHurt(3, DamageType.Slashing, held = 3), theZombieHoldingOn(8, 11, 11)) to emptyList<Int>()
 
         // When
         val actual = theFighterBesideTheZombie().zombieTakes(mapOf(DamageType.Slashing to 6), 8)
@@ -128,7 +134,7 @@ class UndeadFortitudeTest {
     @Test
     fun `two types of damage make one save against their sum, the last cut first to leave the zombie at 1`() {
         // Given: 3 Slashing and 4 Fire is 7, so DC 12, which 9 + 3 reaches; 3 of the 7 leaves it at 1, all of it the Slashing
-        val expected = listOf(theZombieHurt(3, DamageType.Slashing), theZombieHoldingOn(9, 12, 12)) to emptyList<Int>()
+        val expected = listOf(theZombieHurt(3, DamageType.Slashing, held = 4), theZombieHoldingOn(9, 12, 12)) to emptyList<Int>()
 
         // When
         val actual = theFighterBesideTheZombie().zombieTakes(mapOf(DamageType.Slashing to 3, DamageType.Fire to 4), 9)
@@ -140,7 +146,7 @@ class UndeadFortitudeTest {
     @Test
     fun `poison the zombie is immune to adds nothing to the DC`() {
         // Given: 6 Slashing taken and no Poison, so DC 11, which 8 + 3 reaches
-        val expected = listOf(theZombieHurt(3, DamageType.Slashing), theZombieHoldingOn(8, 11, 11)) to emptyList<Int>()
+        val expected = listOf(theZombieHurt(3, DamageType.Slashing, held = 3), theZombieHoldingOn(8, 11, 11)) to emptyList<Int>()
 
         // When
         val actual = theFighterBesideTheZombie().zombieTakes(mapOf(DamageType.Slashing to 6, DamageType.Poison to 5), 8)
@@ -167,7 +173,7 @@ class UndeadFortitudeTest {
     @Test
     fun `a zombie with temporary hit points held at 1 is told the damage past them too`() {
         // Given: 7 damage, so DC 12, which 9 + 3 reaches; its 2 temporary and 3 of its 4 Hit Points leave it at 1
-        val expected = listOf(theZombieHurt(5, DamageType.Slashing), theZombieHoldingOn(9, 12, 12)) to emptyList<Int>()
+        val expected = listOf(theZombieHurt(5, DamageType.Slashing, held = 2), theZombieHoldingOn(9, 12, 12)) to emptyList<Int>()
 
         // When
         val actual = theFighterBesideTheZombie(aZombie(tempHp = 2)).zombieTakes(mapOf(DamageType.Slashing to 7), 9)
@@ -180,7 +186,7 @@ class UndeadFortitudeTest {
     fun `a laughing zombie held at 1 saves against the laughter after its fortitude`() {
         // Given: 6 damage, DC 11, which 8 + 3 reaches; then Hideous Laughter's save with Advantage, 15 beside 3, reaches 13
         val laughing = aZombie(effects = LAUGHING_FIT)
-        val expected = listOf(theZombieHurt(3, DamageType.Slashing), theZombieHoldingOn(8, 11, 11)) + theZombieLaughingItOff(15, 3) to emptyList<Int>()
+        val expected = listOf(theZombieHurt(3, DamageType.Slashing, held = 3), theZombieHoldingOn(8, 11, 11)) + theZombieLaughingItOff(15, 3) to emptyList<Int>()
 
         // When
         val actual = theFighterBesideTheZombie(laughing).zombieTakes(mapOf(DamageType.Slashing to 6), 8, 15, 3)
@@ -195,11 +201,45 @@ class UndeadFortitudeTest {
         // Given: 6 damage, DC 11, which 8 + 3 reaches; none of it leaves its 1 Hit Point; then the laughter's save with
         // Advantage, 15 beside 3, reaches 13
         val laughing = aZombie(hp = 1, effects = LAUGHING_FIT)
-        val expected = listOf(theZombieHurt(0, DamageType.Slashing), theZombieHoldingOn(8, 11, 11)) + theZombieLaughingItOff(15, 3) to emptyList<Int>()
+        val expected = listOf(theZombieHurt(0, DamageType.Slashing, held = 6), theZombieHoldingOn(8, 11, 11)) + theZombieLaughingItOff(15, 3) to emptyList<Int>()
 
         // When
         val actual = theFighterBesideTheZombie(laughing).zombieTakes(mapOf(DamageType.Slashing to 6), 8, 15, 3)
             .let { (events, left) -> fortitudeOf(events) to left }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a party-side zombie held at 1 is not told it is downed`() {
+        // Given: 6 damage, DC 11, which 8 + 3 reaches
+        val expected = listOf(theZombieHurt(3, DamageType.Slashing, held = 3), theZombieHoldingOn(8, 11, 11)) to emptyList<Int>()
+
+        // When
+        val actual = theFighterBesideTheZombie(aZombie(side = Actor.Side.Party)).zombieTakes(mapOf(DamageType.Slashing to 6), 8)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin warrior in the zombie's form holds on as the zombie does`() {
+        // Given: the form's stat block prints Undead Fortitude and its Constitution of 16: 6 damage, DC 11, which 8 + 3
+        // reaches, leaving the goblin's 4 Hit Points at 1
+        val inForm = ActiveEffect(
+            ActiveEffect.Source.of("test:form"), ActorId.PLAYER,
+            ActiveEffect.What.Changes(Modifier.Form(Monster.Id(SRD_ZOMBIE), emptySet())), ActiveEffect.Lasts.UntilEnded,
+        )
+        val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin(hp = 4, effects = listOf(inForm)) to Square(5, 4))
+        val dice = ScriptedDice(listOf(8))
+        val expected = listOf(
+            Occurrence.Own(DndEvent.Damaged(GOBLIN, 3, false, false, DamageType.Slashing, held = 3)),
+            Occurrence.Own(DndEvent.RollReported(GOBLIN, face(8), 11, DndEvent.RollReported.Against.Save(Ability.Constitution, Dc.of(11)))),
+        ) to emptyList<Int>()
+
+        // When
+        val actual = fight.dealt(GOBLIN, mapOf(DamageType.Slashing to 6), false, ARENA_RULEBOOK, dice) to dice.left
 
         // Then
         assertEquals(expected, actual)
