@@ -18,10 +18,10 @@ private val LOWERED_ROLLS = mapOf("attacks" to RollBonus.Roll.AttackRolls, "save
  */
 internal fun Keys.lowered(): Failure? = modifierEffect(LOWERING)
 
-private val LOWERING: Reads<(Lasts) -> Failure?> = kinded(
+private val LOWERING: Reads<(Lasts) -> Failure?> = kinded<(Lasts) -> Failure?>(
     mapOf("bonus" to { lowering() }, "advantage" to { opened() }, "outlined" to { shown() }, "sheds" to { shedding() }),
     KnownKinds.modifiers,
-)
+).toldIfMisreadAs("advantage", "outlined", "sheds")
 
 private fun Keys.lowering(): ((Lasts) -> Lowered?)? {
     val to = required(

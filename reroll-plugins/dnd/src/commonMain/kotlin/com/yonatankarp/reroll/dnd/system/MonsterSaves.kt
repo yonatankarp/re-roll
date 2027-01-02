@@ -214,6 +214,9 @@ internal fun DndState.leftBy(giver: Actor, place: Int, save: Monster.Save, targe
 /**
  * Whether [this] creature takes the condition [given] on a failure: one it is not immune to, nor to the condition it is
  * tied to, which it would end with at once, and no larger than the size it prints.
+ *
+ * shortcut: a creature whose size the rules do not know takes no condition that prints one (weaker), upgrade when every
+ * creature in a fight has a size.
  */
 private fun Actor.takes(given: Monster.Afflict, rulebook: Rulebook): Boolean = !immuneTo(given.condition, rulebook) &&
     given.endsWith?.let { root -> immuneTo(root, rulebook) } != true &&

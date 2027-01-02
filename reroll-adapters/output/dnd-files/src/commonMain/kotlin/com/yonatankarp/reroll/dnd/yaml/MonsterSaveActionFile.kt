@@ -105,7 +105,7 @@ internal val MONSTER_SAVE: Reads<Monster.Save> = kinded(
             val failures = optional("onFail", FAILURES).orEmpty()
             val afflicts = failures.mapNotNull { it.afflict }
             val riders = failures.mapNotNull { it.rider }
-            val edges = optional("edges", Values.list(SAVE_EDGE)).orEmpty()
+            val edges = optional("edges", Values.list(SAVE_EDGE).toldIfMisread()).orEmpty()
             val immunities = optional("onSuccess", IMMUNITIES).orEmpty()
             if (immunities.size > 1) tellAt("onSuccess", "onSuccess")
             notPlayed("hpAtMost", "slayAtMost", "chosen", "damageWithin", "burst", "fissure")
@@ -196,9 +196,9 @@ private class Left(val afflict: Monster.Afflict? = null, val rider: Rider? = nul
 private val FAILURES: Reads<List<Left>> = effects(
     mapOf(
         "applyCondition" to { effect, at, found -> AFFLICTED(effect, at, found)?.let { Left(afflict = it) } },
-        "drainMaxHp" to Keys.map { required("kind", Values.text)?.let { Left(rider = Rider.LowersItsMaxHp) }?.takeIf { allPlayed } },
-        "lingeringDamage" to { effect, at, found -> LATER_DAMAGE(effect, at, found)?.let { Left(rider = it) } },
-        "actionLimit" to { effect, at, found -> HAMPERED(effect, at, found)?.let { Left(rider = it) } },
+        "drainMaxHp" to Keys.map { required("kind", Values.text)?.let { Left(rider = Rider.LowersItsMaxHp) }?.takeIf { allPlayed } }.toldIfMisread("drainMaxHp"),
+        "lingeringDamage" to LATER_DAMAGE.toldIfMisread("lingeringDamage").let { later -> { effect, at, found -> later(effect, at, found)?.let { Left(rider = it) } } },
+        "actionLimit" to HAMPERED.toldIfMisread("actionLimit").let { hampered -> { effect, at, found -> hampered(effect, at, found)?.let { Left(rider = it) } } },
     ),
 )
 
@@ -242,8 +242,8 @@ private val AFFLICTED: Reads<Monster.Afflict> = Keys.map {
     val endsWith = optional("endsWith", Values.oneOf(Words.conditions))
     val failedBy = optional("failBy", Values.whole())
     if (failedBy != null && failedBy < 1) refuse("failBy", Problem.TooSmall(1))
-    val largest = optional("maxSize", Values.oneOf(Words.sizeOf))
-    val worse = optional("secondFailure", WORSE_LEFT)
+    val largest = optional("maxSize", Values.oneOf(Words.sizeOf).toldIfMisread())
+    val worse = optional("secondFailure", WORSE_LEFT.toldIfMisread())
     if (worse != null && !repeats) tellWhole("secondFailure")
     // shortcut: a save again on damage, an escape and the rest are told, as the rules of a stat block's save play none of
     // them, upgrade as each plays.

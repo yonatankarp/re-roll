@@ -16,7 +16,7 @@ private val YOUR_NEXT_TURN_END = Lasts.Until("yourNextTurnEnd")
  * flees from the caster with its Reaction, it takes damage once at the end of its next turn, its Hit Point maximum falls
  * by the damage (`drainMaxHp`), or it has a condition for minutes ([given]). Any other effect is told and left off, and the spell plays without it.
  */
-internal val SAVE_RIDER: Reads<Rider> = kinded(
+internal val SAVE_RIDER: Reads<Rider> = kinded<Rider>(
     mapOf(
         "modifier" to { modifierEffect(FAIL_MODIFIER) },
         "forcedMove" to { pushed() },
@@ -25,7 +25,7 @@ internal val SAVE_RIDER: Reads<Rider> = kinded(
         "applyCondition" to { given() },
     ),
     KnownKinds.effects,
-)
+).toldIfMisreadAs("drainMaxHp", "applyCondition")
 
 // A condition but Grappled and Prone kept for whole minutes without Concentration, saved against again at the end of each of its
 // turns, with no other end; any other way it is given, lasts or ends is told.
@@ -73,7 +73,7 @@ internal fun Keys.pushed(): Rider.PushedAway? {
 
 private const val PUSH_LEAST = 5
 
-private val FAIL_MODIFIER: Reads<(Lasts) -> Rider?> = kinded(
+private val FAIL_MODIFIER: Reads<(Lasts) -> Rider?> = kinded<(Lasts) -> Rider?>(
     mapOf(
         "disadvantage" to {
             if (hampersOnce()) { lasts -> Rider.DisadvantageOnItsNextAttack.takeIf { lasts == ITS_NEXT_TURN_END } } else null
@@ -83,7 +83,7 @@ private val FAIL_MODIFIER: Reads<(Lasts) -> Rider?> = kinded(
         },
     ),
     KnownKinds.modifiers,
-)
+).toldIfMisreadAs("lingeringDamage")
 
 /**
  * Whether a `disadvantage` modifier is on the creature's next attack roll alone (`on: attacks`, `once`), as the rules play

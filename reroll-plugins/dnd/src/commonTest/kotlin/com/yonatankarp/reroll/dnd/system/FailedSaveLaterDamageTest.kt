@@ -29,6 +29,10 @@ private val THE_ACID = ActiveEffect(
     ActiveEffect.Lasts.UntilEnded, ActiveEffect.RunsOut(ALLY, 1, atItsTurnEnd = true),
 )
 
+/** The companion on its turn, the later damage waiting for its end, concentrating on Bless with [hp] Hit Points. */
+private fun theCompanionBurningAsItConcentrates(hp: Int = 30): DndState =
+    theRuinFacing(A_RUINER, aCompanionOf(A_SHRUB).copy(hp = hp, effects = listOf(THE_ACID), concentratingOn = BLESSING)).atTurnOf(ALLY)
+
 class FailedSaveLaterDamageTest {
     @Test
     fun `a failure takes the damage and is left the later damage`() {
@@ -78,6 +82,35 @@ class FailedSaveLaterDamageTest {
 
         // When
         val actual = burning.afterAll(burning.endingTheTurn(2, 4)).actors.getValue(ALLY).effects
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a creature concentrating saves to keep its spell through the later damage`() {
+        // Given: the 2d4 show 2 and 4, then the save a 9, one short of DC 10
+        val burning = theCompanionBurningAsItConcentrates()
+        val expected = listOf(
+            acid(6), DndEvent.EffectRanOut(ALLY, THE_ACID), aSave(ALLY, Ability.Constitution, 10, 9, 9),
+            DndEvent.ConcentrationEnded(ALLY), DndEvent.TurnAdvanced,
+        )
+
+        // When
+        val actual = burning.endingTheTurn(2, 4, 9)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a creature the later damage drops stops concentrating, no save made`() {
+        // Given
+        val burning = theCompanionBurningAsItConcentrates(hp = 6)
+        val expected = true to null
+
+        // When
+        val actual = burning.afterAll(burning.endingTheTurn(2, 4)).actors.getValue(ALLY).let { it.isDown to it.concentratingOn }
 
         // Then
         assertEquals(expected, actual)

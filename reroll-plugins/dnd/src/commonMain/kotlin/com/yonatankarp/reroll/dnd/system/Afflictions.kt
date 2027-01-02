@@ -29,6 +29,9 @@ internal fun Actor.shakenAwake(): List<Occurrence<DndEvent>> =
  * has a worse condition, ends them and leaves it that instead, with no more saves: a spell's kept up as before with no
  * end but the caster's Concentration, damage or a shake, a stat block's for as long as it prints
  * ([DndState.worseOfAStatBlock]); or nothing where it is immune to the worse condition.
+ *
+ * shortcut: a second failure against a worse condition it is immune to ends the first one too (weaker), upgrade when a
+ * save made again tells its failures apart from its end.
  */
 internal fun DndState.savedAgain(actor: Actor, rulebook: Rulebook, dice: Dice): List<DndEvent> =
     actor.effects.filter { it.repeats != null }.distinctBy { it.source to it.caster }.fold(emptyList()) { events, effect ->
