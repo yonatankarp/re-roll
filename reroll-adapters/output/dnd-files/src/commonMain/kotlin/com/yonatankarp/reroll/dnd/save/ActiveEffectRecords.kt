@@ -138,6 +138,7 @@ private val Modifier.stored: Stored.Record
         Modifier.NoReactions -> tagged("noReactions")
         Modifier.OneActionOrBonusAction -> tagged("oneActionOrBonusAction")
         Modifier.HalfSpeed -> tagged("halfSpeed")
+        Modifier.Outlined -> tagged("outlined")
         Modifier.Halted -> tagged("halted")
         is Modifier.RoughGround -> tagged("roughGround", "at" to at.stored, "side" to side.stored)
         is Modifier.Lit ->
@@ -182,6 +183,7 @@ private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
     "noReactions" to { _ -> Modifier.NoReactions },
     "oneActionOrBonusAction" to { _ -> Modifier.OneActionOrBonusAction },
     "halfSpeed" to { _ -> Modifier.HalfSpeed },
+    "outlined" to { _ -> Modifier.Outlined },
     "halted" to { _ -> Modifier.Halted },
     "roughGround" to { fields -> Modifier.RoughGround(fields.record("at") { it.square() }, fields.whole("side")) },
     "lit" to { fields ->

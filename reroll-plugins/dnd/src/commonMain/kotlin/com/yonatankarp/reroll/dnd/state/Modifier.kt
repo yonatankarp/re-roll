@@ -74,6 +74,14 @@ sealed interface Modifier {
         override val summary: ModifierSummary get() = ModifierSummary.NOTHING
     }
 
+    /**
+     * Outlined in light, as Faerie Fire leaves: attack rolls against it by a creature that sees it have Advantage, and it
+     * can't benefit from being Invisible.
+     */
+    data object Outlined : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
     /** It can't move: its speed is 0 while the effect lasts. */
     data object CannotMove : Modifier {
         override val summary: ModifierSummary get() = ModifierSummary.NOTHING

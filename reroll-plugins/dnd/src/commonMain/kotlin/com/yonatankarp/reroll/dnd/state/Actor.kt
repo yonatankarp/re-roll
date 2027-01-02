@@ -220,6 +220,12 @@ class Actor(
             if (takesOneOfTheTwo) budget.without(Budget.Part.Action).without(Budget.Part.BonusAction) else budget.without(part)
     }
 
+    /** Whether it is outlined, so being Invisible does nothing for it. */
+    internal val isOutlined: Boolean get() = changedBy(Modifier.Outlined)
+
+    /** Whether it is hidden: it hid, and nothing outlines it. */
+    internal val isHidden: Boolean get() = hiddenAt != null && !isOutlined
+
     private fun changedBy(modifier: Modifier): Boolean = effects.any { it.modifier == modifier }
 
     /**

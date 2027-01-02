@@ -17673,7 +17673,8 @@ spell's level or higher per casting).
 ## #238 lane M3: what a failed save does
 
 What a failed save leaves besides its damage and its plain conditions, for stat blocks' save actions and for spells.
-No event, frame, save record or view is new: each piece is an effect the saves already hold. AC and DC stay hidden.
+No event, frame, save record or view is new: each piece is an effect the saves already hold (lane M3b, below, adds the
+save shapes its coordinator approved). AC and DC stay hidden.
 
 - **Slice 3, a charm's end.** A spell's
   condition that no save ends but damage does (`endsOnDamage` without `repeatSave`) plays as `Afflicts.savesAgain =
@@ -17706,11 +17707,8 @@ No event, frame, save record or view is new: each piece is an effect the saves a
   are looked for (`finishTurn`), since a save that ended or worsened one leaves it nothing to end; without it, a
   paralysis given as the turn ended was ended at once.
 - **Weaker than printed:**
-  - Any damage ends a charm, where the SRD prints damage from the caster or its allies: an effect does not keep whose
-    damage ends it.
   - The maximum falls to 1 at the least, as the spell Harm prints, where a stat block's drain to 0 would kill: the rules
     have no death by a maximum of 0 yet.
-  - Hours rested run a drain down, so eight Short Rests end it as a Long Rest does.
   - The silver dragons' Paralyzed ends with the target's next turn, as srd52 writes it, where the text repeats the save
     for up to a minute; a Petrified one lasts the minute srd52 writes, where the text gives no end.
   - A second failure once the giver is gone from the fight leaves nothing, as its stat block says how long.
@@ -17718,10 +17716,8 @@ No event, frame, save record or view is new: each piece is an effect the saves a
 - **Stays told.** Slice 1, a Speed of 0 held with a condition: only the incubus's Hypnotic Pattern has it alone, and
   only a creature that can see the pattern saves against it, which srd52's data does not write. Played as written there,
   a Blinded creature would save too (stronger), so the action is told (`shortcut:`) until the data writes the sight.
-  Slow's, a copper dragon's, a stone golem's, a dretch's and Gaseous Form's other limits (one action, no
-  Reactions, half Speed) and the cultist fanatic's Command need modifiers no save record holds, or are Command's. So do
-  `outlined`, `mark`, a bonus or Disadvantage kept, and Warding Bond's end when its caster is Incapacitated or the two
-  are apart. `saveOnDamage` without Advantage comes only beside `controlled` (lane CC). `hpAtMost` and a cure of
+  The cultist fanatic's Command is Command's. `mark` and a bonus or Disadvantage kept need modifiers no save record
+  holds, and so does Warding Bond's end when its caster is Incapacitated or the two are apart. `saveOnDamage` without Advantage comes only beside `controlled` (lane CC). `hpAtMost` and a cure of
   conditions come only on pieces other lanes own. A grapple by a failed save waits on its target's `maxSize` (lane M2).
   `sealed` waits on owner question B7. Eyebite's sleep stays told with its other options.
 - **Recorded anew.** Charm Person plays, so the black-box cases and the camp's recorded sheets no longer mark it for the
@@ -17734,3 +17730,34 @@ No event, frame, save record or view is new: each piece is an effect the saves a
   condition left to a creature immune to it, a spell's later damage at another time, a Short Rest lifting a lowered
   maximum, and three a validator planted or asked for (the worse condition counted against any giver, an edge naming a
   people beside a type, later damage that damage ends).
+
+## #238 lane M3b: what a failed save does, in the save shapes approved
+
+The pieces lane M3 left for want of a save record, in the shapes its coordinator approved. Golden saves are unchanged:
+each shape is written only where the new piece is held.
+
+- **Save shapes.** The modifiers `noReactions`, `oneActionOrBonusAction`, `halfSpeed` and `outlined`, tags with no
+  fields; `untilALongRest` among what an effect `lingers` by; and `endsOnCasterSideDamage` on an effect, written only
+  when true and refused beside `endsOnDamage`.
+- **Two shortcuts gone.** A lowered Hit Point maximum lasts until a Long Rest is finished, however many Short Rests come
+  before it. Charm Person, Charm Monster and Animal Friendship end only by damage the caster or one on its side deals;
+  once the caster is gone from the fight its side is not known, so any creature's damage ends them (weaker). Only a
+  condition that is Charmed alone reads `endsOnDamage` so, as the SRD prints for the three; any other ends by any damage.
+- **A turn hampered.** A stat block's failed save that leaves `noReactions`, `actionLimit` and `speed: half` until the
+  end of the target's next turn plays (`Rider.Hampers`): the copper dragons' Slowing Breath, and the dretch's Fetid
+  Cloud, which ends with its Poisoned. No Reaction of any kind is taken; an action spends the Bonus Action too, and the
+  other way round, and no feature gives another action; the Speed is halved once, whatever halves it, after what else
+  lowers it, and standing up costs half of what is left.
+- **A Bonus Action's save.** A stat block's save action that costs a Bonus Action plays where it deals no damage and
+  every condition it leaves ends with a turn: the cloaker's Moan and the pirate captain's Captain's Charm. Any other is
+  told at its cost (`shortcut:`). The policy uses it before its action, or after it where it may take only one of the two.
+- **Faerie Fire** plays whole (`OnFail.Outlines`, `Save.PlacedCube`): each creature in the cube, its caster too, saves or
+  is outlined. Attackers that see it have Advantage, being Invisible or hidden does nothing for it, and it sheds Dim
+  Light from wherever it stands, which a Darkness dispels with the spell. Weaker: objects are not outlined (`shortcut:`).
+  Any of its three pieces without the others is told.
+- **Stays told.** Slow also takes 2 off Armor Class and Dexterity saves and allows one attack, and the stone golem's Slow
+  and Gaseous Form each have another piece that does not play. Starry Wisp's `outlined` is on a hit, not a save, and
+  the drider's Faerie Fire has no `outlined` in srd52. The basilisk's and the medusa's petrifying, the vampires' charm
+  and the nalfeshnee's Horror Nimbus cost a Bonus Action, and differ from the SRD's text or leave more than a turn.
+- **Seen in the log.** Each modifier is an effect of its own, so a line such as "is affected by Slowing Breath" comes
+  once for each, as it did for Steady Aim. No new word is shown.

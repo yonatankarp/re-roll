@@ -13,11 +13,15 @@ private val LOWERED_ROLLS = mapOf("attacks" to RollBonus.Roll.AttackRolls, "save
 /**
  * A failed save's `modifier` effect as the rules play it: a `bonus` of dice alone that subtracts from the creature's
  * attack rolls or saves, as Bane's, for as long as its caster keeps Concentration. A bonus the failure adds, one to any
- * other roll or number, any other modifier and every other key of one are told, and the failure does not play.
+ * other roll or number, any other modifier but the three that outline it together ([outline]), and every other key of one
+ * are told, and the failure does not play.
  */
-internal fun Keys.lowered(): Lowered? = modifierEffect(LOWERING)
+internal fun Keys.lowered(): Failure? = modifierEffect(LOWERING)
 
-private val LOWERING: Reads<(Lasts) -> Lowered?> = kinded(mapOf("bonus" to { lowering() }), KnownKinds.modifiers)
+private val LOWERING: Reads<(Lasts) -> Failure?> = kinded(
+    mapOf("bonus" to { lowering() }, "advantage" to { opened() }, "outlined" to { shown() }, "sheds" to { shedding() }),
+    KnownKinds.modifiers,
+)
 
 private fun Keys.lowering(): ((Lasts) -> Lowered?)? {
     val to = required(

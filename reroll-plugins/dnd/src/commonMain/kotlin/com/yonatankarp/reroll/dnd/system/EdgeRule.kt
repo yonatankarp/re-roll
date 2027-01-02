@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.sight.blindedTo
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.sight.frightenedInSight
 import com.yonatankarp.reroll.dnd.sight.sees
+import com.yonatankarp.reroll.dnd.sight.seesCreature
 import com.yonatankarp.reroll.dnd.sight.squareOf
 import com.yonatankarp.reroll.dnd.sight.unseenInvisible
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -53,6 +54,15 @@ internal enum class EdgeRule(val gives: Edge) {
      */
     TargetOpen(Edge.Advantage) {
         override fun exact(roll: Roll): Boolean = roll.target.isOpenToAttacks
+    },
+
+    /** The target is outlined, as by Faerie Fire, and the attacker sees it. The judge leaves light out. */
+    TargetOutlined(Edge.Advantage) {
+        override fun exact(roll: Roll): Boolean =
+            roll.target.isOutlined && roll.state.seesCreature(roll.attacker, roll.target, roll.rulebook)
+
+        override fun estimate(roll: Roll): Boolean =
+            roll.target.isOutlined && !roll.state.blindedTo(roll.attacker, roll.target, roll.rulebook)
     },
 
     /** The target is Prone within 5 feet. The judge takes a melee attack reaching 5 feet to step beside it. */

@@ -33,7 +33,7 @@ internal val ActiveEffect.mark: String?
             Modifier.Halted -> "halted"
             Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks,
             Modifier.NoOpportunityAttacks, Modifier.AdvantageOnItsNextAttack, Modifier.DisadvantageOnItsNextAttack, Modifier.Vexed,
-            Modifier.CannotMove, Modifier.NoReactions, Modifier.OneActionOrBonusAction, Modifier.HalfSpeed,
+            Modifier.CannotMove, Modifier.NoReactions, Modifier.OneActionOrBonusAction, Modifier.HalfSpeed, Modifier.Outlined,
             is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.ArmorClassBonus, is Modifier.MaxHpBonus,
             is Modifier.DamageAtTurnEnd, is Modifier.Resists, is Modifier.Marked, is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith,
             is Modifier.AdvantageOnSavesWith, Modifier.NoSpells, is Modifier.AdvantageOnSpellAttacksOf, is Modifier.SpellSaveDcBonusFor,

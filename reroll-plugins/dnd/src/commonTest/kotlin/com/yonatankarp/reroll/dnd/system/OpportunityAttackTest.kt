@@ -147,6 +147,20 @@ class OpportunityAttackTest {
     }
 
     @Test
+    fun `a fighter that hid but is outlined provokes the goblin beside it`() {
+        // Given
+        val outlined = thePlayer(SRD_FIGHTER, effects = hiding(PLAYER) + outlinedBy())
+        val fight = anArena(outlined to Square(5, 5), aGoblin() to Square(5, 4))
+        val expected = provoking(PLAYER, Square(5, 7), 10, GOBLIN to SCIMITAR, path = through("5,5 4,6 5,7"))
+
+        // When
+        val actual = fight.walking(PLAYER, Square(5, 7))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a goblin with its reaction spent makes no opportunity attack`() {
         // Given
         val expected = provoking(PLAYER, Square(5, 7), 10, path = through("5,5 4,6 5,7"))

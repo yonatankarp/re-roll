@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Affl
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Commanded
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Damages.Rider
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Modifies
+import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Outlines
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Picked
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Polymorphs
 import com.yonatankarp.reroll.yaml.plugin.Yaml
@@ -43,6 +44,9 @@ internal sealed interface SpellResolved {
 
     /** A save of [ability] against the spell save DC, whose failure [modifies] the creature's rolls. */
     class SaveModifier(val ability: Ability, val modifies: Modifies) : SpellResolved
+
+    /** A save of [ability] against the spell save DC, whose failure [outlines] the creature. */
+    class SaveOutline(val ability: Ability, val outlines: Outlines) : SpellResolved
 
     /** A save of [ability] against the spell save DC, whose failure leaves a command for the caster to pick. */
     class SaveCommand(val ability: Ability, val commanded: Commanded) : SpellResolved
@@ -162,16 +166,18 @@ private fun Keys.save(): SpellResolved? {
     // Ground roughened with no condition given is no affliction; dice off rolls play alone, each kind of roll once.
     val modifies = lowered.takeIf { it.isNotEmpty() && it.size == failures?.size }?.map { it.bonus }
         ?.takeIf { bonuses -> bonuses.distinctBy { it.to } == bonuses }?.let(::Modifies)
-    if (afflicted != null && afflicted.isEmpty() && failures.isNotEmpty() && modifies == null) tellAt("onFail", "onFail")
-    if (lowered.isNotEmpty() && afflicted?.isNotEmpty() == true) tellAt("onFail", "onFail")
+    val outlines = failures?.outline()?.let(::Outlines)
+    val changesAlone = modifies != null || outlines != null
+    if (afflicted != null && afflicted.isEmpty() && failures.isNotEmpty() && !changesAlone) tellAt("onFail", "onFail")
+    if (failures.orEmpty().any { it is Lowered || it is Outlining } && afflicted?.isNotEmpty() == true) tellAt("onFail", "onFail")
     val spared = edges.mapNotNull { it.spares }
     // Creatures spared a save are played only where the failure afflicts; elsewhere they would take what it does.
-    if (spared.isNotEmpty() && (afflicted == null || modifies != null)) tellAt("edges", "edges")
-    val afflicts = afflicted?.takeIf { lowered.isEmpty() }?.let { afflictionOf(it, spared) }
+    if (spared.isNotEmpty() && (afflicted == null || changesAlone)) tellAt("edges", "edges")
+    val afflicts = afflicted?.takeIf { failures.none { failure -> failure is Lowered || failure is Outlining } }?.let { afflictionOf(it, spared) }
     val worse = edges.mapNotNull { it.worse }
     // One that only hampers the target is left off a save that deals no damage, which plays weaker without it.
     if (worse.isNotEmpty() && dealsNothing) tellAt("edges", "edges")
-    val fair = edges.none { it.favoursTheTarget } && (spared.isEmpty() || (afflicted != null && modifies == null))
+    val fair = edges.none { it.favoursTheTarget } && (spared.isEmpty() || (afflicted != null && !changesAlone))
     val zones = failures.orEmpty().filterIsInstance<RoughZone>()
     if (zones.size > 1) tellAt("onFail", "onFail")
     val readOnSuccess = halved != null || !has("onSuccessDamage")
@@ -182,6 +188,7 @@ private fun Keys.save(): SpellResolved? {
             ?: picked?.let { SpellResolved.SavePick(ability, it) }
             ?: polymorphs?.let { SpellResolved.SaveForm(ability, it) }
             ?: modifies?.let { SpellResolved.SaveModifier(ability, it) }
+            ?: outlines?.let { SpellResolved.SaveOutline(ability, it) }
             ?: afflicts?.takeIf { zones.size <= 1 }?.let { SpellResolved.SaveAffliction(ability, it, zones.singleOrNull(), advantage) }
         else -> tellAt("damage", "damage")
     }

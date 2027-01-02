@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.system.aGoblin
 import com.yonatankarp.reroll.dnd.system.anAlly
 import com.yonatankarp.reroll.dnd.system.foesSeen
 import com.yonatankarp.reroll.dnd.system.hiding
+import com.yonatankarp.reroll.dnd.system.outlinedBy
 import com.yonatankarp.reroll.dnd.system.seenOn
 import com.yonatankarp.reroll.dnd.system.squaresSeen
 import com.yonatankarp.reroll.dnd.system.thePlayer
@@ -124,6 +125,21 @@ class PartySightTest {
 
         // When
         val actual = fight.foesSeen() to fight.squaresSeen()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin that hid but is outlined is seen`() {
+        // Given
+        val fight = aFoggedFight(
+            thePlayer(SRD_FIGHTER) to Square(2, 3), aGoblin(effects = hiding(GOBLIN) + outlinedBy()) to Square(9, 3),
+        )
+        val expected = setOf(GOBLIN)
+
+        // When
+        val actual = fight.foesSeen()
 
         // Then
         assertEquals(expected, actual)

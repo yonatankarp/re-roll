@@ -70,6 +70,20 @@ class ApprovedEffectShapesTest {
     }
 
     @Test
+    fun `an outline is written as a tag and reads back as saved`() {
+        // Given
+        val outlined = CHARMED.copy(what = ActiveEffect.What.Changes(Modifier.Outlined))
+        val save = aSaveHolding(events = listOf(DndEvent.EffectAdded(THE_GOBLIN, outlined)))
+        val expected = tagged("changes", "modifier" to tagged("outlined")) to SaveFormat.Read.Saved(save)
+
+        // When
+        val actual = outlined.stored.fields["what"] to storedAndRead(save)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `what hampers a creature's turns is written as a tag each and reads back as saved`() {
         // Given
         val hampers = listOf(Modifier.NoReactions, Modifier.OneActionOrBonusAction, Modifier.HalfSpeed)

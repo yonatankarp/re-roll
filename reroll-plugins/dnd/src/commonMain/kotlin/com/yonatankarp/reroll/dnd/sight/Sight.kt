@@ -114,11 +114,11 @@ internal fun DndState.blindedTo(viewer: Actor, target: Actor, senses: SensesOf):
     viewer.has(Condition.Blinded) && !senses.sensesOf(viewer).blindsightReaches(feetBetween(viewer, target))
 
 /**
- * Whether [target] is Invisible to [viewer]: neither Blindsight nor Truesight reaches it. A creature always sees
+ * Whether [target] is Invisible to [viewer]: nothing outlines it, and neither Blindsight nor Truesight reaches it. A creature always sees
  * itself.
  */
 internal fun DndState.unseenInvisible(target: Actor, viewer: Actor, senses: SensesOf): Boolean =
-    target.id != viewer.id && target.has(Condition.Invisible) &&
+    target.id != viewer.id && target.has(Condition.Invisible) && !target.isOutlined &&
         !senses.sensesOf(viewer).seesInvisibleAt(feetBetween(viewer, target))
 
 /**

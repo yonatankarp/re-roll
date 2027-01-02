@@ -59,6 +59,7 @@ class Spell(
             is Resolution.Save -> when (val failed = resolves.onFail) {
                 is Resolution.Save.OnFail.Damages -> failed.upgrade != null
                 is Resolution.Save.OnFail.Afflicts, is Resolution.Save.OnFail.Commanded, is Resolution.Save.OnFail.Modifies,
+                is Resolution.Save.OnFail.Outlines,
                 is Resolution.Save.OnFail.Picked,
                 is Resolution.Save.OnFail.Polymorphs,
                 -> false
@@ -91,7 +92,7 @@ class Spell(
             is Resolution.Save -> when (val failed = resolves.onFail) {
                 is Resolution.Save.OnFail.Afflicts -> failed.minutes == null
                 is Resolution.Save.OnFail.Picked -> failed.options.first().minutes == null
-                is Resolution.Save.OnFail.Modifies -> true
+                is Resolution.Save.OnFail.Modifies, is Resolution.Save.OnFail.Outlines -> true
                 is Resolution.Save.OnFail.Polymorphs -> true
                 is Resolution.Save.OnFail.Damages, is Resolution.Save.OnFail.Commanded -> false
             }
@@ -523,6 +524,13 @@ class Spell(
                     override fun hashCode(): Int = bonuses.hashCode()
                 }
 
+                /**
+                 * The creature is outlined while the caster keeps Concentration, as Faerie Fire leaves it: attack rolls
+                 * against it by whoever sees it have Advantage, it can't benefit from being Invisible, and it [sheds] light
+                 * wherever it goes.
+                 */
+                data class Outlines(val sheds: Glow.Shining) : OnFail
+
                 /** The creature follows one of the [commands] on its next turn, whichever its caster picks. */
                 class Commanded(commands: List<Command>) : OnFail {
                     val commands: List<Command> = commands.toList()
@@ -596,6 +604,17 @@ class Spell(
              */
             @JvmInline
             value class RoughCube(val side: Int) : Area {
+                init {
+                    require(side >= TOUCH) { "A cube is at least $TOUCH feet across, not $side" }
+                }
+            }
+
+            /**
+             * A cube [side] feet across round a point in range, which catches every creature within it, its caster and
+             * the caster's own side too, and leaves its ground as it was. On the grid it lies as a [RoughCube] does.
+             */
+            @JvmInline
+            value class PlacedCube(val side: Int) : Area {
                 init {
                     require(side >= TOUCH) { "A cube is at least $TOUCH feet across, not $side" }
                 }
