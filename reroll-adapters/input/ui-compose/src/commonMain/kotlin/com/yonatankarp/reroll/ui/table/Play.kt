@@ -480,7 +480,7 @@ private fun ColumnScope.Leaf(
                         StoryAndChoices(
                             Modifier.weight(1f).fillMaxWidth(),
                             MaterialTheme.typography.titleSmall.lineHeight * FIGHT_LINES,
-                            rise = 0.dp,
+                            rise = { 0 },
                             story = { _ -> StoryLines(happened, phone = true, Modifier.verticalScroll(rememberScrollState())) },
                             refusal = refusal,
                             choices = { listing(headed) },
@@ -515,19 +515,20 @@ private fun ColumnScope.Leaf(
 }
 
 /**
- * The scene's lines, then the refusal of the last answer, then the choices, one under the other. The lines always keep
- * [leastLines] of the page, and the [rise] their raised initial adds over the first of them, scrolling above the
- * choices, so the initial never takes one of those lines and they can be read whatever the fonts measure on the system;
- * the choices take the room they need from the rest, and scroll in it when they need more. A page shorter than that is
- * all the lines', and leaves the choices none. What it needs is the least that shows every choice whole: that room for
- * the scene, the refusal and the choices. The [story] is told whether its lines are left that room (roomy), so a page
- * that leaves them less opens its scene with no raised initial, which would take a line's room above the first.
+ * The scene's lines, then the refusal of the last answer, then the choices, one under the other. The lines keep
+ * [leastLines] of the page and the [rise] their raised initial adds at the page's width, or only as much as all of them
+ * take where that is less, so the initial never takes one of those lines and they can be read whatever the fonts measure
+ * on the system; they scroll above the choices, which take the room they need from the rest and scroll in it when they
+ * need more. A page shorter than that is all the lines', and leaves the choices none. What it needs is the least that
+ * shows every choice whole: that room for the lines, the refusal and the choices. The [story] is told whether its lines
+ * are left that room (roomy), so a page that leaves them less opens its scene with no raised initial, which would take a
+ * line's room above the first.
  */
 @Composable
 private fun StoryAndChoices(
     modifier: Modifier,
     leastLines: TextUnit,
-    rise: Dp,
+    rise: (width: Int) -> Int,
     story: @Composable (roomy: Boolean) -> Unit,
     refusal: @Composable () -> Unit,
     choices: @Composable () -> Unit,
@@ -536,6 +537,22 @@ private fun StoryAndChoices(
     // Known only once the choices are measured; it hangs on them and the page, never on the lines, so it settles at once.
     var roomy by remember { mutableStateOf(true) }
     val policy = object : MultiContentMeasurePolicy {
+        /**
+         * The room the lines keep at [width]: [leastLines] and their initial's rise, or less where all of them, opened by
+         * that initial, take less. Their height is asked as they stand, so one set plainly is counted with the rise.
+         */
+        fun IntrinsicMeasureScope.linesNeed(lines: List<IntrinsicMeasurable>, width: Int): Int = minOf(leastLines.roundToPx() + rise(width), ownLines(lines, width))
+
+        /** How tall all the lines stand at [width], opened by their initial; one set plainly is counted with its rise. */
+        fun IntrinsicMeasureScope.ownLines(lines: List<IntrinsicMeasurable>, width: Int): Int =
+            lines.sumOf { it.maxIntrinsicHeight(width) } + if (roomy) 0 else rise(width)
+
+        /** The height of [lines] kept at [width] with the [refused] and the [offered] under them, one gap between each. */
+        fun IntrinsicMeasureScope.stacked(lines: Int, refused: List<IntrinsicMeasurable>, offered: List<IntrinsicMeasurable>, width: Int): Int {
+            val parts = listOf(lines) + (refused + offered).map { it.maxIntrinsicHeight(width) }
+            return parts.sum() + gap.roundToPx() * (parts.size - 1)
+        }
+
         override fun MeasureScope.measure(measurables: List<List<Measurable>>, constraints: Constraints): MeasureResult {
             val (lines, refused, offered) = measurables
             val space = gap.roundToPx()
@@ -543,8 +560,8 @@ private fun StoryAndChoices(
             val told = refused.map { it.measure(loose) }
             val rest = (constraints.maxHeight - told.sumOf { it.height + space } - space).coerceAtLeast(0)
             val wanted = offered.sumOf { it.maxIntrinsicHeight(constraints.maxWidth) }
-            val raisedLines = leastLines.roundToPx() + rise.roundToPx()
-            // A page too short for even the lines' least gives them all of it.
+            val raisedLines = linesNeed(lines, constraints.maxWidth)
+            // A page too short for even that gives the lines all of it.
             val keptForChoices = minOf(wanted, (rest - raisedLines).coerceAtLeast(0))
             roomy = rest - keptForChoices >= raisedLines
             val read = lines.map { it.measure(loose.copy(maxHeight = rest - keptForChoices)) }
@@ -562,9 +579,13 @@ private fun StoryAndChoices(
 
         override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurables: List<List<IntrinsicMeasurable>>, width: Int): Int {
             val (lines, refused, offered) = measurables
-            // The lines are counted as their least with their initial's rise, which they fill but for the shortest scenes.
-            val parts = lines.map { leastLines.roundToPx() + rise.roundToPx() } + (refused + offered).map { it.maxIntrinsicHeight(width) }
-            return parts.sum() + gap.roundToPx() * (parts.size - 1).coerceAtLeast(0)
+            return stacked(linesNeed(lines, width), refused, offered, width)
+        }
+
+        // The least it can do with: the lines' [leastLines] without their initial's rise, which they give up first.
+        override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<List<IntrinsicMeasurable>>, width: Int): Int {
+            val (lines, refused, offered) = measurables
+            return stacked(minOf(leastLines.roundToPx(), ownLines(lines, width)), refused, offered, width)
         }
     }
     Layout(listOf({ story(roomy) }, refusal, choices), modifier, policy)
@@ -573,7 +594,9 @@ private fun StoryAndChoices(
 /**
  * One page, as a phone shows the game, and a tablet while a hero is made: the scene's [painting] across its top, [banner] high, and the [page]
  * under it. The painting gives up only what makes the page show its heading, a few lines and every choice whole,
- * measured as the system's fonts draw them, and is left out when too little of it is left to show. Where even the whole
+ * measured as the system's fonts draw them. Where that leaves less than its least band, it is still shown if the page's
+ * least height (the least its lines can do with) leaves it that band, giving up below it only what the page needs beyond
+ * its least, the rest scrolling; it is left out only when even then too little of it is left to show. Where even the whole
  * window would not show every choice, as a long stall or a hero's making, the choices scroll anyway and the painting
  * keeps its place, giving up only the page's reading room in a short window.
  */
@@ -586,8 +609,14 @@ private fun OnePage(banner: Dp, painting: @Composable () -> Unit, page: @Composa
         val paged = subcompose(OnePart.Page, page)
         val needed = paged.sumOf { it.maxIntrinsicHeight(width) } + inset
         val kept = if (needed <= constraints.maxHeight) needed else Sizes.readingRoom.roundToPx()
-        val band = minOf(banner.roundToPx(), constraints.maxHeight - kept)
-        val shown = if (band >= Sizes.leastBanner.roundToPx()) subcompose(OnePart.Painting, painting).map { it.measure(Constraints.fixed(width, band + inset)) } else emptyList()
+        val least = Sizes.leastBanner.roundToPx()
+        val fits = minOf(banner.roundToPx(), constraints.maxHeight - kept)
+        val must = paged.sumOf { it.minIntrinsicHeight(width) } + inset
+        // A page whose least leaves the painting its least band keeps it, giving up below that band only what it needs
+        // beyond its least (the room its lines' initial rises by), the rest scrolling.
+        val keepsItsBand = banner.roundToPx() >= least && constraints.maxHeight - must >= least
+        val band = if (fits >= least || !keepsItsBand) fits else maxOf(fits, least - (needed - must))
+        val shown = if (band >= least || keepsItsBand) subcompose(OnePart.Painting, painting).map { it.measure(Constraints.fixed(width, band + inset)) } else emptyList()
         val below = (constraints.maxHeight - shown.sumOf { it.height }).coerceAtLeast(0)
         val read = paged.map { it.measure(Constraints.fixed(width, below)) }
         layout(width, constraints.maxHeight) {

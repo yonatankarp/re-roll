@@ -25,6 +25,11 @@ classDiagram
         <<data>>
         +settings: Map#lt;SystemSetting.Id, Option.Id#gt;
     }
+    class `OpeningLayout` {
+        +draw(scope: DrawScope, letterInk: Color, ink: Color) Unit
+        +height: Int
+        +of(measurer: TextMeasurer, text: String, body: TextStyle, cap: TextStyle, width: Int)$ OpeningLayout
+    }
     class `Page` {
         <<data>>
         +ROLLS_KEPT: Int$

@@ -2,6 +2,9 @@ package com.yonatankarp.reroll.ui.table
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
@@ -146,6 +149,39 @@ class PageRoomTest {
     }
 
     @Test
+    fun `on a phone a fight with room for its painting keeps it across its top over the scene's whole lines`() = onAPhone {
+        // Given
+        intoTheFight(TextSize.Regular)
+        settled()
+        val expected = 1 to true
+
+        // When
+        val actual = tagged(PAINTING) to wholly(onNodeWithText(THE_AMBUSH_READS).fetchSemanticsNode())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone a fight under a one-line scene leaves its painting more room than under a long one`() = onAPhone {
+        // Given
+        val fight = Page.of(aWalkOnTheOldRoad(at = "fight"))
+        var scene by mutableStateOf(A_ONE_LINE_SCENE)
+        setContent { aPlay(theOldRoadOn(fight.copy(lines = listOf(Line(Line.Kind.Scene, scene)))), WidthClass.Phone) }
+        settled()
+        val expected = true
+
+        // When
+        val underOneLine = paintingHeight()
+        scene = A_LONG_SCENE
+        settled()
+        val actual = underOneLine > paintingHeight()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `on a phone a stall whose wares scroll anyway keeps the scene's painting across its top`() = onAPhone {
         // Given
         setContent { aPlay(theOldRoadOn(Page.of(aWalkAtTamsStall())), WidthClass.Phone) }
@@ -258,6 +294,9 @@ class PageRoomTest {
     @Suppress("DEPRECATION")
     private fun inTheSmallestWindow(test: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(NARROWEST, SHORTEST) { test() }
 
+    /** How tall the scene's painting stands on the page. */
+    private fun ComposeUiTest.paintingHeight(): Float = onAllNodesWithTag(PAINTING, useUnmergedTree = true).fetchSemanticsNodes().single().boundsInRoot.height
+
     /** The fight on the old road under [A_LONG_SCENE], on a phone at the largest text. */
     private fun ComposeUiTest.aFightUnderALongSceneAtTheLargestText() {
         val fight = Page.of(aWalkOnTheOldRoad(at = "fight"))
@@ -275,6 +314,9 @@ class PageRoomTest {
         const val HILL_PATH = "Take the hill path"
         const val SHORTBOW = "Shortbow"
         const val RUN_FOR_IT = "Run for it"
+
+        /** A scene that reads in one line. */
+        const val A_ONE_LINE_SCENE = "Goblins!"
 
         /** A scene far longer than a page: the road's twelve times over. */
         val A_LONG_SCENE = List(12) { THE_ROAD_READS }.joinToString(" ")
