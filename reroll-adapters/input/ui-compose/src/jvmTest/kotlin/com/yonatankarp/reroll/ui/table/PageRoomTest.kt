@@ -1,7 +1,11 @@
 package com.yonatankarp.reroll.ui.table
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.DesktopComposeUiTest
@@ -17,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.unit.Density
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
@@ -46,7 +51,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The room a page shares between the scene's lines and its choices: the lines keep a few lines to be read, the choices
-// keep their share, and in a window as short as the desktop allows the painting gives up its band to them both.
+// give up room for them, and in a window as short as the desktop allows the painting gives up its band to them both.
 @OptIn(ExperimentalTestApi::class)
 class PageRoomTest {
     @Test
@@ -57,6 +62,19 @@ class PageRoomTest {
 
         // When
         val actual = readable(onNodeWithText(THE_AMBUSH_READS, substring = true).fetchSemanticsNode(), TextSize.Largest)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone at the largest text a fight's choices under a long scene leave its lines room to be read`() = onAPhone {
+        // Given
+        aFightUnderALongSceneAtTheLargestText()
+        val expected = true
+
+        // When
+        val actual = readable(onNodeWithText(A_LONG_SCENE).fetchSemanticsNode(), TextSize.Largest)
 
         // Then
         assertEquals(expected, actual)
@@ -166,13 +184,31 @@ class PageRoomTest {
         val expected = true
 
         // When
-        val drawn = onNodeWithText(THE_ROAD_READS).captureToImage().toPixelMap()
-        val inkTop = (0 until drawn.height).first { y -> (0 until drawn.width).any { x -> drawn[x, y].isInk() } }
-        val risen = inkTop until inkTop + RISE
-        val actual = (0 until drawn.width).last { x -> risen.any { y -> drawn[x, y].isInk() } } < drawn.width / QUARTERS
+        val actual = risesOverItsFirstLine(onNodeWithText(THE_ROAD_READS).captureToImage().toPixelMap())
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone at the largest text a fight's long scene whose choices scroll opens with no raised first letter`() = onAPhone {
+        // Given
+        aFightUnderALongSceneAtTheLargestText()
+        settled()
+        val expected = false
+
+        // When
+        val actual = risesOverItsFirstLine(onNodeWithText(A_LONG_SCENE).captureToImage().toPixelMap())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /** Whether the top [RISE] pixels of [drawn]'s ink lie only in its first quarter, where a raised initial stands alone. */
+    private fun risesOverItsFirstLine(drawn: PixelMap): Boolean {
+        val inkTop = (0 until drawn.height).first { y -> (0 until drawn.width).any { x -> drawn[x, y].isInk() } }
+        val risen = inkTop until inkTop + RISE
+        return (0 until drawn.width).last { x -> risen.any { y -> drawn[x, y].isInk() } } < drawn.width / QUARTERS
     }
 
     /** Drawn in the book's dark ink. */
@@ -206,6 +242,19 @@ class PageRoomTest {
     // The v2 runner queues coroutines (StandardTestDispatcher), which these tests were not written for.
     @Suppress("DEPRECATION")
     private fun inTheSmallestWindow(test: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(NARROWEST, SHORTEST) { test() }
+
+    /** The fight on the old road under [A_LONG_SCENE], on a phone at the largest text. */
+    private fun ComposeUiTest.aFightUnderALongSceneAtTheLargestText() {
+        val fight = Page.of(aWalkOnTheOldRoad(at = "fight"))
+        setContent { atTheLargestText { aPlay(theOldRoadOn(fight.copy(lines = listOf(Line(Line.Kind.Scene, A_LONG_SCENE)))), WidthClass.Phone) } }
+    }
+
+    /** [content] drawn at the largest text, its type scaled as the frame scales it. */
+    @Composable
+    private fun atTheLargestText(content: @Composable () -> Unit) {
+        val density = LocalDensity.current
+        CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * TextSize.Largest.percent / PERCENT), content = content)
+    }
 
     private companion object {
         const val HILL_PATH = "Take the hill path"

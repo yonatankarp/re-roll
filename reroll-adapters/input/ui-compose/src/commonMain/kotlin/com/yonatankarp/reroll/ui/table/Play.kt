@@ -513,12 +513,13 @@ private fun ColumnScope.Leaf(
 }
 
 /**
- * The scene's lines, then the refusal of the last answer, then the choices, one under the other. The choices take all
- * the room they need while the lines keep [leastLines] of theirs, scrolling above them, so every choice is in view
- * whatever the fonts measure on the system; choices that need more keep at least [CHOICES_SHARE] of the page and scroll
- * in it, and the lines scroll in the rest. What it needs is the least that shows every choice whole: [leastLines] of
- * the scene, the refusal and the choices. The [story] is told whether its lines are left [leastLines] (roomy), so a
- * page that leaves them less opens its scene with no raised initial, which would take a line's room above the first.
+ * The scene's lines, then the refusal of the last answer, then the choices, one under the other. The lines always keep
+ * [leastLines] of the page, scrolling above the choices, so they can be read whatever the fonts measure on the system;
+ * the choices take the room they need from the rest, and scroll in it when they need more. A page shorter than
+ * [leastLines] is all the lines', and leaves the choices none. What it needs is the least that shows every choice whole:
+ * [leastLines] of the scene, the refusal and the choices. The [story] is told whether the page has that room (roomy),
+ * every choice shown whole with [leastLines] left above them, so a page without it opens its scene with no raised
+ * initial, which would take a line's room above the first of the few lines it keeps.
  */
 @Composable
 private fun StoryAndChoices(
@@ -539,9 +540,10 @@ private fun StoryAndChoices(
             val told = refused.map { it.measure(loose) }
             val rest = (constraints.maxHeight - told.sumOf { it.height + space } - space).coerceAtLeast(0)
             val wanted = offered.sumOf { it.maxIntrinsicHeight(constraints.maxWidth) }
-            val keptForChoices = minOf(wanted, maxOf((constraints.maxHeight * CHOICES_SHARE).toInt(), rest - leastLines.roundToPx()))
-            roomy = rest - keptForChoices >= leastLines.roundToPx()
-            val read = lines.map { it.measure(loose.copy(maxHeight = (rest - keptForChoices).coerceAtLeast(0))) }
+            // A page too short for even the lines' least gives them all of it.
+            val keptForChoices = minOf(wanted, (rest - leastLines.roundToPx()).coerceAtLeast(0))
+            roomy = rest - wanted >= leastLines.roundToPx()
+            val read = lines.map { it.measure(loose.copy(maxHeight = rest - keptForChoices)) }
             val shown = offered.map { it.measure(loose.copy(maxHeight = (rest - read.sumOf { it.height }).coerceAtLeast(0))) }
             val stacked = read + told + shown
             val height = stacked.sumOf { it.height } + space * (stacked.size - 1).coerceAtLeast(0)
@@ -635,9 +637,6 @@ private val PlayScreen.Open?.drawsADrawer: Boolean
 
 /** The parts of [OnePage], each composed on its own. */
 private enum class OnePart { Page, Painting }
-
-/** The least of the page the choices keep under a scene too long for both, leaving the rest to the scene. */
-private const val CHOICES_SHARE = 0.6f
 
 /** How many of the scene's lines stay in view above choices that need the rest of the page. */
 private const val LEAST_LINES = 3
