@@ -132,4 +132,19 @@ class HeldLootLinesTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a companion rejoining after the hero releases the loot held and is told the hero takes it`() {
+        // Given
+        val before = hollisApartHolding(lootHeld(1200, POTION), from = hollisWithAClericCompanion())
+            .apply(DndEvent.ApartChanged(ALLY, apart = true))
+            .apply(BROUGHT_BACK)
+        val expected = "Dara Wynn rejoins the party, and Hollis Brand takes: 12 gp, Potion of Healing."
+
+        // When
+        val actual = told(DndEvent.ApartChanged(ALLY, apart = false), before)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
