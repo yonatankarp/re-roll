@@ -45,7 +45,8 @@ private const val LOWEST_RECHARGE = 2
  * (`trigger.afterKill`) is told by it and left out at its place, whatever else it writes. A Reaction that adds to its
  * monster's Armor Class against a hit is read as a Parry ([PARRY_ACTIVATION]), told and left out where any piece of it
  * does not play, as a Riposte's attack back; one that cuts the damage of a hit, as Deflect Missile
- * ([DAMAGE_CUT_ACTIVATION]), its uses as an attack's, the same way. Any other action, and one with any other piece the
+ * ([DAMAGE_CUT_ACTIVATION]), its uses as an attack's, the same way, as is one that forces a save on the creature that
+ * set it off ([SAVE_REACTION_ACTIVATION]). Any other action, and one with any other piece the
  * rules do not play, is left out, and each piece told. An action that forces a saving throw is read as [SAVE_ACTIVATION] says, its uses as an
  * attack's, and one that lands with no roll and no save as [SURE_ACTIVATION] says, its uses as an attack's too;
  * `spell: true` beside a save says it casts a spell, as the spell's id (`spell: srd52:spell/magic-missile`) beside a
@@ -80,11 +81,26 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
     if (parries(written("activation"))) {
         val parry = required("activation", PARRY_ACTIVATION)
         if (spell != null) tellAt("spell", "spell")
-        // A Parry spends no use, so a `recharge` or `perDay` beside it is told.
-        val _ = usesOf(null, recharge, perDay)
+        val uses = usesOf(parry?.pool, recharge, perDay)
         val plays = parry?.takeIf { told == toldBefore }
         return@map name?.let {
-            PrintedRead(plays?.let { Monster.Parry(name, it.bonus, it.melee) } ?: Monster.Told(name, attackWithTheAction = false), rampage = null)
+            PrintedRead(
+                plays?.let { Monster.Parry(name, it.bonus, it.melee, it.lasts, uses) } ?: Monster.Told(name, attackWithTheAction = false),
+                rampage = null,
+            )
+        }
+    }
+    if (reactsBySave(written("activation"))) {
+        val reaction = required("activation", SAVE_REACTION_ACTIVATION)
+        val uses = usesOf(reaction?.pool, recharge, perDay)
+        val plays = reaction?.takeIf { told == toldBefore }
+        return@map name?.let {
+            PrintedRead(
+                plays?.let { Monster.SaveAction(name, it.feet, it.save, uses, spell = spell == true, seen = it.seen, reaction = it.reaction) }
+                    ?: Monster.Told(name, attackWithTheAction = false),
+                rampage = null,
+                unmarked = plays != null && spell == null,
+            )
         }
     }
     if (cutsDamage(written("activation"))) {

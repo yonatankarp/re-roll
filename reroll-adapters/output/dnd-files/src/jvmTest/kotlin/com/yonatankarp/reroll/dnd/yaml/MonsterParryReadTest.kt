@@ -123,7 +123,7 @@ class MonsterParryReadTest {
     }
 
     @Test
-    fun `each shipped Parry plays with its printed bonus`() {
+    fun `each shipped Parry that does not last plays with its printed bonus`() {
         // Given
         val expected = mapOf(
             "srd52:monster/bandit-captain" to 2, "srd52:monster/erinyes" to 4, "srd52:monster/gladiator" to 3,
@@ -132,7 +132,7 @@ class MonsterParryReadTest {
         )
 
         // When
-        val read = shippedIds("monsters").associate { it.toString() to shipped<MonsterEntry>(it.toString()).monster.parries }
+        val read = shippedIds("monsters").associate { it.toString() to shipped<MonsterEntry>(it.toString()).monster.parries.filterValues { !it.lasts } }
         val actual = read.filterValues { it.isNotEmpty() }.mapValues { (_, parries) -> parries.values.single().bonus }
 
         // Then

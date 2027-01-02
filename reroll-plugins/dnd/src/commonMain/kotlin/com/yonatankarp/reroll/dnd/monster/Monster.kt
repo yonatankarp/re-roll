@@ -87,9 +87,13 @@ class Monster(
     /** The printed actions it plays, in the order printed. */
     val actions: List<Action> = this.printed.filterIsInstance<Action>()
 
-    /** The printed actions that force a saving throw and play, by their places, in the order printed. */
+    /** The printed actions that force a saving throw on its turn and play, by their places, in the order printed. */
     val saveActions: Map<Int, SaveAction> =
-        this.printed.withIndex().mapNotNull { (place, it) -> (it as? SaveAction)?.let { place to it } }.toMap()
+        this.printed.withIndex().mapNotNull { (place, it) -> (it as? SaveAction)?.takeIf { it.reaction == null }?.let { place to it } }.toMap()
+
+    /** The Reactions that force a saving throw on the creature that set them off, by their places, in the order printed. */
+    val saveReactions: Map<Int, SaveAction> =
+        this.printed.withIndex().mapNotNull { (place, it) -> (it as? SaveAction)?.takeIf { it.reaction != null }?.let { place to it } }.toMap()
 
     /** The Reactions it raises its Armor Class with against a hit, as a Parry, by their places, in the order printed. */
     val parries: Map<Int, Parry> =
@@ -165,7 +169,7 @@ class Monster(
      * This stat block with its save and sure actions at [places] left out, each told by its name, and each legendary option
      * making one of them told with it; itself where none is.
      */
-    fun leavingOut(places: Set<Int>): Monster = if (places.none { it in saveActions || it in sureActions }) this else Monster(
+    fun leavingOut(places: Set<Int>): Monster = if (places.none { it in saveActions || it in saveReactions || it in sureActions }) this else Monster(
         armorClass, hp, abilities, proficiency, multiattack,
         printed.mapIndexed { place, it -> if ((it is SaveAction || it is SureAction) && place in places) Told(it.name, attackWithTheAction = false) else it },
         text, initiative, speed, damageResponse, advantageDamage, bonusTactics, creatureType, saves, conditionImmunities,
@@ -183,8 +187,8 @@ class Monster(
     /** What its action printed at [place] is called, whether it plays or is told; null where none is printed there. */
     fun nameAt(place: Int): String? = printed.getOrNull(place)?.name
 
-    /** Its action printed at [place] that forces a saving throw; null where none that plays is printed there. */
-    fun saveAction(place: Int): SaveAction? = saveActions[place]
+    /** Its action or Reaction printed at [place] that forces a saving throw; null where none that plays is printed there. */
+    fun saveAction(place: Int): SaveAction? = printed.getOrNull(place) as? SaveAction
 
     /** Its action printed at [place] that plays with no roll and no save; null where none that plays is printed there. */
     fun sureAction(place: Int): SureAction? = printed.getOrNull(place) as? SureAction
@@ -320,7 +324,8 @@ class Monster(
      * (null for none), as Chain Lightning's leaps, or, with an [area], on every creature the area catches, aimed at a
      * foe it sees within [feet]: what it is called, the [save] it forces, how often it can be used where that is limited
      * ([uses]; null for every turn), and whether it is a spell its Spellcasting casts ([spell]), so nothing barred from
-     * spells makes it.
+     * spells makes it. One that is a [reaction] is taken with the Reaction alone when it is set off, on the one creature
+     * that set it off, never on its turn.
      */
     class SaveAction(
         override val name: String,
@@ -332,12 +337,37 @@ class Monster(
         val within: Int? = null,
         val area: Area? = null,
         val seen: Boolean = false,
+        val reaction: Reaction? = null,
     ) : Printed {
         init {
             require(name.isNotEmpty()) { "An action has a name" }
             require(feet >= 1) { "A save action reaches at least 1 foot, not $feet" }
             require(count >= 1) { "A save action reaches at least one foe, not $count" }
             require(within == null || within >= 1) { "Foes kept within some feet of the first are within 1 foot or more, not $within" }
+            require(reaction == null || (count == 1 && within == null && area == null)) { "A Reaction's save is forced on the one that set it off" }
+        }
+
+        /** What sets off a save a stat block forces with its Reaction, on the creature whose doing it is. */
+        sealed interface Reaction {
+            /** Within how many feet of the monster the creature that sets it off is. */
+            val within: Int
+
+            /**
+             * A creature the monster sees, and that sees it, starting its turn within [within] feet of it, as a chain
+             * devil's Unnerving Gaze.
+             */
+            data class TurnStart(override val within: Int) : Reaction {
+                init {
+                    require(within >= 1) { "A Reaction is set off within 1 foot or more, not $within" }
+                }
+            }
+
+            /** A creature within [within] feet of the monster dealing it damage. */
+            data class Damaged(override val within: Int) : Reaction {
+                init {
+                    require(within >= 1) { "A Reaction is set off within 1 foot or more, not $within" }
+                }
+            }
         }
 
         /**
@@ -445,10 +475,17 @@ class Monster(
 
     /**
      * One of its printed Reactions that plays, as a Parry: when an attack roll hits it, it adds [bonus] to its Armor
-     * Class against that attack, possibly causing it to miss; only against a melee attack where it is [melee]. What it
-     * is called is [name].
+     * Class against that attack, possibly causing it to miss; only against a melee attack where it is [melee]. Where it
+     * [lasts], as a mage's Shield, the bonus holds until the start of its next turn, against every attack. It is used as
+     * often as its [uses] allow, where they are limited. What it is called is [name].
      */
-    data class Parry(override val name: String, val bonus: Int, val melee: Boolean) : Printed {
+    data class Parry(
+        override val name: String,
+        val bonus: Int,
+        val melee: Boolean,
+        val lasts: Boolean = false,
+        val uses: Action.Uses? = null,
+    ) : Printed {
         init {
             require(name.isNotEmpty()) { "A Reaction has a name" }
             require(bonus >= 1) { "A Parry adds 1 or more to Armor Class, not $bonus" }
@@ -545,6 +582,12 @@ class Monster(
 
         /** Until the end of the target's own next turn. */
         data object UntilTheTargetsNextTurnEnds : Lasting
+
+        /**
+         * Until the end of the turn it is given in, as a chain devil's Unnerving Gaze frightens the creature whose turn
+         * is starting until that turn ends.
+         */
+        data object UntilTheTurnEnds : Lasting
 
         /** For [minutes], while the giver keeps Concentration on it where it is [concentration]. */
         data class Minutes(val minutes: Int, val concentration: Boolean = false) : Lasting {
@@ -727,7 +770,8 @@ private fun usesOf(printed: Monster.Printed): Monster.Action.Uses? = when (print
     is Monster.SaveAction -> printed.uses
     is Monster.SureAction -> printed.uses
     is Monster.DamageCut -> printed.uses
-    is Monster.Told, is Monster.Parry -> null
+    is Monster.Parry -> printed.uses
+    is Monster.Told -> null
 }
 
 private const val LOWEST_RECHARGE = 2

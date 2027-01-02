@@ -16415,6 +16415,66 @@ book shows its shape.
   place; a throw back keeping the cut from playing; halving read as a cut; every cut read as against any attack; the
   line not told; the place left out of the save).
 
+## RX1 (#238 lane 8): a stat block's triggered Reactions that save or last
+
+The first slice of lane RX on the burn-down (#238): stat-block Reactions with a trigger (`trigger`, `reaction` pieces)
+that the rules can play with hooks they already have. No new frame, event, saved field or wording: each is taken at
+once, never asked, and told by the existing "<monster> uses <action>." line through `BudgetSpent`'s place.
+
+- **Read** (`MonsterSaveReactionFile`, `MonsterActionFile`). An action costing the Reaction (and at most one use of a
+  pool) that resolves by a save (`reactsBySave`) is read as a `Monster.SaveAction` with its `reaction`: set off by a
+  creature starting its turn within some feet (`trigger: { turnStart: true, within: N }`, `Reaction.TurnStart`) or by
+  one within some feet damaging the monster (`trigger: { damaged: true, within: N }`, `Reaction.Damaged`), at one foe
+  (its targeting's range, `seen` kept), its save read as a save action's (`MONSTER_SAVE`), its uses as an attack's. Any
+  other trigger piece (`melee`, `damagedBy`, `bloodied`, …), both or neither of the two, no `within`, more than one
+  target, an area and two pools are told and the action left out. Such a save is kept apart from the turn's
+  (`Monster.saveReactions`; `saveActions` now holds only those taken on a turn), so no turn offers it.
+- **A condition until the end of the turn it is given in** (`until: turnEnd`, `Monster.Lasting.UntilTheTurnEnds`): it
+  runs out as the current creature's turn ends. Only the chain devil's gaze writes it in the shipped plugins.
+- **Played, turn start** (`SaveReactions.kt`, `TurnSteps.passing`). As a creature's turn starts, after its recharges
+  and Legendary Actions given back, each creature in the Initiative order whose stat block prints a `TurnStart` save
+  Reaction takes it when the starting creature is up, within its feet, sees it and is seen by it (the importer writes
+  `turnStart` only for "a creature the monster can see … and can see the monster"), and the save may be forced on it as
+  a save action's (`foesSaving`: a foe in reach, not behind Total Cover, not spared by an immunity), while the monster
+  is up, not Incapacitated, has its Reaction, a use left and is not barred from spells where it is one. Every Reaction
+  and use is spent and every damage rolled first, in that order, then the saves run one after another as queued
+  `SavesAgainstAction` frames, so a Luck Point or a strike-back asked in one still lets the next go on.
+- **Played, damage** (`StrikingBack.strikeBackOffer`, `strikeBackOffered`). A stat block that prints a `Damaged` save
+  Reaction is offered one after damage exactly where a strike-back is (an attack's hit, a save spell's or action's
+  damage), and takes it at once at the source when it is within the trigger's feet and the same conditions hold.
+  `reactionOffered` now takes the dice, for the save's damage.
+- **A Parry that lasts** (`MonsterParryFile`, `Parrying.kt`), as the SRD mage's, archmage's and lich's Shield: a
+  Reaction whose one effect is a bonus to Armor Class until the start of its next turn (`modifier: { kind: bonus, to:
+  ac }`, `until: yourNextTurnStart`) is a `Monster.Parry` with `lasts`; taken as a Parry is (only where it turns the
+  hit), it also keeps `ArmorClassBonus` on the monster until its next turn starts (`UntilCastersNextTurn`). A Parry now
+  spends a use where it costs one (`perDay` with a pool, the mage's and archmage's 3 a day of `day:protective-magic`),
+  and is not taken with none left. A `note` beside a lasting one is read as nothing; beside any other, and any effect
+  but the one raise, it is told (`effects`).
+- **Weaker than printed, recorded here** (no `shortcut:` needed, per the lane brief):
+  - A Shield's answer to Magic Missile (`targetedBySpell`) is read and never taken (in `MonsterParryFile.kt`, with a
+    `shortcut:` comment); the Shield still plays against hits.
+  - A `Damaged` save Reaction is set off only where a hero's strike-back is: an attack's hit and a save's damage. Other
+    damage (a zone, a fall, a feature's own save) sets off nothing.
+  - The first turn of a fight starts without `passing`, so it sets off no `TurnStart` Reaction.
+  - A save Reaction is left out where any piece of its trigger is told, as damage only from a melee attack.
+- **Not stronger.** A Shield written without `spell: true` (the SRD writes none) is not barred from spells; nothing in
+  play bars a monster's spells but its own form, whose stat block then holds its reactions.
+- **Tests.** Engine: `TurnStartReactionTest` (9: the gaze set off 10 feet away, a failure frightening until that turn's
+  end, the save at the printed DC, none 40 feet off, none with the Reaction spent, a blinded fighter, an invisible one,
+  one immune after a success, two devils in the Initiative order with every Reaction spent before the saves),
+  `DamagedReactionTest` (5: Spite set off beside it with the Reaction and use spent and 2d6 rolled first, the save at
+  the printed DC after the fire, none 10 feet off, none with the use spent, a longsword hit offering it),
+  `LastingParryTest` (4: the Shield's miss with its use and bonus kept, Armor Class 17 after it, none with three uses
+  spent, one with a use left). Read: `MonsterSaveReactionReadTest` (9, the shipped chain devil's gaze among them),
+  `LastingParryReadTest` (6, the shipped archmage, lich and mage census), `MonsterParryReadTest`'s census now of the
+  Parries that do not last.
+- **Mutants** (23, every one killed): the trigger's feet, the use left, the Reaction's budget, either creature's sight,
+  the Reaction spent with no place, no use spent, no save Reaction offered on damage, a turn-end condition lasting a round
+  more, no Reaction at a turn's start, a lasting Parry keeping no bonus, every Parry lasting, a Parry spending no use or
+  taken with none left; read: both triggers taken as a turn's start, two targets, two pools and another trigger piece
+  untold, a note or a spell answered beside any Parry, any `until` read as lasting, `turnEnd` unread, a Parry's pool
+  dropped.
+
 ## #285: a stat block's Invisibility, ended by its bearer's own deeds
 
 Option A of the Coordinator question on #285, approved with its policy.

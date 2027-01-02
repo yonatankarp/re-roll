@@ -32,7 +32,7 @@ internal val SAVE_ACTIVATION: Reads<ReadSave> = Keys.map {
     val filled = (written("targeting") as? Yaml.Mapping)?.get("area") != null
     val area = if (filled) required("targeting", SAVE_AREA) else null
     val reach = if (filled) null else required("targeting", SAVE_REACH)
-    val save = required("resolution", SAVE)
+    val save = required("resolution", MONSTER_SAVE)
     notPlayed(*KnownKeys.activation)
     val pools = cost?.mapNotNull { it.pool }.orEmpty()
     val turns = cost?.mapNotNull { it.turn }.orEmpty()
@@ -64,7 +64,7 @@ internal fun resolvesBySave(activation: Yaml?): Boolean {
     return (kind as? Yaml.Text)?.text == "save"
 }
 
-private val SAVE: Reads<Monster.Save> = kinded(
+internal val MONSTER_SAVE: Reads<Monster.Save> = kinded(
     mapOf(
         "save" to {
             val ability = required("ability", Values.oneOf(Words.abilities))
@@ -200,12 +200,13 @@ private val AFFLICTED: Reads<Monster.Afflict> = Keys.map {
 
 /**
  * The moments of a fight a condition a stat block gives may last until, as written: the start or the end of the giver's
- * next turn, and the end of the target's own next turn.
+ * next turn, the end of the target's own next turn, and the end of the turn it is given in.
  */
 internal val MONSTER_MOMENTS = mapOf(
     "yourNextTurnStart" to Monster.Lasting.UntilItsNextTurnStarts,
     "yourNextTurnEnd" to Monster.Lasting.UntilItsNextTurnEnds,
     "itsNextTurnEnd" to Monster.Lasting.UntilTheTargetsNextTurnEnds,
+    "turnEnd" to Monster.Lasting.UntilTheTurnEnds,
 )
 
 private val UNPLAYED_PIECES = arrayOf(
