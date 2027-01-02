@@ -159,7 +159,7 @@ private fun DndState.sureDone(actor: Actor, place: Int, action: Monster.SureActi
             )
             SystemResult(events = (concentrationBegun(actor, source) + DndEvent.EffectAdded(target, given)).map { Occurrence.Own(it) })
         }
-        is Monster.SureAction.Does.ShapeShift -> actor.shifted(place, does.shape, rulebook).map { Occurrence.Own(it) }
+        is Monster.SureAction.Does.ShapeShift -> SystemResult(events = actor.shifted(place, does.shape, rulebook).map { Occurrence.Own(it) })
     }
 }
 
