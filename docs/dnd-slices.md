@@ -18018,6 +18018,9 @@ The validator failed lane IT at e9a01b24. What changed, in `system/Reading.kt`, 
     - with a full wand in its pack and an empty one at hand the fighter is offered no wand;
     - the full wand drawn from the pack is offered by its own copy, the first;
     - casting from the wand in the pack is refused;
+    - with two full wands in its pack and an empty one at hand the fighter is offered no wand;
+    - casting from the second of two wands in the pack is refused;
+    - a charge spent from a second wand with none left is refused;
     - casting from a copy it does not carry is refused;
     - the second wand destroyed by its last charge is the one taken, leaving the full first;
     - casting from a full second wand beside one with a charge left rolls no d20 for a last charge;
@@ -18028,12 +18031,14 @@ The validator failed lane IT at e9a01b24. What changed, in `system/Reading.kt`, 
     - a charge regained by a longsword, which spent none, is refused.
   - `ChargesFollowTheCopyTest`:
     - a wand bought for the pack goes before the one at hand, which keeps its charges;
-    - a wand found for the pack goes before the one at hand, which keeps its charges.
+    - a wand found for the pack goes before the one at hand, which keeps its charges;
+    - two wands found for the pack at once both go before the empty one at hand.
   - `FlaskThrownTest`:
     - a goblin hidden from the fighter is not offered, the other is;
     - a mace used as a flask is refused, as it is not thrown so.
   - `FlaskWorthTest`: a vial's worth is the goblin's share of the seven it fails to save against two times in five,
-    less the vial.
+    less the vial. It is worked by hand from the goblin's round (4.0425) and the fighter's (2.31), both stated in
+    Given, and the published `Judge.AN_ITEM`.
   - `ChargesAtDawnTest`: each copy rolls its own die, a 1 regaining two and a 4 five.
   - `ScrollUseMagicDeviceTest`: a level 3 cleric with use magic device and level 2 slots checks arcana for a level 2
     scroll off its list.
@@ -18053,6 +18058,9 @@ The validator failed lane IT at e9a01b24. What changed, in `system/Reading.kt`, 
   | Charges spent from an item with none | a charge spent from a longsword, which holds none, is refused |
   | Charges spent past the item's most taken | a charge spent from a wand with none left is refused |
   | The last charge refused as past the most | the last charge spent from a wand is taken |
+  | At most one copy counted as stowed | with two full wands in its pack …; casting from the second of two wands in the pack is refused |
+  | Only the first of the copies found for the pack placed | two wands found for the pack at once both go before the empty one at hand |
+  | Past the most checked on the first copy only | a charge spent from a second wand with none left is refused |
   | `lists(spell) &&` dropped from the reading check | a level 3 cleric … checks arcana for a level 2 scroll off its list |
   | A thrown weapon's attunement not read | a magic dagger that needs attunement thrown by a fighter not attuned to it is a nonmagical attack |
   | Sight not read for a throw | a goblin hidden from the fighter is not offered |
