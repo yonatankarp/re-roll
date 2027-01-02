@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.feature
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -147,6 +148,60 @@ sealed interface Passive {
 
             /** One melee attack with a weapon or an Unarmed Strike, as Retaliation's. */
             data object Attack : Does
+        }
+    }
+
+    /**
+     * When an attacker it can see hits it with an attack roll, it may take its Reaction to halve that attack's damage
+     * against it, rounded down, as Uncanny Dodge: the damage rolled, before its resistances and the like.
+     */
+    data object HalvesAHit : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /**
+     * When an attack roll hits it with damage that includes a type it is taken [against] (any, where that is empty),
+     * seen or not, it may take its Reaction to cut that attack's total damage against it by [amount], rolled, as
+     * Deflect Attacks: the damage rolled, before its resistances and the like.
+     */
+    class CutsAHit(val amount: Amount, against: Set<DamageType>) : Passive {
+        val against: Set<DamageType> = against.toSet()
+
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /**
+     * In place of the cut the feature [of] gives ([CutsAHit]), [cut], still offered as that feature's Reaction, as Deflect
+     * Energy's cut against any type of damage in place of Deflect Attacks': one Reaction offered, never two.
+     */
+    class ReplacesACut(val of: Feature.Id, val cut: CutsAHit) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /**
+     * Once its attack roll hits a target within [feet], before the damage is rolled, it may spend a use of [spends] to do
+     * each of [does] to the target, one no larger than [largest] where it says, as Fire's Burn's 1d10 Fire damage and
+     * Hill's Tumble's Prone; what it does besides damage only once the hit deals the target some.
+     */
+    class HitRider(val spends: Pool, does: List<Does>, val largest: Size?, val feet: Int) : Passive {
+        val does: List<Does> = does.toList()
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+
+        init {
+            require(this.does.isNotEmpty()) { "A feature used on a hit does something" }
+            require(feet >= 1) { "A feature used on a hit reaches at least 1 foot, not $feet" }
+        }
+
+        /** What it does to the target. */
+        sealed interface Does {
+            /** [dice] of [type] damage, dealt with the hit's own and rolled twice over on a Critical Hit. */
+            data class Damage(val dice: DiceExpression, val type: DamageType) : Does
+
+            /** Its Speed is 10 feet less until the user's next turn starts, as Frost's Chill's. */
+            data object Slowed : Does
+
+            /** It has the Prone condition. */
+            data object Prone : Does
         }
     }
 

@@ -16546,6 +16546,242 @@ Riposte prints it.
   guard, the luck ask first, the attacker picked, `perDay` and an ally's riposte not told): 9 killed; the down boss
   survived, as no attack reaches the check, which is removed.
 
+## RX4 (#238 lane 8, #310): a feature used on one's own hit, a goliath's Giant Ancestry
+
+The first of lane RX's party-side triggers: a feature its user may use once its attack roll hits, before the damage is
+rolled (`afterHit: attack`), offered through a new question, `hitOffer`, in the option list (no new screen). Only the
+SRD goliath's Fire's Burn, Frost's Chill and Hill's Tumble play through it here; the class features written
+`afterHit` (Brutal, Stunning, Cunning and Devious Strikes, Open Hand Technique, Quivering Palm, Hurl Through Hell) are
+the class lanes', built on the same offer.
+
+- **Saved** (approved on #310). The `applyHit` frame keeps `riding`, the features used on the hit in the order picked,
+  written only when there are any, and `settled`, written only when true, once the attacker went on with the hit. The
+  question is `hitOffer {attacker, hit, features}`, the features still offered. A save from before reads as it was.
+  Refused as malformed: an offer of no feature, of one twice, of one already riding the hit, to another than the hit's
+  attacker, and a hit ridden by one feature twice or by a feature written as no id.
+- **Read** (`HitRiderFile`). For a use of one pool and nothing else, at the foe hit (`creatures: 1`, `side: enemy`)
+  within the targeting's `range` and no larger than its `maxSize` where written, an automatic resolution's dice of
+  damage, each of one type, Speed 10 feet less until the user's next turn starts, and Prone: a `Passive.HitRider`. Any
+  other cost, reach, resolution kind or effect, or one doing nothing, is told.
+- **Played** (`HitRiders.kt`, `Hit.kt`). Before a hit's damage is rolled, and until the attacker has settled, the
+  features it may still use are worked out: each it has that is not riding the hit already, whose pool has a use left
+  once those riding it have taken theirs (two sharing a pool never spend more than it holds), at a target within its
+  reach and no larger than it says. The player is asked (the prompt names no Armor Class); a companion takes the first
+  at once, and the tactics answer the first offered. Each answer is the hit again, the feature riding it or the hit
+  settled, so the rest are offered again after each. Once nothing is left to offer, the riding features' dice are rolled
+  after the hit's own, favors' and marks', in the order picked, twice over on a Critical Hit as the SRD's Critical Hits
+  say of other damage dice; once the rest has hurt the target, each spends its use and its damage is dealt with the hit
+  as one instance; then Frost's Chill's
+  `Modifier.Slowed` until the attacker's next turn starts and Hill's Tumble's Prone (none on a creature Prone already or
+  immune) are left, but only on a target the hit damaged and did not drop. No die is drawn for a hit nothing rides.
+- **Weaker than printed, recorded here.** Giant Ancestry's "hit a target with an attack roll and deal damage to it" is
+  read as the hit's own damage, favors and marks included, hurting the target: where it deals none, the riding features
+  spend nothing and do nothing, though their dice are rolled. A feature a saved hit names that its attacker no longer
+  has is refused as the saved log is taken up where a hit names it in `riding` (`stands`), as is one it has that rides
+  no hit. A saved `hitOffer` is refused as it is read where it offers a feature the rules don't hold or one used on no
+  hit (`ResumeRecords`, through `Picked.feature`). **Needs work before release** (#314): a waiting `hitOffer` that
+  offers a feature its attacker does not have is still read and its choice passed over in play: the run takes up a
+  waiting decision without asking the rules whether it stands, and asking them is a change of the run's own taking up
+  (`takenUp` checks pushed frames of the rules only). The shipped ancestries' data gives them a
+  range of 120 feet that the printed trait does not have, so a hit from farther off (a longbow's long range) is offered
+  none; the data is kept as it is, and its fix is on the srd52 data list (B25).
+- **Log.** A use of a pool spent by the one feature its user has that uses the pool on a hit names the feature ("Bram
+  uses Fire’s Burn."); with none or several, the pool (`OwnLines.spent`). A hit's damage is one instance however many
+  parts it is dealt in (its own, favors', marks' and riding features'), so a target dropped by an early part is told
+  downed or defeated after the last (`droppedLast` in `Hit.kt`): before, Hex's or a rider's damage on a killing blow
+  was told after "defeated". Only what is told moves; no die and no event of the rules' own does.
+- **Tactics, a line for later.** A companion picks its rider once the hit lands and before the damage is rolled, as the
+  printed trait has it, so it may spend a use on a target its weapon would probably have dropped anyway; the tactics
+  could keep the use where the weapon's average damage alone drops the target.
+- **View** (`AskedWords`, and the draws-nothing lists of `Aims`, `Spots`, `TurnHead`, `Cards`, `Choices`, `Creations`
+  and `Stalls`): each feature offered as "Use Fire’s Burn on Goblin Warrior", then "Go on with the hit".
+- **Tests.** `HitRiderOfferTest` (14), `HitRiderDealtTest` (11), `HitOfferTest` (3); `FeatureOnAHitReadTest` (11, the
+  three shipped ancestries among them); `HitOfferSavedTest` (8); the golden save gains two ridden hits and an offer.
+- **Mutants**: 12 planted, 12 killed (a riding feature offered again, a shared pool overspent, the size limit and the
+  reach dropped, no doubling on a Critical Hit, riders dealt or spent where the hit hurt nothing, effects on a dropped
+  target, a companion asked, Prone given to one immune, `settled` read as true, `riding` not read back).
+
+### RX4: the validator's findings
+
+- Tests added for the gaps it found: what two riders spend (one use of each pool, in the order picked); Hill's Tumble
+  leaving a foe the hit did not hurt standing; the offer's words in the view (`HitOfferChoicesTest`); a hit ridden by
+  Second Wind, which the goliath has but rides no hit, not standing; Second Wind's use told by its pool beside Fire's
+  Burn; a saved offer of a feature the rules don't hold, and of one used on no hit, refused; a Giant Ancestry use back
+  on a Long Rest and not on a Short Rest (`HitRiderRestTest`). The reach tests now hit with a shortbow, which reaches
+  120 feet, where a longsword could not.
+- Fixed: the log order above, pinned by `DefeatedLastTest` for a rider, Hex, and a killing blow of one part.
+
+## RX5 (#238 lane 8, #310): a hit's damage rolled, and a rogue's Uncanny Dodge
+
+The Reaction offered once a hit's damage is rolled and before any of it is dealt (`damageRolled`), with Uncanny Dodge
+as its first user; Deflect Attacks comes next on the same offer.
+
+- **Saved** (approved on #310). The `offerReaction` frame's trigger may be `damageRolled {bearer, source, parts: [{type,
+  amount}], hit}`: the damage rolled, one part for each type in the order it is dealt (the attack's own, then each
+  favor's, mark's and riding feature's), before the bearer's defences, and the hit it comes from. Refused as malformed:
+  no part, a part of less than no damage or of a type the rules don't know, and a bearer or source other than the hit's
+  target and attacker. A save from before reads as it was.
+- **Read** (`DodgeFile`). A feature taken with the Reaction alone, on an attack roll hitting its user
+  (`hitByAttack: true` and nothing else), on itself, with an automatic resolution that halves the damage
+  (`reduceDamage` with `halve: true`): a `Passive.HalvesAHit`. Any other cost, reach, resolution or key is told, so
+  Deflect Attacks (which names the damage types it answers) and Deflect Energy stay told.
+- **Played** (`Dodging.kt`, `Hit.kt` cut into `hitRolled` and `hitDealt`). Once a hit's damage is rolled, its target is
+  offered the dodge where it has the feature, is neither down nor Incapacitated, has its Reaction and sees its attacker
+  (the printed "an attacker that you can see"), and the hit deals some damage. The player is asked (the prompt names
+  no roll or Armor Class); a companion takes it at once, and the tactics answer the first offered. Taking it spends the
+  Reaction, then halves the attack's own damage, rounded down over its parts, and the hit is dealt: defences, then
+  mastery, striking back and Concentration as any hit. Letting it pass, or an offer the bearer can no longer take, deals
+  the damage as rolled. No die is drawn and no frame pushed where the target has no such feature.
+- **Weaker than printed, recorded here.** The damage halved is the attack's own alone: a favor's, a mark's or a riding
+  feature's damage dealt with the hit is dealt whole. A spell attack that leaps (its dice read as they land) offers no
+  dodge.
+- **Heavy Armor Master** is left out of RX: it is not in the SRD, so it waits on a book's rules data, and its play
+  would be a passive cut of the damage taken, not a Reaction.
+- **View** (`AskedWords`, `Choices`, `Spots.strike` draws nothing for it): "Use Uncanny Dodge: halve the damage" (as
+  RX6 words it), then "Take the damage".
+- **Tests.** `UncannyDodgeTest` (17), `DodgeReadTest` (7), `DamageRolledSavedTest` (7), one in `ReactionChoicesTest`;
+  the golden save gains the offer, the reaction taken and let pass, and the question.
+- **Mutants**: 12 planted, 12 killed (the sight, Reaction and Incapacitated checks dropped, no Reaction spent, halving
+  rounded up, each part floored on its own, a mark halved too, a companion asked, letting it pass halving, the offer
+  made without the feature, a trigger read as a hit when it only holds `hitByAttack`, a saved offer's parts cut short).
+  The trigger one survived until a dodge against Slashing alone was tested.
+
+## RX6 (#238 lane 8, #310): a monk's Deflect Attacks
+
+- **Saved.** Nothing new: the cut is offered on the damage rolled (`damageRolled`, RX5), and a `React` names the
+  feature.
+- **Read** (`DodgeFile.kt`). A feature's activation for the Reaction alone, on itself, when an attack roll hits its user
+  (`hitByAttack`, with `damagedBy` the types it is taken against, where it lists any), whose one effect cuts the damage
+  by an amount (`reduceDamage` with `amount`), plays as `Passive.CutsAHit`, read with the stat blocks' damage-cut readers
+  (`RANGED_HIT_TRIGGER`, `CUT_FROM_THE_HIT`). Its label is read: the Reaction is offered by the feature's name. A cut
+  only against ranged attacks, a halving against some types alone, and every other cost, reach, resolution or key is
+  told, and nothing plays.
+- **Played** (`Dodging.kt`). The offer stands where the damage rolled includes, in a part that deals some, a type the
+  cut is taken against; the player is asked as for Uncanny Dodge, a companion takes it at once. Taking it spends the
+  Reaction and rolls the amount (1d10 plus the Dexterity modifier and Monk level in srd52's data) on the bearer's
+  numbers, taken off the attack's total damage in the order the parts are dealt (its own, then favors', marks' and
+  riding features'), none below 0. The d10 is drawn only once the cut is taken, after the damage roll.
+- **Weaker than printed, recorded here.** The throw back, spending a Focus Point once the damage is cut to 0 to make a
+  creature within 5 feet (melee) or 60 feet (ranged) make a Dexterity save against the monk's DC or take two Martial
+  Arts dice plus its Dexterity modifier of the attack's type, is told (`deflect`) and not played: no feature of a hero
+  forces a save outside a spell yet, as only a stat block's do (`MonsterSaves`), and a stat block's Deflect Missile
+  leaves it told the same way.
+- **A mixed hit.** The cut is "the attack's total damage against you": once the damage includes Bludgeoning, Piercing or
+  Slashing, it comes off every part, Fire too, at Monk 12 as at 13.
+- **Deflect Energy** (Monk 13) is folded into Deflect Attacks: a feature whose every activation is a cut of a hit and
+  that writes `overrides` of another gives its cut in place of that one's (`Passive.ReplacesACut`), offered as the
+  overridden feature's Reaction. So a level 13 monk is offered Deflect Attacks once, against any type, and one cut is
+  taken. Its `labels` are read; an override of anything else is told, and the throw back in it is told as above.
+- **One lookup of a feature.** What a character can pick or hold in the content (`HeroOptions`, `Rulebook.heroOptions`)
+  is worked out once in the rules: `Rulebook.feature` finds a feature there, and the save reader's `Picked` reads its
+  lists from it in place of its own.
+- **View.** A dodge is offered by what it does, the feature found in the rulebook (`Rulebook.feature`), never on its
+  bearer: "Use Uncanny Dodge: halve the damage", "Use Deflect Attacks: reduce the damage", then "Take the damage". These
+  words wait on the owner's approval.
+- **Tests.** `DeflectAttacksTest` (7); `DeflectEnergyTest` (5: a Slashing and Fire hit at Monk 12 and 13, a Fire and
+  Slashing hit at 12, the cut off the Fire first, a Fire hit at 12, not offered, and at 13, each asserting the offers,
+  the damage dealt and the dice left); `DodgeReadTest` 12 (the
+  shipped Deflect Attacks and Deflect Energy, a cut against any type, one against ranged attacks alone, one for an ally,
+  an override of a feature used on a turn; a dodge's label now plays, and a dodge that heals is told where the one
+  cutting by dice was); `DodgeChoicesTest` for both dodges' words, over a rulebook whose rogue and monk classes grant
+  them.
+- **Mutants**: 13 planted, 13 killed (the types ignored, a part dealing nothing counted, the cut one short, taken from
+  the last part first, played as a halving; read with the throw back refused, against any type, a ranged-only cut
+  played; Deflect Energy offered as a second dodge at 13, both cuts stacked, the cut taken only off the Bludgeoning,
+  Piercing or Slashing parts, an override read as a cut of its own, the halving and reducing words swapped).
+
+### RX5 and RX6: one instance of damage, the validator's findings
+
+- **A change of behaviour, to the rules as printed.** Damage dealt in several parts at once is one instance of damage:
+  a hit's own types, its favors', marks' and riding features' parts, a save's or a miss's types, whatever deals them
+  (`dealt` in `Hit.kt`, which every caller goes through, with the hit handing it the target as the hit found it and the
+  damage it took before). Until now each part was judged on its own, against the creature as the last part left it:
+  - **Massive damage** was judged on each part, so a two-part hit whose parts were each short of a hero's maximum left
+    over never killed it outright, though their total did. Now what the whole instance leaves over past the Hit Points
+    and Temporary Hit Points it found kills a party member outright at its maximum: the rules' "damage remains" is the
+    instance's, not a part's. This plays stronger than before for the foes, as printed.
+  - **Death Saving Throws** failed once for each part dealt at 0, so a hit that dropped a hero failed one with its
+    later part, and a two-part hit on a hero at 0 failed two. Now only an instance that found the hero at 0 fails one
+    (two on a Critical Hit), with its first part that gets past its Temporary Hit Points. This plays weaker than before
+    for the foes, as printed.
+  - **The log** tells the creature downed or defeated right after the instance's last damage to it and what that
+    damage ended, for every caller, a part that dropped it first told with the rest. A hero the first part downs and
+    the second kills is told downed, then defeated, after both.
+- **Tests.** `OneInstanceTest` (7: a two-part hit whose total, and no part, reaches the wizard's maximum; one short of
+  it failing no death save; downed by the first part and killed by the second, told in that order after both; on the
+  fighter at 0, killed by the total, and failing one death save short of it; a failed save against two types; two
+  types dealt at once, as a miss deals its half); `HitShareTest`'s share on Story fails no death save with the part
+  after the drop. Two tests of `HitDroppingTest` that pinned the parts judged one by one are replaced by these. The
+  dodges' edges (`DodgeEdgesTest`, 5: a leaping attack and one of no damage not offered, a hero at 0 dealt the hit at
+  once, the point over to the first odd part past an even one, a favor dealt whole beside the halved longsword);
+  `HitRiderDealtTest`, two features of one pool spending a use each; `DeflectEnergyTest`, a Fire and Slashing hit cut
+  off the Fire first.
+- **Deflect Energy read from the shipped file** is held in two links: `DodgeReadTest` pins what the shipped
+  `srd52:feature/deflect-energy` plays as (the cut of Deflect Attacks against any type, in its place), and
+  `DeflectEnergyTest` plays that very passive at Monk 13 on a Fire hit alone. The files' tests can't make a Monk 13 of
+  the shipped class, whose levels ask for answers, in a fight the rules' fixtures set up.
+- **Mutants**: 13 planted, 13 killed (the drops told at the very end, none moved inside `dealt`, massive damage judged
+  on each part, a death save failed by every part at 0; a leaping attack offered, a hit of no damage offered, a hero at
+  0 offered; a favor halved with the attack, the point over given to an even part; one use spent for two features of
+  one pool; Deflect Energy ignored at Monk 13, offered as a dodge of its own; the shipped override read as a plain cut).
+  Black-box cases and bands: none moved.
+
+### RX5 and RX6: the second validation, and main's Undead Fortitude
+
+- **Merged with main's Undead Fortitude.** Undead Fortitude still weighs an instance once, after all its parts: a hit
+  deals each part alone (`whole` false) and fortifies the total, so a part Fortitude would hold is never held before
+  the later parts are judged. Its held damage counts in the instance's total wherever the damage taken is read
+  (`takenBy`).
+- **What an instance leaves over** is now worked out part by part, as the creature really stood before each
+  (`leftOver` in `Hit.kt`): each part's damage past the Temporary Hit Points and Hit Points it met. A part a party
+  member absorbs heals it first, so a later part is judged on the Hit Points it then has, never on more than remain.
+  Death Saving Throws fail with the first part that gets past the Temporary Hit Points of a hero found at 0, and only
+  that one.
+- **Deflect Attacks and sight.** Only Uncanny Dodge asks that its user see the attacker; the printed Deflect Attacks
+  has no such clause, so a monk who can't see the attacker is offered it (`dodgesFor`). `Passive.CutsAHit`'s KDoc says
+  so.
+- **A dodge's words** read the feature's own kind of dodge: "halve the damage" for a halving, "reduce the damage" for
+  a cut, and the feature's name alone for one the rules hold as neither.
+- **Saves set off by damage, checked per instance.** Main already made a repeated save on damage (`savedOnDamage`)
+  once for each instance, after all its parts, and tested Concentration once for each hit or save, its DC half the
+  instance's total damage (`takenBy`, at least 10), not a part's. Nothing changed there; tests now pin both.
+- **The owner's choice: a hero killed outright is told "defeated" alone.** A hero one instance drops and kills
+  outright, by the total it leaves over, is told defeated only, never "is down!" first (`droppedLast` leaves out the
+  instance's downed line where the instance also tells it defeated). A hero only downed is still told "is down!". The
+  board plays one fall for it (`Cue.Down`), in the same words. Nothing reads the downed line but the view's lines and
+  cues, and the save's record of what was told.
+- **Left as it is.** The early drop was moved past the effects the last part ended; no later part can end an effect
+  an earlier part already ended (the fold removes it), so that step was never taken and is gone. The projectiles of a
+  sure action are each an instance; one that drops its target loses the rest (`MonsterSureActionTest`), so the
+  instance a later one makes always finds its target up, and nothing a test could tell apart is left.
+- **Tests.** `InstanceEdgesTest` (9: Temporary Hit Points taking all of a first part; a first part past them failing
+  a death save and the second none; a second part failing it where the first used them up exactly; a Critical Hit in
+  two parts on a hero at 0 failing two; a part after one that killed outright judged no more, defeated told once; a
+  mark's resisted part counting its halved share toward massive damage, and no more than it; a three-part hit; a part
+  a party member absorbs); `SavesPerInstanceTest` (4: Hideous Laughter's save once for a two-part hit, and once for
+  two types dealt at once; Concentration's DC from a two-part Critical Hit's whole; a party-side zombie's Fortitude
+  once for a two-part hit); `DeflectEnergyTest` (a monk that can't see the goblin still offered Deflect Attacks; a
+  monk with Uncanny Dodge too who deflects taking the cut); `PickedSubclassFeatureTest` (2: a subclass's feature found
+  by the rules and by a save's id); `DodgeChoicesTest` (a feature that neither halves nor cuts offered by its name);
+  `FallenCueTest` (2: one fall, defeated, for a hero killed outright by a two-part hit; one, down, for a hero only
+  downed); `OneInstanceTest`'s three kills now told defeated alone.
+- **Mutants**: 16 planted, 16 killed (Temporary Hit Points left out of what is left over; every part at 0 failing a
+  death save; the exact edge of Temporary Hit Points used up; a killed hero judged again; a save on damage per part of
+  a hit, and per type dealt at once; Concentration's DC from the largest part; a later part's over left out of the
+  instance; the parts not folded as they stood; a part judged on the Hit Points the instance found, not those it met;
+  Deflect Attacks barred by sight; the halving taken though Deflect Attacks was picked; subclasses' features left out
+  of the rules' lookup; a dodge that halves nothing worded as a cut; the downed line kept beside the defeated one; the
+  downed line dropped for a hero only downed).
+- **The third validation's survivors**, each now pinned, the defect planted again and killed: a hit whose first part
+  drops the wizard exactly to 0 fails no death save with its second (the save read off the state after the part, not
+  as the instance found it); a part that only dents the Temporary Hit Points of a hero at 0 leaves the next part to
+  fail the save, and a part that leaves the wizard standing takes nothing off what a later part leaves over (what is
+  left over never below 0); damage a laughing goblin is immune to sets off no save against the laughter (the guard of
+  no damage); each dart of a bolt is a whole instance, the zombie holding on against each and the laughing goblin
+  saving after each (`InstanceEdgesTest`, `SavesPerInstanceTest`); a feature a feat grants, Alert, is found by the
+  rules (`FeatGrantFoundTest`). `leftOver` no longer adds damage held off: it reads the parts before Undead Fortitude
+  weighs the instance, where none is held.
+
 ## #285: a stat block's Invisibility, ended by its bearer's own deeds
 
 Option A of the Coordinator question on #285, approved with its policy.

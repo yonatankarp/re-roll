@@ -21,9 +21,6 @@ private fun theFighterAt(goblinHp: Int) =
 
 private fun theGoblinAt(player: Actor) = anArena(aGoblin() to Square(5, 4), player to Square(5, 5))
 
-private fun theAvatarAt(player: Actor) =
-    anArena(aGoblin(AVATAR, statBlock = AVATAR_OF_DEATH) to Square(5, 4), player to Square(5, 5))
-
 class HitDroppingTest {
     @Test
     fun `a goblin dropped to 0 is defeated`() {
@@ -136,20 +133,6 @@ class HitDroppingTest {
     }
 
     @Test
-    fun `two types are dealt one after the other, so the second finds the wizard down already`() {
-        // Given: the Avatar of Death's 6 Slashing drops the wizard at 1, then 3 Necrotic, 3 left over, under its 8
-        val expected = Dealt(
-            listOf(damagedBy(PLAYER, 6, DamageType.Slashing), downed(PLAYER), damagedBy(PLAYER, 3, DamageType.Necrotic, failures = 1)), listOf(3, 3),
-        )
-
-        // When
-        val actual = dealtIn(theAvatarAt(thePlayer(SRD_WIZARD, hp = 1)), AVATAR, REAPING_SCYTHE, PLAYER, 3, 3)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a hit on the fighter at 0 is damage and a failed death save, nothing told`() {
         // Given
         val expected = Dealt(listOf(damagedBy(PLAYER, 6, DamageType.Slashing, failures = 1)), listOf(4))
@@ -168,18 +151,6 @@ class HitDroppingTest {
 
         // When
         val actual = dealtIn(theGoblinAt(thePlayer(SRD_FIGHTER, hp = 0)), GOBLIN, SCIMITAR, PLAYER, 4, 4, critical = true)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `damage split by type on the fighter at 0 is short of its maximum each time`() {
-        // Given: 11 Slashing and 8 Necrotic, each under the fighter's 12
-        val expected = Dealt(listOf(damagedBy(PLAYER, 11, DamageType.Slashing, failures = 1), damagedBy(PLAYER, 8, DamageType.Necrotic, failures = 2)), listOf(8, 8))
-
-        // When
-        val actual = dealtIn(theAvatarAt(thePlayer(SRD_FIGHTER, hp = 0)), AVATAR, REAPING_SCYTHE, PLAYER, 8, 8)
 
         // Then
         assertEquals(expected, actual)

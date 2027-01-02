@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.Shield
 import com.yonatankarp.reroll.dnd.equipment.Weapon
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.sight.SensesOf
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -124,6 +125,12 @@ class Rulebook private constructor(
 
     /** The class under [id], offered or not, or null when the content has none. */
     fun characterClass(id: CharacterClass.Id): CharacterClass? = everyClass.find { it.id == id }
+
+    /** Everything a character can pick or hold in the content's classes, species and backgrounds. */
+    val heroOptions: HeroOptions by lazy { HeroOptions(this) }
+
+    /** The feature under [id] a character can hold, offered or not, or null when the content has none. */
+    fun feature(id: Feature.Id): Feature? = heroOptions.feature(id)
 
     /** The species under [id], offered or not, or null when the content has none. */
     fun species(id: ContentId): Species? = everySpecies.find { it.id == id }

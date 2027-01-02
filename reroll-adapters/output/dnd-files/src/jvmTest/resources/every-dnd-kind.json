@@ -4473,6 +4473,146 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:applyHit",
+                        "attacker": "player",
+                        "action": {
+                            "is": "wielded",
+                            "weapon": "srd52:item/dagger"
+                        },
+                        "target": "rearguard:goblin-warrior-1",
+                        "critical": false,
+                        "edge": "None",
+                        "withoutModifier": false,
+                        "riding": [
+                            "srd52:feature/goliath-fire-giant-ancestry",
+                            "srd52:feature/goliath-hill-giant-ancestry"
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:applyHit",
+                        "attacker": "player",
+                        "action": {
+                            "is": "wielded",
+                            "weapon": "srd52:item/dagger"
+                        },
+                        "target": "rearguard:goblin-warrior-1",
+                        "critical": true,
+                        "edge": "Advantage",
+                        "withoutModifier": false,
+                        "riding": [
+                            "srd52:feature/goliath-frost-giant-ancestry"
+                        ],
+                        "settled": true
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:offerReaction",
+                        "trigger": {
+                            "is": "damageRolled",
+                            "bearer": "ally",
+                            "source": "rearguard:goblin-warrior-1",
+                            "parts": [
+                                {
+                                    "type": "Slashing",
+                                    "amount": 6
+                                },
+                                {
+                                    "type": "Force",
+                                    "amount": 3
+                                }
+                            ],
+                            "hit": {
+                                "attacker": "rearguard:goblin-warrior-1",
+                                "action": {
+                                    "is": "printed",
+                                    "index": 0
+                                },
+                                "target": "ally",
+                                "critical": true,
+                                "edge": "Advantage",
+                                "withoutModifier": false
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:react",
+                        "reactor": "ally",
+                        "reaction": {
+                            "is": "feature",
+                            "feature": "srd52:feature/uncanny-dodge"
+                        },
+                        "trigger": {
+                            "is": "damageRolled",
+                            "bearer": "ally",
+                            "source": "rearguard:goblin-warrior-1",
+                            "parts": [
+                                {
+                                    "type": "Slashing",
+                                    "amount": 6
+                                },
+                                {
+                                    "type": "Force",
+                                    "amount": 3
+                                }
+                            ],
+                            "hit": {
+                                "attacker": "rearguard:goblin-warrior-1",
+                                "action": {
+                                    "is": "printed",
+                                    "index": 0
+                                },
+                                "target": "ally",
+                                "critical": true,
+                                "edge": "Advantage",
+                                "withoutModifier": false
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:letPass",
+                        "reactor": "ally",
+                        "trigger": {
+                            "is": "damageRolled",
+                            "bearer": "ally",
+                            "source": "rearguard:goblin-warrior-1",
+                            "parts": [
+                                {
+                                    "type": "Slashing",
+                                    "amount": 6
+                                },
+                                {
+                                    "type": "Force",
+                                    "amount": 3
+                                }
+                            ],
+                            "hit": {
+                                "attacker": "rearguard:goblin-warrior-1",
+                                "action": {
+                                    "is": "printed",
+                                    "index": 0
+                                },
+                                "target": "ally",
+                                "critical": true,
+                                "edge": "Advantage",
+                                "withoutModifier": false
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",
@@ -8780,6 +8920,98 @@
                                     }
                                 ],
                                 "nth": 1
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-76",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:hitOffer",
+                                "attacker": "player",
+                                "hit": {
+                                    "attacker": "player",
+                                    "action": {
+                                        "is": "wielded",
+                                        "weapon": "srd52:item/dagger"
+                                    },
+                                    "target": "rearguard:goblin-warrior-1",
+                                    "critical": false,
+                                    "edge": "None",
+                                    "withoutModifier": false,
+                                    "riding": [
+                                        "srd52:feature/goliath-fire-giant-ancestry"
+                                    ]
+                                },
+                                "features": [
+                                    "srd52:feature/goliath-hill-giant-ancestry",
+                                    "srd52:feature/goliath-frost-giant-ancestry"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-77",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:reactionOffer",
+                                "reactor": "ally",
+                                "trigger": {
+                                    "is": "damageRolled",
+                                    "bearer": "ally",
+                                    "source": "rearguard:goblin-warrior-1",
+                                    "parts": [
+                                        {
+                                            "type": "Slashing",
+                                            "amount": 6
+                                        },
+                                        {
+                                            "type": "Force",
+                                            "amount": 3
+                                        }
+                                    ],
+                                    "hit": {
+                                        "attacker": "rearguard:goblin-warrior-1",
+                                        "action": {
+                                            "is": "printed",
+                                            "index": 0
+                                        },
+                                        "target": "ally",
+                                        "critical": true,
+                                        "edge": "Advantage",
+                                        "withoutModifier": false
+                                    }
+                                },
+                                "reactions": [
+                                    {
+                                        "is": "feature",
+                                        "feature": "srd52:feature/uncanny-dodge"
+                                    }
+                                ]
                             }
                         }
                     }

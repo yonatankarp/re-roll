@@ -398,6 +398,8 @@ classDiagram
         +critical: Boolean
         +edge: Edge
         +leapt: List#lt;ActorId#gt;
+        +riding: List#lt;Feature.Id#gt;
+        +settled: Boolean
         +slot: Spell.Level?
         +target: ActorId
         +type: DamageType?
@@ -1043,6 +1045,35 @@ classDiagram
         +option: Option
         +takesARest: Boolean
     }
+    class `HeroOptions` {
+        +choices: List#lt;CharacterClass.Choice#gt;
+        +feats: List#lt;Feat#gt;
+        +feature(id: Feature.Id) Feature?
+        +invocations: List#lt;Invocation#gt;
+        +lineages: List#lt;Feature#gt;
+        +subclasses: List#lt;Subclass#gt;
+        +thenAsked: List#lt;CharacterClass.Choice#gt;
+    }
+    class `HitOffer` {
+        <<data>>
+        +DECLINE: Option.Id$
+        +answered(answer: Option.Id) DndFrame
+        +attacker: ActorId
+        +features: List#lt;Feature.Id#gt;
+        +hit: DndFrame.ApplyHit
+        +offered: List#lt;Offering#lt;HitOffer.Answer#gt;#gt;
+        +options: List#lt;Option#gt;
+    }
+    class `HitOffer.Answer` {
+        <<sealed interface>>
+    }
+    class `HitOffer.Answer.Decline` {
+        <<data object>>
+    }
+    class `HitOffer.Answer.Use` {
+        <<data>>
+        +feature: Feature.Id
+    }
     class `HitPointsChoice` {
         +AVERAGE: Option.Id$
         +ROLL: Option$
@@ -1388,6 +1419,12 @@ classDiagram
         +report: DndEvent.RollReported
         +spent: DndEvent.ResourceSpent?
     }
+    class `RolledHit` {
+        +events: List#lt;Occurrence#lt;DndEvent#gt;#gt;
+        +leaps: Boolean
+        +parts: List#lt;Map#lt;DamageType, Int#gt;#gt;
+        +riders: Int
+    }
     class `Rulebook` {
         +armor(item: ContentId) Armor?
         ~armour: Map#lt;ContentId, Armor#gt;
@@ -1400,7 +1437,9 @@ classDiagram
         +everyBackground: List#lt;Background#gt;
         +everyClass: List#lt;CharacterClass#gt;
         +everySpecies: List#lt;Species#gt;
+        +feature(id: Feature.Id) Feature?
         ~firstFocus(kind: Item.Focus) ContentId?
+        +heroOptions: HeroOptions
         +isGear(item: ContentId) Boolean
         +item(item: ContentId) Item?
         ~listed(item: ContentId) Boolean
@@ -1660,6 +1699,19 @@ classDiagram
         <<sealed interface>>
         +letPass: String
         +source: ActorId?
+    }
+    class `Trigger.DamageRolled` {
+        <<data>>
+        +bearer: ActorId
+        +hit: DndFrame.ApplyHit
+        +letPass: String
+        +parts: List#lt;Trigger.DamageRolled.Part#gt;
+        +source: ActorId
+    }
+    class `Trigger.DamageRolled.Part` {
+        <<data>>
+        +amount: Int
+        +type: DamageType
     }
     class `Trigger.Damaged` {
         <<data>>
@@ -2129,6 +2181,7 @@ classDiagram
     `DndResume` <|.. `ChooseOrbType`
     `DndResume` <|.. `ChooseRetarget`
     `DndResume` <|.. `GearChoice`
+    `DndResume` <|.. `HitOffer`
     `DndResume` <|.. `HitPointsChoice`
     `DndResume` <|.. `InitiativeSwap`
     `DndResume` <|.. `LevelChoice`
@@ -2171,6 +2224,8 @@ classDiagram
     `GearChoice.Change` <|.. `GearChoice.Change.Equip`
     `GearChoice.Change` <|.. `GearChoice.Change.Stow`
     `GearChoice.Change` <|.. `GearChoice.Change.Unattune`
+    `HitOffer.Answer` <|.. `HitOffer.Answer.Decline`
+    `HitOffer.Answer` <|.. `HitOffer.Answer.Use`
     `InitiativeSwap.Place` <|.. `InitiativeSwap.Place.Keep`
     `InitiativeSwap.Place` <|.. `InitiativeSwap.Place.SwapWith`
     `MoveTo.Step` <|.. `MoveTo.Step.Stay`
@@ -2222,6 +2277,7 @@ classDiagram
     `SystemEffect` <|.. `DndEffect`
     `SystemFrame` <|.. `DndFrame`
     `SystemPredicate` <|.. `DndPredicate`
+    `Trigger.Queued` <|.. `Trigger.DamageRolled`
     `Trigger.Queued` <|.. `Trigger.Damaged`
     `Trigger.Queued` <|.. `Trigger.Targeted`
     `Trigger` <|.. `Trigger.Hit`
@@ -2328,6 +2384,9 @@ classDiagram
     `EdgeRule.Roll` --> `Rulebook` : rulebook
     `GearChoice` *-- `GearChoice.Change` : changes
     `GearChoice` --> `DndFrame.ChoosingGear` : step
+    `HitOffer` *-- `HitOffer.Answer` : offered
+    `HitOffer` --> `DndFrame.ApplyHit` : hit
+    `HitOffer` --> `Offering` : offered
     `InitiativeSwap` *-- `InitiativeSwap.Place` : offered
     `InitiativeSwap` --> `Offering` : offered
     `Judge` --> `Rulebook` : rulebook
@@ -2358,6 +2417,7 @@ classDiagram
     `RestStanding` *-- `RestStanding.Left` : hitDice, hp, spellSlots
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
+    `Rulebook` --> `HeroOptions` : heroOptions
     `RulesFightReads` --> `Rulebook` : rulebook
     `SheetChange.Look` --> `Sheet.Section` : section
     `SheetChange.Next` --> `Sheet.Section` : section
@@ -2370,6 +2430,8 @@ classDiagram
     `ShopChoice` --> `Offering` : offered
     `ShortRestChoice` *-- `ShortRestChoice.Next` : offered
     `ShortRestChoice` --> `Offering` : offered
+    `Trigger.DamageRolled` *-- `Trigger.DamageRolled.Part` : parts
+    `Trigger.DamageRolled` --> `DndFrame.ApplyHit` : hit
     `Trigger.Hit` --> `DndFrame.ApplyHit` : hit
     `TurnChoice.Cast.Aim.At` --> `TurnChoice.Use.Looks` : looks
     `TurnChoice.Cast` *-- `TurnChoice.Cast.Aim` : aim
