@@ -17698,7 +17698,7 @@ and fled only if it declined: stronger than printed, since the spell has it spen
 | No offer after a flight | `FleeingBeforeStrikingBackTest` (held in place), `SavesStruckBackTest` |
 | The flights in the reverse order | `SavesStruckBackTest` |
 
-### 2. Every damage asks for the Concentration save (#310)
+### 2. Seven more kinds of damage ask for the Concentration save (#310)
 
 These seven paths hurt a concentrating creature and asked nothing: a burst object, Magic Missile's dart, half the damage
 of a missed cantrip, a Graze, damage at the end of a turn, the fit of laughter damage sets off, and a stat block's sure
@@ -17720,7 +17720,7 @@ damage, with no roll and no save (its own Magic Missile, say). Weaker than print
   the two printed saves until the total nears 30, from where the one save's DC is the harder; the upgrade is the one
   line of `hitApplied` calling `concentrationSaves`, which lane RX makes once this lane is on main (#238).
 - **Who calls `dealt`.** Every caller's damage asks the save but one: a feature's save-or-damage use on a creature
-  (`FeatureUse.kt`) drops what runs next of its save, as its own `shortcut:` says since before this lane. A hit's parts
+  (Divine Spark, `FeatureUse.kt`) drops what runs next of its save, as its own `shortcut:` says since before this lane. A hit's parts
   ask theirs in `hitApplied`. A trap's or a hazard's damage (`SceneDamage.kt`) does not go through `dealt` and asks
   none, as it falls outside a fight and Concentration ends with the fight.
 
@@ -17845,7 +17845,7 @@ Component Pouch (library `0591-components.md`, `1071-spellcasting-focus.md`, eac
   than printed. Another class's focus does not serve, nor does any for a spell a species, a lineage or a feat keeps
   prepared. A component with a cost is still bought.
 - **Content.** Spells of `srd52:feature/fiend-spells` (Fireball, Stinking Cloud and others),
-  `circle-of-the-land-spells`, `oath-of-devotion-spells`, `draconic-spells` and `life-domain-spells` that are off their
+  `circle-of-the-land-spells`, `oath-of-devotion-spells`, and `draconic-spells` that are off their
   class's list; the cantrips of the Paladin's Blessed Warrior and the Ranger's Druidic Warrior, and the spells of
   `srd52:feature/warlock-pact-of-the-tome`.
 - **Tests.** `FreeMaterialComponentTest` (+5, and one turned round: an off-list spell learned at a Cleric level takes the
