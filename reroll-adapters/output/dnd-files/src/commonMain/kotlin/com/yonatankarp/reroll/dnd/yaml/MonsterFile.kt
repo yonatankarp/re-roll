@@ -55,7 +55,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     val traits = optional("passives", Values.list(MONSTER_PASSIVE)).orEmpty()
     val multiattack = optional("multiattack", Values.whole(least = 1)) ?: 1
     val shapes = optional("shapes", Values.list(SHAPE, atLeastOne = true)).orEmpty()
-    val printed = optional("actions", Values.list(printedAction(shapes.map { it.name }))).orEmpty()
+    val printed = optional("actions", Values.list(printedAction(shapes.map { it.name }, attacksOf(written("actions"))))).orEmpty()
     val actions = printed.map { it.printed }
     val rampage = rampageOf(printed)
     val legendaryResistance = optional("legendaryResistance", LEGENDARY_RESISTANCE)
@@ -100,6 +100,8 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
             shapes = shapes,
             printedFor = printed.withIndex().mapNotNull { (place, it) -> it.shapes?.let { shapes -> place to shapes } }.toMap(),
             wholly = told == toldBefore,
+            undeadFortitude = defences.undeadFortitude,
+            regeneration = defences.regeneration,
         )
         MonsterEntry(id, replaces, library, name, monster, printed.withIndex().filter { it.value.unmarked }.map { it.index }.toSet())
     } else {
@@ -170,6 +172,8 @@ private class Defences {
     var magicResistance = false
     var packTactics = false
     var passage: Passage? = null
+    var undeadFortitude = false
+    var regeneration: Int? = null
 
     fun take(trait: MonsterTrait) {
         when (trait) {
@@ -185,8 +189,19 @@ private class Defences {
             MonsterTrait.MagicResistance -> magicResistance = true
             MonsterTrait.PackTactics -> packTactics = true
             is MonsterTrait.MovesThrough -> passage = trait.passage
+            MonsterTrait.UndeadFortitude -> undeadFortitude = true
+            is MonsterTrait.Regenerates -> regeneration = trait.hp
         }
     }
 
     fun response() = DamageResponse(emptyList(), resistances, vulnerabilities, immunities, absorbs, nonmagicalResistances, nonmagicalImmunities)
 }
+
+// The places of the actions written as attacks, by their names, so a Reaction may make one of them by name.
+private fun attacksOf(actions: Yaml?): Map<String, Int> =
+    (actions as? Yaml.Sequence)?.items.orEmpty().withIndex().mapNotNull { (place, action) ->
+        val written = action as? Yaml.Mapping
+        val resolution = (written?.get("activation") as? Yaml.Mapping)?.get("resolution") as? Yaml.Mapping
+        val name = (written?.get("name") as? Yaml.Text)?.text
+        name?.takeIf { (resolution?.get("kind") as? Yaml.Text)?.text == "attack" }?.let { it to place }
+    }.toMap()

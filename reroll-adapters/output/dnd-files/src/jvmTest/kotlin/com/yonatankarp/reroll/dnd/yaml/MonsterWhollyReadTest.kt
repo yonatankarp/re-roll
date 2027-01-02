@@ -44,9 +44,9 @@ class MonsterWhollyReadTest {
     }
 
     @Test
-    fun `of the stat blocks the srd ships, 114 play wholly`() {
-        // Given
-        val expected = 114
+    fun `of the stat blocks the srd ships, 118 play wholly`() {
+        // Given: 114 before the Reactions that force a save, the Parries with uses and Redirect Attack played
+        val expected = 118
 
         // When
         val actual = shippedIds("monsters").count { shipped<MonsterEntry>(it.toString()).monster.wholly }

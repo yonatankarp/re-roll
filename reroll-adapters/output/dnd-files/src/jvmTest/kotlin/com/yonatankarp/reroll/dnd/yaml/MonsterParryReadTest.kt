@@ -14,11 +14,6 @@ private fun aParry(bonus: Int = 2, trigger: String = "{ hitByAttack: true, melee
     "{ name: Parry, $keys activation: { cost: [reaction], trigger: $trigger, targeting: { self: true }, " +
         "resolution: { kind: automatic, damage: [], effects: [{ kind: acAgainstHit, bonus: $bonus }$effects] } } }"
 
-/** A Riposte, a Parry that also attacks the attacker back, as the shipped pirate captain prints one. */
-private const val A_RIPOSTE = "{ name: Riposte, activation: { cost: [reaction], trigger: { hitByAttack: true, melee: true }, " +
-    "targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: automatic, damage: [], " +
-    "effects: [{ kind: acAgainstHit, bonus: 3 }, { kind: strike, action: Claw, advantage: false, approach: false }] } } }"
-
 class MonsterParryReadTest {
     @Test
     fun `a Parry against melee attacks is read at its place with its bonus and tells nothing`() {
@@ -52,19 +47,6 @@ class MonsterParryReadTest {
 
         // When
         val actual = aMonsterWith("actions: [${aParry()}, $A_CLAW]").monster.action(1)?.name
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a Riposte is told by its attack back and its target and plays no Parry`() {
-        // Given
-        val expected = emptyMap<Int, Monster.Parry>() to listOf("strike", "targeting")
-
-        // When
-        val read = aMonsterWith("actions: [$A_CLAW, $A_RIPOSTE]")
-        val actual = read.monster.parries to read.notPlayed.map { it.piece }.sorted()
 
         // Then
         assertEquals(expected, actual)
@@ -123,16 +105,16 @@ class MonsterParryReadTest {
     }
 
     @Test
-    fun `each shipped Parry plays with its printed bonus`() {
+    fun `each shipped Parry that does not last plays with its printed bonus`() {
         // Given
         val expected = mapOf(
             "srd52:monster/bandit-captain" to 2, "srd52:monster/erinyes" to 4, "srd52:monster/gladiator" to 3,
-            "srd52:monster/knight" to 2, "srd52:monster/marilith" to 5, "srd52:monster/noble" to 2,
+            "srd52:monster/knight" to 2, "srd52:monster/marilith" to 5, "srd52:monster/noble" to 2, "srd52:monster/pirate-captain" to 3,
             "srd52:monster/warrior-veteran" to 2,
         )
 
         // When
-        val read = shippedIds("monsters").associate { it.toString() to shipped<MonsterEntry>(it.toString()).monster.parries }
+        val read = shippedIds("monsters").associate { it.toString() to shipped<MonsterEntry>(it.toString()).monster.parries.filterValues { !it.lasts } }
         val actual = read.filterValues { it.isNotEmpty() }.mapValues { (_, parries) -> parries.values.single().bonus }
 
         // Then

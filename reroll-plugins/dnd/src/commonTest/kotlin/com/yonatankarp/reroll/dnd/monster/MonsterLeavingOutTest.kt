@@ -12,7 +12,7 @@ import kotlin.test.assertEquals
 // A stat block whose save action is left out, as one named for a spell is, keeps every trait it prints beside its
 // actions: a made-up wyrmling with a Rend, a Frost Breath that forces a save, three uses of Legendary Resistance a day,
 // a Legendary Action, Tail Swipe, that makes its Rend, water breathing, a 10-minute held breath, a weakness to water,
-// Magic Resistance and a challenge rating of 9.
+// Magic Resistance, a challenge rating of 9, Pack Tactics, Undead Fortitude and Regeneration of 10.
 
 private val LEGENDARY_RESISTANCE = Monster.LegendaryResistance(3)
 
@@ -41,6 +41,8 @@ private val A_LEGENDARY_WYRMLING = Monster(
     magicResistance = true,
     challenge = Challenge(9.0),
     packTactics = true,
+    undeadFortitude = true,
+    regeneration = 10,
 )
 
 // The wyrmling's Legendary Actions with a Frost Jolt, making its Frost Breath, after or in place of its Tail Swipe.
@@ -100,13 +102,13 @@ class MonsterLeavingOutTest {
     }
 
     @Test
-    fun `a stat block with its save action left out keeps its water traits, magic resistance, challenge and pack tactics`() {
+    fun `a stat block with its save action left out keeps its water traits, magic resistance, challenge, pack tactics, undead fortitude and regeneration`() {
         // Given: the Frost Breath, printed second
-        val expected = listOf(true, 10, true, true, Challenge(9.0), true)
+        val expected = listOf(true, 10, true, true, Challenge(9.0), true, true, 10)
 
         // When
         val actual = A_LEGENDARY_WYRMLING.leavingOut(setOf(1)).let {
-            listOf(it.breathesWater, it.holdBreath, it.waterSusceptible, it.magicResistance, it.challenge, it.packTactics)
+            listOf(it.breathesWater, it.holdBreath, it.waterSusceptible, it.magicResistance, it.challenge, it.packTactics, it.undeadFortitude, it.regeneration)
         }
 
         // Then

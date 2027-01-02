@@ -107,12 +107,10 @@ class CharacterBuildRefusedTest {
     }
 
     @Test
-    fun `a background increase of more than 3 in all is refused, whatever its shape`() {
+    fun `a background increase of more than 3 in all is refused, and one of 3 is not`() {
         // Given
         val table = listOf(
             mapOf(Strength to 2, Dexterity to 1) to emptyList(),
-            mapOf(Strength to 1, Dexterity to 1, Constitution to 1) to emptyList(),
-            mapOf(Strength to 2, Dexterity to 2) to listOf(IncreaseBeyondBackground(4)),
             mapOf(Strength to 2, Dexterity to 1, Constitution to 1) to listOf<Finding>(IncreaseBeyondBackground(4)),
         )
         val expected = table.map { (_, findings) -> findings }

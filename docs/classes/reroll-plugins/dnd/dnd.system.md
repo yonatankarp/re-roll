@@ -1212,7 +1212,8 @@ classDiagram
     }
     class `Parried` {
         +report: DndEvent.RollReported
-        +spent: DndEvent.BudgetSpent
+        +spent: List#lt;DndEvent#gt;
+        +strikesBack: KnownAction.Id.Printed?
     }
     class `PickAhead` {
         +character: CharacterBuild

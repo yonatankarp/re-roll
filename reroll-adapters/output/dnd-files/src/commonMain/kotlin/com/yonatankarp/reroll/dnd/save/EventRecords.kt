@@ -31,6 +31,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             "deathSaves" to event.deathSaves?.let {
                 fieldsOf("successes" to it.successes.stored, "failures" to it.failures.stored)
             },
+            "held" to event.held.takeIf { it > 0 }?.stored,
         )
         is DndEvent.Healed -> kinded("healed", event.actor, "amount" to event.amount.stored)
         is DndEvent.TempHpGained -> kinded("tempHpGained", event.actor, "amount" to event.amount.stored)
@@ -213,6 +214,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 fields.actor(), fields.whole("amount"), fields.truth("critical"), fields.truth("massive"),
                 fields.valueOrNull("type") { named(DamageType.entries, it) },
                 fields.recordOrNull("deathSaves") { Actor.DeathSaves(it.whole("successes"), it.whole("failures")) },
+                fields.wholeOrNull("held") ?: 0,
             )
         },
         "healed" to { fields -> DndEvent.Healed(fields.actor(), fields.whole("amount")) },

@@ -382,6 +382,7 @@ classDiagram
         +amount: Int
         +critical: Boolean
         +deathSaves: Actor.DeathSaves?
+        +held: Int
         +massive: Boolean
         +type: DamageType?
     }

@@ -139,6 +139,9 @@ classDiagram
         +pool: Pool?
         +turn: Feature.Activation.Cost?
     }
+    class `CostSpent` {
+        +pool: Pool?
+    }
     class `DamageCutActivation` {
         +against: Set#lt;DamageType#gt;
         +amount: Amount
@@ -527,10 +530,17 @@ classDiagram
     class `MonsterTrait.PackTactics` {
         <<data object>>
     }
+    class `MonsterTrait.Regenerates` {
+        <<data>>
+        +hp: Int
+    }
     class `MonsterTrait.Resists` {
         <<data>>
         +nonmagicalOnly: Boolean
         +type: DamageType
+    }
+    class `MonsterTrait.UndeadFortitude` {
+        <<data object>>
     }
     class `MonsterTrait.VulnerableTo` {
         <<data>>
@@ -555,7 +565,19 @@ classDiagram
     }
     class `ParryActivation` {
         +bonus: Int
+        +lasts: Boolean
         +melee: Boolean
+        +pool: Pool?
+        +strikesWith: Int?
+    }
+    class `ParryPart.Noted` {
+        <<data object>>
+    }
+    class `ParryPart.Raised` {
+        +raise: Raise
+    }
+    class `ParryPart.Struck` {
+        +place: Int
     }
     class `Part` {
         <<sealed interface>>
@@ -656,6 +678,13 @@ classDiagram
         +save: Monster.Save
         +seen: Boolean
         +within: Int?
+    }
+    class `ReadSaveReaction` {
+        +feet: Int
+        +pool: Pool?
+        +reaction: Monster.SaveAction.Reaction
+        +save: Monster.Save
+        +seen: Boolean
     }
     class `ReadSure` {
         +bonusAction: Boolean
@@ -986,11 +1015,16 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.MagicResistance`
     `MonsterTrait` <|.. `MonsterTrait.MovesThrough`
     `MonsterTrait` <|.. `MonsterTrait.PackTactics`
+    `MonsterTrait` <|.. `MonsterTrait.Regenerates`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
+    `MonsterTrait` <|.. `MonsterTrait.UndeadFortitude`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
     `OriginQuestion` <|.. `OriginQuestion.Asked`
     `OriginQuestion` <|.. `OriginQuestion.Lineage`
     `OriginQuestion` <|.. `OriginQuestion.OriginFeat`
+    `ParryPart` <|.. `ParryPart.Noted`
+    `ParryPart` <|.. `ParryPart.Raised`
+    `ParryPart` <|.. `ParryPart.Struck`
     `Part` <|.. `Part.Cure`
     `Part` <|.. `Part.FlatHeal`
     `Part` <|.. `Part.Glows`
