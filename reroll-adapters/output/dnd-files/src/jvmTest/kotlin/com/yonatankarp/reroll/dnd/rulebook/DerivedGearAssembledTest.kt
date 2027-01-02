@@ -31,7 +31,7 @@ private fun aShelfWithWardPlate(vararg named: String) = aShelf(
 )
 
 /** What the companion of a run of [rules] carries as it sets out, made on each of eight seeds. */
-private fun companionKits(rules: DndSystem): List<List<ContentId>> = (0 until 8).map { seed ->
+fun companionKits(rules: DndSystem): List<List<ContentId>> = (0 until 8).map { seed ->
     val party = listOf(
         RunSetup.Member(ActorId.PLAYER, "You", RunSetup.Member.Role.Player),
         RunSetup.Member(ActorId("ivy"), "Ivy", RunSetup.Member.Role.Companion),

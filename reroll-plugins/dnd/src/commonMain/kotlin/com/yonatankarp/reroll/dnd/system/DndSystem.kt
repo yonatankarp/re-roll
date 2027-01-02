@@ -85,7 +85,9 @@ class DndSystem(private val rulebook: Rulebook) :
 
     /**
      * The fight starts, and the player is then asked whether to swap Initiative with an ally, if it may. A fight for
-     * those set apart with no living member apart has no one to fight it, so it is lost unfought ([lostUnfought]).
+     * those set apart with no living member apart has no one to fight it, so it is lost unfought ([lostUnfought]). A
+     * condition the story left that takes hold as it starts breaks the Concentration of one it incapacitates
+     * ([concentrationBroken]).
      */
     override fun startEncounter(
         encounter: DndEncounter,
@@ -96,15 +98,16 @@ class DndSystem(private val rulebook: Rulebook) :
         if (encounter.apart && state.fielded(apart = true).isEmpty()) return SystemResult(lostUnfought(encounter.id, options))
         val started = startFight(encounter, options, state, rulebook, dice)
         val swap = state.initiativeSwap(encounter.apart)?.let { listOf(Next.Ask(it)) }.orEmpty()
-        return state.revealing(SystemResult(events = started, next = swap), rulebook)
+        return state.revealing(state.concentrationBroken(SystemResult(events = started, next = swap)), rulebook)
     }
 
     /**
-     * Each step ends forms that must end as each of its events lands ([formsSettled]), then reveals what the party sees
+     * Each step ends forms that must end as each of its events lands ([formsSettled]) and the Concentration of each
+     * creature they leave Incapacitated or at 0 Hit Points ([concentrationBroken]), then reveals what the party sees
      * once its events land, so the fog lifts as it happens.
      */
     override fun runFrame(frame: DndFrame, state: DndState, dice: Dice): Result =
-        state.revealing(state.formsSettled(ranFrame(frame, state, dice)), rulebook)
+        state.revealing(state.concentrationBroken(state.formsSettled(ranFrame(frame, state, dice))), rulebook)
 
     private fun ranFrame(frame: DndFrame, state: DndState, dice: Dice): Result = when (frame) {
         is DndFrame.CharacterChosen -> characterChosen(frame)

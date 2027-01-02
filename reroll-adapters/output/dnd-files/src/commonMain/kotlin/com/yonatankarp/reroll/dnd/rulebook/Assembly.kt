@@ -21,7 +21,9 @@ import com.yonatankarp.reroll.story.adventure.Adventure
  * every item, with the armour, weapons and shields among them; every stat block the rules play; the classes, species
  * and backgrounds a hero is made of, the first the rules play of each name; the pregens, each with the content it
  * names; the check each dungeon feature asks; what each environmental effect does; and each disease. The [derived] entries, made
- * from declared ones as a version of an item, are found by their ids and never offered as gear. Or everything that
+ * from declared ones as a version of an item, are found by their ids and never offered as gear. An item, a stat block,
+ * an environmental effect or a disease the adventure or an entry names that another entry replaces is found by that id too, as the entry [playing] for it, after the entry itself, so a tie between them goes
+ * to the entry replacing it; one an entry the rules do not play replaces is not played. Or everything that
  * keeps the rules from playing the content, in the order found: what the entries name that the rules do not play as
  * what it is named for, as the classes, species, backgrounds and pregens are made, with each pregen's build the rules
  * refuse; then what the adventure names; then each fight for those set apart that says nothing of their losing it;
@@ -30,9 +32,10 @@ import com.yonatankarp.reroll.story.adventure.Adventure
 fun assembled(
     entries: List<DndEntry>,
     adventure: Adventure<DndEffect, DndPredicate, DndCheck, DndEncounter>,
-    derived: List<DndEntry> = emptyList(),
+    derived: List<DndEntry>,
+    playing: (ContentId) -> DndEntry?,
 ): Assembled {
-    val shelf = Shelf(entries + derived)
+    val shelf = Shelf(entries + derived, standingFor(entries + derived, adventure, playing))
     val feats = Feats(shelf)
     val classes = Classes(shelf, feats)
     val origins = Origins(shelf, feats)
@@ -44,11 +47,11 @@ fun assembled(
     val armour = mutableMapOf<ContentId, Armor>()
     val weapons = mutableMapOf<ContentId, Weapon>()
     val shields = mutableMapOf<ContentId, Shield>()
-    for (item in shelf.equipment.values) {
+    for ((id, item) in shelf.equipment) {
         when (val gear = item.gear) {
-            is EquipmentEntry.Gear.Worn -> armour[item.id] = gear.armor
-            is EquipmentEntry.Gear.Wielded -> weapons[item.id] = gear.weapon
-            is EquipmentEntry.Gear.Held -> shields[item.id] = gear.shield
+            is EquipmentEntry.Gear.Worn -> armour[id] = gear.armor
+            is EquipmentEntry.Gear.Wielded -> weapons[id] = gear.weapon
+            is EquipmentEntry.Gear.Held -> shields[id] = gear.shield
             null -> Unit
         }
     }
@@ -57,8 +60,8 @@ fun assembled(
         armour,
         weapons,
         shields,
-        shelf.monsters.values.associate { entry -> Monster.Id(entry.id) to entry.playedBeside(shelf.spells.values) },
-        shelf.equipment.values.associate { entry -> entry.id to (entry.spell?.let(shelf::playedSpell)?.let(entry.item::holding) ?: entry.item) },
+        shelf.monsters.entries.associate { (id, entry) -> Monster.Id(id) to entry.playedBeside(shelf.spells.values) },
+        shelf.equipment.mapValues { (_, entry) -> entry.spell?.let(shelf::playedSpell)?.let(entry.item::holding) ?: entry.item },
         offered,
         species,
         backgrounds,
@@ -81,6 +84,18 @@ fun assembled(
     }
 }
 
+// Each id [adventure] or one of [entries] names that no entry of them is declared under, as a replaced one, mapped onto
+// the id of the entry [playing] for it.
+private fun standingFor(
+    entries: List<DndEntry>,
+    adventure: Adventure<DndEffect, DndPredicate, DndCheck, DndEncounter>,
+    playing: (ContentId) -> DndEntry?,
+): Map<ContentId, ContentId> {
+    val own = entries.map { it.id }.toSet()
+    return (adventure.references + entries.flatMap { it.references }).filter { it !in own }
+        .mapNotNull { id -> playing(id)?.id?.takeIf { it != id }?.let { id to it } }.toMap()
+}
+
 /**
  * What [this] stat block plays beside [spells]: its save and sure actions with no `spell` key written that are named as
  * one of them, whatever the case, left out. shortcut: a save or sure action named like a spell without spell: true stays
@@ -96,7 +111,7 @@ private fun MonsterEntry.namedAsSpells(spells: Collection<SpellEntry>): Set<Int>
 
 /** The stat blocks among [entries] that [playedBeside] leaves save and sure actions out of at assembly, each with those places. */
 fun leftOutAtAssembly(entries: List<DndEntry>): Map<ContentId, Set<Int>> {
-    val shelf = Shelf(entries)
+    val shelf = Shelf(entries, emptyMap())
     return shelf.monsters.values.associate { it.id to it.namedAsSpells(shelf.spells.values) }.filterValues { it.isNotEmpty() }
 }
 
