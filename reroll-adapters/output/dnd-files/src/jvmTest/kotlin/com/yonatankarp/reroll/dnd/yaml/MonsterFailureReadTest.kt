@@ -183,7 +183,7 @@ class MonsterFailureReadTest {
                 aBreath(ACID_LATER.replace("yourNextTurnEnd }", "yourNextTurnEnd }, endsOnDamage: true"), SOME_DAMAGE) to
                     listOf(NotPlayedYet(at("onFail.0.endsOnDamage"), "endsOnDamage"))
                 ),
-            "a speed of 0 while charmed" to (aBreath("$CHARMED, $HELD_STILL") to listOf(NotPlayedYet(at("onFail.1"), "actionLimit"))),
+            "a speed of 0 while charmed" to (aBreath("$CHARMED, $HELD_STILL") to listOf(NotPlayedYet(at("onFail.1.modifier.speed"), "none"), NotPlayedYet(at("onFail.1.duration"), "duration"))),
             "a people's save" to (
                 aBreath("", SOME_DAMAGE, ", edges: [{ creatureTypes: [elf], roll: disadvantage }]") to
                     listOf(NotPlayedYet(at("edges.0.creatureTypes"), "creatureTypes"))

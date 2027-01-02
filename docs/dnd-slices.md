@@ -17744,13 +17744,13 @@ each shape is written only where the new piece is held.
   once the caster is gone from the fight its side is not known, so any creature's damage ends them (weaker). Only a
   condition that is Charmed alone reads `endsOnDamage` so, as the SRD prints for the three; any other ends by any damage.
 - **A turn hampered.** A stat block's failed save that leaves `noReactions`, `actionLimit` and `speed: half` until the
-  end of the target's next turn plays (`Rider.Hampers`): the copper dragons' Slowing Breath, and the dretch's Fetid
-  Cloud, which ends with its Poisoned. No Reaction of any kind is taken; an action spends the Bonus Action too, and the
+  end of the target's next turn plays (`Rider.Hampers`): the copper dragons' Slowing Breath. One that ends with a
+  condition of the same failure plays too, for the dretch's Fetid Cloud once its Emanation does (lane Z1). No Reaction of any kind is taken; an action spends the Bonus Action too, and the
   other way round, and no feature gives another action; the Speed is halved once, whatever halves it, after what else
   lowers it, and standing up costs half of what is left.
 - **A Bonus Action's save.** A stat block's save action that costs a Bonus Action plays where it deals no damage and
-  every condition it leaves ends with a turn: the cloaker's Moan and the pirate captain's Captain's Charm. Any other is
-  told at its cost (`shortcut:`). The policy uses it before its action, or after it where it may take only one of the two.
+  every condition it leaves ends with a turn: the pirate captain's Captain's Charm, and the cloaker's Moan once its Emanation
+  does (lane Z1). Any other is told at its cost (`shortcut:`). The policy uses it before its action, or after it where it may take only one of the two.
 - **Faerie Fire** plays whole (`OnFail.Outlines`, `Save.PlacedCube`): each creature in the cube, its caster too, saves or
   is outlined. Attackers that see it have Advantage, being Invisible or hidden does nothing for it, and it sheds Dim
   Light from wherever it stands, which a Darkness dispels with the spell. Weaker: objects are not outlined (`shortcut:`).

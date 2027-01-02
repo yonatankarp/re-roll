@@ -58,7 +58,7 @@ class MonstersTest {
         // the goblin boss plays all of its own; what a failed save leaves plays where it is a worse condition on a second
         // failure, one for a creature no larger than a size, later damage or a lowered maximum, and a save worse for a
         // type of creature plays, so the brass and silver dragons, the two older blue ones, the gladiator and the wight do
-        val expected = mapOf("all" to 219, "some" to 113)
+        val expected = mapOf("all" to 222, "some" to 110)
 
         // When
         val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
@@ -197,6 +197,7 @@ class MonstersTest {
             "ancient-copper-dragon#2" to "Wisdom DC 21, 120 feet, half", "ancient-green-dragon#2" to "Wisdom DC 21, 120 feet, half",
             "ancient-silver-dragon#3" to "Wisdom DC 23, 90 feet, none, Paralyzed Minutes(minutes=1, concentration=true) repeats",
             "gladiator#2" to "Strength DC 15, 5 feet, none, Prone Minutes(minutes=1, concentration=false) if Medium or smaller",
+            "pirate-captain#2" to "Wisdom DC 14, 30 feet, none, Charmed UntilItsNextTurnStarts",
             "guardian-naga#1" to "Constitution DC 16, 60 feet, half, Blinded UntilItsNextTurnStarts",
             "horned-devil#2" to "Dexterity DC 17, 10 feet, none", "kraken#2" to "Dexterity DC 23, 120 feet, half",
             "lich#7" to "Dexterity DC 20, 150 feet, half, 1 a day, up to 4, within 30 feet of the first",
@@ -239,9 +240,9 @@ class MonstersTest {
     }
 
     @Test
-    fun `the area save actions the srd ships play by their shapes, 42 cones, 25 lines and 18 spheres`() {
+    fun `the area save actions the srd ships play by their shapes, 46 cones, 25 lines and 18 spheres`() {
         // Given
-        val expected = mapOf("Cone" to 42, "Line" to 25, "Sphere" to 18)
+        val expected = mapOf("Cone" to 46, "Line" to 25, "Sphere" to 18)
 
         // When
         val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }

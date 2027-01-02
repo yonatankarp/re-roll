@@ -51,7 +51,7 @@ class OutlineReadTest {
             "leaving the creature its invisibility" to (anOutliningSpell(OPENS, SHEDS) to told("resolution.onFail", "onFail")),
             "with its light twice" to (anOutliningSpell(OPENS, SHOWS, SHEDS, SHEDS) to told("resolution.onFail", "onFail")),
             "beside a condition" to (
-                anOutliningSpell(OPENS, SHOWS, SHEDS, "{ kind: applyCondition, condition: poisoned, duration: $A_MINUTE_HELD }") to
+                anOutliningSpell(OPENS, SHOWS, SHEDS, "{ kind: applyCondition, condition: paralyzed, duration: $A_MINUTE_HELD, repeatSave: true }") to
                     told("resolution.onFail", "onFail")
                 ),
             "shedding bright light" to (

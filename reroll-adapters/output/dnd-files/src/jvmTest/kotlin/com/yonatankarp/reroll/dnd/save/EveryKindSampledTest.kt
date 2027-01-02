@@ -15,7 +15,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Every kind of the D&D rules' own events, steps, questions and story effects is among the samples a save holds, so a
-// kind added to the rules is saved and read back, and written in the golden save, before any player's save holds it.
+// kind added to the rules is saved and read back, in the golden save or among the effects approved since
+// (EVERY_APPROVED_EFFECT), before any player's save holds it.
 class EveryKindSampledTest {
     @Test
     fun `every kind of event the rules tell is among the events saved`() {
@@ -68,7 +69,7 @@ class EveryKindSampledTest {
     @Test
     fun `every kind of every closed set a saved value holds is among the values saved`() {
         // Given
-        val held = kindsHeldBy(EVERY_KIND)
+        val held = kindsHeldBy(listOf(EVERY_KIND, EVERY_APPROVED_EFFECT))
         val expected = emptyMap<String, Set<String>>()
 
         // When

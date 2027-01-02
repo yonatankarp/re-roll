@@ -9,10 +9,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // What hampers a creature that failed a stat block's save, and the saves a stat block forces with its Bonus Action, as
-// SRD 5.2.1 prints them: the copper dragons' Slowing Breath, the dretch's Fetid Cloud, the cloaker's Moan and the pirate
-// captain's charm. Whatever of them the rules do not play is told and leaves the action out.
+// SRD 5.2.1 prints them: the copper dragons' Slowing Breath and the pirate captain's charm. The dretch's Fetid Cloud and the
+// cloaker's Moan wait on their emanation. Whatever of them the rules do not play is told and leaves the action out.
 
 private const val FRIGHTENED = "{ kind: applyCondition, condition: frightened, duration: { until: yourNextTurnEnd } }"
+private const val POISONED = "{ kind: applyCondition, condition: poisoned, duration: { until: itsNextTurnEnd } }"
 private const val POISONED_BY_FIVE = "{ kind: applyCondition, condition: poisoned, duration: { until: itsNextTurnEnd }, failBy: 5 }"
 
 private fun aSave(onFail: String, cost: String = "action", damage: String = "[]") =
@@ -47,25 +48,26 @@ class MonsterHamperReadTest {
     }
 
     @Test
-    fun `a dretch's cloud poisons, and hampers while it does`() {
+    fun `a failure that poisons for a turn, and hampers while it does, plays both`() {
         // Given
         val expected = listOf(Monster.Afflict(Condition.Poisoned, Monster.Lasting.UntilTheTargetsNextTurnEnds)) to
             listOf(Hampers(setOf(Hindrance.NoReactions, Hindrance.OneActionOrBonusAction), endsWith = Condition.Poisoned))
 
         // When
-        val actual = shippedSave("dretch", "Fetid Cloud")?.save?.let { it.afflicts to it.riders }
+        val actual = readWith(aSave("$POISONED, ${hampering("noReactions: true, oneAction: true", rest = ", endsWith: poisoned")}"))
+            .monster.saveActions.values.single().save.let { it.afflicts to it.riders }
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `the cloaker's moan and the pirate captain's charm cost a bonus action, a copper dragon's breath an action`() {
+    fun `the pirate captain's charm costs a bonus action, a copper dragon's breath an action`() {
         // Given
-        val expected = listOf(true, true, false)
+        val expected = listOf(true, false)
 
         // When
-        val actual = listOf("cloaker" to "Moan", "pirate-captain" to "Captain\u2019s Charm", "young-copper-dragon" to "Slowing Breath")
+        val actual = listOf("pirate-captain" to "Captain\u2019s Charm", "young-copper-dragon" to "Slowing Breath")
             .map { (name, action) -> shippedSave(name, action)?.bonusAction }
 
         // Then
@@ -110,11 +112,11 @@ class MonsterHamperReadTest {
     fun `a limit, a time or an end beside those that play is told`() {
         // Given
         val expected = listOf(
-            told("resolution.onFail.0.modifier", "speed"),
-            told("resolution.onFail.0.modifier", "oneAttack"),
-            told("resolution.onFail.0.modifier", "spellFailure"),
-            told("resolution.onFail.0", "duration"),
-            told("resolution.onFail.0", "repeatSave"),
+            told("resolution.onFail.0.modifier.speed", "none"),
+            told("resolution.onFail.0.modifier.oneAttack", "oneAttack"),
+            told("resolution.onFail.0.modifier.spellFailure", "spellFailure"),
+            told("resolution.onFail.0.duration", "duration"),
+            told("resolution.onFail.0.repeatSave", "repeatSave"),
         )
 
         // When
@@ -132,7 +134,7 @@ class MonsterHamperReadTest {
     fun `a limit that ends with a condition not every failure gives is told`() {
         // Given
         val tied = hampering("noReactions: true", rest = ", endsWith: poisoned")
-        val expected = listOf(told("resolution", "onFail"), told("resolution", "onFail"))
+        val expected = List(2) { told("resolution.onFail", "onFail") }
 
         // When
         val actual = listOf(FRIGHTENED, POISONED_BY_FIVE).map { toldOf(aSave("$it, $tied")) }
