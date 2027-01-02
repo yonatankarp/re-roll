@@ -993,6 +993,7 @@ classDiagram
     class `FormNumbers` {
         +abilities: AbilityScores
         +classLevel(characterClass: ContentId) Int
+        +level: Int
         +proficiency: Int
         +scaling(key: ScalingKey) Int?
         +spellSaveDc: Int
