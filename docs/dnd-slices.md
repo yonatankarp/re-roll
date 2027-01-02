@@ -17681,6 +17681,8 @@ spell's level or higher per casting).
   game clears as that creature's next turn starts. So the save has no new record, tag or field.
 - **Decided ahead (weaker, `shortcut:`):** the printed feature is decided as the first attack roll is made. Here it is
   decided before the attack is chosen, as no attack roll can ask its maker first.
+- **Finesse (weaker, `shortcut:`).** A Finesse weapon always goes by the better ability, so a barbarian of higher
+  Dexterity can't choose Strength for it and has no Advantage with one.
 - **No Strength attack made after deciding:** the decision counts once an attack roll is made with any ability, so a
   barbarian that decides and never attacks neither gains the Advantage nor gives it.
 - **The tactics** weigh the damage Advantage adds over the turn against a quarter of what the foes' threat is worth.
@@ -17719,7 +17721,8 @@ spell's level or higher per casting).
   `SaveFlaw` at or above the face it counts as. The line reads "rolled 18 (counts as 20)", the journal "18 (counts as 20)"
   and what was added to the 20, and the die on the table shows its 18.
 - **A fight's first turn (weaker, `shortcut:`).** It starts without a turn passing to it, as with Regeneration, so the
-  character taking it gets neither the Hit Points nor the Inspiration on it.
+  character taking it gets neither the Hit Points nor the Inspiration on it. A Stable character whose turn is passed
+  over gets no Inspiration on it either.
 - **Superior Critical** played before. **Tactical Master is told:** it needs the mastery chosen attack by attack.
 - **Told still:** another rider on a miss; Hit Points regained each turn whatever is left, or until some damage stops
   them, on a character.

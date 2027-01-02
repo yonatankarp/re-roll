@@ -41,6 +41,9 @@ internal fun Actor.firstAttackRollMark(state: DndState): DndEvent.OncePerTurnUse
 internal fun Actor.lapseAsItsTurnEnds(): DndEvent.OncePerTurnUsed? =
     DndEvent.OncePerTurnUsed(id, LAPSED).takeIf { ATTACK_ROLLED !in usedThisTurn && changedUntilNextTurn().isNotEmpty() }
 
+// shortcut: a Finesse weapon always goes by the better of its two abilities, so a barbarian of higher Dexterity has no
+// Advantage with one, weaker than printed: it can't choose Strength for it. Upgrade when that ability can be chosen.
+
 /**
  * Whether [this] creature's attack rolls with the ability its [action] uses in [state] have Advantage from
  * such a feature: from the attack roll that decides it on, so on another's turn only once one was made on its own.

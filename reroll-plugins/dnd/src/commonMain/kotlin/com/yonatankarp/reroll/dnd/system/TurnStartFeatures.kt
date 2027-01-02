@@ -6,8 +6,9 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 
 // What a character's features give it as its turn starts in a fight.
 
-// shortcut: a fight's first turn starts without a turn passing to it, so the character that takes it gets neither on it;
-// weaker than printed. Upgrade when a fight's first turn starts as every other does.
+// shortcut: a fight's first turn starts without a turn passing to it, so the character that takes it gets neither on it,
+// and a Stable one whose turn is passed over gets no Heroic Inspiration on it; weaker than printed. Upgrade when a
+// fight's first turn, and one passed over, start as every other does.
 
 /**
  * What [this] character's features give it as its turn starts: the Hit Points it regains while Bloodied with at least 1,
