@@ -17734,7 +17734,7 @@ save shapes its coordinator approved). AC and DC stay hidden.
   pieces not played (2218). The defeat bands did not move.
 - **Tests.** `SecondFailureTest`, `SaveEdgeTest`, `FailedSaveSizeTest`, `FailedSaveLaterDamageTest`, `MaxHpDrainTest`,
   `FailedSaveSpellTest`, `FailedSaveRefusalTest`, `MonsterFailureReadTest`, `SpellFailureReadTest`.
-- **Mutation.** 53 defects planted in what plays, all killed. Eleven lived at first and have a test each: a spell's
+- **Mutation.** 54 defects planted in what plays, all killed. Eleven lived at first and have a test each: a spell's
   condition left to a creature immune to it, a spell's later damage at another time, a Short Rest lifting a lowered
   maximum, and eight two validators planted or asked for (the worse condition counted against any giver, an edge naming a
   people beside a type, later damage that damage ends, a creature the draining damage kills, Legendary Resistance against
