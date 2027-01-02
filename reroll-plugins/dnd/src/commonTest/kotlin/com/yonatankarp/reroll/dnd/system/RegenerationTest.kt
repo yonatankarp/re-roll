@@ -14,7 +14,8 @@ import kotlin.test.assertEquals
 
 // The SRD oni (119 Hit Points) regains 10 Hit Points at the start of each of its turns if it has at least 1 Hit Point,
 // never above its maximum. The fighter on 5,5, whose turn it is, and the oni 20 feet north on 5,1, whose turn the
-// fighter's ending starts. Regeneration rolls no dice.
+// fighter's ending starts. Regeneration rolls no dice. One at 0 Hit Points never regenerates: an enemy's turn is
+// passed over, and a party-side one dying takes its turn without it.
 
 private val ONI = ActorId("oni")
 private val PLAYER = ActorId.PLAYER
@@ -126,6 +127,19 @@ class RegenerationTest {
 
         // When
         val actual = theFighterFacing(aGoblin(hp = 5)).theTurnOfEnds(PLAYER)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a party-side oni dying at 0 hit points, its turn not passed over, does not regenerate`() {
+        // Given
+        val dying = aStatBlockCreature(ONI, SRD_ONI, Actor.Side.Party, hp = 0)
+        val expected = listOf(THE_TURN_PASSES)
+
+        // When
+        val actual = theFighterFacing(dying).theTurnOfEnds(PLAYER)
 
         // Then
         assertEquals(expected, actual)

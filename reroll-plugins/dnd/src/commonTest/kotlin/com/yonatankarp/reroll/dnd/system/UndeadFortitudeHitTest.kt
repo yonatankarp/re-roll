@@ -1,0 +1,142 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.Edge
+import com.yonatankarp.reroll.dnd.dice.ScriptedDice
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// The SRD zombie at 4 Hit Points hit by a weapon: the fighter's longsword from 5,5, or the warlock companion's dagger
+// (1d4 + 1 Piercing) from 6,4, its Hex's 1d6 Necrotic rolled after it. A hit's parts are one instance of damage, so the
+// zombie makes one Undead Fortitude save against their sum, after every damage die, and only then the saves damage
+// gives it again; a Critical Hit gives none; held at 1, it has not dropped on the turn of the one whose mark it bears.
+
+private val PLAYER = ActorId.PLAYER
+
+/** [attacker]'s [action] hitting the zombie in this fight, [critical] or not, on dice showing [faces]: what it did, and the faces left. */
+private fun DndState.theZombieStruck(
+    attacker: ActorId,
+    action: KnownAction.Id,
+    vararg faces: Int,
+    critical: Boolean = false,
+): Pair<List<Occurrence<DndEvent>>, List<Int>> {
+    val dice = ScriptedDice(faces.toList())
+    return hit(attacker, action, ZOMBIE, critical, Edge.None, false, null, null, ARENA_RULEBOOK, dice).events to dice.left
+}
+
+/** The fighter's longsword swung at the zombie on dice showing [faces], every frame it gives run in turn: what it did, and the faces left. */
+private fun DndState.swungAt(vararg faces: Int): Pair<List<Occurrence<DndEvent>>, List<Int>> {
+    val dice = ScriptedDice(faces.toList())
+    val frames = ArrayDeque(listOf<DndFrame>(DndFrame.AttackRoll(PLAYER, LONGSWORD, ZOMBIE)))
+    var now = this
+    val events = mutableListOf<Occurrence<DndEvent>>()
+    while (frames.isNotEmpty()) {
+        val result = ARENA_RULES.runFrame(frames.removeFirst(), now, dice)
+        events += result.events
+        now = now.after(result.events)
+        result.next.reversed().forEach { next -> (next as? Next.Run)?.let { frames.addFirst(it.frame) } }
+    }
+    return events to dice.left
+}
+
+/** The hexing warlock first in the order on 6,4, the zombie it cursed and the fighter after it. */
+private fun theWarlockHexingTheZombie(): DndState = anArena(
+    aWarlockHexing() to Square(6, 4), aZombie(effects = listOf(hexedInRound())) to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5),
+)
+
+private fun Pair<List<Occurrence<DndEvent>>, List<Int>>.read() = fortitudeOf(first) to second
+
+private fun Pair<List<Occurrence<DndEvent>>, List<Int>>.marksDropped() =
+    first.mapNotNull { ((it as? Occurrence.Own)?.event as? DndEvent.OncePerTurnUsed)?.takeIf { used -> used.mark == Actor.TurnMark.MARK_DROPPED } }
+
+class UndeadFortitudeHitTest {
+    @Test
+    fun `the fighter's longsword hit rolls its d20, then its damage, then the zombie's save`() {
+        // Given: a 10 hits Armor Class 8 at 15; Savage Attacker keeps the 5 of its two d8s, 8 damage, so DC 13, which 10 + 3 reaches
+        val expected = listOf(
+            reported(PLAYER, LONGSWORD, 10, 15, ZOMBIE, 8, A_HIT),
+            theZombieHurt(3, DamageType.Slashing),
+            theZombieHoldingOn(10, 13, 13),
+        ) to emptyList<Int>()
+
+        // When
+        val actual = theFighterBesideTheZombie().swungAt(10, 5, 1, 10).read()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the hexing warlock's dagger and its curse make one save against their sum, the curse cut first`() {
+        // Given: the dagger's 3 on its d4, plus Dexterity's 1, is 4 Piercing, and the curse's 2 on its d6 is 2 Necrotic,
+        // rolled after it: 6, so DC 11, which 8 + 3 reaches; 3 of the 6 leaves the zombie at 1, all of it Piercing
+        val hexed = theWarlockHexingTheZombie()
+        val expected = listOf(theZombieHurt(3, DamageType.Piercing), theZombieHoldingOn(8, 11, 11)) to emptyList<Int>()
+
+        // When
+        val actual = hexed.theZombieStruck(ALLY, DAGGER, 3, 2, 8).read()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the laughing zombie held at 1 by the longsword's hit saves against the laughter after its fortitude`() {
+        // Given: Savage Attacker keeps the 5 of its two d8s, 8 damage, so DC 13, which 10 + 3 reaches; then Hideous
+        // Laughter's save with Advantage, 15 beside 3, reaches 13
+        val laughing = theFighterBesideTheZombie(aZombie(effects = LAUGHING_FIT))
+        val expected = listOf(theZombieHurt(3, DamageType.Slashing), theZombieHoldingOn(10, 13, 13)) + theZombieLaughingItOff(15, 3) to emptyList<Int>()
+
+        // When
+        val actual = laughing.theZombieStruck(PLAYER, LONGSWORD, 5, 1, 10, 15, 3).read()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the longsword's critical hit drops the zombie without a save`() {
+        // Given: Savage Attacker rolls the doubled 2d8 twice, all ones, so 2 + 3 = 5 damage
+        val expected = listOf(theZombieHurt(5, DamageType.Slashing, critical = true), THE_ZOMBIE_DEFEATED) to listOf(20)
+
+        // When
+        val actual = theFighterBesideTheZombie().theZombieStruck(PLAYER, LONGSWORD, 1, 1, 1, 1, 20, critical = true).read()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the hexed zombie held at 1 on the warlock's turn has not dropped on it`() {
+        // Given
+        val hexed = theWarlockHexingTheZombie()
+        val expected = emptyList<DndEvent.OncePerTurnUsed>()
+
+        // When
+        val actual = hexed.theZombieStruck(ALLY, DAGGER, 3, 2, 8).marksDropped()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the hexed zombie failing its save on the warlock's turn has dropped on it`() {
+        // Given: 7 + 3 misses DC 11
+        val hexed = theWarlockHexingTheZombie()
+        val expected = listOf(DndEvent.OncePerTurnUsed(ALLY, Actor.TurnMark.MARK_DROPPED))
+
+        // When
+        val actual = hexed.theZombieStruck(ALLY, DAGGER, 3, 2, 7).marksDropped()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

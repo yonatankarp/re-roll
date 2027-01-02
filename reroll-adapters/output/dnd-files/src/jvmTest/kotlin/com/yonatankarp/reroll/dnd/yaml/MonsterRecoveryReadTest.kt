@@ -96,4 +96,16 @@ class MonsterRecoveryReadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `regeneration of no hit points is refused`() {
+        // Given
+        val expected = listOf("0.passives.0.hp: must be at least 1")
+
+        // When
+        val actual = toldOfAMonsterWith("passives: [{ kind: regeneration, hp: 0, stoppedBy: [] }]")
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

@@ -87,10 +87,17 @@ internal fun DndState.hit(
     // Favors and marks are a spell's, so only the attack's own damage can be a nonmagical attack's.
     val nonmagical = hitting.attacksNonmagically(action, rulebook)
     val parted = parts.foldIndexed(events.toList()) { index, so, hits ->
-        so + afterOwn(so).dealt(target, hits, critical, rulebook, dice, laughs = false, nonmagicalAttack = nonmagical && index == 0, fortitude = false)
+        so + afterOwn(so).dealt(target, hits, critical, rulebook, dice, laughs = false, nonmagicalAttack = nonmagical && index == 0, whole = false)
     }
-    // The hit's damage, all its parts, is one instance of damage for Undead Fortitude.
-    val struck = events + afterOwn(events).fortified(target, parted.drop(events.size), critical, rulebook, dice)
+    // The hit's damage, all its parts, is one instance of damage: Undead Fortitude weighs it once, and then, once it
+    // hurt the target, the saves damage gives it again are made once.
+    val fortified = events + afterOwn(events).fortified(target, parted.drop(events.size), critical, rulebook, dice)
+    val struck = if (fortified.drop(events.size).damageTo(target) > 0) {
+        val after = afterOwn(fortified)
+        fortified + after.savedOnDamage(after.actors.getValue(target), rulebook, dice).map { Occurrence.Own(it) }
+    } else {
+        fortified
+    }
     // One hit sets off one fit of laughter at most, however many parts its damage is dealt in.
     val laughed = if (struck.drop(events.size).damageTo(target) > 0) {
         afterOwn(struck).laughed(target, parts.flatMap { hits -> hits.filterValues { it > 0 }.keys }.toSet(), rulebook, dice)
@@ -134,8 +141,8 @@ private class Noting(private val dice: Dice, private val faces: MutableList<Int>
  * [hits] of damage by type dealt to [target] one after another, each on the creature as the last left it: what its
  * defences make of each, from a [nonmagicalAttack] or not, a party member's share of what hurts it, and what that does; then, once they hurt it, the
  * saves damage gives it again ([savedOnDamage]), and, unless it is a fit of laughter's own, the laughter it sets off
- * ([laughed]). The damage is one instance for Undead Fortitude ([fortified]) unless it is part of a hit, which weighs
- * all its parts together ([fortitude] false).
+ * ([laughed]). The damage is one instance for Undead Fortitude ([fortified]) and those saves, unless it is a part of a
+ * hit ([whole] false), which is dealt alone here and leaves both to the hit, weighing all its parts together.
  */
 internal fun DndState.dealt(
     target: ActorId,
@@ -145,7 +152,7 @@ internal fun DndState.dealt(
     dice: Dice,
     laughs: Boolean = true,
     nonmagicalAttack: Boolean = false,
-    fortitude: Boolean = true,
+    whole: Boolean = true,
 ): List<Occurrence<DndEvent>> {
     var state = this
     val loop = mutableListOf<Occurrence<DndEvent>>()
@@ -158,7 +165,8 @@ internal fun DndState.dealt(
         loop += dealt
         state = state.afterOwn(dealt)
     }
-    val events = if (fortitude) fortified(target, loop, critical, rulebook, dice) else loop
+    if (!whole) return loop
+    val events = fortified(target, loop, critical, rulebook, dice)
     state = afterOwn(events)
     if (events.damageTo(target) <= 0) return events
     val saved = events + state.savedOnDamage(state.actors.getValue(target), rulebook, dice).map { Occurrence.Own(it) }
