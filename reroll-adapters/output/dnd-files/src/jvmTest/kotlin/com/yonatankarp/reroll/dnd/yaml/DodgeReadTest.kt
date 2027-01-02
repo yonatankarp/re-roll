@@ -53,6 +53,35 @@ class DodgeReadTest {
     }
 
     @Test
+    fun `the shipped deflect energy gives deflect attacks' cut against any type in its place, its throw back told`() {
+        // Given
+        val expected = listOf(
+            "replaces the cut of srd52:feature/deflect-attacks" to ("cuts a hit" to listOf(DiceExpression(1, Die.D10), 10, emptySet<DamageType>())),
+        ) to listOf(NotPlayedYet("activations.0.resolution.effects.0.deflect", "deflect"))
+
+        // When
+        val actual = shipped<FeatureEntry>("srd52:feature/deflect-energy").read()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an override of a feature used on a turn is told at its overrides`() {
+        // Given
+        val expected = NotPlayedYet("overrides", "overrides")
+
+        // When
+        val actual = aFeatureWith(
+            "overrides: { feature: srd52:feature/second-wind }, activations: [{ cost: [bonusAction], targeting: { self: true }, " +
+                "resolution: { kind: automatic, effects: [{ kind: heal, amount: { dice: 1d10 } }] } }]",
+        ).notPlayed.last()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a cut taken against any type of damage plays against any`() {
         // Given
         val expected = listOf("cuts a hit" to listOf(DiceExpression(1, Die.D10), 0, emptySet<DamageType>())) to emptyList<NotPlayedYet>()

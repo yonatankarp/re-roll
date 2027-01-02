@@ -1038,6 +1038,15 @@ classDiagram
         +option: Option
         +takesARest: Boolean
     }
+    class `HeroOptions` {
+        +choices: List#lt;CharacterClass.Choice#gt;
+        +feats: List#lt;Feat#gt;
+        +feature(id: Feature.Id) Feature?
+        +invocations: List#lt;Invocation#gt;
+        +lineages: List#lt;Feature#gt;
+        +subclasses: List#lt;Subclass#gt;
+        +thenAsked: List#lt;CharacterClass.Choice#gt;
+    }
     class `HitOffer` {
         <<data>>
         +DECLINE: Option.Id$
@@ -1421,7 +1430,9 @@ classDiagram
         +everyBackground: List#lt;Background#gt;
         +everyClass: List#lt;CharacterClass#gt;
         +everySpecies: List#lt;Species#gt;
+        +feature(id: Feature.Id) Feature?
         ~firstFocus(kind: Item.Focus) ContentId?
+        +heroOptions: HeroOptions
         +isGear(item: ContentId) Boolean
         +item(item: ContentId) Item?
         ~listed(item: ContentId) Boolean
@@ -2398,6 +2409,7 @@ classDiagram
     `RestStanding` *-- `RestStanding.Left` : hitDice, hp, spellSlots
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
+    `Rulebook` --> `HeroOptions` : heroOptions
     `RulesFightReads` --> `Rulebook` : rulebook
     `SheetChange.Look` --> `Sheet.Section` : section
     `SheetChange.Next` --> `Sheet.Section` : section

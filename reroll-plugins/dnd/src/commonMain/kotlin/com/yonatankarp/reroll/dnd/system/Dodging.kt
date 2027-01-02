@@ -33,19 +33,31 @@ internal fun DndState.dodgeOffer(frame: DndFrame.ApplyHit, rolled: RolledHit, ru
 
 /**
  * The Reactions [bearer] may take to lessen the [parts] of damage of a hit by [attacker]: each feature that halves a hit
- * ([Passive.HalvesAHit]) or cuts one whose damage includes a type it is taken against ([Passive.CutsAHit]), while it
+ * ([Passive.HalvesAHit]) or cuts one whose damage includes a type it is taken against ([Passive.CutsAHit], or the cut
+ * another feature gives in its place), while it
  * sees the attacker. None while it is down or Incapacitated, or has no Reaction.
  */
 internal fun DndState.dodgesFor(bearer: Actor, attacker: ActorId, parts: List<Trigger.DamageRolled.Part>, rulebook: Rulebook): List<Reaction.Feature> {
     val hitting = actors[attacker] ?: return emptyList()
     if (bearer.isDown || bearer.isIncapacitated || !bearer.budget.reaction || !seesCreature(bearer, hitting, rulebook)) return emptyList()
     val dealt = parts.filter { it.amount > 0 }.map { it.type }.toSet()
-    return bearer.build?.features.orEmpty().filter { feature -> feature.dodge(dealt) != null }.map { Reaction.Feature(it.id) }
+    return bearer.build?.features.orEmpty().filter { feature -> bearer.dodge(feature, dealt) != null }.map { Reaction.Feature(it.id) }
 }
 
-/** The passive by which this feature lessens a hit dealing [dealt] types of damage, if any. */
-private fun Feature.dodge(dealt: Set<DamageType>): Passive? = passives.firstOrNull { passive ->
-    passive == Passive.HalvesAHit || (passive is Passive.CutsAHit && (passive.against.isEmpty() || passive.against.any { it in dealt }))
+/**
+ * The passive by which [feature] of this creature's lessens a hit dealing [dealt] types of damage, if any: its halving,
+ * or its cut, or the cut another feature of the creature's gives in its place ([Passive.ReplacesACut]), held against
+ * the types dealt.
+ */
+private fun Actor.dodge(feature: Feature, dealt: Set<DamageType>): Passive? {
+    val replaced = build?.features.orEmpty().flatMap { it.passives }.filterIsInstance<Passive.ReplacesACut>().firstOrNull { it.of == feature.id }?.cut
+    return feature.passives.firstNotNullOfOrNull { passive ->
+        if (passive == Passive.HalvesAHit) {
+            passive
+        } else {
+            (passive as? Passive.CutsAHit)?.let { replaced ?: it }?.takeIf { cut -> cut.against.isEmpty() || cut.against.any { it in dealt } }
+        }
+    }
 }
 
 /**
@@ -71,7 +83,7 @@ internal fun DndState.dodged(reactor: ActorId, reaction: Reaction, trigger: Trig
     val bearer = actors[reactor]?.takeIf { it.id == trigger.bearer }
     if (bearer == null || reaction !in dodgesFor(bearer, trigger.source, trigger.parts, rulebook)) return rolledLanded(trigger, trigger.parts, rulebook, dice)
     val dealt = trigger.parts.filter { it.amount > 0 }.map { it.type }.toSet()
-    val dodge = bearer.build?.features.orEmpty().firstOrNull { it.id == (reaction as? Reaction.Feature)?.feature }?.dodge(dealt)
+    val dodge = bearer.build?.features.orEmpty().firstOrNull { it.id == (reaction as? Reaction.Feature)?.feature }?.let { bearer.dodge(it, dealt) }
     val spent = listOf(Occurrence.Own(DndEvent.BudgetSpent(reactor, Actor.Budget.Part.Reaction)))
     val lessened = if (dodge is Passive.CutsAHit) {
         cutBy(trigger.parts, dodge.amount.roll(bearer.numbers(rulebook), dice, 1))

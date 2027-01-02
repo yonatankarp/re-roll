@@ -171,6 +171,14 @@ sealed interface Passive {
     }
 
     /**
+     * In place of the cut the feature [of] gives ([CutsAHit]), [cut], still offered as that feature's Reaction, as Deflect
+     * Energy's cut against any type of damage in place of Deflect Attacks': one Reaction offered, never two.
+     */
+    class ReplacesACut(val of: Feature.Id, val cut: CutsAHit) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /**
      * Once its attack roll hits a target within [feet], before the damage is rolled, it may spend a use of [spends] to do
      * each of [does] to the target, one no larger than [largest] where it says, as Fire's Burn's 1d10 Fire damage and
      * Hill's Tumble's Prone; what it does besides damage only once the hit deals the target some.

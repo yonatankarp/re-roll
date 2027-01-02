@@ -373,6 +373,11 @@ classDiagram
         <<data object>>
         +summary: PassiveSummary
     }
+    class `Passive.ReplacesACut` {
+        +cut: Passive.CutsAHit
+        +of: Feature.Id
+        +summary: PassiveSummary
+    }
     class `Passive.RescuedCheck` {
         <<data>>
         +dice: DiceExpression
@@ -552,6 +557,7 @@ classDiagram
     `Passive` <|.. `Passive.PotentCantrip`
     `Passive` <|.. `Passive.PreparedSpells`
     `Passive` <|.. `Passive.ProficiencyToInitiative`
+    `Passive` <|.. `Passive.ReplacesACut`
     `Passive` <|.. `Passive.RescuedCheck`
     `Passive` <|.. `Passive.Resistance`
     `Passive` <|.. `Passive.RollAgain`
@@ -625,6 +631,9 @@ classDiagram
     `Passive.PotentCantrip` --> `PassiveSummary` : summary
     `Passive.PreparedSpells` --> `PassiveSummary` : summary
     `Passive.ProficiencyToInitiative` --> `PassiveSummary` : summary
+    `Passive.ReplacesACut` --> `Passive.CutsAHit` : cut
+    `Passive.ReplacesACut` --> `PassiveSummary` : summary
+    `Passive.ReplacesACut` ..> `Feature` : of
     `Passive.RescuedCheck` --> `PassiveSummary` : summary
     `Passive.RescuedCheck` --> `Pool` : pool
     `Passive.Resistance` --> `PassiveSummary` : summary

@@ -41,6 +41,14 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
             -> null
         }
     }
+    // A feature whose every activation is a cut of a hit and that overrides another's (`overrides`) gives its cut in
+    // place of that one's, offered as that feature's Reaction, as Deflect Energy in place of Deflect Attacks'; an
+    // override of anything else is told.
+    val overridden = optional("overrides", OVERRIDDEN)
+    val cuts = used.filterIsInstance<UsedFeature.CutsAHit>().map { it.cut }
+    val overriding = overridden != null && cuts.isNotEmpty() && cuts.size == used.size
+    if (has("overrides") && !overriding) tellAt("overrides", "overrides")
+    val cutsGiven = overridden?.takeIf { overriding }?.let { of -> cuts.map { Passive.ReplacesACut(of, it) } } ?: cuts
     // Swapping Initiative is something the feature lets its bearer do whenever a fight starts, making a foe roll again
     // whenever one hits it, spending a Luck Point before its own saves and checks, using it on its own hit, and halving
     // or cutting a hit on it.
@@ -49,8 +57,7 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
         used.filterIsInstance<UsedFeature.Lucky>().map { Passive.Lucky(it.spends, it.tests) } +
         used.filterIsInstance<UsedFeature.StrikesBack>().map { it.strikes } +
         used.filterIsInstance<UsedFeature.Rides>().map { it.rider } +
-        listOfNotNull(Passive.HalvesAHit.takeIf { UsedFeature.HalvesAHit in used }) +
-        used.filterIsInstance<UsedFeature.CutsAHit>().map { it.cut }
+        listOfNotNull(Passive.HalvesAHit.takeIf { UsedFeature.HalvesAHit in used }) + cutsGiven
     val uses = when (val resources = written("resources")) {
         is Yaml.Sequence -> if (resources.items.size > 1) null.also { notPlayed("resources") } else optional("resources", ONE_RESOURCE)
         null, is Yaml.Mapping, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> optional("resources", ONE_RESOURCE)
@@ -64,7 +71,7 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
     notPlayed(
         "table", "perTier", "classTiers", "items", "whileActive", "spellAbility", "widens", "freeCastsFrom",
         "spellsBySlot", "preparedWith", "retype", "redice", "addsTo", "castsOnly", "swapCantrip", "hitType",
-        "upcast", "overrides", "variantPicks", "variantSwap", "familiar", "companion",
+        "upcast", "variantPicks", "variantSwap", "familiar", "companion",
     )
     // The character level it starts at, as a goliath's Large Form at 5; anything but a level 1 to 20 is refused, so the
     // feature never plays earlier than written.
@@ -99,6 +106,13 @@ private val FREE_CAST: Reads<Pool> = Keys.map {
 }
 
 // The one resource of a feature, as its uses: an empty list holds none.
+// The feature another overrides; the labels of its activations it overrides are read, as it has one activation.
+private val OVERRIDDEN: Reads<Feature.Id> = Keys.map {
+    val feature = required("feature", Values.contentId)
+    val _ = optional("labels", Values.list(Values.words))
+    feature?.let(Feature::Id)
+}
+
 private val ONE_RESOURCE: Reads<Feature.Uses> = { value, at, found -> Values.list(USES)(value, at, found)?.singleOrNull() }
 
 // One of the options printed in a feature, by its id: the variant, and what picking it asks.

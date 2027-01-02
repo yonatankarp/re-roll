@@ -16637,8 +16637,8 @@ as its first user; Deflect Attacks comes next on the same offer.
   dodge.
 - **Heavy Armor Master** is left out of RX: it is not in the SRD, so it waits on a book's rules data, and its play
   would be a passive cut of the damage taken, not a Reaction.
-- **View** (`AskedWords`, `Choices`, `Spots.strike` draws nothing for it): "Use Uncanny Dodge on the damage" (since
-  RX6, worded as every dodge is), then "Take the damage".
+- **View** (`AskedWords`, `Choices`, `Spots.strike` draws nothing for it): "Use Uncanny Dodge: halve the damage" (as
+  RX6 words it), then "Take the damage".
 - **Tests.** `UncannyDodgeTest` (17), `DodgeReadTest` (7), `DamageRolledSavedTest` (7), one in `ReactionChoicesTest`;
   the golden save gains the offer, the reaction taken and let pass, and the question.
 - **Mutants**: 12 planted, 12 killed (the sight, Reaction and Incapacitated checks dropped, no Reaction spent, halving
@@ -16666,16 +16666,28 @@ as its first user; Deflect Attacks comes next on the same offer.
   Arts dice plus its Dexterity modifier of the attack's type, is told (`deflect`) and not played: no feature of a hero
   forces a save outside a spell yet, as only a stat block's do (`MonsterSaves`), and a stat block's Deflect Missile
   leaves it told the same way.
-- **Deflect Energy** (Monk 13) writes `overrides` of Deflect Attacks, which is told, so its own activation plays as a
-  second cut against any type beside the first: a level 13 monk is offered both, the same cut. Nothing plays stronger,
-  as only one Reaction is spent.
-- **View.** Every dodge is worded by its feature on the damage ("Use Deflect Attacks on the damage"), so the view reads
-  no passive.
-- **Tests.** `DeflectAttacksTest` (7); `DodgeReadTest` 10 (the shipped Deflect Attacks, a cut against any type, one
-  against ranged attacks alone, one for an ally; a dodge's label now plays, and a dodge that heals is told where the
-  one cutting by dice was); one in `ReactionChoicesTest` for both dodges' words.
-- **Mutants**: 8 planted, 8 killed (the types ignored, a part dealing nothing counted, the cut one short, taken from the
-  last part first, played as a halving; read with the throw back refused, against any type, a ranged-only cut played).
+- **A mixed hit.** The cut is "the attack's total damage against you": once the damage includes Bludgeoning, Piercing or
+  Slashing, it comes off every part, Fire too, at Monk 12 as at 13.
+- **Deflect Energy** (Monk 13) is folded into Deflect Attacks: a feature whose every activation is a cut of a hit and
+  that writes `overrides` of another gives its cut in place of that one's (`Passive.ReplacesACut`), offered as the
+  overridden feature's Reaction. So a level 13 monk is offered Deflect Attacks once, against any type, and one cut is
+  taken. Its `labels` are read; an override of anything else is told, and the throw back in it is told as above.
+- **One lookup of a feature.** What a character can pick or hold in the content (`HeroOptions`, `Rulebook.heroOptions`)
+  is worked out once in the rules: `Rulebook.feature` finds a feature there, and the save reader's `Picked` reads its
+  lists from it in place of its own.
+- **View.** A dodge is offered by what it does, the feature found in the rulebook (`Rulebook.feature`), never on its
+  bearer: "Use Uncanny Dodge: halve the damage", "Use Deflect Attacks: reduce the damage", then "Take the damage". These
+  words wait on the owner's approval.
+- **Tests.** `DeflectAttacksTest` (7); `DeflectEnergyTest` (4: a Slashing and Fire hit at Monk 12 and 13, a Fire hit at
+  12, not offered, and at 13, each asserting the offers, the damage dealt and the dice left); `DodgeReadTest` 12 (the
+  shipped Deflect Attacks and Deflect Energy, a cut against any type, one against ranged attacks alone, one for an ally,
+  an override of a feature used on a turn; a dodge's label now plays, and a dodge that heals is told where the one
+  cutting by dice was); `DodgeChoicesTest` for both dodges' words, over a rulebook whose rogue and monk classes grant
+  them.
+- **Mutants**: 13 planted, 13 killed (the types ignored, a part dealing nothing counted, the cut one short, taken from
+  the last part first, played as a halving; read with the throw back refused, against any type, a ranged-only cut
+  played; Deflect Energy offered as a second dodge at 13, both cuts stacked, the cut taken only off the Bludgeoning,
+  Piercing or Slashing parts, an override read as a cut of its own, the halving and reducing words swapped).
 
 ## #285: a stat block's Invisibility, ended by its bearer's own deeds
 
