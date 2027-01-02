@@ -3,8 +3,18 @@ package com.yonatankarp.reroll.yaml.library
 import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.Storage
 import com.yonatankarp.reroll.yaml.plugin.aStorage
-import org.junit.jupiter.api.Assumptions.assumeFalse
-import kotlin.io.path.isReadable
+import java.io.ByteArrayOutputStream
+import java.nio.file.FileSystem
+import java.nio.file.FileSystems
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.invariantSeparatorsPathString
+import kotlin.io.path.isRegularFile
+import kotlin.io.path.readBytes
+import kotlin.io.path.relativeTo
+import kotlin.io.path.walk
+import kotlin.io.path.writeBytes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -58,22 +68,20 @@ class BookSectionsTest {
     }
 
     @Test
-    fun `a book whose record the storage will not let be read has no section, never an error, and the other books' still lead`() {
+    fun `a book whose record cannot be read has no section, never an error, and the other books' still lead`() {
         // Given
         val storage = aStorage {
             aHandbookSavedAgain()
             file("books/library/ob/0001-murk.md", "## Murk\n")
             file("books/library/ob/ids.json", """{"ids": ["0001-murk"], "aliases": {}}""")
         }
-        val record = storage.folder.resolve("books/library/ob/ids.json")
-        record.toFile().setReadable(false)
-        // Windows keeps no such permission, and root reads past it: there the record stays readable, and nothing is tested.
-        assumeFalse(record.isReadable(), "the record stays readable on this system")
+        val zipped = storage.booksZippedWithDamaged("library/ob/ids.json")
+        val sections = BookSections.under(Folders(storage.folder, mapOf("books" to zipped.getPath("/"))), listOf("plugins", "books"))
         val asked = listOf("ob/0001-murk", "hb/0001-gloom")
         val expected = listOf(null, "hb/0002-gloom")
 
         // When
-        val actual = asked.map(storage.sections()::resolve)
+        val actual = zipped.use { asked.map(sections::resolve) }
 
         // Then
         assertEquals(expected, actual)
@@ -336,5 +344,33 @@ class BookSectionsTest {
             """{"ids": ["0002-keep", "0002-keep#hall", "0002-keep#stair", "0002-keep#well", "0002-keep#gate", "0002-keep#loft", "0002-keep#cellar", "0003-yard"], """ +
                 """"aliases": {"0001-keep": "0002-keep"}}""",
         )
+    }
+
+    // The storage's books root as a zip, opened as a file system, its entry [damaged] there as a file whose data cannot be
+    // inflated: a record no reading of it gets past, on every system and whoever reads it, as a permission cannot promise.
+    @OptIn(ExperimentalPathApi::class)
+    private fun Storage.booksZippedWithDamaged(damaged: String): FileSystem {
+        val books = folder.resolve("books")
+        val bytes = ByteArrayOutputStream()
+        var damagedAt = -1
+        ZipOutputStream(bytes).use { zip ->
+            for (file in books.walk().filter { it.isRegularFile() }.sorted()) {
+                val name = file.relativeTo(books).invariantSeparatorsPathString
+                zip.putNextEntry(ZipEntry(name))
+                // The local header is written through at once, so the entry's deflated data starts here.
+                if (name == damaged) damagedAt = bytes.size()
+                zip.write(file.readBytes())
+                zip.closeEntry()
+            }
+        }
+        val written = bytes.toByteArray()
+        // A first deflate block of the reserved type, which no inflater reads.
+        written[damagedAt] = DEFLATE_RESERVED_BLOCK
+        val zipFile = folder.resolve("books.zip").also { it.writeBytes(written) }
+        return FileSystems.newFileSystem(zipFile)
+    }
+
+    private companion object {
+        const val DEFLATE_RESERVED_BLOCK: Byte = 0x07
     }
 }

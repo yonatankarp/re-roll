@@ -41,9 +41,12 @@ classDiagram
         +placeOf(name: String) Int?
         +rampage: Rampage?
         +recharges: List#lt;Monster.Action.Uses.Recharge#gt;
+        +redirects: Map#lt;Int, Monster.Redirect#gt;
+        +regeneration: Int?
         +saveAction(place: Int) Monster.SaveAction?
         +saveActions: Map#lt;Int, Monster.SaveAction#gt;
         +saveModifier(ability: Ability) Int
+        +saveReactions: Map#lt;Int, Monster.SaveAction#gt;
         +senses() Senses
         +size: Size?
         +speed: Int
@@ -51,6 +54,7 @@ classDiagram
         +stats() Stats
         +sureAction(place: Int) Monster.SureAction?
         +sureActions: Map#lt;Int, Monster.SureAction#gt;
+        +undeadFortitude: Boolean
         +usesAt(place: Int) Monster.Action.Uses?
         +waterSusceptible: Boolean
     }
@@ -175,6 +179,9 @@ classDiagram
     class `Monster.Lasting.UntilTheTargetsNextTurnEnds` {
         <<data object>>
     }
+    class `Monster.Lasting.UntilTheTurnEnds` {
+        <<data object>>
+    }
     class `Monster.Legendary` {
         +leavingOut(places: Set#lt;Int#gt;) Monster.Legendary?
         +most(inItsLair: Boolean) Int
@@ -212,11 +219,18 @@ classDiagram
     class `Monster.Parry` {
         <<data>>
         +bonus: Int
+        +lasts: Boolean
         +melee: Boolean
         +name: String
+        +strikesWith: Int?
+        +uses: Monster.Action.Uses?
     }
     class `Monster.Printed` {
         <<sealed interface>>
+        +name: String
+    }
+    class `Monster.Redirect` {
+        <<data>>
         +name: String
     }
     class `Monster.Save` {
@@ -232,6 +246,7 @@ classDiagram
         +count: Int
         +feet: Int
         +name: String
+        +reaction: Monster.SaveAction.Reaction?
         +save: Monster.Save
         +seen: Boolean
         +spell: Boolean
@@ -267,6 +282,18 @@ classDiagram
         +fromItself: Boolean
         +radius: Int
         +shape: Area.Shape.Sphere
+    }
+    class `Monster.SaveAction.Reaction` {
+        <<sealed interface>>
+        +within: Int
+    }
+    class `Monster.SaveAction.Reaction.Damaged` {
+        <<data>>
+        +within: Int
+    }
+    class `Monster.SaveAction.Reaction.TurnStart` {
+        <<data>>
+        +within: Int
     }
     class `Monster.SureAction` {
         +bonusAction: Boolean
@@ -321,11 +348,13 @@ classDiagram
     `Monster.Lasting` <|.. `Monster.Lasting.UntilItsNextTurnEnds`
     `Monster.Lasting` <|.. `Monster.Lasting.UntilItsNextTurnStarts`
     `Monster.Lasting` <|.. `Monster.Lasting.UntilTheTargetsNextTurnEnds`
+    `Monster.Lasting` <|.. `Monster.Lasting.UntilTheTurnEnds`
     `Monster.Legendary.Option` <|.. `Monster.Legendary.Option.Makes`
     `Monster.Legendary.Option` <|.. `Monster.Legendary.Option.Told`
     `Monster.Printed` <|.. `Monster.Action`
     `Monster.Printed` <|.. `Monster.DamageCut`
     `Monster.Printed` <|.. `Monster.Parry`
+    `Monster.Printed` <|.. `Monster.Redirect`
     `Monster.Printed` <|.. `Monster.SaveAction`
     `Monster.Printed` <|.. `Monster.SureAction`
     `Monster.Printed` <|.. `Monster.Told`
@@ -333,6 +362,8 @@ classDiagram
     `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Cube`
     `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Line`
     `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Sphere`
+    `Monster.SaveAction.Reaction` <|.. `Monster.SaveAction.Reaction.Damaged`
+    `Monster.SaveAction.Reaction` <|.. `Monster.SaveAction.Reaction.TurnStart`
     `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Deals`
     `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Gives`
     `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Heal`
@@ -350,7 +381,9 @@ classDiagram
     `Monster.DamageCut` --> `Monster.Action.Uses` : uses
     `Monster.Legendary` *-- `Monster.Legendary.Option.Makes` : played
     `Monster.Legendary` *-- `Monster.Legendary.Option` : options
+    `Monster.Parry` --> `Monster.Action.Uses` : uses
     `Monster.SaveAction` *-- `Monster.SaveAction.Area` : area
+    `Monster.SaveAction` *-- `Monster.SaveAction.Reaction` : reaction
     `Monster.SaveAction` --> `Monster.Action.Uses` : uses
     `Monster.SaveAction` --> `Monster.Save` : save
     `Monster.Save` --> `Monster.Afflict` : afflicts
@@ -365,7 +398,8 @@ classDiagram
     `Monster` *-- `Monster.Movement` : speeds
     `Monster` *-- `Monster.Parry` : parries
     `Monster` *-- `Monster.Printed` : printed
-    `Monster` *-- `Monster.SaveAction` : saveActions
+    `Monster` *-- `Monster.Redirect` : redirects
+    `Monster` *-- `Monster.SaveAction` : saveActions, saveReactions
     `Monster` *-- `Monster.SureAction` : sureActions
     `Monster` --> `Challenge` : challenge
     `Monster` --> `Rampage` : rampage

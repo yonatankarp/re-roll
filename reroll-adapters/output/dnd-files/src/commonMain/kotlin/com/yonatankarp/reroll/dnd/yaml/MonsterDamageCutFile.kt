@@ -54,9 +54,9 @@ internal fun cutsDamage(activation: Yaml?): Boolean {
 }
 
 // One part of a damage cut's cost: the Reaction, or a use of a pool, its `count` told.
-private class CostSpent(val pool: Pool?)
+internal class CostSpent(val pool: Pool?)
 
-private val REACTION_OR_A_USE: Reads<CostSpent> = { value, at, found ->
+internal val REACTION_OR_A_USE: Reads<CostSpent> = { value, at, found ->
     when (value) {
         is Yaml.Mapping -> Keys.map {
             val pool = required("resource", POOL)

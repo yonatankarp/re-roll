@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.monster.Rampage
+import com.yonatankarp.reroll.dnd.monster.SrdMonsters
 import com.yonatankarp.reroll.dnd.monster.action
 import com.yonatankarp.reroll.dnd.monster.printed
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -37,12 +38,12 @@ private val GNOLL_WARRIOR = Monster(
     rampage = Rampage(Monster.Action.Uses.PerDay(RAMPAGES, 1), 0),
 )
 
-/** The rulebook of a run with the SRD's fighter, gear and monsters, and the rampaging gnoll. */
+/** The rulebook of a run with the SRD's fighter, gear and monsters, the zombie among them, and the rampaging gnoll. */
 val RAMPAGE_RULEBOOK: Rulebook =
     when (
         val result = Rulebook.of(
             listOf(SRD_FIGHTER), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS,
-            SRD_MONSTERS + (Monster.Id(RAMPAGING_GNOLL) to GNOLL_WARRIOR),
+            SRD_MONSTERS + (Monster.Id(RAMPAGING_GNOLL) to GNOLL_WARRIOR) + (Monster.Id(SRD_ZOMBIE) to SrdMonsters.zombie),
             items = emptyMap(),
         )
     ) {
