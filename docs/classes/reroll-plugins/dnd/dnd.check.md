@@ -51,6 +51,15 @@ classDiagram
         +skill: Skill
         +tool: ContentId?
     }
+    class `SaveEdge` {
+        +roll: SaveEdge.Roll
+        +types: Set#lt;CreatureType#gt;
+    }
+    class `SaveEdge.Roll` {
+        <<enum>>
+        Disadvantage
+        Fails
+    }
     `Check` <|.. `DndCheck`
     `DndCheck.Rolled` <|.. `DndCheck.OfAbility`
     `DndCheck.Rolled` <|.. `DndCheck.OfSkill`
@@ -62,4 +71,5 @@ classDiagram
     `DndCheck.OfAbility` --> `Dc` : dc
     `DndCheck.OfSkill` --> `Dc` : dc
     `DndCheck` --> `Dc` : dc
+    `SaveEdge` *-- `SaveEdge.Roll` : roll
 ```

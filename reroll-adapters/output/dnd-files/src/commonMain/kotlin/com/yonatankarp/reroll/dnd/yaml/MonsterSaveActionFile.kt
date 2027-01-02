@@ -2,9 +2,11 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.monster.Monster.Save.Rider
 import com.yonatankarp.reroll.yaml.plugin.Flaw
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import com.yonatankarp.reroll.yaml.plugin.Problem
@@ -19,11 +21,12 @@ import com.yonatankarp.reroll.yaml.system.Values
  * besides, where it is of limited use), at up to a count of foes within a number of feet ([SAVE_REACH]) or on every
  * creature in an area as [SAVE_AREA] reads it, a save of one ability against the DC printed
  * (`dc.base`, with nothing added), damage on a failure, rolled once, and on a success half of it (`onSuccessDamage:
- * half`) or none, and the conditions a failure gives besides (`onFail`, each `applyCondition` as [AFFLICTED] reads
- * it), and the immunity a success leaves (`onSuccess`, an `areaImmunity` as [IMMUNITY] reads it). Whatever else a
+ * half`) or none, going worse for the types of creature its `edges` name ([SAVE_EDGE]), and the conditions a failure
+ * gives besides (`onFail`, each `applyCondition` as [AFFLICTED] reads it) and what else it leaves ([FAILURES]), and the
+ * immunity a success leaves (`onSuccess`, an `areaImmunity` as [IMMUNITY] reads it). Whatever else a
  * failure or a success does (`onFail`, `onSuccess`) is told effect by effect, by its kind (a
  * modifier's by its modifier's kind), and leaves the action out, as does every other piece the rules do not play
- * (any other targeting, `edges`, `advantage`, a damage type picked on each use, a cost but the action), each
+ * (any other targeting, `advantage`, a damage type picked on each use, a cost but the action), each
  * told: a save is never played with a piece missing, which could play stronger than printed.
  */
 internal val SAVE_ACTIVATION: Reads<ReadSave> = Keys.map {
@@ -72,28 +75,42 @@ internal val MONSTER_SAVE: Reads<Monster.Save> = kinded(
             val damage = optional("damage", Values.list(PICKED_DEALT)).orEmpty()
             if (damage.any { it.types.isNotEmpty() }) tellAt("damage", "types")
             val halved = optional("onSuccessDamage", Values.oneOf(mapOf("half" to true, "none" to false), setOf("full"))) ?: false
-            val afflicts = optional("onFail", AFFLICTIONS).orEmpty()
+            val failures = optional("onFail", FAILURES).orEmpty()
+            val afflicts = failures.mapNotNull { it.afflict }
+            val riders = failures.mapNotNull { it.rider }
+            val edges = optional("edges", Values.list(SAVE_EDGE).toldIfMisread()).orEmpty()
             val immunities = optional("onSuccess", IMMUNITIES).orEmpty()
             if (immunities.size > 1) tellAt("onSuccess", "onSuccess")
-            notPlayed("edges", "hpAtMost", "slayAtMost", "chosen", "damageWithin", "burst", "fissure")
+            notPlayed("hpAtMost", "slayAtMost", "chosen", "damageWithin", "burst", "fissure")
             notPlayedWhenTrue("advantage", "willing", "heard")
             // A save that deals no damage, gives no condition and does nothing else told is told by its damage, so it is
             // never left out unsaid.
             if (damage.isEmpty() && afflicts.isEmpty() && allPlayed) tellAt("damage", "damage")
-            if (afflicts.map { it.condition }.distinct().size != afflicts.size || !tiedWithin(afflicts)) tellAt("onFail", "onFail")
+            if (afflicts.map { it.condition }.distinct().size != afflicts.size || !tiedWithin(afflicts) || !worsenedAlone(afflicts)) {
+                tellAt("onFail", "onFail")
+            }
+            if (!leftWith(riders, afflicts)) tellAt("onFail", "onFail")
             val plays = ability != null && dc != null && (damage.isNotEmpty() || afflicts.isNotEmpty()) && allPlayed
-            if (plays) Monster.Save(ability, dc, damage, halved, afflicts, immunities.singleOrNull()) else null
+            if (plays) Monster.Save(ability, dc, damage, halved, afflicts, immunities.singleOrNull(), riders, edges) else null
         },
     ),
     KnownKinds.resolutions,
 )
 
 // Whether each condition tied to another ends with one the same save gives, not itself, and given on every failure
-// the tied one is given on, so it is never given without the condition it ends with.
+// the tied one is given on, to a creature of any size, so it is never given without the condition it ends with.
 private fun tiedWithin(afflicts: List<Monster.Afflict>): Boolean = afflicts.all { tied ->
     val root = tied.endsWith?.let { root -> afflicts.find { it.condition == root } }
-    tied.endsWith == null || (root != null && root !== tied && (root.failedBy ?: 0) <= (tied.failedBy ?: 0))
+    tied.endsWith == null || (root != null && root !== tied && root.largest == null && (root.failedBy ?: 0) <= (tied.failedBy ?: 0))
 }
+
+// Whether a condition a second failure worsens is all the save gives, as that failure ends whatever the save left.
+private fun worsenedAlone(afflicts: List<Monster.Afflict>): Boolean = afflicts.size <= 1 || afflicts.none { it.worse != null }
+
+// Whether what a failure leaves besides its conditions is all it leaves: a maximum lowered would come back as a
+// condition beside it ends, and later damage never dealt, its turn passed over, ends with all that its source left.
+private fun leftWith(riders: List<Rider>, afflicts: List<Monster.Afflict>): Boolean =
+    riders.isEmpty() || (riders.size == 1 && afflicts.isEmpty())
 
 // The DC a stat block prints: a whole number, at least 1, with nothing added to it, which is told.
 private val PRINTED_DC: Reads<Dc> = Keys.map {
@@ -109,7 +126,7 @@ private val PRINTED_DC: Reads<Dc> = Keys.map {
 
 // What a success does: the immunity it leaves read as [IMMUNITY] reads it, and every other effect told at its place by
 // its kind, a modifier by its modifier's kind.
-private val IMMUNITIES: Reads<List<Monster.Immunity>> = playedOrTold("areaImmunity") { effect, at, found -> IMMUNITY(effect, at, found) }
+private val IMMUNITIES: Reads<List<Monster.Immunity>> = effects(mapOf("areaImmunity" to { effect, at, found -> IMMUNITY(effect, at, found) }))
 
 /**
  * The immunity a stat block's successful save leaves, as the rules play it: against the same action, from the creature
@@ -140,16 +157,29 @@ private fun kindOf(effect: Yaml): String? {
     return if (kind == "modifier" && modifier != null) modifier else kind
 }
 
-// What a failure does besides the damage: each condition it gives read as [AFFLICTED] reads it, and every other effect
-// told at its place by its kind, a modifier by its modifier's kind.
-private val AFFLICTIONS: Reads<List<Monster.Afflict>> = playedOrTold("applyCondition") { effect, at, found -> AFFLICTED(effect, at, found) }
+// One thing a failure does besides the damage: a condition it gives, or something else it leaves.
+private class Left(val afflict: Monster.Afflict? = null, val rider: Rider? = null)
 
-// A list of effects, each of [kind] read by [reads] and every other told at its place by its kind, a modifier by its
-// modifier's kind.
-private fun <T> playedOrTold(kind: String, reads: Reads<T>): Reads<List<T>> = { value, at, found ->
+// What a failure does besides the damage: each condition it gives read as [AFFLICTED] reads it, a Hit Point maximum
+// lowered by the damage (`drainMaxHp`), damage dealt later as [LATER_DAMAGE] reads it, and every other effect told at
+// its place by its kind, a modifier by its modifier's kind.
+// shortcut: a Speed of 0 while Charmed is told, and the incubus's Hypnotic Pattern with it, upgrade when the data writes
+// that only a creature that can see the pattern saves against it.
+private val FAILURES: Reads<List<Left>> = effects(
+    mapOf(
+        "applyCondition" to { effect, at, found -> AFFLICTED(effect, at, found)?.let { Left(afflict = it) } },
+        "drainMaxHp" to Keys.map { required("kind", Values.text)?.let { Left(rider = Rider.LowersItsMaxHp) }?.takeIf { allPlayed } }.toldIfMisread("drainMaxHp"),
+        "lingeringDamage" to LATER_DAMAGE.toldIfMisread("lingeringDamage").let { later -> { effect, at, found -> later(effect, at, found)?.let { Left(rider = it) } } },
+    ),
+)
+
+// A list of effects, each of a kind among [read] read so and every other told at its place by its kind, a modifier by
+// its modifier's kind.
+private fun <T> effects(read: Map<String, Reads<T>>): Reads<List<T>> = { value, at, found ->
     when (value) {
         is Yaml.Sequence -> value.items.mapIndexedNotNull { place, effect ->
-            if (kindOf(effect) == kind) {
+            val reads = read[kindOf(effect)]
+            if (reads != null) {
                 reads(effect, "$at.$place", found)
             } else {
                 null.also { found.notPlayed += NotPlayedYet("$at.$place", kindOf(effect) ?: at.substringAfterLast('.')) }
@@ -166,8 +196,9 @@ private fun <T> playedOrTold(kind: String, reads: Reads<T>): Reads<List<T>> = { 
  * `yourNextTurnEnd`), until the end of the target's next turn (`itsNextTurnEnd`), or for whole minutes, held with
  * Concentration or not; saved against again at the end of each of its turns (`repeatSave`), ended by damage
  * (`endsOnDamage`) and by another creature's action (`shake`), where written true; lasting only while the target has
- * another condition the same save gives (`endsWith: <condition>`); and given only on a failure by a margin or more
- * (`failBy: N`, at least 1). Any other time, and every other piece written beside it, is told by its key.
+ * another condition the same save gives (`endsWith: <condition>`); given only on a failure by a margin or more
+ * (`failBy: N`, at least 1) and only to a target no larger than `maxSize`; and turned by a failure of the save it repeats
+ * into the condition `secondFailure` writes ([WORSE_LEFT]). Any other time, and every other piece written beside it, is told by its key.
  */
 private val AFFLICTED: Reads<Monster.Afflict> = Keys.map {
     required("kind", Values.text)
@@ -175,27 +206,45 @@ private val AFFLICTED: Reads<Monster.Afflict> = Keys.map {
     // A grapple a save gives is told whole: it needs its escape DC and #305's hold, which a save does not give yet.
     if (condition == Condition.Grappled) return@map tellWhole("grappled").also { leaveTheRest() }
     val lasts = optional("duration", LASTS)
-    val lasting = when (lasts) {
-        is Lasts.Until -> MONSTER_MOMENTS[lasts.moment]
-        is Lasts.Minutes -> wholeMinutes(lasts.minutes)?.let { Monster.Lasting.Minutes(it) }
-        is Lasts.Concentration -> wholeMinutes(lasts.minutes)?.let { Monster.Lasting.Minutes(it, concentration = true) }
-        Lasts.Instant, Lasts.Described, null -> null
-    }
+    val lasting = lasts?.let(::lastingOf)
     val repeats = optional("repeatSave", Values.trueOrFalse) == true
     val endsOnDamage = optional("endsOnDamage", Values.trueOrFalse) == true
     val shaken = optional("shake", Values.trueOrFalse) == true
     val endsWith = optional("endsWith", Values.oneOf(Words.conditions))
     val failedBy = optional("failBy", Values.whole())
     if (failedBy != null && failedBy < 1) refuse("failBy", Problem.TooSmall(1))
-    // shortcut: a second failure's worse condition, a save again on damage, an escape and the rest are told, as no stat
-    // block's one-target save needs them, upgrade with #277 S3, whose areas do.
+    val largest = optional("maxSize", Values.oneOf(Words.sizeOf).toldIfMisread())
+    val worse = optional("secondFailure", WORSE_LEFT.toldIfMisread())
+    if (worse != null && !repeats) tellWhole("secondFailure")
+    // shortcut: a save again on damage, an escape and the rest are told, as the rules of a stat block's save play none of
+    // them, upgrade as each plays.
     notPlayed(*UNPLAYED_PIECES)
     if (lasting == null) tellAt("duration", "duration")
     if (condition != null && lasting != null && allPlayed && (failedBy == null || failedBy >= 1)) {
-        Monster.Afflict(condition, lasting, repeats, endsOnDamage, shaken, endsWith, failedBy)
+        Monster.Afflict(condition, lasting, repeats, endsOnDamage, shaken, endsWith, failedBy, largest, worse)
     } else {
         null
     }
+}
+
+// How long what a stat block gives lasts, of the times the rules play; null for any other.
+private fun lastingOf(lasts: Lasts): Monster.Lasting? = when (lasts) {
+    is Lasts.Until -> MONSTER_MOMENTS[lasts.moment]
+    is Lasts.Minutes -> wholeMinutes(lasts.minutes)?.let { Monster.Lasting.Minutes(it) }
+    is Lasts.Concentration -> wholeMinutes(lasts.minutes)?.let { Monster.Lasting.Minutes(it, concentration = true) }
+    Lasts.Instant, Lasts.Described -> null
+}
+
+// The worse condition a second failure leaves, kept for its own time and ended by damage where it says so; one counted
+// over several failures is told, as is Grappled, which needs its escape DC.
+private val WORSE_LEFT: Reads<Monster.Afflict.Worse> = Keys.map {
+    val condition = required("condition", Values.oneOf(Words.conditions))
+    if (condition == Condition.Grappled) tellAt("condition", "grappled")
+    val lasting = optional("duration", LASTS)?.let(::lastingOf)
+    val endsOnDamage = optional("endsOnDamage", Values.trueOrFalse) == true
+    notPlayed("count")
+    if (lasting == null) tellAt("duration", "duration")
+    if (condition != null && lasting != null && allPlayed) Monster.Afflict.Worse(condition, lasting, endsOnDamage) else null
 }
 
 /**
@@ -210,7 +259,7 @@ internal val MONSTER_MOMENTS = mapOf(
 )
 
 private val UNPLAYED_PIECES = arrayOf(
-    "secondFailure", "saveOnDamage", "escape", "escapeDc", "immuneWith", "cantStand", "endSave",
-    "hpAtMost", "hpAbove", "option", "flee", "actionSave", "failExhaustion", "clings", "web", "maxSize", "endsOnSpell",
+    "saveOnDamage", "escape", "escapeDc", "immuneWith", "cantStand", "endSave",
+    "hpAtMost", "hpAbove", "option", "flee", "actionSave", "failExhaustion", "clings", "web", "endsOnSpell",
     "endsOn", "endsInLight", "untilIncapacitated", "casterIncapacitated", "banish",
 )

@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.action.Deed
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.check.SaveEdge
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.Senses
 import com.yonatankarp.reroll.dnd.creature.Stats
@@ -538,7 +539,8 @@ class Monster(
     /**
      * A saving throw a stat block forces: of [ability] against its printed [dc], the [damage] a failure takes, rolled
      * once, and on a success half of it, rounded down, where [halved], or else none; the conditions a failure gives
-     * besides ([afflicts]), each once; and the [immunity] a success leaves, if any.
+     * besides ([afflicts]), each once; the [immunity] a success leaves, if any; what else a failure leaves ([riders]);
+     * and the creatures it goes worse for ([edges]).
      */
     class Save(
         val ability: Ability,
@@ -547,10 +549,16 @@ class Monster(
         val halved: Boolean,
         afflicts: List<Afflict> = emptyList(),
         val immunity: Immunity? = null,
+        riders: List<Rider> = emptyList(),
+        edges: List<SaveEdge> = emptyList(),
     ) {
         val damage: List<Damage> = damage.toList()
 
         val afflicts: List<Afflict> = afflicts.toList()
+
+        val riders: List<Rider> = riders.toList()
+
+        val edges: List<SaveEdge> = edges.toList()
 
         init {
             require(this.damage.isNotEmpty() || this.afflicts.isNotEmpty()) { "A save action deals damage or gives a condition" }
@@ -561,6 +569,21 @@ class Monster(
                     tied.endsWith == null || (root != null && root.condition != tied.condition && (root.failedBy ?: 0) <= (tied.failedBy ?: 0))
                 },
             ) { "A condition a failed save gives ends only with another it gives on every such failure" }
+            require(this.riders.distinct().size == this.riders.size) { "A failed save leaves each thing once" }
+            require(this.damage.isNotEmpty() || Rider.LowersItsMaxHp !in this.riders) { "Only a save that deals damage lowers a maximum by it" }
+            // Its later damage ends everything its source left as it is dealt, so nothing else may be left with it.
+            require(this.riders.none { it is Rider.DamageAtItsTurnEnd } || (this.riders.size == 1 && this.afflicts.isEmpty())) {
+                "A failed save that deals damage later leaves nothing else"
+            }
+        }
+
+        /** What a failure leaves on the target besides its damage and its conditions. */
+        sealed interface Rider {
+            /** [dice] of [type] at the end of its next turn, once, as Vitriolic Sphere's acid. */
+            data class DamageAtItsTurnEnd(val dice: DiceExpression, val type: DamageType) : Rider
+
+            /** Its Hit Point maximum is lower by the damage the save dealt it until it finishes a Long Rest, as a wight's Life Drain leaves. */
+            data object LowersItsMaxHp : Rider
         }
     }
 
@@ -579,7 +602,9 @@ class Monster(
      * the target's turns where it [repeats], a success ending it, and ended by any damage the target takes where it
      * [endsOnDamage], by another creature's action where it can be [shaken] off, and with the other condition of the
      * same save it [endsWith], where tied; given only on a failure by [failedBy] or more, where that is set, as the
-     * pseudodragon's Unconscious on a failure by 5 or more.
+     * pseudodragon's Unconscious on a failure by 5 or more; only to a target no larger than the [largest] size printed,
+     * if one is, as a gladiator's Shield Bash knocks down; and with the [worse] condition left in its place by a failure
+     * of the save it [repeats], if any, as a gorgon's breath turns the Restrained to stone.
      */
     data class Afflict(
         val condition: Condition,
@@ -589,10 +614,16 @@ class Monster(
         val shaken: Boolean = false,
         val endsWith: Condition? = null,
         val failedBy: Int? = null,
+        val largest: Size? = null,
+        val worse: Worse? = null,
     ) {
         init {
             require(failedBy == null || failedBy >= 1) { "A failure by a margin is by 1 or more, not $failedBy" }
+            require(worse == null || repeats) { "Only a save made again has a second failure" }
         }
+
+        /** What a second failure leaves: [condition], for as long as it [lasts], ended by any damage the target takes where it [endsOnDamage]. */
+        data class Worse(val condition: Condition, val lasts: Lasting, val endsOnDamage: Boolean = false)
     }
 
     /** How long a condition a stat block's failed save gives lasts. */

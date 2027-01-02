@@ -139,7 +139,7 @@ internal fun DndState.burstGoesOff(frame: DndFrame.Burst, rulebook: Rulebook, di
         val struck = now.afterOwn(spent).savedAgainst(
             attacker, blast.ability, frame.rolled, blast.onSuccess, caught, rulebook, dice, dc = blast.dc,
             advantage = saving.spendsLuck(chosen, Passive.Lucky.Test.Save, rulebook), onAFailure = given[null].orEmpty(),
-            onASuccess = spared, onAFailureBy = given.byMargin(),
+            onASuccess = spared, onAFailureBy = given.byMargin(), edges = blast.save?.edges.orEmpty(), drains = blast.save?.drainFrom(blast.place),
             cover = cover, againstSpell = blast.againstSpell,
         )
         events += struck.events

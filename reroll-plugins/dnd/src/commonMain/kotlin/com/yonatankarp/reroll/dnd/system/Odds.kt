@@ -67,13 +67,13 @@ private fun DndState.hit(attacker: Actor, action: KnownAction.Id, target: ActorI
 
 /**
  * The chance [cast] at one creature goes [caster]'s way: the target failing the spell's saving throw against the caster's
- * spell save DC; none for a spell aimed any other way or cast with no saving throw.
+ * spell save DC, with the edge the spell itself gives that save; none for a spell aimed any other way or cast with no saving throw.
  */
 private fun DndState.cast(caster: Actor, cast: TurnChoice.Cast, rulebook: Rulebook): Double? {
     val aim = cast.aim as? TurnChoice.Cast.Aim.At ?: return null
     val spell = caster.spells(rulebook).find { it.id == cast.spell } ?: return null
     val save = spell.resolves as? Spell.Resolution.Save ?: return null
-    return actors[aim.target]?.let { 1 - it.saveChance(save.ability, caster.spellSaveDc(spell.id, rulebook), rulebook) }
+    return actors[aim.target]?.let { 1 - it.spellSaveChance(save, caster.spellSaveDc(spell.id, rulebook), rulebook) }
 }
 
 private const val LIKELY = 0.60

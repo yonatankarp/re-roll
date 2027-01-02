@@ -113,7 +113,7 @@ internal fun Judge.castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
  * a form.
  */
 private fun Judge.saveWorthOn(actor: Actor, target: Actor, spell: Spell, resolves: Spell.Resolution.Save, levels: Int): Double {
-    val saved = target.saveChance(resolves.ability, actor.spellSaveDc(spell.id, rulebook), rulebook)
+    val saved = target.spellSaveChance(resolves, actor.spellSaveDc(spell.id, rulebook), rulebook)
     return when (val failed = resolves.onFail) {
         is Spell.Resolution.Save.OnFail.Damages -> hurtWorth(
             target,
@@ -194,6 +194,11 @@ private fun Judge.saveRiderWorth(actor: Actor, foe: Actor, spell: Spell.Id, ride
     return when (rider) {
         Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack -> HAMPERED * threat(foe) * (minOf(1.0, horizon) / horizon)
         is Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway, Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction, null -> 0.0
+        // shortcut: what these leave is worth nothing to the tactics, as an area's riders are, upgrade when an area weighs
+        // what its failures leave.
+        is Spell.Resolution.Save.OnFail.Damages.Rider.DamageAtItsTurnEnd, is Spell.Resolution.Save.OnFail.Damages.Rider.Gives,
+        Spell.Resolution.Save.OnFail.Damages.Rider.LowersItsMaxHp,
+        -> 0.0
     }
 }
 

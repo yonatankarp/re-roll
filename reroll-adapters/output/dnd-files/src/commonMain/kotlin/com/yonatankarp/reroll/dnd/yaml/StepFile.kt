@@ -15,6 +15,11 @@ internal sealed interface Step {
         override val word: String get() = "addDice"
     }
 
+    /** [dice] more of the damage dealt at once, and none of what it deals later, as Vitriolic Sphere's. */
+    class AddInitialDice(val dice: DiceExpression) : Step {
+        override val word: String get() = "addDice"
+    }
+
     /** [count] more targets. */
     class AddTargets(val count: Int) : Step {
         override val word: String get() = "addTargets"
@@ -32,7 +37,7 @@ internal sealed interface Step {
 }
 
 /**
- * A step: dice added, targets added, a flat bonus added alone, or the range doubled. Dice or a bonus added only every so many levels, up
+ * A step: dice added (to the first damage alone where it is `initial`), targets added, a flat bonus added alone, or the range doubled. Dice or a bonus added only every so many levels, up
  * to a most, or with anything else, and every other step (a wider area, a slot alone, longer durations), are told.
  */
 internal val STEP: Reads<Step> = Keys.map {
@@ -40,8 +45,12 @@ internal val STEP: Reads<Step> = Keys.map {
         has("addTargets") -> required("addTargets", Values.whole(least = 0))?.let(Step::AddTargets)
         has("addDice") -> {
             val dice = required("addDice", DICE)
-            val other = tells { notPlayed("every", "max", "addBonus", "at", "initial", "hitDice") }
-            dice?.takeIf { !other }?.let(Step::AddDice)
+            var initial = false
+            val other = tells {
+                initial = optional("initial", Values.trueOrFalse.toldIfMisread()) == true
+                notPlayed("every", "max", "addBonus", "at", "hitDice")
+            }
+            dice?.takeIf { !other }?.let { if (initial) Step.AddInitialDice(it) else Step.AddDice(it) }
         }
         has("doubleRange") -> {
             val doubles = required("doubleRange", Values.trueOrFalse)

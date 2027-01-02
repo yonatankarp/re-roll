@@ -98,7 +98,8 @@ internal fun restFinished(rest: Rest, start: RestStart, state: DndState, ruleboo
             Rest.Long -> recharged
         }
         val kept = if (rest == Rest.Long) member.keptOfLongRest(rulebook) else Kept(hp = false, exhaustion = false)
-        val maxHp = member.maxHp(rulebook)
+        // What lowered its maximum until a Long Rest is gone as the rest gives its Hit Points back.
+        val maxHp = (if (rest == Rest.Long) member.undrained() else member).maxHp(rulebook)
         val began = start.members.getValue(member.id)
         val hp = if (rest == Rest.Long && !kept.hp) maxHp else member.hp
         val healed = maxOf(0, hp - began.hp)

@@ -17669,3 +17669,96 @@ spell's level or higher per casting).
   refuses a pick its choice can't offer), is a malformed save.
 - Tests: `GeneralFeatOffersTest`, `LevelFeatAskedTest`, `CompanionFeatPolicyTest`, `LevelIncreasePromptTest`, `LevelIncreaseCardsTest`,
   `ShippedImprovementTest`, `AbilityScoreImprovementSavedTest`, `LevelAnswersTakenUpTest`; the golden save of every kind holds both new choices.
+
+## #238 lane M3: what a failed save does
+
+What a failed save leaves besides its damage and its plain conditions, for stat blocks' save actions and for spells.
+No event, frame, save record or view is new: each piece is an effect the saves already hold. AC and DC stay hidden.
+
+- **Slice 3, a charm's end.** A spell's
+  condition that no save ends but damage does (`endsOnDamage` without `repeatSave`) plays as `Afflicts.savesAgain =
+  false`, and a save's `advantage` for a creature its caster is fighting plays where the failure gives one condition
+  alone, since every foe a fight's spell strikes is fought: Animal Friendship, Charm Person and Charm Monster. An area's
+  save with Advantage is told.
+- **Slices 2 and 4, a condition by size, and beside damage.** A stat block's `maxSize` keeps its condition from a target
+  larger than the size (`Afflict.largest`): the gladiator's Shield Bash and the giant ape's Boulder Toss. The damage is
+  taken whatever the size, and a size unknown takes no condition (weaker). A damaging spell's condition kept for minutes
+  without Concentration and saved against again at the end of each turn is a rider (`Damages.Rider.Gives`): Sunburst's
+  Blinded (its `disperse` stays told). One kept or ended any other way, Prone and Grappled are told.
+- **Slice 5, second failures and edges.** `secondFailure` beside `repeatSave` gives a worse condition in place of the
+  first when the save made again fails (`Afflict.Worse`), for its own time and ended by its own damage flag, a shake
+  ending it where one ended the first, its minutes counted from the end of the turn it is given in, with no more saves: the gorgon's Petrifying Breath, the brass dragons' Sleep
+  Breath and the silver dragons' Paralyzing Breath. How long it lasts is read off the giver's stat block when the save
+  fails, so nothing more is saved. A creature that has the worse condition is not given the first again, which a later
+  success would end both with. `edges` of types of creature that save with Disadvantage or fail unrolled play
+  (`SaveEdge`) for stat blocks (the adult and ancient blue dragons' Shatter) and damaging spells (Blight, Shatter). On
+  a spell dealing no damage such an edge is told, as it was; every other edge of a stat block's save (`succeed`, `immune`, by size, by
+  people) is told and leaves the action out.
+- **Slice 6, later damage.** `lingeringDamage` at the end of the target's turn plays as the damage
+  Acid Arrow leaves, held until the end of the target's next turn, the one after this where it fails on its own: the adult and ancient black dragons' Vitriolic Sphere, and the spell, whose
+  higher slots add dice to the damage dealt at once alone (`initial: true`, `Step.AddInitialDice`). Beside a condition
+  it is told, since one never dealt, its turn passed over, ends with all its source left. The creature
+  saves to keep its Concentration through it, or loses it where it drops, as it does for Acid Arrow's now too (owed
+  since D21e).
+- **Slice 9, a lowered maximum.** `drainMaxHp` lowers the target's Hit Point maximum by the damage it took, until a
+  Long Rest: the wight's Life Drain, the mummy lord's Harm and the spell Harm. It is a Hit Point maximum bonus below
+  zero that lingers (`maxHpLowered`); a second drain of the same source adds to the first. A maximum is never below 1,
+  even once what raised it when it was drained ends, as Aid does with its fight. A Long Rest gives back the
+  Hit Points of the whole maximum.
+- **The turn's end.** The saves made again at the end of a turn are applied before the effects that end with that turn
+  are looked for (`finishTurn`), since a save that ended or worsened one leaves it nothing to end; without it, a
+  paralysis given as the turn ended was ended at once.
+- **Combinations told.** What one action's save leaves ends together, so these are told at `onFail` and leave the action
+  out: a worse condition or a lowered maximum beside another condition, and a condition tied to one with a `maxSize`. A
+  worse condition that is Grappled is told too, as it needs its escape DC. srd52 has none of them.
+- **What the readers can't play is told.** A piece of a failed save these slices read that is written in a shape they do
+  not know (an unknown key, a missing one, a value of another type) is told whole as not played, as it was before they
+  read it, never refused (`toldIfMisread`): a stat block's action is left out, and a spell plays without the piece. Over
+  4.2 million entries made from srd52's with one thing changed in each, these readers refuse exactly what the earlier
+  ones did. A key misspelt in the save itself, or in a condition a stat block gives, stays refused.
+- **Weaker than printed:**
+  - Of two creatures' later damage printed at one place of their stat blocks, one is dealt: right for the same spell cast
+    twice, weaker for two different actions. Later damage whose turn is passed over, or whose fight ends first, is never
+    dealt.
+  - A creature whose size the rules do not know takes no condition by size.
+  - A second failure against a worse condition the creature is immune to ends the first one too.
+  - Any damage ends a charm, where the SRD prints damage from the caster or its allies: an effect does not keep whose
+    damage ends it.
+  - The maximum falls to 1 at the least, as the spell Harm prints, where a stat block's drain to 0 would kill: the rules
+    have no death by a maximum of 0 yet.
+  - Hours that pass run a drain down, so eight Short Rests, or eight scenes entered, end it as a Long Rest does.
+  - The silver dragons' Paralyzed ends with the target's next turn, as srd52 writes it, where the text repeats the save
+    for up to a minute; a Petrified one lasts the minute srd52 writes, where the text gives no end.
+  - A second failure once the giver is gone from the fight leaves nothing, as its stat block says how long.
+  - A creature still Paralyzed, Unconscious or Petrified by a breath takes nothing of a new failure against the same
+    breath, where the text begins its two failures again.
+  - The three charms end with their fight, where the text gives them 1 hour or 24 hours, and the charmed creature is not
+    played as Friendly.
+  - The tactics weigh a spell's new riders at nothing, so they never cast for them.
+- **Stays told.** Slice 1, a Speed of 0 held with a condition: only the incubus's Hypnotic Pattern has it alone, and
+  only a creature that can see the pattern saves against it, which srd52's data does not write. Played as written there,
+  a Blinded creature would save too (stronger), so the action is told (`shortcut:`) until the data writes the sight.
+  Slow's, a copper dragon's, a stone golem's, a dretch's and Gaseous Form's other limits (one action, no
+  Reactions, half Speed) and the cultist fanatic's Command need modifiers no save record holds, or are Command's. So do
+  `outlined`, `mark`, a bonus or Disadvantage kept, and Warding Bond's end when its caster is Incapacitated or the two
+  are apart. `saveOnDamage` without Advantage comes only beside `controlled` (lane CC). `hpAtMost` and a cure of
+  conditions come only on pieces other lanes own. A grapple by a failed save waits on its target's `maxSize` (lane M2).
+  `sealed` waits on owner question B7. Eyebite's sleep stays told with its other options.
+- **Odds.** The odds a player is told of a spell at one creature count the edge the spell itself gives the save: a charm's
+  Advantage, and a type of creature its `edges` name. The tactics count a charm's Advantage, and weigh damage by the
+  plain save, as before, as every other edge stays left out.
+- **Recorded anew.** Charm Person plays, so the black-box cases and the camp's recorded sheets no longer mark it for the
+  story only, and the sheets show the caster's own save DC for it. No answer, roll or outcome of a recorded run changed.
+- **Measured.** srd52's spells: 50 play whole (43 before), 10 with a piece told (14) and 279 not at all (282). 2205
+  pieces not played (2218). The defeat bands did not move.
+- **Tests.** `SecondFailureTest`, `SaveEdgeTest`, `FailedSaveSizeTest`, `FailedSaveLaterDamageTest`, `MaxHpDrainTest`,
+  `FailedSaveSpellTest`, `FailedSaveRefusalTest`, `FailedSaveMisreadTest`, `MonsterFailureReadTest`,
+  `SpellFailureReadTest`.
+- **Mutation.** 83 defects planted in what plays, all killed. Twenty-one lived at first and have a test each: a spell's
+  condition left to a creature immune to it, a spell's later damage at another time, a Short Rest lifting a lowered
+  maximum, and eighteen five validators planted or asked for (the worse condition counted against any giver, an edge naming a
+  people beside a type, later damage that damage ends, a creature the draining damage kills, Legendary Resistance against
+  a lowered maximum, a worse condition of hours, Grappled beside damage, dice a higher slot adds to later damage, a maximum lowered by
+  the damage rolled, Legendary Resistance against a stat block's drain, another creature's drain added to, an edge by a
+  score, a maximum lowered twice, the same worse condition from another action, an edge by a size, a charm's Advantage left out of its worth, a save forced on a creature too large for all it
+  gives, and the fight looked at before the Concentration save).

@@ -141,13 +141,14 @@ fun Actor.spellAbility(rulebook: Rulebook): Ability? = character(rulebook)?.spel
 
 /**
  * Its maximum Hit Points: its character's, or its own stat block's whatever form it has taken, raised by what its
- * effects add, once for each source however many such effects that source leaves.
+ * effects add, once for each source however many such effects that source leaves, and never lowered below 1, whatever
+ * raised it when it was lowered ([maxHpLowered]).
  */
 fun Actor.maxHp(rulebook: Rulebook): Int {
     val own = build?.maxHp ?: ownStatBlock(rulebook).stats().maxHp
     val raised = effects.filter { it.modifier?.summary?.maxHpBonus != null }.distinctBy { it.source }
         .sumOf { it.modifier?.summary?.maxHpBonus ?: 0 }
-    return own + raised
+    return (own + raised).coerceAtLeast(LEAST_MAX_HP)
 }
 
 /**

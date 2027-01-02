@@ -15,7 +15,8 @@ import com.yonatankarp.reroll.yaml.system.Values
  * each turn, as Hold Person's with nothing else ending it, as Sleep's ended by damage or by being shaken out of it, with
  * a worse condition on a second failure, or as Hideous Laughter's saved against again with Advantage when damage hurts,
  * and Prone it cannot end by standing ([Afflicted.cantStand]); or, as Entangle's, broken free of with the creature's own
- * check of a skill and its ability ([Afflicted.breaksFree]). A creature immune to the condition it is given
+ * check of a skill and its ability ([Afflicted.breaksFree]); or, as Charm Person's, ended only by damage, a shake where
+ * written, or its time. A creature immune to the condition it is given
  * [Afflicted.immuneWith] is not given it either: written `immuneWith: <condition>`. One written `endsWith: <condition>`
  * ([Afflicted.endsWith]) lasts only while the target has that one from the same save, so a creature immune to that one
  * never has it, and a cure that ends that one ends it too. One written to last so many whole `minutes` with no
@@ -33,6 +34,7 @@ internal class Afflicted(
     val immuneWith: Condition?,
     val endsWith: Condition?,
     val minutes: Int? = null,
+    val savesAgain: Boolean = true,
 ) : Failure
 
 internal fun Keys.afflicted(picked: Boolean = false): Afflicted? {
@@ -66,13 +68,18 @@ internal fun Keys.afflicted(picked: Boolean = false): Afflicted? {
     val asEntangle = !repeated && !shaken && !endsOnDamage && !savesOnDamage && !has("secondFailure") && !cantStand
     val savedAgain = repeated && !has("escape") && (asSleep || asLaughter || asHold)
     val heldTillFree = has("escape") && asEntangle
-    if (!savedAgain && !heldTillFree) tellWhole("applyCondition")
+    // A charm: nothing but damage, a shake or its time ends it. One its caster picks among others, as Eyebite's sleep,
+    // is told, as the rest of such a spell doesn't play.
+    // shortcut: any damage ends it, where the charms print damage from the caster's own side alone (weaker), upgrade when
+    // an effect keeps whose damage ends it.
+    val tillHurt = !picked && !repeated && endsOnDamage && !has("escape") && !has("saveOnDamage") && !has("secondFailure") && !cantStand
+    if (!savedAgain && !heldTillFree && !tillHurt) tellWhole("applyCondition")
     if (cantStand && condition != Condition.Prone) tellAt("cantStand", "cantStand")
-    val fits = savedAgain && (asSleep && worse != null || asLaughter || asHold) &&
-        (!cantStand || condition == Condition.Prone) ||
-        heldTillFree && breaksFree != null
+    val keptTillSaved = savedAgain && ((asSleep && worse != null) || asLaughter || asHold) &&
+        (!cantStand || condition == Condition.Prone)
+    val fits = keptTillSaved || (heldTillFree && breaksFree != null) || tillHurt
     return if (condition != null && held != null && fits && !other) {
-        Afflicted(condition, worse, endsOnDamage, shaken, savesOnDamage, cantStand, breaksFree, immuneWith, endsWith, minutes)
+        Afflicted(condition, worse, endsOnDamage, shaken, savesOnDamage, cantStand, breaksFree, immuneWith, endsWith, minutes, savesAgain = !tillHurt)
     } else {
         null
     }
@@ -102,20 +109,21 @@ internal fun Keys.afflictionOf(pieces: List<Afflicted>, spared: List<Spared> = e
     val first = pieces.firstOrNull() ?: return null
     val alike = pieces.all {
         it.worse == first.worse && it.endsOnDamage == first.endsOnDamage && it.shaken == first.shaken &&
-            it.savesOnDamage == first.savesOnDamage && it.breaksFree == first.breaksFree && it.minutes == first.minutes
+            it.savesOnDamage == first.savesOnDamage && it.breaksFree == first.breaksFree && it.minutes == first.minutes &&
+            it.savesAgain == first.savesAgain
     }
     val conditions = pieces.map { it.condition }
     val distinct = conditions.distinct() == conditions
     val standing = pieces.none { it.cantStand } || Condition.Incapacitated in conditions
     val worseAlone = first.worse == null || pieces.size == 1
-    val tiedWithin = pieces.all { piece -> piece.endsWith.let { it == null || it != piece.condition && it != Condition.Prone && it in conditions } }
+    val tiedWithin = pieces.all { piece -> piece.endsWith.let { it == null || (it != piece.condition && it != Condition.Prone && it in conditions) } }
     if (!alike || !distinct || !standing || !worseAlone || !tiedWithin) return tellAt("onFail", "onFail")
     val immuneWith = pieces.mapNotNull { piece -> piece.immuneWith?.let { piece.condition to it } }.toMap()
     val endsWith = pieces.mapNotNull { piece -> piece.endsWith?.let { piece.condition to it } }.toMap()
     return Afflicts(
         conditions, first.worse, first.endsOnDamage, first.shaken, first.savesOnDamage, first.breaksFree, immuneWith,
         spared.flatMap { it.types }.toSet(), spared.flatMap { it.peoples }.toSet(), spared.any { it.exhaustionImmune },
-        endsWith, first.minutes,
+        endsWith, first.minutes, first.savesAgain,
     )
 }
 

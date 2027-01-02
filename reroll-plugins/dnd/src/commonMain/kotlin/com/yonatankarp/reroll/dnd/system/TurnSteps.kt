@@ -69,15 +69,20 @@ internal fun endTurn(state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val ending = state.actors.getValue(combat.current)
     val suffocated = state.suffocating(ending, rulebook)
     val looked = if (suffocated.isEmpty()) emptyList() else listOf(Next.Run(DndFrame.CheckCombatEnd))
-    val ticks = ending.turnEndDamage()
+    val ticks = ending.turnEndDamage(combat.round)
     if (suffocated.isEmpty() && ticks.isEmpty()) return finishTurn(state, rulebook, dice)
     return SystemResult(suffocated, looked + ticks.map { Next.Run(it) } + Next.Run(DndFrame.FinishTurn))
 }
 
-/** What one source of [frame]'s damage deals as the turn ends, then a look at the fight when it dealt any. */
+/**
+ * What one source of [frame]'s damage deals as the turn ends, then the save its creature makes to keep its Concentration
+ * through it ([concentrationTested]) and a look at the fight, when it dealt any.
+ */
 internal fun turnEndDamageDealt(frame: DndFrame.TurnEndDamage, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val dealt = state.turnEndDamaged(frame, rulebook, dice)
-    return if (dealt.isEmpty()) SystemResult() else SystemResult(events = dealt, next = listOf(Next.Run(DndFrame.CheckCombatEnd)))
+    if (dealt.isEmpty()) return SystemResult()
+    val kept = listOfNotNull(state.concentrationTested(frame.actor, dealt.takenBy(frame.actor)))
+    return SystemResult(events = dealt, next = (kept + DndFrame.CheckCombatEnd).map { Next.Run(it) })
 }
 
 /**
@@ -89,8 +94,10 @@ internal fun turnEndDamageDealt(frame: DndFrame.TurnEndDamage, state: DndState, 
 internal fun finishTurn(state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val combat = state.combat ?: return SystemResult()
     val ending = state.actors.getValue(combat.current)
-    val saved = (state.savedAgain(ending, rulebook, dice) + state.haltsEnding() + state.endingWithTheTurn())
-        .map { Occurrence.Own(it) }
+    val again = state.savedAgain(ending, rulebook, dice).map { Occurrence.Own(it) }
+    // What ends with the turn is what its saves left: one that ended or changed an effect leaves it nothing to end.
+    val left = state.afterOwn(again)
+    val saved = again + (left.haltsEnding() + left.endingWithTheTurn()).map { Occurrence.Own(it) }
     val before = saved.fold(state) { folded, it -> folded.apply(it.event) }
     if (!state.holdsALegendaryBesidesTheCurrent(combat, rulebook)) return before.passing(saved, rulebook, dice)
     val ended = before.endingAsItsCastersTurnEnds().map { Occurrence.Own(it) }

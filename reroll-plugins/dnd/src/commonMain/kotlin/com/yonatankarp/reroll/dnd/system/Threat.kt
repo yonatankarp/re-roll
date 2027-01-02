@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.check.SaveEdge
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -124,6 +125,16 @@ internal fun likelySaveDamage(
 /** The chance [this] creature's saving throw of [ability] reaches [dc]: a d20 plus its save bonus, kept to 0 to 1. */
 internal fun Actor.saveChance(ability: Ability, dc: Int, rulebook: Rulebook): Double =
     d20Chance(saveBonus(ability, rulebook), dc)
+
+/**
+ * The chance [this] creature makes its save against a spell that [resolves] so at [dc]: with Advantage where the spell
+ * says so, and with Disadvantage or no chance at all for a type of creature its edges name.
+ */
+internal fun Actor.spellSaveChance(resolves: Spell.Resolution.Save, dc: Int, rulebook: Rulebook): Double {
+    val worse = resolves.edges.filter { creatureType(rulebook) in it.types }.map { it.roll }
+    if (SaveEdge.Roll.Fails in worse) return 0.0
+    return Edge.of(resolves.advantage, SaveEdge.Roll.Disadvantage in worse).chance(saveChance(resolves.ability, dc, rulebook))
+}
 
 /** The chance a d20 plus [bonus] reaches [dc], kept to 0 to 1. */
 internal fun d20Chance(bonus: Int, dc: Int): Double = ((D20_PLUS_ONE + bonus - dc) / D20_FACES).coerceIn(0.0, 1.0)

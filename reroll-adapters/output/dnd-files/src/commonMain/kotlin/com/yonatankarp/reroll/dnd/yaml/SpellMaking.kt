@@ -14,28 +14,34 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
     /** The dice each level of a higher slot adds, taken, for a levelled spell. */
     fun upcastDice(level: Spell.Level): DiceExpression? = dice(upcast.takeUnless { level.isCantrip })
 
+    /** The dice each level of a higher slot adds to the damage dealt at once alone, taken, for a levelled spell. */
+    fun upcastInitialDice(level: Spell.Level): DiceExpression? = when (val step = upcast.takeUnless { level.isCantrip }) {
+        is Step.AddInitialDice -> step.dice.also { taken += step }
+        is Step.AddDice, is Step.AddTargets, is Step.AddBonus, Step.DoubleRange, null -> null
+    }
+
     /** The targets each level of a higher slot adds, taken, for a levelled spell; none when it adds none. */
     fun upcastTargets(level: Spell.Level): Int = when (val step = upcast.takeUnless { level.isCantrip }) {
         is Step.AddTargets -> step.count.also { taken += step }
-        is Step.AddDice, is Step.AddBonus, Step.DoubleRange, null -> 0
+        is Step.AddDice, is Step.AddInitialDice, is Step.AddBonus, Step.DoubleRange, null -> 0
     }
 
     /** The flat bonus each level of a higher slot adds, taken, for a levelled spell; none when it adds none. */
     fun upcastBonus(level: Spell.Level): Int = when (val step = upcast.takeUnless { level.isCantrip }) {
         is Step.AddBonus -> step.bonus.also { taken += step }
-        is Step.AddDice, is Step.AddTargets, Step.DoubleRange, null -> 0
+        is Step.AddDice, is Step.AddInitialDice, is Step.AddTargets, Step.DoubleRange, null -> 0
     }
 
     /** The beams a cantrip's spell attack adds each time it grows, taken; none when it adds none. */
     fun cantripTargets(level: Spell.Level): Int = when (val step = cantrip.takeIf { level.isCantrip }) {
         is Step.AddTargets -> step.count.also { taken += step }
-        is Step.AddDice, is Step.AddBonus, Step.DoubleRange, null -> 0
+        is Step.AddDice, is Step.AddInitialDice, is Step.AddBonus, Step.DoubleRange, null -> 0
     }
 
     /** Whether a cantrip's range doubles each time it grows, taken where it does. */
     fun cantripDoublesRange(level: Spell.Level): Boolean = when (val step = cantrip.takeIf { level.isCantrip }) {
         Step.DoubleRange -> true.also { taken += step }
-        is Step.AddDice, is Step.AddTargets, is Step.AddBonus, null -> false
+        is Step.AddDice, is Step.AddInitialDice, is Step.AddTargets, is Step.AddBonus, null -> false
     }
 
     /** The dice a cantrip adds each time it grows, taken. */
@@ -49,7 +55,7 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
 
     private fun dice(step: Step?): DiceExpression? = when (step) {
         is Step.AddDice -> step.dice.also { taken += step }
-        is Step.AddTargets, is Step.AddBonus, Step.DoubleRange, null -> null
+        is Step.AddInitialDice, is Step.AddTargets, is Step.AddBonus, Step.DoubleRange, null -> null
     }
 }
 
@@ -166,11 +172,13 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
             )
         }
         is SpellResolved.SaveDamage -> if ((chosen != null || sphere != null || cube != null) && !darted) {
+            // Dice added to the first damage alone are told apart from dice added to all of it only where some comes later.
+            val later = resolved.rider is Save.OnFail.Damages.Rider.DamageAtItsTurnEnd
             val damages = Save.OnFail.Damages(
-                resolved.damage.dice, resolved.damage.type, steps.cantripDice(level), resolved.rider, steps.upcastDice(level),
-                resolved.halved,
+                resolved.damage.dice, resolved.damage.type, steps.cantripDice(level), resolved.rider,
+                if (later) steps.upcastInitialDice(level) else steps.upcastDice(level), resolved.halved,
             )
-            Save(resolved.ability, damages, sphere ?: cube, chosenTargets(chosen, level, steps), chosen?.first ?: 1, chosen?.second)
+            Save(resolved.ability, damages, sphere ?: cube, chosenTargets(chosen, level, steps), chosen?.first ?: 1, chosen?.second, resolved.edges)
         } else {
             misaimed(darted)
         }
@@ -180,8 +188,13 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
                 darted -> misaimed(true)
                 resolved.roughZone != null -> tellAt("activation.resolution.onFail", "zone")
                 cast.roughGround -> tellAt("activation.area", "area")
+                // An area's save with Advantage is no spell's, as it catches friends its caster does not fight.
+                resolved.advantage && chosen == null -> tellAt("activation.resolution.advantage", "advantage")
                 chosen != null || sphere != null ->
-                    Save(resolved.ability, resolved.afflicts, sphere, chosenTargets(chosen, level, steps), chosen?.first ?: 1, chosen?.second)
+                    Save(
+                        resolved.ability, resolved.afflicts, sphere, chosenTargets(chosen, level, steps), chosen?.first ?: 1, chosen?.second,
+                        advantage = resolved.advantage,
+                    )
                 else -> misaimed(false)
             }
         }

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.check.SaveEdge
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Attack.Leap
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Attack.OnHit
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Afflicts
@@ -9,6 +10,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Dama
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Modifies
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Picked
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Polymorphs
+import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
 import com.yonatankarp.reroll.yaml.system.Values
@@ -23,12 +25,21 @@ internal sealed interface SpellResolved {
 
     /**
      * A save of [ability] against the spell save DC, whose failure deals [damage] and leaves [rider], if anything, and
-     * whose success takes half the damage when it is [halved].
+     * whose success takes half the damage when it is [halved], going worse for the creatures its [edges] name.
      */
-    class SaveDamage(val ability: Ability, val damage: DiceDamage, val rider: Rider?, val halved: Boolean) : SpellResolved
+    class SaveDamage(
+        val ability: Ability,
+        val damage: DiceDamage,
+        val rider: Rider?,
+        val halved: Boolean,
+        val edges: List<SaveEdge> = emptyList(),
+    ) : SpellResolved
 
-    /** A save of [ability] against the spell save DC, whose failure [afflicts], and the ground its area roughens, if any. */
-    class SaveAffliction(val ability: Ability, val afflicts: Afflicts, val roughZone: RoughZone?) : SpellResolved
+    /**
+     * A save of [ability] against the spell save DC, whose failure [afflicts], the ground its area roughens, if any, and
+     * whether a creature its caster fights saves with [advantage].
+     */
+    class SaveAffliction(val ability: Ability, val afflicts: Afflicts, val roughZone: RoughZone?, val advantage: Boolean = false) : SpellResolved
 
     /** A save of [ability] against the spell save DC, whose failure [modifies] the creature's rolls. */
     class SaveModifier(val ability: Ability, val modifies: Modifies) : SpellResolved
@@ -118,12 +129,17 @@ private fun Keys.save(): SpellResolved? {
     val forms = damage?.isEmpty() == true && givesAForm(written("onFail"))
     // A willing creature may fail its save on purpose; a form plays only on foes, who never do.
     if (forms) optional("willing", Values.trueOrFalse)
+    // A creature its caster is fighting saves with Advantage: it plays where the failure gives a condition alone, none
+    // picked, as every foe a fight's spell strikes is fought.
+    val fought = damage?.isEmpty() == true && givesAConditionAlone(written("onFail")) && !givesConditions(written("onFail"))
+    val advantage = if (fought) optional("advantage", Values.trueOrFalse) == true else false
     val other = tells {
         // What a success does besides, when it does anything.
         notPlayed("onSuccess")
         // The rules play a save against the caster's spell save DC only.
         if (dc != null && !AmountShapes.formulaOfTermAlone(dc, "spellSaveDc")) notPlayed("dc")
-        notPlayedWhenTrue("advantage", "heard", *if (forms) emptyArray() else arrayOf("willing"))
+        if (!fought) notPlayedWhenTrue("advantage")
+        notPlayedWhenTrue("heard", *if (forms) emptyArray() else arrayOf("willing"))
         notPlayed("hpAtMost", "slayAtMost", "chosen", "damageWithin", "burst", "fissure")
     }
     // With no damage, the failure's conditions, those to pick from or commands are what it does; with damage, what a failure leaves besides
@@ -152,21 +168,28 @@ private fun Keys.save(): SpellResolved? {
     // Creatures spared a save are played only where the failure afflicts; elsewhere they would take what it does.
     if (spared.isNotEmpty() && (afflicted == null || modifies != null)) tellAt("edges", "edges")
     val afflicts = afflicted?.takeIf { lowered.isEmpty() }?.let { afflictionOf(it, spared) }
-    val fair = edges.none { it.favoursTheTarget } && (spared.isEmpty() || afflicted != null && modifies == null)
+    val worse = edges.mapNotNull { it.worse }
+    // One that only hampers the target is left off a save that deals no damage, which plays weaker without it.
+    if (worse.isNotEmpty() && dealsNothing) tellAt("edges", "edges")
+    val fair = edges.none { it.favoursTheTarget } && (spared.isEmpty() || (afflicted != null && modifies == null))
     val zones = failures.orEmpty().filterIsInstance<RoughZone>()
     if (zones.size > 1) tellAt("onFail", "onFail")
     val readOnSuccess = halved != null || !has("onSuccessDamage")
     return when {
         ability == null || dc == null || damage == null || !readOnSuccess || other || !fair -> null
-        damage.size == 1 -> SpellResolved.SaveDamage(ability, damage.single(), riders.singleOrNull(), halved == true)
+        damage.size == 1 -> SpellResolved.SaveDamage(ability, damage.single(), riders.singleOrNull(), halved == true, worse)
         damage.isEmpty() -> commanded?.let { SpellResolved.SaveCommand(ability, it) }
             ?: picked?.let { SpellResolved.SavePick(ability, it) }
             ?: polymorphs?.let { SpellResolved.SaveForm(ability, it) }
             ?: modifies?.let { SpellResolved.SaveModifier(ability, it) }
-            ?: afflicts?.takeIf { zones.size <= 1 }?.let { SpellResolved.SaveAffliction(ability, it, zones.singleOrNull()) }
+            ?: afflicts?.takeIf { zones.size <= 1 }?.let { SpellResolved.SaveAffliction(ability, it, zones.singleOrNull(), advantage) }
         else -> tellAt("damage", "damage")
     }
 }
+
+// Whether a failed save, as written, gives one condition and does nothing else.
+private fun givesAConditionAlone(onFail: Yaml?): Boolean =
+    ((onFail as? Yaml.Sequence)?.items?.singleOrNull() as? Yaml.Mapping)?.get("kind").let { (it as? Yaml.Text)?.text == "applyCondition" }
 
 // The pieces of what a failed save does, when it deals no damage: the conditions it gives, the ground it roughens and
 // the dice it takes off rolls.
@@ -192,15 +215,20 @@ private fun Keys.automatic(): SpellResolved? {
 /**
  * How the save goes otherwise for creatures of some types or peoples, as `creatureTypes` names them, or those immune to
  * Exhaustion (`immuneTo: exhaustion`): those it [spares]
- * succeed without a roll. Any other edge is told, and it [favoursTheTarget] where leaving it off would play the spell
+ * succeed without a roll; those of types named whose save goes [worse] make it with Disadvantage or fail it without a
+ * roll ([SAVE_EDGE]). Any other edge is told, and it [favoursTheTarget] where leaving it off would play the spell
  * stronger than printed (a success, Advantage, or no save at all), which keeps the spell from playing; one that only
  * hampers the target (a failure, Disadvantage) is left off, and the spell plays weaker.
  */
-private class Edge(val spares: Spared?, val favoursTheTarget: Boolean)
+private class Edge(val spares: Spared?, val favoursTheTarget: Boolean, val worse: SaveEdge? = null)
 
 private val TOWARD_THE_TARGET = setOf("succeed", "advantage", "immune")
 
-private val EDGE: Reads<Edge> = Keys.map {
+private val EDGE: Reads<Edge> = { value, at, found ->
+    if (goesWorse(value)) SAVE_EDGE(value, at, found)?.let { Edge(null, favoursTheTarget = false, it) } else SPARING_EDGE(value, at, found)
+}
+
+private val SPARING_EDGE: Reads<Edge> = Keys.map {
     val words = optional("creatureTypes", Values.list(Values.words, atLeastOne = true))
     val succeeds = required("roll", Values.oneOf(mapOf("succeed" to Unit), setOf("fail", "advantage", "disadvantage", "immune")))
     // Immunity to Exhaustion plays; one to a condition is told by the read itself.

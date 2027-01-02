@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.check.SaveEdge
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.RollBonus
@@ -34,7 +35,8 @@ internal class SavingThrow(val saved: Boolean, val rolled: DndEvent.RollReported
  * an effect favours, as Rage does Strength, or a passive of its own, as Danger Sense does Dexterity while it is not
  * Incapacitated, has Advantage, and so does one made with [advantage]. One made in the light that harms it in [state] has
  * Disadvantage, where its sensitivity says so. A save [againstSpell] has Advantage where its stat block has Magic
- * Resistance ([resistsMagic]). It adds the best aura of saves it stands in ([auraBonus]). A monster with
+ * Resistance ([resistsMagic]). One of a type of creature the save's [edges] name has Disadvantage on it, or fails it
+ * without a roll, as they say. It adds the best aura of saves it stands in ([auraBonus]). A monster with
  * Legendary Resistance that fails, with or without a roll, succeeds instead where what is at [stakes] is worth a use of
  * it ([resisting]); the roll reported stays the one that failed.
  */
@@ -48,10 +50,13 @@ internal fun Actor.rollSave(
     advantage: Boolean = false,
     stakes: Stakes = Stakes.Lasting,
     againstSpell: Boolean = false,
+    edges: List<SaveEdge> = emptyList(),
 ): SavingThrow {
-    if (failsUnrolled(ability)) return failed(rolled = null, stakes, rulebook, state)
+    val worse = edges.filter { creatureType(rulebook) in it.types }.map { it.roll }
+    if (failsUnrolled(ability) || SaveEdge.Roll.Fails in worse) return failed(rolled = null, stakes, rulebook, state)
     val dexterity = ability == Ability.Dexterity
-    val disadvantage = dexterity && has(Condition.Restrained) || state.hamperedByLight(this, LightSensitivity.Roll.Saves, rulebook)
+    val disadvantage = (dexterity && has(Condition.Restrained)) || state.hamperedByLight(this, LightSensitivity.Roll.Saves, rulebook) ||
+        SaveEdge.Roll.Disadvantage in worse
     val resisted = againstSpell && resistsMagic(rulebook)
     val edge = Edge.of(advantage = savesWithAdvantage(ability, rulebook) || advantage || resisted, disadvantage = disadvantage)
     val covered = if (dexterity) cover.acBonus else 0
@@ -84,7 +89,7 @@ internal fun Actor.failsUnrolled(ability: Ability): Boolean {
  * it, or a passive of its own ([passivelyFavours]).
  */
 internal fun Actor.savesWithAdvantage(ability: Ability, rulebook: Rulebook): Boolean =
-    ability == Ability.Dexterity && dodging(rulebook) || effects.any { it.modifier == Modifier.AdvantageOnSavesWith(ability) } ||
+    (ability == Ability.Dexterity && dodging(rulebook)) || effects.any { it.modifier == Modifier.AdvantageOnSavesWith(ability) } ||
         passivelyFavours(ability)
 
 /**
@@ -115,7 +120,7 @@ internal fun DndState.auraBonus(saving: Actor, rulebook: Rulebook): Int = actors
     .filter { it.side == saving.side && !it.incapacitated }
     .flatMap { owner -> owner.build?.passives.orEmpty().filterIsInstance<Passive.SaveAura>().map { owner to it } }
     .filter { (owner, aura) ->
-        owner.id == saving.id || withinFeet(owner, saving, aura.feetOf(owner)) && coverAgainst(owner, saving) != Cover.Total
+        owner.id == saving.id || (withinFeet(owner, saving, aura.feetOf(owner)) && coverAgainst(owner, saving) != Cover.Total)
     }
     .maxOfOrNull { (owner, aura) -> aura.bonus.evaluate(owner.numbers(rulebook)) } ?: 0
 
