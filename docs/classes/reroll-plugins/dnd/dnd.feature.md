@@ -250,6 +250,10 @@ classDiagram
         +count: Int
         +summary: PassiveSummary
     }
+    class `Passive.BloodiedHealing` {
+        +hp: Formula
+        +summary: PassiveSummary
+    }
     class `Passive.BonusTactics` {
         +summary: PassiveSummary
         +tactics: Set#lt;Tactic#gt;
@@ -608,6 +612,7 @@ classDiagram
     `Passive` <|.. `Passive.ArmorClassInArmor`
     `Passive` <|.. `Passive.ArmorTraining`
     `Passive` <|.. `Passive.AttunementSlots`
+    `Passive` <|.. `Passive.BloodiedHealing`
     `Passive` <|.. `Passive.BonusTactics`
     `Passive` <|.. `Passive.CantripRider`
     `Passive` <|.. `Passive.CheckBonus`
@@ -687,6 +692,7 @@ classDiagram
     `Passive.ArmorClassInArmor` --> `PassiveSummary` : summary
     `Passive.ArmorTraining` --> `PassiveSummary` : summary
     `Passive.AttunementSlots` --> `PassiveSummary` : summary
+    `Passive.BloodiedHealing` --> `PassiveSummary` : summary
     `Passive.BonusTactics` --> `PassiveSummary` : summary
     `Passive.CantripRider` --> `PassiveSummary` : summary
     `Passive.CheckBonus` --> `PassiveSummary` : summary
