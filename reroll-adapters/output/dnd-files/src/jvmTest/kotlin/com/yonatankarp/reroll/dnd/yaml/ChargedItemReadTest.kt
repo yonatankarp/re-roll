@@ -121,11 +121,47 @@ class ChargedItemReadTest {
             "resources: [{ id: charges, max: 7, recharge: [] }], $ITS_MISSILE",
             "resources: [{ id: charges, max: 7, recharge: [{ on: dawn, amount: 1, roll: a handful }] }], $ITS_MISSILE",
         )
-        val bothTold = null to listOf(NotPlayedYet("resources", "resources"), NotPlayedYet("casts", "casts"))
-        val expected = written.map { bothTold }
+        val expected = listOf(
+            NotPlayedYet("casts.0.spell", "spell"),
+            NotPlayedYet("casts.0.glimmer", "glimmer"),
+            NotPlayedYet("resources.0.recharge", "recharge"),
+            NotPlayedYet("resources.0.recharge.0.roll", "roll"),
+        ).map { null to listOf(it) }
 
         // When
         val actual = written.map { keys -> aWand(keys).let { it.item.charges to it.notPlayed } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `charges written wrong are refused with the wand`() {
+        // Given
+        val written = listOf(
+            "resources: [{ id: charges, max: -1, recharge: [{ on: dawn, amount: 1 }] }], $ITS_MISSILE" to "resources.0.max",
+            "resources: { id: charges, max: 7, recharge: [{ on: dawn, amount: 1 }] }, $ITS_MISSILE" to "resources",
+            "resources: [charges], $ITS_MISSILE" to "resources.0",
+            "resources: [{ id: charges, maxx: 7, recharge: [{ on: dawn, amount: 1 }] }], $ITS_MISSILE" to "resources.0",
+            "$SEVEN_CHARGES, casts: [{ spell: 3 }]" to "casts.0.spell",
+            "resources: [{ id: charges, max: 7, recharge: [{ on: dawn, amount: 1, roll: 6 }] }], $ITS_MISSILE" to "resources.0.recharge.0.roll",
+        )
+        val expected = written.map { true }
+
+        // When
+        val actual = written.map { (keys, place) -> toldOf(FILE, aWandWith(keys)).any { "$place:" in it } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a flaw outside the charges still refuses a wand whose charges are told`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = toldOf(FILE, aWandWith("$SEVEN_CHARGES, casts: [{ spell: Humming Bolt }], attunement: perhaps")).any { "attunement:" in it }
 
         // Then
         assertEquals(expected, actual)

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.Shield
@@ -15,7 +16,6 @@ import com.yonatankarp.reroll.yaml.plugin.Flaw
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Shape
 import com.yonatankarp.reroll.yaml.plugin.Yaml
-import com.yonatankarp.reroll.yaml.system.Found
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
 import com.yonatankarp.reroll.yaml.system.Values
@@ -294,14 +294,13 @@ private fun Keys.magicItem(): Described {
  * A charged magic item's charges and the spell they cast, as a Wand of Magic Missiles': one pool (`resources`) of a
  * whole number of charges, regained at `dawn` by a whole number and dice (`amount`, `roll`); one spell cast for one
  * charge (`casts`), its `level` and `upTo` read; and its last charge destroying it on a d20's 1 (`lastCharge:
- * destroyed`), or doing nothing where none is written. Anything else charged, charges on a potion that heals, or a
- * pool or cast written in a shape these do not read (a spell named by words, a key of its own, no recharge or dice
- * written otherwise) is told, and the item plays with no charges.
+ * destroyed`), or doing nothing where none is written. Anything else charged, or charges on a potion that heals, is
+ * told, and the item plays with no charges.
  */
 private fun Keys.charged(): Pair<Item.Charges, ContentId>? {
     if (CHARGED.none(::has)) return null
     val other = has("healing") || has("spell") || has("boundSpell") || has("activation")
-    if (other || !has("resources") || !has("casts") || !chargesRead()) return null.also { notPlayed(*CHARGED) }
+    if (other || !has("resources") || !has("casts")) return null.also { notPlayed(*CHARGED) }
     val pool = required("resources", Values.list(CHARGE_POOL, atLeastOne = true))
     val cast = required("casts", Values.list(CHARGE_CAST, atLeastOne = true))
     // One that becomes another item with its last charge (`{ becomes }`) is told, as is one that vanishes.
@@ -321,21 +320,14 @@ private fun Keys.charged(): Pair<Item.Charges, ContentId>? {
     return Item.Charges(most, regained, last ?: Item.Charges.LastCharge.Nothing) to spell
 }
 
-// Whether the item's pools and casts read with nothing wrong, tried on the side so a shape they do not read is told
-// with the rest of its charges rather than refusing the item.
-private fun Keys.chargesRead(): Boolean {
-    val trial = Found()
-    val _ = Values.list(CHARGE_POOL, atLeastOne = true)(written("resources"), "resources", trial)
-    val _ = Values.list(CHARGE_CAST, atLeastOne = true)(written("casts"), "casts", trial)
-    return trial.flaws.isEmpty()
-}
-
 // A pool of charges: `max` a whole number and one `recharge` at dawn, its `amount` and the dice it rolls, added up; a
 // `max` or an `amount` worked out, or "all", is told.
 private val CHARGE_POOL: Reads<Pair<Int, Amount>> = Keys.map {
     required("id", Values.words)
     val most = if (written("max") is Yaml.Number) required("max", Values.whole(least = 1)) else null.also { notPlayed("max") }
-    val recharge = required("recharge", Values.list(DAWN_RECHARGE, atLeastOne = true))
+    // An empty recharge regains nothing the rules can read yet, so it is told rather than refused.
+    val recharge = required("recharge", Values.list(DAWN_RECHARGE))
+    if ((written("recharge") as? Yaml.Sequence)?.items?.isEmpty() == true) tellAt("recharge", "recharge")
     notPlayed("rolled", "startsWith")
     if ((recharge?.size ?: 1) > 1) notPlayed("recharge")
     val regained = recharge?.singleOrNull()
@@ -346,7 +338,9 @@ private val CHARGE_POOL: Reads<Pair<Int, Amount>> = Keys.map {
 private val DAWN_RECHARGE: Reads<Amount> = Keys.map {
     required("on", Values.oneOf(mapOf("dawn" to Unit), setOf("turnStart", "shortRest", "longRest", "initiative")))
     val amount = if (written("amount") is Yaml.Number) required("amount", Values.whole(least = 0)) else null.also { notPlayed("amount") }
-    val roll = optional("roll", DICE)
+    // A roll written in words rather than dice is told; one of another type is refused.
+    val rollInWords = writtenText("roll")?.let { DiceExpression.parse(it) == null } == true
+    val roll = if (rollInWords) null.also { notPlayed("roll") } else optional("roll", DICE)
     notPlayed("rollAtLeast", "upTo", "uses", "heal", "every", "everyDie")
     when {
         amount == null || !allPlayed -> null
@@ -355,14 +349,23 @@ private val DAWN_RECHARGE: Reads<Amount> = Keys.map {
     }
 }
 
+// The keys of a cast read, and those told as not played.
+private val CAST_READ = setOf("spell", "charges", "level", "upTo")
+private val CAST_UNPLAYED =
+    arrayOf("resource", "dc", "attack", "gold", "self", "radius", "creatureTypes", "swimmers", "userEffects", "bonusAction")
+
 // A spell cast for one charge, as a Wand of Magic Missiles' level 1 Magic Missile; more charges for a higher level
 // (`upTo`) are read and cast at level 1. Numbers of the item's own (`dc`, `attack`) and limits on the cast are told.
 private val CHARGE_CAST: Reads<ContentId> = Keys.map {
-    val spell = required("spell", Values.contentId)
+    // A spell named in words rather than by its id is told; one of another type is refused.
+    val spellInWords = writtenText("spell")?.let { ContentId.parse(it) == null } == true
+    val spell = if (spellInWords) null.also { notPlayed("spell") } else required("spell", Values.contentId)
     val charges = optional("charges", Values.whole(least = 0)) ?: 1
     val level = optional("level", Values.whole(least = 0, most = 9))
     optional("upTo", Values.whole(least = 2))
-    notPlayed("resource", "dc", "attack", "gold", "self", "radius", "creatureTypes", "swimmers", "userEffects", "bonusAction")
+    notPlayed(*CAST_UNPLAYED)
+    // A key of the cast's own beside those is told at itself.
+    notPlayed(*writtenKeys.filterNot { it in CAST_READ || it in CAST_UNPLAYED }.toTypedArray())
     if (charges != 1) tellWhole("charges")
     if (level != null && level != 1) tellWhole("level")
     spell?.takeIf { allPlayed }
