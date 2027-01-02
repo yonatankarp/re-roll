@@ -17773,3 +17773,7 @@ Rules text: `srd52:spell/guidance` and `sources/srd52/text/01-playing-the-game.t
 - **Recorded cases.** Making a hero no longer calls Guidance "story only" among the cantrips. Two random D&D runs show
   that label and are recorded afresh, nothing else in them changed: `goblin-ambush/random-normal-bot-2` and
   `haunted-house/random-hard-bot-2`.
+- **Mutation pass.** 25 defects and a control: all 25 killed, the control survived. One first lived, a companion finding
+  Guidance worth casting, and `guidance weighs nothing to a companion` was added for it.
+- **Checks.** checkPack over the shipped plugins: 0 issues, 2213 not played yet (2215 before). The six defeat bands
+  hold, unchanged.
