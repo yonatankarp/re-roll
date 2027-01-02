@@ -82,6 +82,18 @@ class MonsterRedirectReadTest {
     }
 
     @Test
+    fun `a redirect used so many times a day is told by its uses`() {
+        // Given
+        val expected = TOLD to listOf("perDay")
+
+        // When
+        val actual = redirectsOf(aRedirect(keys = "perDay: 1,"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a redirect that recharges is told by its recharge`() {
         // Given
         val expected = TOLD to listOf("recharge")

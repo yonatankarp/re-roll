@@ -47,6 +47,9 @@ val A_DODGING_BOSS: ContentId = requireNotNull(ContentId.parse("test:monster/dod
 /** The id of a Small guard that redirects too. */
 val A_SMALL_GUARD: ContentId = requireNotNull(ContentId.parse("test:monster/small-guard"))
 
+/** The id of a Medium guard with no Reaction. */
+val A_MEDIUM_GUARD: ContentId = requireNotNull(ContentId.parse("test:monster/medium-guard"))
+
 /** The id of a Large brute with no Reaction. */
 val A_LARGE_BRUTE: ContentId = requireNotNull(ContentId.parse("test:monster/large-brute"))
 
@@ -106,4 +109,5 @@ val TRIGGERED_REACTORS: Map<Monster.Id, Monster> = mapOf(
     Monster.Id(A_RIPOSTING_DUELIST) to aReactor(Monster.Parry("Riposte", 3, melee = true, strikesWith = 0)),
     Monster.Id(A_LUNGING_HUNTER) to aReactor(Monster.Told("Watch", attackWithTheAction = false), reach = 10),
     Monster.Id(A_LARGE_BRUTE) to aReactor(Monster.Told("Roar", attackWithTheAction = false), Size.Large),
+    Monster.Id(A_MEDIUM_GUARD) to aReactor(Monster.Told("Watch", attackWithTheAction = false), Size.Medium),
 )

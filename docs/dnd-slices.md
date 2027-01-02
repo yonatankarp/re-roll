@@ -16533,6 +16533,19 @@ Riposte prints it.
   `advantage` and `approach` untold, an attack back beside a lasting bonus, a targeting writing more or of two, any
   action taken as an attack, the attack's place off by one.
 
+### RX2 and RX3: the validator's findings
+
+- An attacker of the boss's own side is never the ally a Redirect hands the attack to (it was, where it stood first in
+  the Initiative order within 5 feet).
+- A Redirect no longer checks that the boss is up, and a Riposte that its parrier is: the attack's aim has turned from
+  a down target before either, and a Parry turns the hit so its parrier takes none of it.
+- Tests added: a Medium ally takes the attack over, an ally 10 feet off does not, a down ally is not picked, a down or
+  Incapacitated boss swaps with no one, the redirect comes before a Luck Point is asked about and never after it was,
+  an attacker of the boss's side is not picked, and a Riposte at an ally and a Redirect used `perDay` are told.
+- Mutants: 10 planted (the 5-foot edge, Medium left out, the down and Incapacitated boss, the down ally, the luck
+  guard, the luck ask first, the attacker picked, `perDay` and an ally's riposte not told): 9 killed; the down boss
+  survived, as no attack reaches the check, which is removed.
+
 ## RX4 (#238 lane 8, #310): a feature used on one's own hit, a goliath's Giant Ancestry
 
 The first of lane RX's party-side triggers: a feature its user may use once its attack roll hits, before the damage is

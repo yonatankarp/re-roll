@@ -374,11 +374,12 @@ internal fun weaponThrown(frame: DndFrame.ThrowWeapon, state: DndState): Stepped
 
 /**
  * The attack [parry] strikes back with, made by [parrier] at [attacker], as a Riposte's: where the Parry prints one, the
- * attack at its place plays, [parrier] is up and [attacker] is within its reach; none otherwise.
+ * attack at its place plays where [attacker] is within [parrier]'s reach; none otherwise.
  */
 private fun DndState.riposteOf(parry: Parried?, parrier: ActorId, attacker: ActorId, rulebook: Rulebook): List<Next.Run<DndFrame>> {
     val strike = parry?.strikesBack ?: return emptyList()
-    val striker = actors[parrier]?.takeUnless { it.isDown } ?: return emptyList()
+    // The Parry turned the hit into a miss, so the parrier took none of it and stands as it did when attacked.
+    val striker = actors[parrier] ?: return emptyList()
     val struck = actors[attacker] ?: return emptyList()
     val action = striker.knownActions(rulebook).firstOrNull { it.id == strike } ?: return emptyList()
     if (feetBetween(striker, struck) > reachOf(striker, action, rulebook)) return emptyList()
