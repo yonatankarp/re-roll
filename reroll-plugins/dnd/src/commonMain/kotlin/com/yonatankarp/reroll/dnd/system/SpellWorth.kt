@@ -113,7 +113,7 @@ internal fun Judge.castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
  * a form.
  */
 private fun Judge.saveWorthOn(actor: Actor, target: Actor, spell: Spell, resolves: Spell.Resolution.Save, levels: Int): Double {
-    val saved = target.saveChance(resolves.ability, actor.spellSaveDc(spell.id, rulebook), rulebook)
+    val saved = target.spellSaveChance(resolves, actor.spellSaveDc(spell.id, rulebook), rulebook)
     return when (val failed = resolves.onFail) {
         is Spell.Resolution.Save.OnFail.Damages -> hurtWorth(
             target,
@@ -123,6 +123,7 @@ private fun Judge.saveWorthOn(actor: Actor, target: Actor, spell: Spell, resolve
         is Spell.Resolution.Save.OnFail.Commanded -> (1 - saved) * commandWorth(actor, target, spell.id, failed.commands.first())
         is Spell.Resolution.Save.OnFail.Modifies -> (1 - saved) * modifiedWorth(target, spell.id, failed)
         is Spell.Resolution.Save.OnFail.Picked -> (1 - saved) * failed.options.maxOf { afflictedWorth(target, it, saved) }
+        is Spell.Resolution.Save.OnFail.Outlines -> error("${spell.id} outlines the creatures in an area")
         // A foe in a weaker form is as good as out of the fight.
         is Spell.Resolution.Save.OnFail.Polymorphs -> (1 - saved) * threat(target)
     }
@@ -194,6 +195,11 @@ private fun Judge.saveRiderWorth(actor: Actor, foe: Actor, spell: Spell.Id, ride
     return when (rider) {
         Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack -> HAMPERED * threat(foe) * (minOf(1.0, horizon) / horizon)
         is Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway, Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction, null -> 0.0
+        // shortcut: what these leave is worth nothing to the tactics, as an area's riders are, upgrade when an area weighs
+        // what its failures leave.
+        is Spell.Resolution.Save.OnFail.Damages.Rider.DamageAtItsTurnEnd, is Spell.Resolution.Save.OnFail.Damages.Rider.Gives,
+        Spell.Resolution.Save.OnFail.Damages.Rider.LowersItsMaxHp,
+        -> 0.0
     }
 }
 
@@ -201,7 +207,8 @@ private fun Judge.saveRiderWorth(actor: Actor, foe: Actor, spell: Spell.Id, ride
  * What [actor]'s [spell], aimed at an area and cast [levelsAbove] its own level, is worth aimed where the actor would
  * aim it ([aimsFor]): for each creature caught, the chance its save fails times what being afflicted takes from a
  * foe it does not spare ([sparedBy]; nothing from a friend), with a cube of rough ground also its slowing ([ROUGHED] of the foe's round), or the
- * damage it likely takes ([likelySaveDamage]), as hurting a foe is worth and catching a friend costs.
+ * damage it likely takes ([likelySaveDamage]), as hurting a foe is worth and catching a friend costs, or what outlining
+ * it is worth ([outlinedWorth]), a friend's as much against.
  */
 private fun Judge.areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Double {
     val area = actor.areaSpell(spell)
@@ -209,7 +216,7 @@ private fun Judge.areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Do
     val dc = actor.spellSaveDc(spell, rulebook)
     val roughens = when (area.area) {
         is Spell.Resolution.Save.RoughCube -> true
-        is Spell.Resolution.Save.Sphere, is Spell.Resolution.Save.Cube -> false
+        is Spell.Resolution.Save.Sphere, is Spell.Resolution.Save.Cube, is Spell.Resolution.Save.PlacedCube -> false
     }
     return caught.sumOf { creature ->
         when (val failed = area.onFail) {
@@ -225,6 +232,10 @@ private fun Judge.areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Do
                 val likely = likelySaveDamage(actor, creature, area.ability, damage, actor.savedDamageOf(area.spell), rulebook, spell = spell)
                 if (creature.side == actor.side) friendHurtWorth(creature, likely) else hurtWorth(creature, likely)
             }
+            is Spell.Resolution.Save.OnFail.Outlines -> {
+                val failing = 1 - creature.saveChance(area.ability, dc, rulebook)
+                if (creature.side == actor.side) -failing * OUTLINED * threat(creature) else failing * outlinedWorth(creature)
+            }
             is Spell.Resolution.Save.OnFail.Commanded -> error("$spell commands one foe")
             is Spell.Resolution.Save.OnFail.Modifies -> error("$spell modifies the rolls of foes chosen")
             is Spell.Resolution.Save.OnFail.Picked -> error("$spell gives a condition picked to foes chosen")
@@ -234,6 +245,13 @@ private fun Judge.areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Do
 }
 
 /**
+ * What outlining [foe] is worth: as attacks against it have Advantage while the fight lasts, a share ([OUTLINED]) of its
+ * round or a quarter of an average foe's; nothing where it is outlined already.
+ */
+private fun Judge.outlinedWorth(foe: Actor): Double =
+    if (foe.isOutlined) 0.0 else OUTLINED * maxOf(threat(foe), QUARTER * meanFoeThreat)
+
+/**
  * What [afflicts] takes from [foe], which saves against it with the chance [saved]: for each of its conditions the
  * foe is given ([givenOf]) and does not have yet, the share of a round it hampers ([hampering]) of its round or a quarter of an average foe's,
  * for as long as it likely lasts of the fight's likely rounds: a round when damage ends it, the whole fight when the
@@ -241,7 +259,7 @@ private fun Judge.areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Do
  */
 private fun Judge.afflictedWorth(foe: Actor, afflicts: Spell.Resolution.Save.OnFail.Afflicts, saved: Double): Double {
     val rounds = when {
-        afflicts.endsOnDamage -> 1.0
+        afflicts.endsOnDamage || afflicts.endsOnCasterSideDamage -> 1.0
         afflicts.breaksFree != null -> horizon
         else -> minOf(horizon, 1 / maxOf(QUARTER, saved))
     }
@@ -404,3 +422,4 @@ private const val HAMPERED = 0.35
 private const val LINGERING = 0.75
 private const val ARMOURED = 0.05
 private const val ROUGHED = 0.05
+private const val OUTLINED = 0.2

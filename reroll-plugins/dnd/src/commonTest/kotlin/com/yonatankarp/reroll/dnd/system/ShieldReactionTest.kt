@@ -101,6 +101,19 @@ class ShieldReactionTest {
     }
 
     @Test
+    fun `kept from taking reactions, the hit is taken`() {
+        // Given
+        val fight = theGoblinBeside(aWizard(1).takingNoReactions())
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 10, 14, PLAYER, 12, A_HIT))
+
+        // When
+        val actual = fight.scimitarRolling(10)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `with its slots spent the hit is taken`() {
         // Given
         val fight = theGoblinBeside(aWizard(1, slotsSpent(1 to 2)))

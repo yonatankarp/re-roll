@@ -214,6 +214,20 @@ class ShieldAgainstMagicMissileTest {
     }
 
     @Test
+    fun `a wizard kept from taking reactions is offered nothing and takes the bolt`() {
+        // Given
+        val fight = theMenderFacing(aWizard(1).takingNoReactions())
+        val expected = 2 + 3 + 4 to null
+
+        // When
+        val bolt = fight.bolted(BOLT_AT_THE_WIZARD, 1, 2, 3)
+        val actual = bolt.damageTo(PLAYER) to bolt.asked as? ReactionOffer
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an incapacitated wizard is offered nothing and takes the bolt`() {
         // Given
         val fight = theMenderFacing(aWizard(1).copy(effects = listOf(given(Condition.Incapacitated, MENDER))))

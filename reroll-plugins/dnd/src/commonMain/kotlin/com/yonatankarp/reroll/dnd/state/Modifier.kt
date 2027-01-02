@@ -59,6 +59,29 @@ sealed interface Modifier {
         override val summary: ModifierSummary get() = ModifierSummary.NOTHING
     }
 
+    /** It can take no Reactions while the effect lasts, whatever Reaction it has left. */
+    data object NoReactions : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
+    /** On its turn it can take either an action or a Bonus Action, not both, and no second action. */
+    data object OneActionOrBonusAction : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
+    /** Its speed is half what it would be, rounded down, however many such effects are on it. */
+    data object HalfSpeed : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
+    /**
+     * Outlined in light, as Faerie Fire leaves: attack rolls against it by a creature that sees it have Advantage, and it
+     * can't benefit from being Invisible.
+     */
+    data object Outlined : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
     /** It can't move: its speed is 0 while the effect lasts. */
     data object CannotMove : Modifier {
         override val summary: ModifierSummary get() = ModifierSummary.NOTHING
@@ -107,7 +130,10 @@ sealed interface Modifier {
         override val summary: ModifierSummary get() = ModifierSummary(armorClassBonus = bonus)
     }
 
-    /** Its Hit Point maximum is [bonus] higher while the effect lasts, once however many such effects one source leaves. */
+    /**
+     * Its Hit Point maximum is [bonus] higher while the effect lasts, or lower where [bonus] is below zero, once however
+     * many such effects one source leaves.
+     */
     data class MaxHpBonus(val bonus: Int) : Modifier {
         override val summary: ModifierSummary get() = ModifierSummary(maxHpBonus = bonus)
     }

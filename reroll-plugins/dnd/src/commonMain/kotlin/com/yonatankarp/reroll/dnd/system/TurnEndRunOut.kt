@@ -8,7 +8,7 @@ import com.yonatankarp.reroll.dnd.state.Modifier
 /**
  * What runs out as the turn of the creature whose turn it is ends, a halt apart ([haltsEnding]): each effect on it held
  * until the end of its own turn in this round or an earlier one, as a failed save's rider, ended by its source and its
- * caster.
+ * caster, each once.
  */
 internal fun DndState.endingWithTheTurn(): List<DndEvent> {
     val combat = combat ?: return emptyList()
@@ -16,7 +16,7 @@ internal fun DndState.endingWithTheTurn(): List<DndEvent> {
     return actor.effects.filter { effect ->
         effect.what != ActiveEffect.What.Changes(Modifier.Halted) &&
             effect.runsOut?.let { it.atItsTurnEnd && combat.round >= it.round } ?: false
-    }.map { DndEvent.EffectEnded(actor.id, it.source, it.caster) }
+    }.map { DndEvent.EffectEnded(actor.id, it.source, it.caster) }.distinct()
 }
 
 /**

@@ -720,6 +720,7 @@ flowchart BT
             package_dnd_character --> package_dnd_progression
             package_dnd_character --> package_dnd_spellcasting
             package_dnd_check --> package_dnd_ability
+            package_dnd_check --> package_dnd_creature_type
             package_dnd_creature --> package_dnd_ability
             package_dnd_creature --> package_dnd_action
             package_dnd_creature --> package_dnd_formula
@@ -793,6 +794,7 @@ flowchart BT
             package_dnd_sight --> package_dnd_grid_ground
             package_dnd_sight --> package_dnd_state
             package_dnd_spellcasting --> package_dnd_ability
+            package_dnd_spellcasting --> package_dnd_check
             package_dnd_spellcasting --> package_dnd_condition
             package_dnd_spellcasting --> package_dnd_creature_form
             package_dnd_spellcasting --> package_dnd_creature_size
@@ -1683,7 +1685,7 @@ desktop -> application.port.input.shown, application.port.input.update, applicat
 dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
 dnd.character -> dnd.ability, dnd.action, dnd.creature.size, dnd.creature.type, dnd.damage, dnd.dice, dnd.equipment,
                  dnd.feature, dnd.formula, dnd.progression, dnd.spellcasting, kernel.content
-dnd.check -> dnd.ability, kernel.check, kernel.content
+dnd.check -> dnd.ability, dnd.creature.type, kernel.check, kernel.content
 dnd.creature -> dnd.ability, dnd.action, dnd.formula, dnd.grid.ground, kernel.content
 dnd.creature.type -> dnd.ability
 dnd.damage -> dnd.formula
@@ -1714,8 +1716,8 @@ dnd.save -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dn
             dnd.treasure, kernel.actor, kernel.content, kernel.encounter, kernel.plugin, save.record, save.system
 dnd.shop -> dnd.equipment, dnd.treasure, kernel.content
 dnd.sight -> dnd.condition, dnd.creature, dnd.grid, dnd.grid.ground, dnd.state, kernel.actor
-dnd.spellcasting -> dnd.ability, dnd.condition, dnd.creature.form, dnd.creature.size, dnd.creature.type, dnd.damage,
-                    dnd.dice, dnd.formula, dnd.grid.ground, dnd.progression, dnd.treasure, kernel.content
+dnd.spellcasting -> dnd.ability, dnd.check, dnd.condition, dnd.creature.form, dnd.creature.size, dnd.creature.type,
+                    dnd.damage, dnd.dice, dnd.formula, dnd.grid.ground, dnd.progression, dnd.treasure, kernel.content
 dnd.state -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.creature.form, dnd.damage, dnd.dice,
              dnd.difficulty, dnd.encounter, dnd.equipment, dnd.feature, dnd.grid, dnd.grid.battlemap, dnd.grid.ground,
              dnd.health, dnd.monster, dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.treasure, kernel.actor,

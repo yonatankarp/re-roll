@@ -49,7 +49,7 @@ private fun Actor.strikeBacks(): List<Pair<Feature, Passive.StrikeBack>> =
  */
 private fun DndState.featureStrikesFor(bearer: Actor, source: ActorId, rulebook: Rulebook): List<Reaction.Feature> {
     val striker = actors[source] ?: return emptyList()
-    if (bearer.isDown || bearer.isIncapacitated || !bearer.budget.reaction || striker.side == bearer.side) return emptyList()
+    if (bearer.isDown || bearer.isIncapacitated || !bearer.mayReact || striker.side == bearer.side) return emptyList()
     val feet = distance(bearer.id, source) ?: return emptyList()
     return bearer.strikeBacks().filter { (_, strikes) ->
         val used = strikes.spends?.let { bearer.hasUseLeft(it, rulebook) } ?: true
@@ -89,7 +89,7 @@ private fun retaliationOf(attacker: Actor, feet: Int, rulebook: Rulebook) =
 internal fun DndState.strikeBackFor(bearer: Actor, source: ActorId, rulebook: Rulebook): Reaction.Cast? {
     val striker = actors[source] ?: return null
     val ownTurn = combat?.current == bearer.id
-    if (bearer.isDown || bearer.isIncapacitated || !bearer.budget.reaction) return null
+    if (bearer.isDown || bearer.isIncapacitated || !bearer.mayReact) return null
     if (bearer.barredFromSpells || (ownTurn && bearer.spentASlotThisTurn)) return null
     return bearer.spells(rulebook)
         .filter { it.trigger?.on == Spell.Trigger.On.Damaged && it.resolves !is Spell.Resolution.Attack }
@@ -152,7 +152,7 @@ internal fun DndState.featureStruckBack(reactor: Actor, strike: Reaction.Feature
     return when (val does = strikes.does) {
         is Passive.StrikeBack.Does.Damage -> {
             val spent = (pool + DndEvent.BudgetSpent(reactor.id, Actor.Budget.Part.Reaction)).map { Occurrence.Own(it) }
-            val dealt = afterOwn(spent).dealt(source, mapOf(does.type to does.dice.roll(dice, 1)), critical = false, rulebook, dice)
+            val dealt = afterOwn(spent).dealt(source, reactor.id, mapOf(does.type to does.dice.roll(dice, 1)), critical = false, rulebook, dice)
             val damage = dealt.takenBy(source)
             val after = afterOwn(spent + dealt)
             val next = listOfNotNull(after.strikeBackOffer(source, reactor.id, damage, rulebook), after.concentrationTested(source, damage)) +

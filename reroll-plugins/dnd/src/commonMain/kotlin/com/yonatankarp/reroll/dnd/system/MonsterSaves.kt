@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.Deed
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -25,19 +26,20 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 
 /**
  * The saving throws [this] monster can force on its turn: each of its stat block's save actions it can afford with the
- * action it still has (and of one of limited use, a use left; of a spell, while nothing bars it from spells), at each foe in the Initiative order it may harm
+ * part of the turn it takes, its action or its Bonus Action (and of one of limited use, a use left; of a spell, while nothing bars it from spells), at each foe in the Initiative order it may harm
  * ([foesOf]), within the action's feet, not behind Total Cover, one it sees where the action prints that or fills an
  * area, and of a save that deals no damage,
- * one not immune to every condition it gives, and not one a save it succeeded on spares from it ([sparedFrom]); action by
+ * one not immune to everything it leaves, and not one a save it succeeded on spares from it ([sparedFrom]); action by
  * action in the order printed, foe by foe.
  */
 internal fun Actor.saveActions(state: DndState, rulebook: Rulebook): List<TurnChoice.Use> {
     // shortcut: only a monster of the enemies forces a printed save, a party-side stat block plays its attacks alone,
     // upgrade when the party's judge weighs a save action.
-    if (!budget.action || build != null || side != Actor.Side.Enemy) return emptyList()
+    if (build != null || side != Actor.Side.Enemy) return emptyList()
     return statBlock(rulebook).saveActions.flatMap { (place, action) ->
         val id = KnownAction.Id.Printed(place)
-        if (!hasUseOf(id, rulebook) || barredFrom(id, rulebook)) return@flatMap emptyList()
+        val affords = if (action.bonusAction) budget.bonusAction else budget.action
+        if (!affords || !hasUseOf(id, rulebook) || barredFrom(id, rulebook)) return@flatMap emptyList()
         foesSaving(action, place, state, rulebook).map { TurnChoice.Use(id, it.id, it.looks(rulebook)) }
     }
 }
@@ -53,7 +55,10 @@ internal fun Actor.foesSaving(action: Monster.SaveAction, place: Int, state: Dnd
         .filter { (!action.seen && action.area == null) || state.seesCreature(this, it, rulebook) }
         // An area is aimed at a foe it would catch there.
         .filter { foe -> action.area == null || state.caughtAiming(this, action, place, foe).any { it.id == foe.id } }
-        .filter { action.save.damage.isNotEmpty() || action.save.afflicts.any { given -> !it.immuneTo(given.condition, rulebook) } }
+        .filter { foe ->
+            val save = action.save
+            save.damage.isNotEmpty() || save.afflicts.any { foe.takes(it, rulebook) } || save.riders.any { foe.takes(it, rulebook) }
+        }
         .filterNot { it.sparedFrom(this, place) }
 
 /** [this] creature's save action that [action] names, where it is one; null for any other action. */
@@ -170,7 +175,7 @@ internal fun DndState.savesAgainstAction(frame: DndFrame.SavesAgainstAction, rul
         val struck = now.afterOwn(spent).savedAgainst(
             monster, save.ability, frame.rolled, onSuccess, target, rulebook, dice, dc = save.dc,
             advantage = saving.spendsLuck(chosen, Passive.Lucky.Test.Save, rulebook), onAFailure = given[null].orEmpty(),
-            onASuccess = spared, onAFailureBy = given.byMargin(),
+            onASuccess = spared, onAFailureBy = given.byMargin(), edges = save.edges, drains = save.drainFrom(frame.place),
         )
         events += struck.events
         now = now.afterOwn(spent + struck.events)
@@ -190,18 +195,73 @@ internal fun DndState.savesAgainstAction(frame: DndFrame.SavesAgainstAction, rul
 
 /**
  * What [giver]'s [save], printed at [place], leaves on [target]: on a failure each condition it gives that the target
- * is not immune to, nor to the condition it is tied to ([afflictionOf]), grouped by the margin it needs (null for any
- * failure), and on a success the immunity it leaves, if any ([immunityOf]).
+ * takes ([takes]), unless it has the worse one a second failure left it already, grouped by the margin it needs (null
+ * for any failure), its riders with those any failure gives ([ridersOf]), and on a success the immunity it leaves, if any
+ * ([immunityOf]).
  */
 internal fun DndState.leftBy(giver: Actor, place: Int, save: Monster.Save, target: ActorId, rulebook: Rulebook): Pair<Map<Int?, List<DndEvent>>, List<DndEvent>> {
     val saving = actors.getValue(target)
     val source = ActiveEffect.Source.ofPrinted(place)
     // A condition tied to another is not given to a creature immune to that other, which it would end with at once.
-    val given = save.afflicts.filterNot { saving.immuneTo(it.condition, rulebook) || it.endsWith?.let { root -> saving.immuneTo(root, rulebook) } == true }
-        .groupBy({ it.failedBy }, { DndEvent.EffectAdded(target, afflictionOf(giver, source, save, it, target)) })
+    val afflicts = save.afflicts.filter { saving.takes(it, rulebook) }.filterNot { saving.worseAlready(it, source, giver) }
+    val conditions = afflicts.groupBy({ it.failedBy }, { DndEvent.EffectAdded(target, afflictionOf(giver, source, save, it, target)) })
+    val riders = save.riders.filter { saving.takes(it, rulebook) }.flatMap { ridersOf(giver, source, it, target) }.map { DndEvent.EffectAdded(target, it) }
+    val given = if (riders.isEmpty()) conditions else conditions + (null to conditions[null].orEmpty() + riders)
     val spared = listOfNotNull(save.immunity?.let { DndEvent.EffectAdded(target, immunityOf(giver, place, it)) })
     return given to spared
 }
+
+/**
+ * Whether [this] creature takes the condition [given] on a failure: one it is not immune to, nor to the condition it is
+ * tied to, which it would end with at once, and no larger than the size it prints.
+ *
+ * shortcut: a creature whose size the rules do not know takes no condition that prints one (weaker), upgrade when every
+ * creature in a fight has a size.
+ */
+private fun Actor.takes(given: Monster.Afflict, rulebook: Rulebook): Boolean = !immuneTo(given.condition, rulebook) &&
+    given.endsWith?.let { root -> immuneTo(root, rulebook) } != true &&
+    (given.largest == null || noLargerThan(given.largest, rulebook))
+
+// Whether what [rider] leaves takes hold of [this] creature: always, but what ends with a condition not on one immune to it.
+private fun Actor.takes(rider: Monster.Save.Rider, rulebook: Rulebook): Boolean = when (rider) {
+    is Monster.Save.Rider.DamageAtItsTurnEnd, Monster.Save.Rider.LowersItsMaxHp -> true
+    is Monster.Save.Rider.Hampers -> rider.endsWith?.let { immuneTo(it, rulebook) } != true
+}
+
+// Whether [this] creature has what a second failure of the same save of [giver]'s left it, so a new first failure adds
+// nothing: a save against the lesser condition made again would end the worse one with it.
+// shortcut: caught again by the same breath, it is given neither condition anew, where the text begins the two failures
+// again and so would lengthen the worse one (weaker), upgrade when an effect of a source can be ended without its others.
+private fun Actor.worseAlready(given: Monster.Afflict, source: ActiveEffect.Source, giver: Actor): Boolean = given.worse?.let { worse ->
+    effects.any { it.source == source && it.caster == giver.id && it.what == ActiveEffect.What.Has(worse.condition) }
+} ?: false
+
+/** The source that lowers a Hit Point maximum where a failure of [this] save, printed at [place], does; null for any other. */
+internal fun Monster.Save.drainFrom(place: Int): ActiveEffect.Source? =
+    ActiveEffect.Source.ofPrinted(place).takeIf { Monster.Save.Rider.LowersItsMaxHp in riders }
+
+// What [rider] of [giver]'s save, [source], leaves on [target], which failed it: damage at the end of its next turn,
+// or what hampers its turns until that turn ends. A maximum lowered is the damage's own ([maxHpLowered]).
+private fun DndState.ridersOf(giver: Actor, source: ActiveEffect.Source, rider: Monster.Save.Rider, target: ActorId): List<ActiveEffect> = when (rider) {
+    is Monster.Save.Rider.DamageAtItsTurnEnd -> listOf(
+        ActiveEffect(
+            source, giver.id, ActiveEffect.What.Changes(Modifier.DamageAtTurnEnd(rider.dice, rider.type)), ActiveEffect.Lasts.UntilEnded,
+            nextTurnOf(target)?.copy(atItsTurnEnd = true),
+        ),
+    )
+    Monster.Save.Rider.LowersItsMaxHp -> emptyList()
+    is Monster.Save.Rider.Hampers -> {
+        val (lasts, runsOut) = checkNotNull(untilAMoment(Monster.Lasting.UntilTheTargetsNextTurnEnds, target))
+        rider.by.map { ActiveEffect(source, giver.id, ActiveEffect.What.Changes(it.modifier), lasts, runsOut, endsWith = rider.endsWith) }
+    }
+}
+
+private val Monster.Save.Rider.Hampers.Hindrance.modifier: Modifier
+    get() = when (this) {
+        Monster.Save.Rider.Hampers.Hindrance.NoReactions -> Modifier.NoReactions
+        Monster.Save.Rider.Hampers.Hindrance.OneActionOrBonusAction -> Modifier.OneActionOrBonusAction
+        Monster.Save.Rider.Hampers.Hindrance.HalfSpeed -> Modifier.HalfSpeed
+    }
 
 /** The conditions [leftBy] gives only on a failure by a margin, by that margin. */
 internal fun Map<Int?, List<DndEvent>>.byMargin(): Map<Int, List<DndEvent>> = mapNotNull { (by, events) -> by?.let { it to events } }.toMap()
@@ -230,7 +290,7 @@ private fun DndState.immunityOf(giver: Actor, place: Int, immunity: Monster.Immu
     val of = if (immunity.kin) Modifier.ImmuneAfterSave.Of.Kin(checkNotNull(giver.statBlockId) { "Only a stat block forces a printed save" }, place) else Modifier.ImmuneAfterSave.Of.Giver(place)
     val hours = immunity.minutes / MINUTES_AN_HOUR
     // shortcut: an immunity under an hour ends with its fight, upgrade when time between fights counts minutes.
-    val runsOut = if (hours >= 1) null else ActiveEffect.RunsOut(giver.id, checkNotNull(combat) { "A stat block forces a save in a fight" }.round + ROUNDS_A_MINUTE * immunity.minutes)
+    val runsOut = if (hours >= 1) null else ActiveEffect.RunsOut(giver.id, roundNow() + ROUNDS_A_MINUTE * immunity.minutes)
     return ActiveEffect(
         ActiveEffect.Source.ofPrinted(place), giver.id, ActiveEffect.What.Changes(Modifier.ImmuneAfterSave(of)),
         ActiveEffect.Lasts.UntilEnded, runsOut, lingers = if (hours >= 1) ActiveEffect.Lingers.Lasting(hours) else null,
@@ -245,31 +305,68 @@ private fun DndState.immunityOf(giver: Actor, place: Int, immunity: Monster.Immu
  * turns where it repeats, ended by damage or a shake where it says so, and with the condition it is tied to.
  */
 private fun DndState.afflictionOf(giver: Actor, source: ActiveEffect.Source, save: Monster.Save, afflict: Monster.Afflict, target: ActorId): ActiveEffect {
-    val round = checkNotNull(combat) { "A stat block forces a save in a fight" }.round
-    val moment = untilAMoment(afflict.lasts, target)
-    val (lasts, runsOut, lingers) = when (val lasting = afflict.lasts) {
+    val kept = keptFor(afflict.lasts, ActiveEffect.RunsOut(giver.id, roundNow()), target, afflict.shaken)
+    return ActiveEffect(
+        source, giver.id, ActiveEffect.What.Has(afflict.condition), kept.lasts, kept.runsOut,
+        endsOnDamage = afflict.endsOnDamage,
+        shaken = afflict.shaken,
+        endsWith = afflict.endsWith,
+        repeats = ActiveEffect.RepeatedSave(save.ability, save.dc, afflict.worse?.condition).takeIf { afflict.repeats },
+        lingers = kept.lingers,
+    )
+}
+
+/**
+ * The worse [condition] a second failure leaves [target] in place of [first], which a stat block's action gave it: for as
+ * long as the action prints, ended by damage where it says so and by a shake where the first was, with no more saves.
+ * Null where its giver is gone from the fight or the action prints no such condition.
+ *
+ * shortcut: a second failure once the giver is gone from the fight leaves nothing (weaker), as how long the worse
+ * condition lasts is read off the giver's stat block, upgrade when an effect keeps how long its worse condition lasts.
+ *
+ * shortcut: it is kept no longer than the action's data writes: a silver dragon's Paralyzed to the end of the target's
+ * next turn, where the text repeats the save for up to a minute, and a gorgon's Petrified for a minute, where the text
+ * gives it no end (weaker), upgrade when the data writes the one's saves and the rules keep a condition with no end.
+ */
+internal fun DndState.worseOfAStatBlock(first: ActiveEffect, condition: Condition, target: ActorId, rulebook: Rulebook): ActiveEffect? {
+    val place = first.source.printedPlace ?: return null
+    val giver = actors[first.caster] ?: return null
+    val worse = giver.saveActionOf(KnownAction.Id.Printed(place), rulebook)?.save?.afflicts
+        ?.find { first.what == ActiveEffect.What.Has(it.condition) }?.worse?.takeIf { it.condition == condition } ?: return null
+    // The save made again ends the target's turn, so its minutes are counted from the end of that turn.
+    val kept = keptFor(worse.lasts, ActiveEffect.RunsOut(target, roundNow(), atItsTurnEnd = true), target, first.shaken)
+    return ActiveEffect(
+        first.source, giver.id, ActiveEffect.What.Has(condition), kept.lasts, kept.runsOut,
+        endsOnDamage = worse.endsOnDamage, shaken = first.shaken, lingers = kept.lingers,
+    )
+}
+
+// How long an effect is kept in a fight: what ends it, when it runs out, if it does, and how long past the fight it
+// lingers, if it does.
+private class Keeping(val lasts: ActiveEffect.Lasts, val runsOut: ActiveEffect.RunsOut?, val lingers: ActiveEffect.Lingers?)
+
+// The round of the fight a stat block forces its save in.
+private fun DndState.roundNow(): Int = checkNotNull(combat) { "A stat block forces a save in a fight" }.round
+
+// How long what a stat block leaves on [target] is kept, where it lasts as [lasting] says, its minutes counted from the
+// moment of the fight it is [givenAt], one that can be [shaken] off or not.
+private fun DndState.keptFor(lasting: Monster.Lasting, givenAt: ActiveEffect.RunsOut, target: ActorId, shaken: Boolean): Keeping {
+    val moment = untilAMoment(lasting, target)
+    return when (lasting) {
         Monster.Lasting.UntilItsNextTurnStarts, Monster.Lasting.UntilItsNextTurnEnds, Monster.Lasting.UntilTheTargetsNextTurnEnds,
         Monster.Lasting.UntilTheTurnEnds,
         ->
-            Triple(checkNotNull(moment).first, moment.second, null)
-        is Monster.Lasting.Minutes -> Triple(
+            Keeping(checkNotNull(moment).first, moment.second, null)
+        is Monster.Lasting.Minutes -> Keeping(
             if (lasting.concentration) ActiveEffect.Lasts.WhileConcentrating else ActiveEffect.Lasts.UntilEnded,
-            ActiveEffect.RunsOut(giver.id, round + ROUNDS_A_MINUTE * lasting.minutes),
+            givenAt.copy(round = givenAt.round + ROUNDS_A_MINUTE * lasting.minutes),
             // shortcut: an hour's condition counts whole hours past the fight, rounded down, and one under an hour ends with
             // the fight (weaker), upgrade when time between fights counts minutes.
             // shortcut: a condition another creature can shake off ends with the fight (weaker), upgrade when the time
             // between fights offers the shake.
-            (lasting.minutes / MINUTES_AN_HOUR).takeIf { it >= 1 && !lasting.concentration && !afflict.shaken }?.let(ActiveEffect.Lingers::Hours),
+            (lasting.minutes / MINUTES_AN_HOUR).takeIf { it >= 1 && !lasting.concentration && !shaken }?.let(ActiveEffect.Lingers::Hours),
         )
     }
-    return ActiveEffect(
-        source, giver.id, ActiveEffect.What.Has(afflict.condition), lasts, runsOut,
-        endsOnDamage = afflict.endsOnDamage,
-        shaken = afflict.shaken,
-        endsWith = afflict.endsWith,
-        repeats = ActiveEffect.RepeatedSave(save.ability, save.dc).takeIf { afflict.repeats },
-        lingers = lingers,
-    )
 }
 
 /**

@@ -10,10 +10,12 @@ classDiagram
         +breaksFree: Skill?
         +cantStand: Boolean
         +condition: Condition
+        +endsOnCasterSideDamage: Boolean
         +endsOnDamage: Boolean
         +endsWith: Condition?
         +immuneWith: Condition?
         +minutes: Int?
+        +savesAgain: Boolean
         +savesOnDamage: Boolean
         +shaken: Boolean
         +worse: Condition?
@@ -563,6 +565,19 @@ classDiagram
         +id: String
         +references: List#lt;ContentId#gt;
     }
+    class `Outlining` {
+        <<sealed interface>>
+    }
+    class `Outlining.OpensToAttacks` {
+        <<data object>>
+    }
+    class `Outlining.Sheds` {
+        <<data>>
+        +glow: Glow.Shining
+    }
+    class `Outlining.Shows` {
+        <<data object>>
+    }
     class `ParryActivation` {
         +bonus: Int
         +lasts: Boolean
@@ -671,6 +686,7 @@ classDiagram
     }
     class `ReadSave` {
         +area: Monster.SaveAction.Area?
+        +bonusAction: Boolean
         +count: Int
         +feet: Int
         +pool: Pool?
@@ -800,6 +816,7 @@ classDiagram
     }
     class `SpellResolved.SaveAffliction` {
         +ability: Ability
+        +advantage: Boolean
         +afflicts: Spell.Resolution.Save.OnFail.Afflicts
         +roughZone: RoughZone?
     }
@@ -810,6 +827,7 @@ classDiagram
     class `SpellResolved.SaveDamage` {
         +ability: Ability
         +damage: DiceDamage
+        +edges: List#lt;SaveEdge#gt;
         +halved: Boolean
         +rider: Spell.Resolution.Save.OnFail.Damages.Rider?
     }
@@ -820,6 +838,10 @@ classDiagram
     class `SpellResolved.SaveModifier` {
         +ability: Ability
         +modifies: Spell.Resolution.Save.OnFail.Modifies
+    }
+    class `SpellResolved.SaveOutline` {
+        +ability: Ability
+        +outlines: Spell.Resolution.Save.OnFail.Outlines
     }
     class `SpellResolved.SavePick` {
         +ability: Ability
@@ -834,6 +856,10 @@ classDiagram
         +word: String
     }
     class `Step.AddDice` {
+        +dice: DiceExpression
+        +word: String
+    }
+    class `Step.AddInitialDice` {
         +dice: DiceExpression
         +word: String
     }
@@ -852,6 +878,7 @@ classDiagram
         +tellUntaken(keys: Keys) Unit
         +upcastBonus(level: Spell.Level) Int
         +upcastDice(level: Spell.Level) DiceExpression?
+        +upcastInitialDice(level: Spell.Level) DiceExpression?
         +upcastTargets(level: Spell.Level) Int
     }
     class `SubclassEntry` {
@@ -973,6 +1000,7 @@ classDiagram
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Worn`
     `Failure` <|.. `Afflicted`
     `Failure` <|.. `Lowered`
+    `Failure` <|.. `Outlining`
     `Failure` <|.. `RoughZone`
     `Gift` <|.. `Gift.Bonuses`
     `Gift` <|.. `Gift.Cures`
@@ -1030,6 +1058,9 @@ classDiagram
     `OriginQuestion` <|.. `OriginQuestion.Asked`
     `OriginQuestion` <|.. `OriginQuestion.Lineage`
     `OriginQuestion` <|.. `OriginQuestion.OriginFeat`
+    `Outlining` <|.. `Outlining.OpensToAttacks`
+    `Outlining` <|.. `Outlining.Sheds`
+    `Outlining` <|.. `Outlining.Shows`
     `ParryPart` <|.. `ParryPart.Noted`
     `ParryPart` <|.. `ParryPart.Raised`
     `ParryPart` <|.. `ParryPart.Struck`
@@ -1060,9 +1091,11 @@ classDiagram
     `SpellResolved` <|.. `SpellResolved.SaveDamage`
     `SpellResolved` <|.. `SpellResolved.SaveForm`
     `SpellResolved` <|.. `SpellResolved.SaveModifier`
+    `SpellResolved` <|.. `SpellResolved.SaveOutline`
     `SpellResolved` <|.. `SpellResolved.SavePick`
     `Step` <|.. `Step.AddBonus`
     `Step` <|.. `Step.AddDice`
+    `Step` <|.. `Step.AddInitialDice`
     `Step` <|.. `Step.AddTargets`
     `Step` <|.. `Step.DoubleRange`
     `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;

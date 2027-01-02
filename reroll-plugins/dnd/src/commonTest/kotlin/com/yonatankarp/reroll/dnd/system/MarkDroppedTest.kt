@@ -19,7 +19,7 @@ private fun theWarlockBeside(goblin: Actor, warlock: Actor = aWarlockHexing()) =
     theCompanionAmong(warlock, goblin to Square(5, 4), aGoblin(GOBLIN_2) to Square(9, 5))
 
 private fun DndState.marksFromHitting(): List<DndEvent> =
-    dealt(GOBLIN, mapOf(DamageType.Piercing to 5), false, HEX_RULEBOOK, noDice())
+    dealt(GOBLIN, null, mapOf(DamageType.Piercing to 5), false, HEX_RULEBOOK, noDice())
         .mapNotNull { (it as? Occurrence.Own)?.event as? DndEvent.OncePerTurnUsed }
 
 private fun aGoblinCursed(hp: Int = 3) = aGoblin(effects = listOf(hexedInRound()), hp = hp)
@@ -93,7 +93,7 @@ class MarkDroppedTest {
         val expected = listOf(slotSpent, Actor.TurnMark.MARK_DROPPED)
 
         // When
-        val actual = fight.after(fight.dealt(GOBLIN, mapOf(DamageType.Piercing to 5), false, HEX_RULEBOOK, noDice()))
+        val actual = fight.after(fight.dealt(GOBLIN, null, mapOf(DamageType.Piercing to 5), false, HEX_RULEBOOK, noDice()))
             .actors.getValue(ALLY).usedThisTurn
 
         // Then
@@ -104,7 +104,7 @@ class MarkDroppedTest {
     fun `once the warlock's next turn comes round its curse may move`() {
         // Given
         val dropped = theWarlockBeside(aGoblinCursed())
-        var fight = dropped.after(dropped.dealt(GOBLIN, mapOf(DamageType.Piercing to 5), false, HEX_RULEBOOK, noDice()))
+        var fight = dropped.after(dropped.dealt(GOBLIN, null, mapOf(DamageType.Piercing to 5), false, HEX_RULEBOOK, noDice()))
         do fight = fight.apply(DndEvent.TurnAdvanced) while (checkNotNull(fight.combat).current != ALLY)
         val expected = listOf("lasting:srd52:spell/hex|goblin-2")
 

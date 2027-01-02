@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 // Anything underwater has Resistance to Fire damage. A goblin at its 10 Hit Points dealt 8 damage.
 
 private fun DndState.goblinHpAfter(type: DamageType): Int? =
-    after(dealt(GOBLIN, mapOf(type to 8), false, WATER_RULEBOOK, noDice())).actors.getValue(GOBLIN).hp
+    after(dealt(GOBLIN, null, mapOf(type to 8), false, WATER_RULEBOOK, noDice())).actors.getValue(GOBLIN).hp
 
 private fun theFighterAndAGoblin() = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(5, 6))
 

@@ -33,7 +33,7 @@ private val PRONE_FROM_THE_BITE =
 
 /** What the Bite's hit leaves on [target] once it has dealt [damage] Piercing. */
 private fun DndState.bitten(target: ActorId, damage: Int = 0): List<DndEvent> {
-    val dealt = if (damage > 0) dealt(target, mapOf(DamageType.Piercing to damage), critical = false, ARENA_RULEBOOK, noDice()) else emptyList()
+    val dealt = if (damage > 0) dealt(target, THE_WOLF, mapOf(DamageType.Piercing to damage), critical = false, ARENA_RULEBOOK, noDice()) else emptyList()
     return leftOnAHit(actors.getValue(THE_WOLF), KnownAction.Id.Printed(0), target, dealt, ARENA_RULEBOOK).mapNotNull { (it as? Occurrence.Own)?.event }
 }
 

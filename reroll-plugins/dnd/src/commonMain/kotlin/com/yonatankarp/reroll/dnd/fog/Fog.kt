@@ -47,7 +47,7 @@ internal fun DndState.partySight(senses: SensesOf): PartySight {
         val at = positions[foe.id]
         if (foe.side == Actor.Side.Party || at == null) continue
         val found = viewers.any { (viewer, _) -> senses.sensesOf(viewer).seesInvisibleAt(feetBetween(viewer, foe)) }
-        if (foe.hiddenAt != null && !found) continue
+        if (foe.isHidden && !found) continue
         if (at in squares || inView(at)) {
             foes += foe.id
             squares += at

@@ -55,8 +55,10 @@ class MonstersTest {
         // line or sphere a save fills plays, so 23 stat blocks whose breath was all they lacked play all theirs; a
         // shape-changer plays the actions of the shape it starts in; a Parry plays, so the four whose only action left
         // out was their Parry play all, a sprite's Invisibility plays, so it plays them all, and a Redirect Attack plays, so
-        // the goblin boss plays all of its own
-        val expected = mapOf("all" to 207, "some" to 125)
+        // the goblin boss plays all of its own; what a failed save leaves plays where it is a worse condition on a second
+        // failure, one for a creature no larger than a size, later damage or a lowered maximum, and a save worse for a
+        // type of creature plays, so the brass and silver dragons, the two older blue ones, the gladiator and the wight do
+        val expected = mapOf("all" to 222, "some" to 110)
 
         // When
         val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
@@ -194,6 +196,8 @@ class MonstersTest {
             "adult-silver-dragon#3" to "Wisdom DC 19, 90 feet, none, Paralyzed Minutes(minutes=1, concentration=true) repeats",
             "ancient-copper-dragon#2" to "Wisdom DC 21, 120 feet, half", "ancient-green-dragon#2" to "Wisdom DC 21, 120 feet, half",
             "ancient-silver-dragon#3" to "Wisdom DC 23, 90 feet, none, Paralyzed Minutes(minutes=1, concentration=true) repeats",
+            "gladiator#2" to "Strength DC 15, 5 feet, none, Prone Minutes(minutes=1, concentration=false) if Medium or smaller",
+            "pirate-captain#2" to "Wisdom DC 14, 30 feet, none, Charmed UntilItsNextTurnStarts",
             "guardian-naga#1" to "Constitution DC 16, 60 feet, half, Blinded UntilItsNextTurnStarts",
             "horned-devil#2" to "Dexterity DC 17, 10 feet, none", "kraken#2" to "Dexterity DC 23, 120 feet, half",
             "lich#7" to "Dexterity DC 20, 150 feet, half, 1 a day, up to 4, within 30 feet of the first",
@@ -201,11 +205,13 @@ class MonstersTest {
             "lion#1" to "Wisdom DC 11, 15 feet, none, Frightened UntilItsNextTurnStarts",
             "mummy#1" to "Wisdom DC 11, 60 feet, none, Frightened UntilItsNextTurnEnds, immune 1440 minutes",
             "mummy-lord#2" to "Wisdom DC 17, 60 feet, none, Paralyzed UntilItsNextTurnEnds",
+            "mummy-lord#3" to "Constitution DC 17, 60 feet, half, 1 a day",
             "pirate#2" to "Wisdom DC 12, 30 feet, none, Charmed UntilItsNextTurnStarts",
             "pseudodragon#1" to "Constitution DC 12, 5 feet, none, Poisoned Minutes(minutes=60, concentration=false), " +
                 "Unconscious Minutes(minutes=60, concentration=false) ends on damage shaken while Poisoned on a failure by 5",
             "quasit#2" to "Wisdom DC 10, 20 feet, none, 1 a day, Frightened Minutes(minutes=1, concentration=false) repeats",
             "satyr#1" to "Wisdom DC 12, 90 feet, none", "solar#2" to "Dexterity DC 21, 600 feet, none",
+            "wight#2" to "Constitution DC 13, 5 feet, none",
         )
 
         // When
@@ -217,7 +223,7 @@ class MonstersTest {
                     val afflicts = save.afflicts.joinToString("") {
                         val ends = "${if (it.endsOnDamage) " ends on damage" else ""}${if (it.shaken) " shaken" else ""}"
                         val tie = "${it.endsWith?.let { root -> " while $root" }.orEmpty()}${it.failedBy?.let { by -> " on a failure by $by" }.orEmpty()}"
-                        ", ${it.condition} ${it.lasts}${if (it.repeats) " repeats" else ""}$ends$tie"
+                        ", ${it.condition} ${it.lasts}${if (it.repeats) " repeats" else ""}$ends$tie${it.largest?.let { size -> " if $size or smaller" }.orEmpty()}"
                     }
                     val immunity = save.immunity?.let { ", immune ${it.minutes} minutes${if (it.kin) " of its kin" else ""}" }.orEmpty()
                     val upTo = if (action.count > 1) ", up to ${action.count}" else ""
@@ -234,9 +240,9 @@ class MonstersTest {
     }
 
     @Test
-    fun `the area save actions the srd ships play by their shapes, 33 cones, 25 lines and 13 spheres`() {
+    fun `the area save actions the srd ships play by their shapes, 46 cones, 25 lines and 18 spheres`() {
         // Given
-        val expected = mapOf("Cone" to 33, "Line" to 25, "Sphere" to 13)
+        val expected = mapOf("Cone" to 46, "Line" to 25, "Sphere" to 18)
 
         // When
         val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }

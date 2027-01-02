@@ -22,7 +22,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 internal fun Actor.tactics(state: DndState, rulebook: Rulebook): List<TurnChoice> {
     val combat = state.combat ?: return emptyList()
     if (isDown || isIncapacitated) return emptyList()
-    val half = (walkingSpeed(rulebook) + HALF_ROUNDING) / TEN_FEET * SQUARE
+    val half = (halved(walkingSpeed(rulebook)) + HALF_ROUNDING) / TEN_FEET * SQUARE
     val speed = walkSpeed(rulebook)
     val canStand = has(Condition.Prone) && half > 0 &&
         (combat.placement.positions[id] == null || feetLeft(state, rulebook) >= half)

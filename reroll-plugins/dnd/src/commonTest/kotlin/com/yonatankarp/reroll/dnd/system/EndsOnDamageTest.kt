@@ -19,7 +19,7 @@ private val PLAYER = ActorId.PLAYER
 private fun aGoblinBearing(vararg effects: ActiveEffect, hp: Int = 10, tempHp: Int = 0): DndState =
     aFight(fighter(PLAYER), fighter(GOBLIN, Actor.Side.Enemy, hp = hp, effects = effects.toList()).copy(tempHp = tempHp))
 
-private fun DndState.piercedFor(amount: Int) = dealt(GOBLIN, mapOf(DamageType.Piercing to amount), false, SRD_RULEBOOK, noDice())
+private fun DndState.piercedFor(amount: Int) = dealt(GOBLIN, null, mapOf(DamageType.Piercing to amount), false, SRD_RULEBOOK, noDice())
 
 private fun wokenFrom(effect: ActiveEffect): Occurrence<DndEvent> = Occurrence.Own(DndEvent.EffectRanOut(GOBLIN, effect))
 

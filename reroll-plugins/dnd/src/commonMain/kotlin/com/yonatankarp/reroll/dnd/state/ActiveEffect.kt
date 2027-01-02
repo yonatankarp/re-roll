@@ -15,8 +15,8 @@ import kotlin.jvm.JvmInline
 
 /**
  * An effect on a creature: what gave it ([source]), who did ([caster]), [what] it does, and how long it [lasts]: at most
- * until it [runsOut], ended by any damage the creature takes when it [endsOnDamage], by another creature's action when it
- * can be [shaken] off, by the creature's own save at the end of each of its turns when it [repeats] one, which damage
+ * until it [runsOut], ended by any damage the creature takes when it [endsOnDamage], or only by damage its caster or one on
+ * its caster's side deals it when it [endsOnCasterSideDamage], by another creature's action when it can be [shaken] off, by the creature's own save at the end of each of its turns when it [repeats] one, which damage
  * that hurts it gives it again, with Advantage, when it [savesOnDamage], and by its own check when it can [escape] it.
  * One its
  * caster keeps [extendable] turn by turn, as Rage, lasts until the end of the caster's next turn and is extended by an
@@ -43,8 +43,10 @@ data class ActiveEffect(
     val lingers: Lingers? = null,
     val endsWith: Condition? = null,
     val endedBy: Set<Deed> = emptySet(),
+    val endsOnCasterSideDamage: Boolean = false,
 ) {
     init {
+        require(!endsOnDamage || !endsOnCasterSideDamage) { "An effect any damage ends is ended by its caster's side's too" }
         require(!savesOnDamage || repeats != null) { "Damage gives a creature its save again only against an effect it saves against" }
         require(endsWith == null || what != What.Has(endsWith)) { "A condition does not end with itself" }
     }
@@ -80,11 +82,14 @@ data class ActiveEffect(
             }
         }
 
+        /** Until the creature finishes a Long Rest, whoever left it: no hours that pass end it, nor a Short Rest. */
+        data object UntilALongRest : Lingers
+
         /** Whether the time that passes runs it down. */
         val runsDown: Boolean
             get() = when (this) {
                 is Hours, is Lasting -> true
-                UntilCured -> false
+                UntilCured, UntilALongRest -> false
             }
     }
 

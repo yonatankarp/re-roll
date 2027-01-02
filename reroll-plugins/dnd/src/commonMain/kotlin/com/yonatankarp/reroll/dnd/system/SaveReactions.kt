@@ -26,7 +26,7 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * Incapacitated or has no Reaction.
  */
 private fun DndState.saveReactionOf(monster: Actor, by: Actor, kind: (Monster.SaveAction.Reaction) -> Boolean, rulebook: Rulebook): Int? {
-    if (monster.build != null || monster.isDown || monster.isIncapacitated || !monster.budget.reaction) return null
+    if (monster.build != null || monster.isDown || monster.isIncapacitated || !monster.mayReact) return null
     return monster.statBlock(rulebook).saveReactions.entries.firstOrNull { (place, action) ->
         val reaction = action.reaction ?: return@firstOrNull false
         val printed = KnownAction.Id.Printed(place)

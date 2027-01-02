@@ -108,7 +108,7 @@ class MonsterSaveMarginTest {
         val expected = listOf(true to true, false to true)
 
         // When
-        val woken = stung.after(stung.dealt(PLAYER, mapOf(DamageType.Piercing to 1), false, ARENA_RULEBOOK, ScriptedDice(emptyList())))
+        val woken = stung.after(stung.dealt(PLAYER, null, mapOf(DamageType.Piercing to 1), false, ARENA_RULEBOOK, ScriptedDice(emptyList())))
         val actual = listOf(stung, woken).map { state -> state.actors.getValue(PLAYER).let { it.has(Condition.Unconscious) to it.has(Condition.Poisoned) } }
 
         // Then

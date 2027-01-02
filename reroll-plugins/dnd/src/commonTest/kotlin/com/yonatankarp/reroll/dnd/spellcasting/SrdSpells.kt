@@ -56,6 +56,7 @@ val Spell.failedSaveDamage: Spell.Resolution.Save.OnFail.Damages
         is Spell.Resolution.Save -> when (val failed = resolves.onFail) {
             is Spell.Resolution.Save.OnFail.Damages -> failed
             is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded, is Spell.Resolution.Save.OnFail.Modifies,
+            is Spell.Resolution.Save.OnFail.Outlines,
             is Spell.Resolution.Save.OnFail.Picked,
             is Spell.Resolution.Save.OnFail.Polymorphs,
             -> error("$id deals no damage")
@@ -297,6 +298,18 @@ val ENTANGLE = Spell(
         Ability.Strength,
         Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Restrained), breaksFree = Skill.Athletics),
         Spell.Resolution.Save.RoughCube(20),
+    ),
+    concentration = 1,
+)
+
+/**
+ * Faerie Fire: every creature in a cube of 20 feet round a point within 60 feet, its caster too, makes a Dexterity save
+ * or is outlined while its caster concentrates, shedding Dim Light for 10 feet; a minute at most.
+ */
+val FAERIE_FIRE = Spell(
+    spellId("faerie-fire"), Spell.Level.of(1), 60,
+    Spell.Resolution.Save(
+        Ability.Dexterity, Spell.Resolution.Save.OnFail.Outlines(Glow.Shining(0, 10)), Spell.Resolution.Save.PlacedCube(20),
     ),
     concentration = 1,
 )

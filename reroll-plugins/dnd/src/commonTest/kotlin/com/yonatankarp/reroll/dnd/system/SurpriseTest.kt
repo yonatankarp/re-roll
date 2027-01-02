@@ -91,6 +91,19 @@ class SurpriseTest {
     }
 
     @Test
+    fun `an invisible fighter outlined rolls one d20, as being invisible does nothing for it`() {
+        // Given
+        val outlined = aRunAs(SRD_FIGHTER).withPlayer { it.copy(effects = outlinedBy() + conditioned(Condition.Invisible)) }
+        val expected = listOf(PLAYER, ROADSIDE_GOBLIN_2, ROADSIDE_GOBLIN_1) to listOf(d20(15), d20(4), d20(12))
+
+        // When
+        val actual = outlined.initiative(*THE_FACES)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a stunned fighter caught unaware still rolls two d20s and keeps the lower`() {
         // Given
         val expected =

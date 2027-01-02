@@ -22,7 +22,7 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * Material components ask ([hasFreeMaterialFor]), nor while [spell] already does it no damage ([untouchedBy]).
  */
 internal fun Actor.wardAgainst(spell: Spell.Id, rulebook: Rulebook): Reaction.Cast? {
-    if (!budget.reaction || isIncapacitated || untouchedBy(spell, rulebook)) return null
+    if (!mayReact || isIncapacitated || untouchedBy(spell, rulebook)) return null
     return spells(rulebook).firstNotNullOfOrNull { ward ->
         ward.takeIf { it.trigger?.targetedBy == spell && raisedBy(it) != null && !handsTooFullFor(it, rulebook) && hasFreeMaterialFor(it, rulebook) }
             ?.let { slotToSpend(it) }?.let { Reaction.Cast(ward.id, it) }

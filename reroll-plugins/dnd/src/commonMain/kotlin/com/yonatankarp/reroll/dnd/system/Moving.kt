@@ -156,14 +156,14 @@ fun Actor.walkingSpeed(rulebook: Rulebook): Int =
     maxOf(0, (build?.speedIn(armourWorn(rulebook)) ?: statBlock(rulebook).speed) - EXHAUSTED_BY * exhaustion.levels)
 
 /**
- * The speed it walks at now: its walking speed, 10 feet less while it is Slowed, and never below 0; none while
- * something stops it moving.
+ * The speed it walks at now: its walking speed, 10 feet less while it is Slowed, and never below 0, half of it while
+ * its speed is halved; none while something stops it moving.
  */
 internal fun Actor.walkSpeed(rulebook: Rulebook): Int = now(walkingSpeed(rulebook))
 
 /**
  * The speed it swims at now, where it has a Swim Speed: its character's equal to the speed it walks at, or its stat
- * block's, less what Exhaustion and Slowed take from every speed; null without one.
+ * block's, less what Exhaustion, Slowed and a halved speed take from every speed; null without one.
  */
 internal fun Actor.swimSpeed(rulebook: Rulebook): Int? {
     val build = build
@@ -172,12 +172,17 @@ internal fun Actor.swimSpeed(rulebook: Rulebook): Int? {
     return now(maxOf(0, printed - EXHAUSTED_BY * exhaustion.levels))
 }
 
-// A speed as it is now: 10 feet less while Slowed, never below 0, and none while something stops it moving.
+// A speed as it is now: 10 feet less while Slowed, never below 0, half of that while its speed is halved, rounded
+// down, and none while something stops it moving.
 private fun Actor.now(speed: Int): Int {
     if (cannotMove) return 0
     val slowed = effects.any { it.what == ActiveEffect.What.Changes(Modifier.Slowed) }
-    return maxOf(0, speed - if (slowed) SLOWED_BY else 0)
+    return halved(maxOf(0, speed - if (slowed) SLOWED_BY else 0))
 }
+
+/** [speed] as it is for [this] creature, half of it, rounded down, while its speed is halved. */
+internal fun Actor.halved(speed: Int): Int =
+    if (effects.any { it.what == ActiveEffect.What.Changes(Modifier.HalfSpeed) }) speed / 2 else speed
 
 /** Whether something stops it moving at all until it ends, as Steady Aim does for the rest of the turn. */
 private val Actor.cannotMove: Boolean

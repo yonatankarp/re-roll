@@ -59,6 +59,7 @@ internal fun DndState.savedInTurn(
         events += saving.luckSpent(chosen, Passive.Lucky.Test.Save, rulebook)
         val struck = now.savedAgainst(
             casting, save.ability, rolled, onSuccess, target, rulebook, dice, spell, damages.rider, advantage = saving.spendsLuck(chosen, Passive.Lucky.Test.Save, rulebook),
+            edges = save.edges,
         )
         events += struck.events
         val (kept, ridden) = struck.next.map { next ->

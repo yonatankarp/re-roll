@@ -206,9 +206,12 @@ classDiagram
     }
     class `Spell.Resolution.Save` {
         value Cube(side: Int)
+        value PlacedCube(side: Int)
         value RoughCube(side: Int)
         +ability: Ability
+        +advantage: Boolean
         +area: Spell.Resolution.Save.Area?
+        +edges: List#lt;SaveEdge#gt;
         +moreTargets: Int
         +onFail: Spell.Resolution.Save.OnFail
         +targets: Int
@@ -224,10 +227,12 @@ classDiagram
     class `Spell.Resolution.Save.OnFail.Afflicts` {
         +breaksFree: Skill?
         +conditions: List#lt;Condition#gt;
+        +endsOnCasterSideDamage: Boolean
         +endsOnDamage: Boolean
         +endsWith: Map#lt;Condition, Condition#gt;
         +immuneWith: Map#lt;Condition, Condition#gt;
         +minutes: Int?
+        +savesAgain: Boolean
         +savesOnDamage: Boolean
         +shaken: Boolean
         +sparedPeoples: Set#lt;String#gt;
@@ -256,10 +261,23 @@ classDiagram
     class `Spell.Resolution.Save.OnFail.Damages.Rider` {
         <<sealed interface>>
     }
+    class `Spell.Resolution.Save.OnFail.Damages.Rider.DamageAtItsTurnEnd` {
+        <<data>>
+        +dice: DiceExpression
+        +type: DamageType
+    }
     class `Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack` {
         <<data object>>
     }
     class `Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction` {
+        <<data object>>
+    }
+    class `Spell.Resolution.Save.OnFail.Damages.Rider.Gives` {
+        <<data>>
+        +condition: Condition
+        +minutes: Int
+    }
+    class `Spell.Resolution.Save.OnFail.Damages.Rider.LowersItsMaxHp` {
         <<data object>>
     }
     class `Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway` {
@@ -269,6 +287,10 @@ classDiagram
     }
     class `Spell.Resolution.Save.OnFail.Modifies` {
         +bonuses: List#lt;RollBonus#gt;
+    }
+    class `Spell.Resolution.Save.OnFail.Outlines` {
+        <<data>>
+        +sheds: Glow.Shining
     }
     class `Spell.Resolution.Save.OnFail.Picked` {
         +of(condition: Condition) Spell.Resolution.Save.OnFail.Afflicts?
@@ -372,13 +394,17 @@ classDiagram
     `Spell.Resolution.Automatic` <|.. `Spell.Resolution.Automatic.Darts`
     `Spell.Resolution.Automatic` <|.. `Spell.Resolution.Automatic.Gives`
     `Spell.Resolution.Save.Area` <|.. `Spell.Resolution.Save.Sphere`
+    `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.DamageAtItsTurnEnd`
     `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack`
     `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction`
+    `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.Gives`
+    `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.LowersItsMaxHp`
     `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Afflicts`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Commanded`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Modifies`
+    `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Outlines`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Picked`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Polymorphs`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.InACube`

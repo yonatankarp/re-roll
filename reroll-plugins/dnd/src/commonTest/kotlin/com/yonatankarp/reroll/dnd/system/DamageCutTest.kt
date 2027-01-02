@@ -134,6 +134,18 @@ class DamageCutTest {
     }
 
     @Test
+    fun `a goblin kept from taking reactions takes the whole shot`() {
+        // Given
+        val expected = emptyList<DndEvent>() to 6
+
+        // When
+        val actual = hitWith(GOBLIN_SHORTBOW, aCuttingGoblin().takingNoReactions(), 4, 2)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an incapacitated goblin takes the whole shot`() {
         // Given
         val expected = emptyList<DndEvent>() to 6

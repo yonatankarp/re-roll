@@ -169,7 +169,7 @@ internal fun DndState.laughed(target: ActorId, types: Set<DamageType>, rulebook:
         val save = laughing.rollSave(laughter.save.ability, laughter.save.dc, now, rulebook, dice)
         events += save.events.map { Occurrence.Own(it) }
         if (save.saved) return@forEach
-        val hurt = now.dealt(target, mapOf(laughter.type to laughter.damage.roll(dice, 1)), critical = false, rulebook, dice, laughs = false)
+        val hurt = now.dealt(target, null, mapOf(laughter.type to laughter.damage.roll(dice, 1)), critical = false, rulebook, dice, laughs = false)
         val incapacitated = combat?.let { fight ->
             ActiveEffect(
                 ActiveEffect.Source.ofDisease(disease), target, ActiveEffect.What.Has(Condition.Incapacitated), ActiveEffect.Lasts.UntilEnded,

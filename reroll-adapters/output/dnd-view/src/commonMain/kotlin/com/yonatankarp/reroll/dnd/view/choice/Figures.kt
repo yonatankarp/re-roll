@@ -148,6 +148,7 @@ internal class FightFigures(
             damage(listOf(actor.saveDamageOf(onFail, above)), numbers) + if (onFail.halved) ", half on a save" else ""
         is Spell.Resolution.Save.OnFail.Afflicts -> (Condition.worstFirst.firstOrNull { it in onFail.conditions } ?: onFail.conditions.first()).name
         is Spell.Resolution.Save.OnFail.Commanded, is Spell.Resolution.Save.OnFail.Modifies, is Spell.Resolution.Save.OnFail.Picked,
+        is Spell.Resolution.Save.OnFail.Outlines,
         is Spell.Resolution.Save.OnFail.Polymorphs,
         -> null
     }
@@ -195,6 +196,7 @@ internal class FightFigures(
         return when (val area = (spell.resolves as? Spell.Resolution.Save)?.area) {
             is Spell.Resolution.Save.Sphere -> "$range, ${area.radius}-ft sphere"
             is Spell.Resolution.Save.RoughCube -> "$range, ${area.side}-ft cube"
+            is Spell.Resolution.Save.PlacedCube -> "$range, ${area.side}-ft cube"
             is Spell.Resolution.Save.Cube -> "$SELF, ${area.side}-ft cube"
             null -> range
         }

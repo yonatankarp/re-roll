@@ -76,6 +76,20 @@ class DissonantWhispersCastTest {
     }
 
     @Test
+    fun `a goblin kept from taking reactions does not flee`() {
+        // Given
+        val barred = aSturdyGoblin().takingNoReactions()
+        val unmoving = theWhisperingWizardOn(Square(5, 10), barred to Square(5, 8))
+        val expected = listOf(theGoblinSavingAgainstWhispers(2, 1), theGoblinTakingPsychic(12))
+
+        // When
+        val actual = unmoving.whispering(3, 4, 5, 2)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a level 2 slot adds 1d6`() {
         // Given
         val levelThree = theWhisperingWizardOn(Square(5, 10), aSturdyGoblin() to Square(5, 8), wizard = aWhisperingWizard(3))

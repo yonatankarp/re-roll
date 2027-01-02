@@ -137,6 +137,18 @@ class RedirectTest {
     }
 
     @Test
+    fun `a boss kept from taking reactions takes the attack`() {
+        // Given
+        val expected = reported(PLAYER, LONGSWORD, 11, 16, BOSS, 12, A_HIT)
+
+        // When
+        val actual = aFight(aBoss().takingNoReactions()).swingAtTheBoss().events.first()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a boss that cannot see an invisible attacker swaps with no one`() {
         // Given
         val expected = emptyList<DndEvent.Moved>()

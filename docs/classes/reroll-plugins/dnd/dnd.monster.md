@@ -146,9 +146,17 @@ classDiagram
         +endsOnDamage: Boolean
         +endsWith: Condition?
         +failedBy: Int?
+        +largest: Size?
         +lasts: Monster.Lasting
         +repeats: Boolean
         +shaken: Boolean
+        +worse: Monster.Afflict.Worse?
+    }
+    class `Monster.Afflict.Worse` {
+        <<data>>
+        +condition: Condition
+        +endsOnDamage: Boolean
+        +lasts: Monster.Lasting
     }
     class `Monster.DamageCut` {
         +against: Set#lt;DamageType#gt;
@@ -238,11 +246,35 @@ classDiagram
         +afflicts: List#lt;Monster.Afflict#gt;
         +damage: List#lt;Damage#gt;
         +dc: Dc
+        +edges: List#lt;SaveEdge#gt;
         +halved: Boolean
         +immunity: Monster.Immunity?
+        +riders: List#lt;Monster.Save.Rider#gt;
+    }
+    class `Monster.Save.Rider` {
+        <<sealed interface>>
+    }
+    class `Monster.Save.Rider.DamageAtItsTurnEnd` {
+        <<data>>
+        +dice: DiceExpression
+        +type: DamageType
+    }
+    class `Monster.Save.Rider.Hampers` {
+        +by: Set#lt;Monster.Save.Rider.Hampers.Hindrance#gt;
+        +endsWith: Condition?
+    }
+    class `Monster.Save.Rider.Hampers.Hindrance` {
+        <<enum>>
+        NoReactions
+        OneActionOrBonusAction
+        HalfSpeed
+    }
+    class `Monster.Save.Rider.LowersItsMaxHp` {
+        <<data object>>
     }
     class `Monster.SaveAction` {
         +area: Monster.SaveAction.Area?
+        +bonusAction: Boolean
         +count: Int
         +feet: Int
         +name: String
@@ -358,6 +390,9 @@ classDiagram
     `Monster.Printed` <|.. `Monster.SaveAction`
     `Monster.Printed` <|.. `Monster.SureAction`
     `Monster.Printed` <|.. `Monster.Told`
+    `Monster.Save.Rider` <|.. `Monster.Save.Rider.DamageAtItsTurnEnd`
+    `Monster.Save.Rider` <|.. `Monster.Save.Rider.Hampers`
+    `Monster.Save.Rider` <|.. `Monster.Save.Rider.LowersItsMaxHp`
     `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Cone`
     `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Cube`
     `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Line`
@@ -377,15 +412,19 @@ classDiagram
     `Monster.Action` *-- `Monster.Action.Occasional` : occasional
     `Monster.Action` *-- `Monster.Action.OnHit` : onHit
     `Monster.Action` *-- `Monster.Action.Uses` : uses
+    `Monster.Afflict.Worse` --> `Monster.Lasting` : lasts
+    `Monster.Afflict` *-- `Monster.Afflict.Worse` : worse
     `Monster.Afflict` --> `Monster.Lasting` : lasts
     `Monster.DamageCut` --> `Monster.Action.Uses` : uses
     `Monster.Legendary` *-- `Monster.Legendary.Option.Makes` : played
     `Monster.Legendary` *-- `Monster.Legendary.Option` : options
     `Monster.Parry` --> `Monster.Action.Uses` : uses
+    `Monster.Save.Rider.Hampers` *-- `Monster.Save.Rider.Hampers.Hindrance` : by
     `Monster.SaveAction` *-- `Monster.SaveAction.Area` : area
     `Monster.SaveAction` *-- `Monster.SaveAction.Reaction` : reaction
     `Monster.SaveAction` --> `Monster.Action.Uses` : uses
     `Monster.SaveAction` --> `Monster.Save` : save
+    `Monster.Save` *-- `Monster.Save.Rider` : riders
     `Monster.Save` --> `Monster.Afflict` : afflicts
     `Monster.Save` --> `Monster.Immunity` : immunity
     `Monster.SureAction` *-- `Monster.SureAction.Does` : does

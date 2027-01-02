@@ -138,6 +138,18 @@ class TurnStartReactionTest {
     }
 
     @Test
+    fun `a devil kept from taking reactions does not gaze`() {
+        // Given
+        val expected = emptyList<Next<DndFrame, DndResume>>()
+
+        // When
+        val actual = aFight(aDevil().takingNoReactions()).passed().next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a blinded fighter, who cannot see the devil, sets off no gaze`() {
         // Given
         val expected = emptyList<Next<DndFrame, DndResume>>()

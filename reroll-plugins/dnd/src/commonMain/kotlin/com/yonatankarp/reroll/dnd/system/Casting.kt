@@ -314,7 +314,9 @@ internal fun DndState.cast(
                 val begun = heldBegun(casting, known, source).map { Occurrence.Own(it) }
                 spellCast(
                     paid + begun + chosenTargets().flatMap { target ->
-                        afflicted(casting, actors.getValue(target), source, resolves.ability, dc, failed, runsOut, rulebook, dice)
+                        afflicted(
+                            casting, actors.getValue(target), source, resolves.ability, dc, failed, runsOut, rulebook, dice, resolves.advantage,
+                        )
                     },
                 )
             }
@@ -332,6 +334,7 @@ internal fun DndState.cast(
                     asked = thrown.filterNot { (_, it) -> it.saved }.map { (target, _) -> conditionToChoose(casting.id, spell, target, failed) },
                 )
             }
+            is Spell.Resolution.Save.OnFail.Outlines -> error("$spell outlines the creatures in an area")
             is Spell.Resolution.Save.OnFail.Modifies -> {
                 val source = ActiveEffect.Source.ofSpell(spell)
                 val dc = Dc.of(casting.spellSaveDc(spell, rulebook))
@@ -639,10 +642,8 @@ internal fun DndState.dartStruck(frame: DndFrame.Dart, rulebook: Rulebook, dice:
     val spell = caster.castingSpell(frame.spell, rulebook)
     val damage = checkNotNull(spell?.resolves as? Automatic.Darts) { "${frame.spell} makes no darts" }.damage
     val rolled = damage.amount.roll(caster.numbers(rulebook), dice, times = 1)
-    return dealt(target.id, mapOf(damage.type to rolled), critical = false, rulebook, dice)
+    return dealt(target.id, caster.id, mapOf(damage.type to rolled), critical = false, rulebook, dice)
 }
-
-/** The spell [this] creature knows by [id], which strikes without a roll, and how. */
 
 /**
  * The spell [id] [this] creature knows whose targets it picks one by one: one cast without an attack roll, a saving
@@ -678,7 +679,7 @@ internal fun DndState.aimToChoose(frame: DndFrame.AimingArea, rulebook: Rulebook
 /**
  * [frame]'s caster casts its spell with its area aimed at the square, with the slot chosen or else the lowest that will
  * do, and pays as for any spell. One that afflicts begins its Concentration, roughens the ground of a cube of rough
- * ground ([roughGround]), and each creature the area catches
+ * ground ([roughGround]), and each creature the area catches, as it does for one that outlines,
  * ([caughtBy]), in the Initiative order, saves against the caster's spell save DC as [afflicted] says. One that deals
  * damage rolls it once, first, then each creature caught saves against it in turn ([savedAgainst]), each where those
  * before it were left, and what any of them is still to do, as a flight, runs after them all, each chosen once
@@ -709,6 +710,15 @@ internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook,
             val struck = savedInTurn(caster.id, frame.spell, rolled, caught.map { it.id }, rulebook, dice)
             SystemResult(events = paid + struck.events, next = struck.next)
         }
+        is Spell.Resolution.Save.OnFail.Outlines -> {
+            val source = ActiveEffect.Source.ofSpell(frame.spell)
+            val dc = Dc.of(caster.spellSaveDc(frame.spell, rulebook))
+            val left = outlineOf(caster, source, failed, slot ?: area.spell.level, runsOutAfter(caster, area.spell))
+            SystemResult(
+                events = paid + concentrationBegun(caster, source).map { Occurrence.Own(it) } +
+                    caught.flatMap { outlined(caster, it, area.ability, dc, left, rulebook, dice) },
+            )
+        }
         is Spell.Resolution.Save.OnFail.Commanded -> error("${frame.spell} commands one foe")
         is Spell.Resolution.Save.OnFail.Modifies -> error("${frame.spell} modifies the rolls of foes chosen")
         is Spell.Resolution.Save.OnFail.Picked -> error("${frame.spell} gives a condition picked to foes chosen")
@@ -734,7 +744,7 @@ private fun roughGround(
         )
         listOf(DndEvent.EffectAdded(caster.id, ground))
     }
-    is Spell.Resolution.Save.Sphere, is Spell.Resolution.Save.Cube -> emptyList()
+    is Spell.Resolution.Save.Sphere, is Spell.Resolution.Save.Cube, is Spell.Resolution.Save.PlacedCube -> emptyList()
 }
 
 /**
@@ -742,7 +752,8 @@ private fun roughGround(
  * the affliction spares it ([sparedBy]): a failure leaves each of the conditions it
  * [afflicts] with that the target is given ([givenOf]), in the order the spell gives them, while the caster keeps Concentration, at most until it [runsOut],
  * each saved against again at the end of the target's turns, or, where the target breaks free of them, escaped with
- * its check against the same DC. One that ends with another of them is given with its tie.
+ * its check against the same DC. One that ends with another of them is given with its tie. The save has [advantage]
+ * where the spell gives a creature it is cast on in a fight that.
  */
 private fun DndState.afflicted(
     caster: Actor,
@@ -754,10 +765,11 @@ private fun DndState.afflicted(
     runsOut: ActiveEffect.RunsOut?,
     rulebook: Rulebook,
     dice: Dice,
+    advantage: Boolean = false,
 ): List<Occurrence<DndEvent>> {
     if (target.sparedBy(afflicts, rulebook)) return emptyList()
     val stakes = if (target.givenOf(afflicts, rulebook).isEmpty()) Stakes.Harmless else Stakes.Lasting
-    val thrown = target.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, target), stakes = stakes, againstSpell = true)
+    val thrown = target.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, target), advantage, stakes, againstSpell = true)
     val saved = thrown.events.map { Occurrence.Own(it) }
     if (thrown.saved) return saved
     return saved + given(caster, target, source, ability, dc, afflicts, runsOut, rulebook)
@@ -767,8 +779,12 @@ private fun DndState.afflicted(
  * What [afflicts] leaves on [target] once it fails its save of [ability] against [caster]'s spell, [source], at [dc]:
  * each of its conditions the target is given ([givenOf]), in the order the spell gives them, while the caster keeps
  * Concentration or, for an affliction of so many minutes, until ended, at most until it [runsOut], each saved against
- * again at the end of the target's turns, or, where the target breaks free of them, escaped with its check against the
- * same DC. One that ends with another of them is given with its tie.
+ * again at the end of the target's turns where it saves again, or, where the target breaks free of them, escaped with
+ * its check against the same DC. One that ends with another of them is given with its tie.
+ *
+ * shortcut: a charm of an hour or a day (Charm Person, Charm Monster, Animal Friendship) ends with its fight (weaker),
+ * upgrade when a spell's condition lingers past a fight as a stat block's does. That the charmed creature is Friendly is
+ * not played (weaker), upgrade when a creature's attitude to the party is kept.
  */
 private fun given(
     caster: Actor,
@@ -781,13 +797,14 @@ private fun given(
     rulebook: Rulebook,
 ): List<Occurrence<DndEvent>> {
     val escape = afflicts.breaksFree?.let { ActiveEffect.Escape(it, dc) }
-    val repeated = ActiveEffect.RepeatedSave(ability, dc, afflicts.worse).takeIf { escape == null }
+    val repeated = ActiveEffect.RepeatedSave(ability, dc, afflicts.worse).takeIf { escape == null && afflicts.savesAgain }
     val lasts = if (afflicts.minutes == null) ActiveEffect.Lasts.WhileConcentrating else ActiveEffect.Lasts.UntilEnded
     return target.givenOf(afflicts, rulebook).map { condition ->
         val effect = ActiveEffect(
             source, caster.id, ActiveEffect.What.Has(condition), lasts, runsOut,
             endsOnDamage = afflicts.endsOnDamage, shaken = afflicts.shaken, repeats = repeated,
             savesOnDamage = afflicts.savesOnDamage, escape = escape, endsWith = afflicts.endsWith[condition],
+            endsOnCasterSideDamage = afflicts.endsOnCasterSideDamage,
         )
         Occurrence.Own(DndEvent.EffectAdded(target.id, effect))
     }
@@ -830,6 +847,36 @@ private fun DndState.modified(
         val effect = ActiveEffect(source, caster.id, ActiveEffect.What.Changes(Modifier.Adds(bonus)), ActiveEffect.Lasts.WhileConcentrating, runsOut)
         Occurrence.Own(DndEvent.EffectAdded(target.id, effect))
     }
+}
+
+/**
+ * What [outlines], cast by [caster] at [level] as [source] says, leaves on each creature that fails its save, while the
+ * caster keeps Concentration, at most until it [runsOut]: its outline, and the light it sheds from wherever it stands.
+ * shortcut: objects are not outlined and shed no light (weaker), upgrade when an object bears an effect.
+ */
+private fun outlineOf(
+    caster: Actor,
+    source: ActiveEffect.Source,
+    outlines: Spell.Resolution.Save.OnFail.Outlines,
+    level: Spell.Level,
+    runsOut: ActiveEffect.RunsOut?,
+): List<ActiveEffect> = listOf(Modifier.Outlined, Modifier.Lit(outlines.sheds, at = null, level)).map {
+    ActiveEffect(source, caster.id, ActiveEffect.What.Changes(it), ActiveEffect.Lasts.WhileConcentrating, runsOut)
+}
+
+/** [target]'s save of [ability] against [caster]'s spell at [dc]: a failure leaves each of the effects [left] on it, a success nothing. */
+private fun DndState.outlined(
+    caster: Actor,
+    target: Actor,
+    ability: Ability,
+    dc: Dc,
+    left: List<ActiveEffect>,
+    rulebook: Rulebook,
+    dice: Dice,
+): List<Occurrence<DndEvent>> {
+    val thrown = target.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, target), againstSpell = true)
+    val given = if (thrown.saved) emptyList() else left.map { DndEvent.EffectAdded(target.id, it) }
+    return (thrown.events + given).map { Occurrence.Own(it) }
 }
 
 /** A spell aimed at an [area]: the [spell], the [ability] its targets save with, and what a failed save does ([onFail]). */

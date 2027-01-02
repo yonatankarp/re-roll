@@ -76,13 +76,13 @@ private fun DndState.provoked(
  */
 private fun DndState.threats(mover: Actor, rulebook: Rulebook): List<Pair<Actor, Square>> {
     val combat = combat ?: return emptyList()
-    if ((mover.took(Tactic.Disengage) > 0 && combat.current == mover.id) || mover.hiddenAt != null) return emptyList()
+    if ((mover.took(Tactic.Disengage) > 0 && combat.current == mover.id) || mover.isHidden) return emptyList()
     return combat.order.map(actors::getValue).filter { it.side != mover.side }.mapNotNull { foe ->
         val at = combat.placement.positions[foe.id]
         val unseen = blindedTo(foe, mover, rulebook) || unseenInvisible(mover, foe, rulebook) ||
             !sees(foe, squareOf(mover), rulebook)
         val barred = foe.effects.any { it.modifier == Modifier.NoOpportunityAttacks }
-        if (at == null || !foe.budget.reaction || foe.isDown || foe.isIncapacitated || unseen || barred ||
+        if (at == null || !foe.mayReact || foe.isDown || foe.isIncapacitated || unseen || barred ||
             foe.charmedBy(mover)
         ) {
             null

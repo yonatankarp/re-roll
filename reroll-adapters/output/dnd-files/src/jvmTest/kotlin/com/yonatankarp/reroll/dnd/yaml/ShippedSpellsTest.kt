@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.spellId
@@ -123,6 +124,20 @@ class ShippedSpellsTest {
                                 Ability.Strength,
                                 Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Restrained), breaksFree = Skill.Athletics),
                                 Spell.Resolution.Save.RoughCube(20),
+                            ),
+                            concentration = 1,
+                        ),
+                    )
+                    )
+                ),
+            "faerie fire is a dexterity save in a cube round a point within 60 feet, outlining in dim light for 10 feet, held a minute" to (
+                "srd52:spell/faerie-fire" to (
+                    seen(
+                        Spell(
+                            spellId("faerie-fire"), Spell.Level.of(1), 60,
+                            Spell.Resolution.Save(
+                                Ability.Dexterity, Spell.Resolution.Save.OnFail.Outlines(Glow.Shining(0, 10)),
+                                Spell.Resolution.Save.PlacedCube(20),
                             ),
                             concentration = 1,
                         ),

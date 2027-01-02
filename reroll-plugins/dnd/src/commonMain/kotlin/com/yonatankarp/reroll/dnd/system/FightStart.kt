@@ -181,7 +181,7 @@ private fun Break.lessGone(gone: Map<ContentId, Int>): Break {
  * the light that harms it or a condition the story left it that incapacitates it.
  */
 private fun rolledInitiative(actor: Actor, initiative: Int, caught: Actor.Side?, hampered: Boolean, dice: Dice): Int {
-    val advantage = actor.has(Condition.Invisible) || Passive.InitiativeAdvantage in actor.build?.passives.orEmpty()
+    val advantage = (actor.has(Condition.Invisible) && !actor.isOutlined) || Passive.InitiativeAdvantage in actor.build?.passives.orEmpty()
     val disadvantage = actor.isIncapacitated || actor.side == caught || hampered
     return actor.rollD20Test(Edge.of(advantage, disadvantage), initiative, null, dice).total
 }

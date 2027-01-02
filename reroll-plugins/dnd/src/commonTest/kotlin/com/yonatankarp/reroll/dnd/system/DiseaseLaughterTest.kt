@@ -26,7 +26,7 @@ private fun aLaughingFighter(exhaustion: Int = 1) = aSickFighter(exhaustion, inf
 /** [type] damage of [amount] dealt to the fighter, on [faces]: its Hit Points and effects after, and the faces left. */
 private fun DndState.hurtBy(type: DamageType, amount: Int, vararg faces: Int): Triple<Int, List<ActiveEffect>, List<Int>> {
     val dice = ScriptedDice(faces.toList())
-    val player = after(dealt(PLAYER, mapOf(type to amount), critical = false, RULEBOOK_WITH_DISEASES, dice)).actors.getValue(PLAYER)
+    val player = after(dealt(PLAYER, null, mapOf(type to amount), critical = false, RULEBOOK_WITH_DISEASES, dice)).actors.getValue(PLAYER)
     return Triple(player.hp, player.effects, dice.left)
 }
 

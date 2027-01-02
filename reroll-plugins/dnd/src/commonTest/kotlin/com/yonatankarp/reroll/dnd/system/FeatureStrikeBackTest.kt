@@ -145,6 +145,23 @@ class FeatureStrikeBackTest {
     }
 
     @Test
+    fun `the wizard's own thunder ends a charm only its side's damage ends`() {
+        // Given
+        val charm = ActiveEffect(
+            ActiveEffect.Source.of("spell:test:spell/a-charm"), PLAYER, ActiveEffect.What.Has(Condition.Charmed), ActiveEffect.Lasts.UntilEnded,
+            endsOnCasterSideDamage = true,
+        )
+        val fight = anArena(aWizardStriking() to Square(5, 9), aGoblin(effects = listOf(charm)) to Square(5, 8))
+        val expected = DndEvent.EffectRanOut(GOBLIN, charm)
+
+        // When
+        val actual = fight.struckBack(5).events.owned().last()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a goblin beyond the feature's 60 feet is not struck back at`() {
         // Given
         val fight = anArena(aWizardStriking() to Square(5, 13), aGoblin() to Square(5, 0))
@@ -223,6 +240,18 @@ class FeatureStrikeBackTest {
     fun `striking back once the reaction is gone lets the damage pass`() {
         // Given
         val fight = theGoblinAt(wizard = aWizardStriking().copy(budget = Actor.Budget.Whole.copy(reaction = false)))
+
+        // When
+        val actual = fight.struckBack(5).events
+
+        // Then
+        assertEquals(emptyList(), actual)
+    }
+
+    @Test
+    fun `striking back while kept from taking reactions lets the damage pass`() {
+        // Given
+        val fight = theGoblinAt(wizard = aWizardStriking().takingNoReactions())
 
         // When
         val actual = fight.struckBack(5).events

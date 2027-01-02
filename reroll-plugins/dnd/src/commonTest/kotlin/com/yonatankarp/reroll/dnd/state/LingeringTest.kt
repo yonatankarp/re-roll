@@ -69,4 +69,23 @@ class LingeringTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `what lasts until a long rest outlasts its fight, hours and short rests, and ends for the one who finishes a long rest`() {
+        // Given
+        val drained = conditionFrom(Condition.Blinded, caster = ALLY).copy(lingers = ActiveEffect.Lingers.UntilALongRest)
+        val fight = aFight(fighter(PLAYER, effects = listOf(drained)), goblin(GOBLIN)).after(DndEvent.CombatEnded)
+        val rests = listOf(Rest.Short, Rest.Long).map { rest ->
+            listOf(DndEvent.Rested(PLAYER, rest, 12, Actor.Spent.Nothing, 0, 0), DndEvent.RestFinished(rest, rest.hours))
+        }
+        val unrested = listOf(DndEvent.RestFinished(Rest.Long, Rest.Long.hours))
+        val expected = listOf(listOf(drained), listOf(drained), listOf(drained), listOf(drained), emptyList())
+
+        // When
+        val actual = (listOf(emptyList(), listOf(DndEvent.TimePassed(24)), unrested) + rests)
+            .map { events -> fight.after(*events.toTypedArray()).actors.getValue(PLAYER).effects }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

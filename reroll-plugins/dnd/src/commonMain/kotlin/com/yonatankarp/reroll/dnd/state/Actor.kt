@@ -207,6 +207,27 @@ class Actor(
         }
     }
 
+    /** Whether it can take a Reaction: it has one left, and nothing keeps it from taking any. */
+    val mayReact: Boolean get() = budget.reaction && !changedBy(Modifier.NoReactions)
+
+    /** Whether it can take either an action or a Bonus Action on its turn, not both. */
+    internal val takesOneOfTheTwo: Boolean get() = changedBy(Modifier.OneActionOrBonusAction)
+
+    /** What is left of its turn once it spends [part]: its action and its Bonus Action gone together where it can take only one of them. */
+    internal fun leftAfter(part: Budget.Part): Budget = when (part) {
+        Budget.Part.Reaction -> budget.without(part)
+        Budget.Part.Action, Budget.Part.BonusAction ->
+            if (takesOneOfTheTwo) budget.without(Budget.Part.Action).without(Budget.Part.BonusAction) else budget.without(part)
+    }
+
+    /** Whether it is outlined, so being Invisible does nothing for it. */
+    internal val isOutlined: Boolean get() = changedBy(Modifier.Outlined)
+
+    /** Whether it is hidden: it hid, and nothing outlines it. */
+    internal val isHidden: Boolean get() = hiddenAt != null && !isOutlined
+
+    private fun changedBy(modifier: Modifier): Boolean = effects.any { it.modifier == modifier }
+
     /**
      * Something a creature may do only once a turn, as making the Attack action or a once-a-turn feature: one known by
      * its name, or an attack with a Light weapon, which an off-hand attack waits on.
