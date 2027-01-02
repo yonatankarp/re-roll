@@ -30,6 +30,10 @@ classDiagram
     class `AimArea.Aimed.Back` {
         <<data object>>
     }
+    class `AimedArea` {
+        +at: Actor
+        +caught: List#lt;Actor#gt;
+    }
     class `AreaAim` {
         +caught: List#lt;Actor#gt;
         +score: Int

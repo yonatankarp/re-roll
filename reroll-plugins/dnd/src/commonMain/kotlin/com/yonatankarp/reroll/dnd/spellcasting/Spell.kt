@@ -566,6 +566,28 @@ class Spell(
             }
 
             /**
+             * A cone [length] feet long from its caster toward a square it picks, as wide at any point as it is far from
+             * the caster there, which catches every creature within it, the caster's own side too.
+             */
+            @JvmInline
+            value class Cone(val length: Int) : Area {
+                init {
+                    require(length >= TOUCH) { "A cone is at least $TOUCH feet long, not $length" }
+                }
+            }
+
+            /**
+             * A line [length] feet long and [width] feet wide from its caster toward a square it picks, which catches
+             * every creature within it, the caster's own side too.
+             */
+            data class Line(val length: Int, val width: Int) : Area {
+                init {
+                    require(length >= TOUCH) { "A line is at least $TOUCH feet long, not $length" }
+                    require(width >= TOUCH) { "A line is at least $TOUCH feet wide, not $width" }
+                }
+            }
+
+            /**
              * A cube [side] feet across round a point in range, whose ground is Difficult Terrain while its caster
              * keeps Concentration, and which catches every creature within it as it is cast but the caster, the
              * caster's own side too. On the grid it spans its side in whole squares round the square aimed at: centred

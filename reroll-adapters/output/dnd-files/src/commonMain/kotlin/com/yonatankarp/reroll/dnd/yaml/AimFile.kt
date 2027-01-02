@@ -37,8 +37,8 @@ internal sealed interface Aim {
      */
     class Area(val radius: Int, val feet: Int, val seen: Boolean = false, val chosen: Boolean = true) : Aim
 
-    /** Every creature in a cube [side] feet across that starts at its caster. */
-    class Cube(val side: Int) : Aim
+    /** Every creature in an [area] that starts at its caster, a cube, a cone or a line, offered while a foe stands within [feet]. */
+    class FromItself(val area: Spell.Resolution.Save.Area, val feet: Int) : Aim
 
     /** Every creature but its caster in a cube [side] feet across round a point within [feet]. */
     class CubeAt(val side: Int, val feet: Int) : Aim
@@ -54,16 +54,16 @@ private val SIDES = mapOf("enemy" to Spell.Side.Foes, "ally" to Spell.Side.Allie
 
 private val SHAPES = setOf("cone", "cube", "line", "emanation", "wall", "ring")
 
-private val SHAPES_FROM_ITSELF = SHAPES - "cube" + "sphere"
+private val SHAPES_FROM_ITSELF = SHAPES - setOf("cone", "cube", "line") + "sphere"
 
 /**
  * A spell's targeting: itself, creatures of a side within a range (foes with `within` kept that near the first, or
  * with `withinEachOther` every two that near each other, with `creatureTypes` only creatures of those types, and with
  * `seen` only those its caster can see), every creature in a sphere round a point in range (with `choice`, the foes
- * of the caster's choice in it), every creature in a cube from the caster or round a point in range, or up to
- * `creatures` foes of the caster's choice in a cube round a point in range. Every other way of picking creatures, any
- * other area, a sphere of every creature limited to those its caster sees and a cube of the caster's choice with no
- * count are told.
+ * of the caster's choice in it), every creature in a cube from the caster or round a point in range, in a cone or a line
+ * from the caster, or up to `creatures` foes of the caster's choice in a cube round a point in range. Every other way of
+ * picking creatures, any other area, a sphere or an area from the caster of every creature limited to those its caster
+ * sees and a cube of the caster's choice with no count are told.
  */
 internal val AIM: Reads<Aim> = { value, at, found ->
     val form = when (value) {
@@ -128,7 +128,7 @@ private val CREATURES: Reads<Aim> = Keys.map {
 
 private val AREA: Reads<Aim> = Keys.map {
     when {
-        writtenText("range") == "self" -> cubeFromItself()
+        writtenText("range") == "self" -> fromItself()
         shapeWritten() == "cube" -> cubeAt()
         else -> sphere()
     }
@@ -185,24 +185,56 @@ private fun Keys.sphere(): Aim? {
     }
 }
 
-// A cube from the caster, which plays catching every creature in it, the caster's own side too.
-private fun Keys.cubeFromItself(): Aim? {
-    val side = required("area", CUBE)
+// A cube, a cone or a line from the caster, which plays catching every creature in it, the caster's own side too.
+private fun Keys.fromItself(): Aim? {
+    val aim = required("area", AREA_FROM_ITSELF)
     required("range", Values.oneOf(mapOf("self" to Unit)))
     val foes = required("side", Values.oneOf(mapOf("enemy" to Unit), setOf("ally")))
     val chosen = optional("choice", Values.trueOrFalse) == true
-    // shortcut: `seen` is read and does nothing, as no emanation or cone from the caster plays yet; when one plays,
-    // honour it as a sphere's is.
-    optional("seen", Values.trueOrFalse)
+    val seen = optional("seen", Values.trueOrFalse) == true
     val other = tells {
         notPlayed("creatures", "creatureTypes", "targetConditions", "afflicted")
         notPlayedWhenTrue("bloodied")
     }
     return when {
-        side == null || foes == null || other -> null
+        aim == null || foes == null || other -> null
         chosen -> tellWhole("area")
-        else -> Aim.Cube(side)
+        // Every creature in it, seen or not, so a limit to those its caster sees is told.
+        seen -> tellAt("seen", "seen")
+        else -> aim
     }
+}
+
+// An area from the caster: a cone or a line in whole squares, its length its `radius`, a line as wide as its `width` or
+// else 5 feet; or a cube.
+// shortcut: what a spell does to things rather than creatures, Burning Hands setting loose objects alight and Cone of
+// Cold leaving those it kills frozen as statues, is neither in the data nor played (weaker, and no number in a fight
+// changes), upgrade when the battle map holds objects.
+private val AREA_FROM_ITSELF: Reads<Aim.FromItself> = { value, at, found ->
+    val form = when (((value as? Yaml.Mapping)?.get("shape") as? Yaml.Text)?.text) {
+        "cone" -> CONE
+        "line" -> LINE
+        else -> CUBE_FROM_ITSELF
+    }
+    form(value, at, found)
+}
+
+private val CONE: Reads<Aim.FromItself> = Keys.map {
+    required("shape", Values.oneOf(mapOf("cone" to Unit)))
+    val length = required("radius", WHOLE_SQUARES)
+    val wide = tells { notPlayed("width") }
+    length?.takeIf { !wide }?.let { Aim.FromItself(Spell.Resolution.Save.Cone(it), it) }
+}
+
+private val LINE: Reads<Aim.FromItself> = Keys.map {
+    required("shape", Values.oneOf(mapOf("line" to Unit)))
+    val length = required("radius", WHOLE_SQUARES)
+    val width = if (written("width") == null) TOUCH else optional("width", WHOLE_SQUARES)
+    if (length != null && width != null) Aim.FromItself(Spell.Resolution.Save.Line(length, width), length) else null
+}
+
+private val CUBE_FROM_ITSELF: Reads<Aim.FromItself> = { value, at, found ->
+    CUBE(value, at, found)?.let { Aim.FromItself(Spell.Resolution.Save.Cube(it), it) }
 }
 
 private val CUBE: Reads<Int> = Keys.map {

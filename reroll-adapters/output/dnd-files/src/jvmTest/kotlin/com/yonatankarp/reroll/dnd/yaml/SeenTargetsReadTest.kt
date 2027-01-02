@@ -35,7 +35,7 @@ class SeenTargetsReadTest {
     }
 
     @Test
-    fun `an emanation or a cone from its caster reads seen and plays no differently`() {
+    fun `an emanation or a cone from its caster, of the caster's choice, is told alike whether or not it is seen`() {
         // Given
         val emanation = "area: { shape: emanation, radius: 30 }, range: self, side: enemy, choice: true"
         val cone = "area: { shape: cone, radius: 60 }, range: self, side: enemy, choice: true"

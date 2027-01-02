@@ -56,8 +56,8 @@ class MonstersTest {
         // shape-changer plays the actions of the shape it starts in, and its Shape-Shifts, so three whose shifts were all
         // they lacked play all; a Parry plays, so the four whose only action left
         // out was their Parry play all, a sprite's Invisibility plays, so it plays them all, and a Redirect Attack plays, so
-        // the goblin boss plays all of its own
-        val expected = mapOf("all" to 210, "some" to 122)
+        // the goblin boss plays all of its own; an emanation a save fills plays, and it was all the rakshasa lacked
+        val expected = mapOf("all" to 211, "some" to 121)
 
         // When
         val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
@@ -235,14 +235,34 @@ class MonstersTest {
     }
 
     @Test
-    fun `the area save actions the srd ships play by their shapes, 33 cones, 25 lines and 13 spheres`() {
+    fun `the area save actions the srd ships play by their shapes, 33 cones, 25 lines, 13 spheres and 5 emanations`() {
         // Given
-        val expected = mapOf("Cone" to 33, "Line" to 25, "Sphere" to 13)
+        val expected = mapOf("Cone" to 33, "Line" to 25, "Sphere" to 13, "Emanation" to 5)
 
         // When
         val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
             .flatMap { entry -> entry.monster.saveActions.values.mapNotNull { it.area?.let { area -> area::class.simpleName } } }
             .groupingBy { it }.eachCount()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the srd's emanations play as far out as printed, the doppelganger's on those who see it alone`() {
+        // Given
+        val expected = mapOf(
+            "doppelganger" to Monster.SaveAction.Area.Emanation(15, seeing = true),
+            "rakshasa" to Monster.SaveAction.Area.Emanation(30),
+            "sphinx-of-lore" to Monster.SaveAction.Area.Emanation(300),
+            "sphinx-of-valor" to Monster.SaveAction.Area.Emanation(500),
+            "vrock" to Monster.SaveAction.Area.Emanation(20),
+        )
+
+        // When
+        val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
+            .flatMap { entry -> entry.monster.saveActions.values.mapNotNull { it.area as? Monster.SaveAction.Area.Emanation }.map { entry.id.toString().substringAfter("/") to it } }
+            .toMap()
 
         // Then
         assertEquals(expected, actual)

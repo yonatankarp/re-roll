@@ -9,7 +9,7 @@ class AimsTest {
     private class Within(val grid: GridSize, val origin: Square, val feet: Int, val expected: List<Square>)
 
     @Test
-    fun `an area from its caster is aimed at a neighbour on the grid clockwise from north`() {
+    fun `a cube from its caster is aimed at a neighbour on the grid clockwise from north`() {
         // Given
         val table = listOf(
             Around(

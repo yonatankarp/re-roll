@@ -23,7 +23,7 @@ data class GridSize(val width: Int, val height: Int) {
         return null
     }
 
-    /** Where an area that starts at a creature on [origin] can be aimed: its neighbours, clockwise from north. */
+    /** Where a cube that starts at a creature on [origin] can be aimed: its neighbours, clockwise from north. */
     fun aimsAround(origin: Square): List<Square> =
         Direction.entries.mapNotNull { origin.step(it.dx, it.dy) }.filter { it in this }
 

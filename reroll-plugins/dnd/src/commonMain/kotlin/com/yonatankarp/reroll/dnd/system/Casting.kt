@@ -682,14 +682,15 @@ internal fun DndState.aimToChoose(frame: DndFrame.AimingArea, rulebook: Rulebook
  * ([caughtBy]), in the Initiative order, saves against the caster's spell save DC as [afflicted] says. One that deals
  * damage rolls it once, first, then each creature caught saves against it in turn ([savedAgainst]), each where those
  * before it were left, and what any of them is still to do, as a flight, runs after them all, each chosen once
- * those before it are done.
+ * those before it are done. One that has the caster Charmed, which only an aim at one it knows nothing of can catch
+ * ([aimsFor]), is left out of it.
  */
 internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook, dice: Dice): Stepped {
     val caster = actors.getValue(frame.actor)
     val area = caster.areaSpell(frame.spell)
     val slot = caster.slotFor(KnownAction.Id.Cast(frame.spell), frame.slot)
     val paid = paidFor(caster, slot, area.spell, rulebook)
-    val caught = caughtBy(caster, area.spell, area.area, frame.square, rulebook)
+    val caught = caughtBy(caster, area.spell, area.area, frame.square, rulebook).filterNot(caster::charmedBy)
     return when (val failed = area.onFail) {
         is Spell.Resolution.Save.OnFail.Afflicts -> {
             val source = ActiveEffect.Source.ofSpell(frame.spell)
@@ -734,7 +735,7 @@ private fun roughGround(
         )
         listOf(DndEvent.EffectAdded(caster.id, ground))
     }
-    is Spell.Resolution.Save.Sphere, is Spell.Resolution.Save.Cube -> emptyList()
+    is Spell.Resolution.Save.Sphere, is Spell.Resolution.Save.Cube, is Spell.Resolution.Save.Cone, is Spell.Resolution.Save.Line -> emptyList()
 }
 
 /**

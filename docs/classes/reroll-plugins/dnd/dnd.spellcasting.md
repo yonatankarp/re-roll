@@ -210,6 +210,7 @@ classDiagram
         +lingers: Boolean
     }
     class `Spell.Resolution.Save` {
+        value Cone(length: Int)
         value Cube(side: Int)
         value RoughCube(side: Int)
         +ability: Ability
@@ -222,6 +223,11 @@ classDiagram
     }
     class `Spell.Resolution.Save.Area` {
         <<sealed interface>>
+    }
+    class `Spell.Resolution.Save.Line` {
+        <<data>>
+        +length: Int
+        +width: Int
     }
     class `Spell.Resolution.Save.OnFail` {
         <<sealed interface>>
@@ -380,6 +386,7 @@ classDiagram
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.RaisedArmorClass`
     `Spell.Resolution.Automatic` <|.. `Spell.Resolution.Automatic.Darts`
     `Spell.Resolution.Automatic` <|.. `Spell.Resolution.Automatic.Gives`
+    `Spell.Resolution.Save.Area` <|.. `Spell.Resolution.Save.Line`
     `Spell.Resolution.Save.Area` <|.. `Spell.Resolution.Save.Sphere`
     `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack`
     `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction`

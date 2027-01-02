@@ -11,10 +11,11 @@ class SpellsNotPlayedTest {
         // Given
         val rows = mapOf(
             "guidance's bonus to checks is told" to ("srd52:spell/guidance" to (listOf(NotPlayedYet("activation.resolution.effects.0.modifier.to", "checks"), NotPlayedYet("activation.resolution.effects.0.pick", "pick")) to null)),
-            "burning hands' cone is told" to (
-                "srd52:spell/burning-hands" to (
+            "wall of ice's ring and its wall are told" to (
+                "srd52:spell/wall-of-ice" to (
                     listOf(
-                        NotPlayedYet("activation.targeting.area.shape", "cone"),
+                        NotPlayedYet("activation.targeting.area.shape", "ring"),
+                        NotPlayedYet("activation.resolution.onFail.0", "zone"),
                         NotPlayedYet("upcast.perSlotLevel", "addDice"),
                     ) to null
                     )

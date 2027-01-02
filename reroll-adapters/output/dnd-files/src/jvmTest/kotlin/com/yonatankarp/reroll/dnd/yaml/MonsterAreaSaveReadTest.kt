@@ -7,8 +7,8 @@ import kotlin.test.assertEquals
 
 // A stat block's save action that fills an area, as SRD 5.2.1 prints a breath weapon ("Dexterity Saving Throw: DC 13,
 // each creature in a 15-foot Cone. Failure: 7 (2d6) Fire damage. Success: Half damage."), plays when the area is a cone
-// or a line from the monster, or a sphere or a cube round a point within its range. The made-up Breath below, after a
-// Claw at place 0.
+// or a line from the monster, an emanation from it, or a sphere or a cube round a point within its range. The made-up
+// Breath below, after a Claw at place 0.
 
 private fun aBreath(targeting: String) =
     "{ name: Breath, activation: { cost: [action], targeting: $targeting, resolution: { kind: save, ability: dex, " +
@@ -26,6 +26,7 @@ class MonsterAreaSaveReadTest {
             "{ area: { shape: cone, radius: 15 }, range: self, side: enemy }" to (15 to Monster.SaveAction.Area.Cone(15)),
             "{ area: { shape: line, radius: 30 }, range: self, side: enemy }" to (30 to Monster.SaveAction.Area.Line(30, 5)),
             "{ area: { shape: line, radius: 90, width: 10 }, range: self, side: enemy }" to (90 to Monster.SaveAction.Area.Line(90, 10)),
+            "{ area: { shape: emanation, radius: 20 }, range: self, side: enemy }" to (20 to Monster.SaveAction.Area.Emanation(20)),
             "{ area: { shape: sphere, radius: 20 }, range: 150, side: enemy }" to (150 to Monster.SaveAction.Area.Sphere(20)),
             "{ area: { shape: cube, radius: 10 }, range: 30, side: enemy }" to (30 to Monster.SaveAction.Area.Cube(10)),
         )
@@ -69,7 +70,9 @@ class MonsterAreaSaveReadTest {
     fun `each piece of an area the rules do not play is told at its place and leaves the save out`() {
         // Given
         val expected = listOf(
-            listOf(NotPlayedYet(at("area.shape"), "emanation")),
+            listOf(NotPlayedYet(at("area.shape"), "ring")),
+            listOf(NotPlayedYet(at("area.shape"), "wall")),
+            listOf(NotPlayedYet(at("range"), "range")),
             listOf(NotPlayedYet(at("range"), "self")),
             listOf(NotPlayedYet(at("range"), "range")),
             listOf(NotPlayedYet(at("choice"), "choice")),
@@ -82,7 +85,9 @@ class MonsterAreaSaveReadTest {
 
         // When
         val actual = listOf(
-            "{ area: { shape: emanation, radius: 15 }, range: self, side: enemy }",
+            "{ area: { shape: ring, radius: 15 }, range: 60, side: enemy }",
+            "{ area: { shape: wall, radius: 15 }, range: 60, side: enemy }",
+            "{ area: { shape: emanation, radius: 15 }, range: 30, side: enemy }",
             "{ area: { shape: cube, radius: 15 }, range: self, side: enemy }",
             "{ area: { shape: cone, radius: 15 }, range: 30, side: enemy }",
             "{ area: { shape: sphere, radius: 5 }, range: 60, side: enemy, choice: true }",
