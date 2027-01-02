@@ -7187,15 +7187,15 @@ Inventory of every d20 roll, as found and as built (each draws in the same order
 | Saving throw (`rollSave`) | Dodging, Restrained, favoured ability, asked Advantage | d20(s), then each Saving Throws bonus's dice | `saveBonus` (modifier, proficiency, item bonus) plus cover on a Dexterity save | in `saveBonus` | a helpless Strength or Dexterity save fails before any draw |
 | Death Saving Throw (`deathSaving`) | none, always | one d20, then each Saving Throws bonus's dice | item bonus to saves | at the site, through `d20Penalty` | the outcome and defeat after the total |
 | Ability check (`rollCheck`) | effects, passives, Poisoned, Frightened, armour | d20(s), nothing after; a rescue's dice only after a failed total | `checkBonus` | in `checkBonus` | the rescue (Tactical Mind), drawn after the template returns |
-| Initiative (`startFight`) | Invisible, Remarkable Athlete, Incapacitated, surprised | one d20 (two with an edge) per fighter, the party first, then the monsters as listed, all before the sort | the character's Initiative, a monster's printed one | `partyInitiative`, through `d20Penalty`; a monster starts every fight at 0 levels | the sort by total, ties by listing |
+| Initiative (`startFight`) | a plain Dexterity check's (since #308 R9a), Invisible, Remarkable Athlete, Incapacitated, surprised | one d20 (two with an edge) per fighter, the party first, then the monsters as listed, all before the sort | the character's Initiative, a monster's printed one | `partyInitiative`, through `d20Penalty`; a monster starts every fight at 0 levels | the sort by total, ties by listing |
 
-- Not played yet, so in no row: a phb:feat/lucky or Halfling reroll, xanathars-guide:feat/elven-accuracy's third die,
+- Not played yet, so in no row: a phb:feat/lucky or Halfling reroll (the halfling's plays since #308 R9b), xanathars-guide:feat/elven-accuracy's third die,
   Guidance's or a Bardic Inspiration die. Two things owed when they are played, reported and not changed: effects' dice
   added to checks, which here have no kind yet and would go through `adds`; and a low Initiative d20 rolled again
   (ravenloft-horrors-within:feat/survivor), a second draw between the d20 and the bonus that the template cannot express
   as it stands.
 - Every site applied the penalty before; no rules bug found. A monster joins a fight fresh, so its Initiative has no
-  penalty to take off.
+  penalty to take off (one the party ran from keeps its Exhaustion, taken off since #308 R9a).
 - No difference the template cannot express: the hooks above stay at their sites, each before the d20 or after the
   template returns, so no draw is reordered.
 - Gate unchanged, no re-pins: golden saves (`DndSavedAsJsonTest`), the shipped, policy and party fight replays,
@@ -13176,7 +13176,7 @@ at least 1 Hit Point") and 1724-1725 (Short Rest, the same).
   `EveryKindSavedTest`). One first survived, a dead member reached at story time; the test for it was added and the
   mutant rerun killed.
 - **Validator's fixes.** The pending source rule above; a failed save's roll told; a pending fear or poison gives no
-  Initiative Disadvantage; a fear of a creature that `arrives` later is dropped; a party-side creature is passed
+  Initiative Disadvantage (superseded by #308 R9a: each is held as the fight starts, so it hampers Initiative); a fear of a creature that `arrives` later is dropped; a party-side creature is passed
   over; two pendings are both kept; a pending on someone not in the run is refused. `Source`'s `KIND` holds `story:`,
   as the design asks (equivalent today: `story:<condition>` is no content id either way). Tests now:
   `StoryConditionTest` (24), `StoryConditionSavedTest` (5). Integration mutation (`<scratchpad>/int376/`): the
@@ -17666,3 +17666,37 @@ spell's level or higher per casting).
   refuses a pick its choice can't offer), is a malformed save.
 - Tests: `GeneralFeatOffersTest`, `LevelFeatAskedTest`, `CompanionFeatPolicyTest`, `LevelIncreasePromptTest`, `LevelIncreaseCardsTest`,
   `ShippedImprovementTest`, `AbilityScoreImprovementSavedTest`, `LevelAnswersTakenUpTest`; the golden save of every kind holds both new choices.
+
+## #308 R9a and R9b: Initiative is a Dexterity check, and a halfling's Luck
+
+Rules text: `sources/srd52/text/01-playing-the-game.txt` (D20 Tests; Initiative is a Dexterity check; Advantage and
+Disadvantage, where a reroll takes one die), `08-rules-glossary.txt` (Poisoned, Frightened, Exhaustion, Armor Training)
+and `srd52:feature/halfling-luck`.
+
+**R9a, recorded change.** Initiative had its own edge (Invisible, Remarkable Athlete, Incapacitated, surprised, harmful
+light) and left out what hampers every other Dexterity check.
+
+- **Rule.** `Actor.initiativeEdge` is `checkEdge` of a plain Dexterity check, the one a check made in play uses, so it
+  also has Disadvantage while Poisoned, Frightened with the source in sight, in armour the character isn't trained with,
+  or under a curse on Dexterity checks. What only Initiative has (Invisible, Remarkable Athlete, Incapacitated,
+  surprised) is added by `rolledInitiative`. One edge is made of all of them, so they cancel as printed.
+- **When it is read.** Each creature rolls as it stands once the fight has started: lit by the party's lights, and with
+  the conditions the story left it, which `startFight` already gave it as the fight starts. So a fear or a poison the
+  story left now hampers Initiative, where the story-condition slice left it alone; a fear whose source the fight does
+  not field is dropped first, as before, and hampers nothing. `incapacitatedByStory` went, its case covered by the same
+  reading.
+- **Exhaustion.** A monster the party ran from keeps its Exhaustion, and its Initiative now takes the penalty off, as a
+  character's did.
+- **Dice.** The order is the same, the party and then the monsters as listed; a fighter newly hampered rolls two d20s.
+
+**R9b, Luck.** `rerollOnes` (`srd52:feature/halfling-luck`) plays as `Passive.RerollsAOne`, in `rollD20Test`, so in every
+D20 Test: attack rolls, saving throws, Death Saving Throws, checks and Initiative.
+
+- **Rule.** All the d20s are rolled first, then the first die showing a 1 is rolled again, before any effect's dice, and
+  its new face stands, another 1 too. One die only, whether one or both show a 1.
+- **Not asked.** The print lets the halfling choose; a new roll in the place of a 1 is never worse, so it is always made.
+- **Told (D14, owner-approved).** The log shows only the die that stands: no new record, no view change, no save change.
+- **Shortcut.** A 1 on the one die a test rolled `again` (Heroic Inspiration, a companion's second chance) stands, as the
+  test kept between its two rolls does not say whether Luck already rolled one of its dice. Weaker than printed
+  (`shortcut:` in `D20Test.kt`).
+- **Not counted in the odds.** The odds shown beside a choice do not count Luck, so a halfling's are a little low.

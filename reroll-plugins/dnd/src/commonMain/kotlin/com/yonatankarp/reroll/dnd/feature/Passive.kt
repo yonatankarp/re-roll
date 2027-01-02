@@ -244,6 +244,11 @@ sealed interface Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 
+    /** The first d20 of a D20 Test that shows a 1 is rolled again, and its new face stands, as a halfling's Luck. */
+    data object RerollsAOne : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
     /** Proficiency with the [tools], by their ids, as a feat's Cook's Utensils. */
     class ToolProficiency(tools: Set<ContentId>) : Passive {
         val tools: Set<ContentId> = tools.toSet()

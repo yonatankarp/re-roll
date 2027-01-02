@@ -44,7 +44,7 @@ internal fun Actor.rollCheck(
     obscured: Boolean = false,
 ): RolledCheck {
     val terms = termsOf(check, rulebook, tool)
-    val edge = checkEdge(terms, state, rulebook, lucky, obscured)
+    val edge = checkEdge(terms, state, rulebook, favoured = lucky, hindered = obscured)
     val test = rollD20Test(edge, checkBonus(terms.ability, terms.skill, rulebook, terms.toolProficient), null, dice)
     val rescue = rescued(test.total, check.dc.value, rulebook, dice)
     val against = DndEvent.RollReported.Against.Check(check.dc, made)
@@ -78,15 +78,31 @@ private fun Actor.termsOf(check: DndCheck.Rolled, rulebook: Rulebook, tool: Cont
     return CheckTerms(tool?.let { rulebook.item(it)?.toolAbility } ?: written, skill, toolProficient, skilled)
 }
 
-/** The edge [this] creature's check made with [terms] has in [state], as [rollCheck] tells it. */
-private fun Actor.checkEdge(terms: CheckTerms, state: DndState, rulebook: Rulebook, lucky: Boolean = false, obscured: Boolean = false): Edge {
+/**
+ * The edge [this] creature's Initiative roll has in [state]: a plain Dexterity check's, as [rollCheck] tells it, with
+ * Advantage besides where [favoured] and Disadvantage where [hindered].
+ */
+internal fun Actor.initiativeEdge(state: DndState, rulebook: Rulebook, favoured: Boolean, hindered: Boolean): Edge =
+    checkEdge(CheckTerms(Ability.Dexterity, skill = null, toolProficient = false, skilled = false), state, rulebook, favoured, hindered)
+
+/**
+ * The edge [this] creature's check made with [terms] has in [state], as [rollCheck] tells it, with Advantage besides
+ * where [favoured] and Disadvantage where [hindered].
+ */
+private fun Actor.checkEdge(
+    terms: CheckTerms,
+    state: DndState,
+    rulebook: Rulebook,
+    favoured: Boolean = false,
+    hindered: Boolean = false,
+): Edge {
     val ability = terms.ability
     val armour = armourWorn(rulebook)
     val build = build
     val hampered = build != null && ability in UNTRAINED_ARMOUR_HAMPERS && build.untrainedIn(armour)
     val heard = terms.skill == Skill.Stealth && armour.any { it.hampersStealth }
-    val advantage = checksWithAdvantage(ability, terms.skill, terms.toolProficient && terms.skilled) || lucky
-    val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard || obscured ||
+    val advantage = checksWithAdvantage(ability, terms.skill, terms.toolProficient && terms.skilled) || favoured
+    val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard || hindered ||
         effects.any { it.modifier == Modifier.DisadvantageOnChecksWith(ability) } ||
         state.hamperedByLight(this, LightSensitivity.Roll.Checks, rulebook)
     return Edge.of(advantage, disadvantage)

@@ -1,14 +1,12 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.condition.Condition
-import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
-import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -78,7 +76,7 @@ internal fun startFight(
         ?: Terrain(placement.grid, Walls(emptySet(), emptySet()), emptySet(), emptySet(), emptySet(), sunlit = encounter.sunlight)
     val terrain = if (encounter.underwater) ground.underwater() else ground
     val fighters =
-        party.map { it to partyInitiative(it) } + monsters.map { it.actor to it.monster.initiative }
+        party.map { it to partyInitiative(it) } + monsters.map { it.actor to it.monster.initiative - it.actor.d20Penalty }
 
     // Before Initiative is rolled no one is yet behind a count, as the party lights what it carries.
     fun started(order: List<ActorId>, share: PartyShare?, initiatives: Map<ActorId, Int> = emptyMap()) = DndEvent.CombatStarted(
@@ -91,12 +89,12 @@ internal fun startFight(
     val setUp = state.apply(started(fighters.map { it.first.id }, null))
     val lights = if (encounter.underwater) state.quenched(party, rulebook) else setUp.lightsLitBy(party, rulebook)
     val lit = lights.fold(setUp, DndState::apply)
-    // Ties keep the order the fighters were listed in, so a seed gives the same order everywhere. Initiative is a
-    // Dexterity check, so the light that harms a creature where it starts hampers it, the party's lights among it.
+    // Ties keep the order the fighters were listed in, so a seed gives the same order everywhere. Each rolls as it
+    // stands once the fight has started: lit by the party's lights, and with the conditions the story left it.
+    val held = takingHold(state, party, monsters.map { it.actor })
+    val standing = lit.afterOwn(held)
     val rolled = fighters.mapIndexed { place, (actor, initiative) ->
-        val inHarmfulLight = lit.hamperedByLight(actor, LightSensitivity.Roll.Checks, rulebook)
-        val hampered = inHarmfulLight || state.incapacitatedByStory(actor.id)
-        Triple(actor.id, place, rolledInitiative(actor, initiative, state.surprise, hampered, dice))
+        Triple(actor.id, place, standing.rolledInitiative(standing.actors.getValue(actor.id), initiative, state.surprise, rulebook, dice))
     }
     val order = rolled.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
     val initiatives = rolled.associate { it.first to it.third }
@@ -105,7 +103,7 @@ internal fun startFight(
     val breath = party.takeIf { encounter.underwater }.orEmpty()
         .mapNotNull { member -> member.breathHeld(1, rulebook)?.let { Occurrence.Own(DndEvent.EffectAdded(member.id, it)) } }
     return listOf(Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)), Occurrence.Own(started(order, share, initiatives))) +
-        takingHold(state, party, monsters.map { it.actor }) + breath + lights.map { Occurrence.Own(it) }
+        held + breath + lights.map { Occurrence.Own(it) }
 }
 
 // Whether [this] encounter fields creatures of [monster]'s stat block at all.
@@ -176,14 +174,14 @@ private fun Break.lessGone(gone: Map<ContentId, Int>): Break {
 }
 
 /**
- * [actor]'s Initiative roll: a d20 and its [initiative], with Advantage while Invisible or with a feature that gives it,
- * as Remarkable Athlete, and Disadvantage while Incapacitated, on the side the story [caught] unaware, or [hampered] by
- * the light that harms it or a condition the story left it that incapacitates it.
+ * [actor]'s Initiative roll in [this] fight: a d20 and its [initiative], a Dexterity check with the edge any such check
+ * has ([initiativeEdge]), and besides, Advantage while Invisible or with a feature that gives it, as Remarkable Athlete,
+ * and Disadvantage while Incapacitated or on the side the story [caught] unaware.
  */
-private fun rolledInitiative(actor: Actor, initiative: Int, caught: Actor.Side?, hampered: Boolean, dice: Dice): Int {
+private fun DndState.rolledInitiative(actor: Actor, initiative: Int, caught: Actor.Side?, rulebook: Rulebook, dice: Dice): Int {
     val advantage = actor.has(Condition.Invisible) || Passive.InitiativeAdvantage in actor.build?.passives.orEmpty()
-    val disadvantage = actor.isIncapacitated || actor.side == caught || hampered
-    return actor.rollD20Test(Edge.of(advantage, disadvantage), initiative, null, dice).total
+    val disadvantage = actor.isIncapacitated || actor.side == caught
+    return actor.rollD20Test(actor.initiativeEdge(this, rulebook, advantage, disadvantage), initiative, null, dice).total
 }
 
 /** A party member's Initiative: what its character adds to the roll. */
