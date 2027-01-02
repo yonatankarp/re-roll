@@ -17714,9 +17714,9 @@ with no shortcut saying so (library `0970-concentration.md`).
   no roll, as it did.
 - **Tests.** `EveryDamageTestsConcentrationTest` (13), one at least for each path.
 - **Shortcuts.** A stat block's damage that is sure, with no roll and no save (`sureDone`, a monster's own Magic Missile
-  among it), still asks no save, as before: in the player's favour where a hero's foe loses no Concentration, and
-  against it where a hero would (library `0970-concentration.md`). It is another lane's file (MS), so it is noted in
-  `Concentration.kt`; the upgrade is `sureDone`'s events going through `concentrationSaves`. A hit that sets off
+  among it), still asks a concentrating hero no save, as before: in the party's favour (library
+  `0970-concentration.md`). It is another lane's file (MS), so it is noted in `Concentration.kt`; the upgrade is
+  `sureDone`'s events going through `concentrationSaves`. A hit that sets off
   laughter still asks one save for both instances, against the DC of their total, as
   it did before (`hitApplied`, in a file another lane is changing; noted in `Concentration.kt`). That is weaker than
   the two printed saves until the total nears 30, from where the one save's DC is the harder; the upgrade is the one
