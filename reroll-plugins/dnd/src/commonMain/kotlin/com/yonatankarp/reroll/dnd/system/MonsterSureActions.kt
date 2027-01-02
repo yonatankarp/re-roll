@@ -46,7 +46,7 @@ internal fun Actor.sureActions(state: DndState, rulebook: Rulebook): List<TurnCh
  * behind Total Cover: for damage, each foe it sees; for a heal, each of its side that is not dead and
  * that it sees, itself too unless it may not; for a pull, each foe it sees that the action it names holds Restrained and
  * that would move; for a condition, itself alone or each of its side within its feet, itself too, but none immune to
- * the condition.
+ * the condition; for a shift, itself, in no form and not in that shape already.
  */
 internal fun DndState.reachedBy(actor: Actor, does: Monster.SureAction.Does, rulebook: Rulebook): List<Actor> = when (does) {
     is Monster.SureAction.Does.Deals -> foesOf(actor, rulebook).filter { within(actor, it, does.feet) && seesCreature(actor, it, rulebook) }
@@ -58,6 +58,8 @@ internal fun DndState.reachedBy(actor: Actor, does: Monster.SureAction.Does, rul
         .filter { it.heldBy(actor, does.heldBy, rulebook) && pulledAlong(squareOf(actor), it, does.pulls) != null }
     is Monster.SureAction.Does.Gives -> (if (does.feet == null) listOf(actor) else alliesReached(actor, does.feet))
         .filterNot { it.immuneTo(does.condition, rulebook) }
+    // A creature in another's form plays that stat block, whose shapes are none of its own.
+    is Monster.SureAction.Does.ShapeShift -> listOf(actor).filter { it.form == null && it.statBlock(rulebook).shape?.name != does.shape }
 }
 
 private fun DndState.within(actor: Actor, target: Actor, feet: Int): Boolean =
@@ -118,7 +120,8 @@ internal fun DndState.sureDone(frame: DndFrame.SureDone, rulebook: Rulebook, dic
  * against ([untouchedBy]); the heal rolled and given, no more
  * than the Hit Points the target has room for and never below 0, nothing for one that can't regain Hit Points; the
  * target pulled straight toward the actor as far as it goes; the condition given, the actor's Concentration begun on it
- * (ending any it held), running out ten rounds on for each of its minutes and ended by the target's deeds it names.
+ * (ending any it held), running out ten rounds on for each of its minutes and ended by the target's deeds it names; the
+ * shape taken ([shifted]).
  */
 private fun DndState.sureDone(actor: Actor, place: Int, action: Monster.SureAction, target: ActorId, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val numbers = actor.numbers(rulebook)
@@ -153,6 +156,7 @@ private fun DndState.sureDone(actor: Actor, place: Int, action: Monster.SureActi
             )
             (concentrationBegun(actor, source) + DndEvent.EffectAdded(target, given)).map { Occurrence.Own(it) }
         }
+        is Monster.SureAction.Does.ShapeShift -> actor.shifted(place, does.shape, rulebook).map { Occurrence.Own(it) }
     }
 }
 

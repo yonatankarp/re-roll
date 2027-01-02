@@ -6,11 +6,14 @@ import com.yonatankarp.reroll.dnd.character.Character
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.MartialArtsBar
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Item
+import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.Numbers
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.health.bloodiedAt
@@ -70,13 +73,43 @@ internal fun Actor.attackAbility(action: KnownAction.Id, rulebook: Rulebook): Ab
 internal fun Actor.unarmedAbility(rulebook: Rulebook): Ability? = character(rulebook)?.unarmedAbility
 
 /**
- * Its stat block: it has no character, so it is a monster, in the form it has taken, if any. A form the content holds
- * no stat block for is refused.
+ * Its stat block: it has no character, so it is a monster, in the form it has taken, if any, or else in the shape of its
+ * own it is in. A form the content holds no stat block for, or a shape its stat block doesn't print, is refused.
  */
 internal fun Actor.statBlock(rulebook: Rulebook): Monster {
-    val form = form ?: return ownStatBlock(rulebook)
-    return rulebook.monster(form.monster) ?: throw Refusal("No stat block for ${id.value}'s form ${form.monster}")
+    form?.let { form -> return rulebook.monster(form.monster) ?: throw Refusal("No stat block for ${id.value}'s form ${form.monster}") }
+    val own = ownStatBlock(rulebook)
+    val shape = shape ?: return own
+    return own.inShape(shape.name) ?: throw Refusal("${id.value}'s stat block prints no shape ${shape.name}")
 }
+
+/** The stat block [this] creature plays by, as [statBlock] gives it; null for a character in no form. */
+fun Actor.playedStatBlock(rulebook: Rulebook): Monster? = if (monster == null && form == null) null else statBlock(rulebook)
+
+/** Whether [this] creature is a character in no form, so its character's numbers play: in a form, the form's do. */
+internal val Actor.playsItsCharacter: Boolean get() = build != null && form == null
+
+/**
+ * What [this] creature's features do all the time: a character's; in a form, those of its class features and feats
+ * where the form keeps its features, never its species' traits' (none where it keeps none); none for a monster.
+ */
+internal val Actor.passives: List<Passive>
+    get() {
+        val build = build ?: return emptyList()
+        val form = form ?: return build.passives
+        return if (Kept.Features in form.keeps) build.classAndFeatPassives else emptyList()
+    }
+
+/**
+ * The features [this] creature can use now, as [passives] reads them: a character's; in a form, its class features
+ * and feats where the form keeps its features, never its species' traits (none where it keeps none); none for a monster.
+ */
+internal val Actor.features: List<Feature>
+    get() {
+        val build = build ?: return emptyList()
+        val form = form ?: return build.features
+        return if (Kept.Features in form.keeps) build.classAndFeatFeatures else emptyList()
+    }
 
 /** Its own stat block, whatever form it has taken: it has no character, so it is a monster. */
 internal fun Actor.ownStatBlock(rulebook: Rulebook): Monster {
@@ -84,20 +117,24 @@ internal fun Actor.ownStatBlock(rulebook: Rulebook): Monster {
     return checkNotNull(rulebook.monster(statBlock)) { "No stat block for $statBlock" }
 }
 
-/** The actions it knows: its character's with its gear at hand, or its stat block's at its Hit Points now. */
+/**
+ * The actions it knows: its character's with its gear at hand, or its stat block's (a character's form's) at its Hit
+ * Points now, Bloodied by its own maximum.
+ */
 fun Actor.knownActions(rulebook: Rulebook): List<KnownAction> =
-    character(rulebook)?.actions ?: statBlock(rulebook).actionsAt(hp, maxHp(rulebook))
+    character(rulebook)?.takeIf { playsItsCharacter }?.actions ?: statBlock(rulebook).actionsAt(hp, maxHp(rulebook))
 
 /** Whether it is Bloodied: at half its Hit Point maximum or fewer. */
 internal fun Actor.isBloodied(rulebook: Rulebook): Boolean = bloodiedAt(hp, maxHp(rulebook))
 
 /**
- * Its Armor Class: its character's in its gear at hand, or its stat block's; for a character wearing no armour, the
- * better of that and each base its effects give it, as Mage Armor's. Then what its effects raise it by, once for each
- * source however many such effects that source leaves, as two clerics' Shield of Faith raise it by 2 between them.
+ * Its Armor Class: its character's in its gear at hand, or its stat block's, a character's form's with no armour,
+ * shield or base of its own; for a character wearing no armour, the better of that and each base its effects give it,
+ * as Mage Armor's. Then what its effects raise it by, once for each source however many such effects that source
+ * leaves, as two clerics' Shield of Faith raise it by 2 between them.
  */
 fun Actor.armorClass(rulebook: Rulebook): Int {
-    val character = character(rulebook)
+    val character = character(rulebook)?.takeIf { playsItsCharacter }
     val own = character?.armorClass ?: statBlock(rulebook).stats().armorClass
     val modifiers = effects.mapNotNull { it.modifier }
     val bases = modifiers.mapNotNull { it.summary.armorClassBase }.mapNotNull { character?.armorClassUnarmored(it) }
@@ -108,10 +145,11 @@ fun Actor.armorClass(rulebook: Rulebook): Int {
 
 /**
  * What the magic items this creature has at hand add [to] its numbers: each item once, however many it carries, and
- * one that needs attunement only while it is attuned to it and meets who the item lets attune.
+ * one that needs attunement only while it is attuned to it and meets who the item lets attune; nothing in a form, as
+ * its gear gives nothing there.
  */
 internal fun Actor.itemBonus(to: Item.Bonus.To, rulebook: Rulebook): Int =
-    atHand().distinct().sumOf { id ->
+    if (form != null) 0 else atHand().distinct().sumOf { id ->
         val item = rulebook.item(id) ?: return@sumOf 0
         if (!item.attunement || (id in attuned && mayAttuneTo(item))) item.bonusTo(to) else 0
     }
@@ -130,7 +168,7 @@ internal fun Actor.mayAttuneTo(item: Item): Boolean {
 
 /** The lowest d20 its attack rolls land as Critical Hits on: a 20, or less with a feature such as Improved Critical. */
 internal val Actor.criticalFrom: D20Face
-    get() = build?.passives.orEmpty().mapNotNull { it.summary.criticalFrom }
+    get() = passives.mapNotNull { it.summary.criticalFrom }
         .fold(D20Face.TWENTY) { lowest, from -> minOf(lowest, from) }
 
 /** [this] creature's spellcasting ability modifier: 0 for one without a character, or with no spellcasting ability. */
@@ -155,12 +193,12 @@ fun Actor.maxHp(rulebook: Rulebook): Int {
 
 /**
  * How it takes damage: a stat block's printed defences, or the Resistances a character's features give, as a dwarf's
- * to Poison, with the Resistances its effects give, as Rage's, and Resistance to everything while Petrified.
+ * to Poison (in a form, the form's defences with those its class features and feats give it), with the Resistances its
+ * effects give, as Rage's, and Resistance to everything while Petrified.
  */
 internal fun Actor.damageResponse(rulebook: Rulebook): DamageResponse {
-    val own = build?.let { character ->
-        DamageResponse.None.resisting(character.passives.mapNotNull { it.summary.resists }.toSet())
-    } ?: statBlock(rulebook).damageResponse
+    val printed = if (playsItsCharacter) DamageResponse.None else statBlock(rulebook).damageResponse
+    val own = printed.resisting(passives.mapNotNull { it.summary.resists }.toSet())
     val affected = own.resisting(effects.mapNotNull { it.modifier?.summary?.resists }.toSet())
     return if (has(Condition.Petrified)) affected.resistingAll() else affected
 }
@@ -171,8 +209,15 @@ internal fun DndState.damageResponseOf(actor: Actor, rulebook: Rulebook): Damage
     return if (combat?.underwater == true) own.resisting(setOf(DamageType.Fire)) else own
 }
 
-/** What its damage formulas read: its stat block's numbers, or its character's. */
-fun Actor.numbers(rulebook: Rulebook): Numbers = character(rulebook) ?: statBlock(rulebook).stats()
+/**
+ * What its damage formulas read: its stat block's numbers, or its character's; in a form, its character's with the
+ * form's Strength, Dexterity and Constitution, and the form's mind too unless the form keeps its own ([FormNumbers]).
+ */
+fun Actor.numbers(rulebook: Rulebook): Numbers {
+    val character = character(rulebook) ?: return statBlock(rulebook).stats()
+    val form = form ?: return character
+    return FormNumbers(character, statBlock(rulebook).stats().abilities, Kept.Mind in form.keeps)
+}
 
 /** [this] creature's own spell save DC for [spell], a lineage's spell's with the ability chosen for it; for none, its [numbers]'. */
 internal fun Actor.ownSpellSaveDc(spell: Spell.Id?, rulebook: Rulebook): Int =
@@ -185,7 +230,7 @@ internal fun Actor.ownSpellSaveDc(spell: Spell.Id?, rulebook: Rulebook): Int =
  * one target, those a higher [slot] adds among them.
  */
 internal fun Actor.routineOf(action: KnownAction.Id, rulebook: Rulebook, slot: Spell.Level? = null): List<KnownAction.Id> {
-    if (build != null) return List(beamsOf(action, slot)) { action }
+    if (playsItsCharacter) return List(beamsOf(action, slot)) { action }
     limitedRoutineOf(action, rulebook)?.let { return made(it, action, rulebook) }
     val stats = statBlock(rulebook).stats()
     val routine = stats.routines?.get(action) ?: List(if (castsAPrintedSpell(action, rulebook)) 1 else stats.multiattack) { action }

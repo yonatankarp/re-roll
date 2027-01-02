@@ -532,7 +532,7 @@ classDiagram
     }
     class `MonsterTrait.Regenerates` {
         <<data>>
-        +hp: Int
+        +regeneration: Monster.Regeneration
     }
     class `MonsterTrait.Resists` {
         <<data>>
@@ -655,6 +655,7 @@ classDiagram
     class `PrintedRead` {
         +printed: Monster.Printed
         +rampage: ReadRampage?
+        +shapes: List#lt;String#gt;?
         +unmarked: Boolean
     }
     class `RampageActivation` {
@@ -664,6 +665,10 @@ classDiagram
     class `ReadArea` {
         +area: Monster.SaveAction.Area
         +feet: Int
+    }
+    class `ReadCut` {
+        +amount: Amount
+        +deflects: Int
     }
     class `ReadRampage` {
         +makes: String
@@ -726,17 +731,9 @@ classDiagram
         +reach: Feature.Activation.Reach
         +within: Int?
     }
-    class `Shapes` {
-        <<sealed interface>>
-        +of(written: Yaml?)$ Shapes
-        +reach(printedFor: List#lt;String#gt;)* Boolean
-    }
-    class `Shapes.None` {
-        <<data object>>
-        +reach(printedFor: List#lt;String#gt;) Boolean
-    }
-    class `Shapes.StartingIn` {
-        +reach(printedFor: List#lt;String#gt;) Boolean
+    class `SizedReach` {
+        +largest: Size?
+        +reach: Feature.Activation.Reach
     }
     class `Spared` {
         +exhaustionImmune: Boolean
@@ -884,6 +881,9 @@ classDiagram
     class `SureDoes.Pull` {
         +feet: Int
     }
+    class `SureDoes.Shift` {
+        +shape: String
+    }
     class `UnplayedEntry` {
         +id: ContentId
         +library: List#lt;String#gt;
@@ -896,6 +896,12 @@ classDiagram
     class `UsedFeature.ActionStrike` {
         <<data object>>
     }
+    class `UsedFeature.CutsAHit` {
+        +cut: Passive.CutsAHit
+    }
+    class `UsedFeature.HalvesAHit` {
+        <<data object>>
+    }
     class `UsedFeature.Lucky` {
         <<data>>
         +spends: Pool
@@ -903,6 +909,10 @@ classDiagram
     }
     class `UsedFeature.OnTurn` {
         +activation: Feature.Activation
+    }
+    class `UsedFeature.Rides` {
+        <<data>>
+        +rider: Passive.HitRider
     }
     class `UsedFeature.RollsAgain` {
         <<data>>
@@ -1051,8 +1061,6 @@ classDiagram
     `RulesRead` <|.. `RulesRead.Read`
     `RulesRead` <|.. `RulesRead.Refused`
     `RulesRead` <|.. `RulesRead.Unchosen`
-    `Shapes` <|.. `Shapes.None`
-    `Shapes` <|.. `Shapes.StartingIn`
     `SpellResolved` <|.. `SpellResolved.Attack`
     `SpellResolved` <|.. `SpellResolved.Automatic`
     `SpellResolved` <|.. `SpellResolved.SaveAffliction`
@@ -1070,10 +1078,14 @@ classDiagram
     `SureDoes` <|.. `SureDoes.Gives`
     `SureDoes` <|.. `SureDoes.Heal`
     `SureDoes` <|.. `SureDoes.Pull`
+    `SureDoes` <|.. `SureDoes.Shift`
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
     `UsedFeature` <|.. `UsedFeature.ActionStrike`
+    `UsedFeature` <|.. `UsedFeature.CutsAHit`
+    `UsedFeature` <|.. `UsedFeature.HalvesAHit`
     `UsedFeature` <|.. `UsedFeature.Lucky`
     `UsedFeature` <|.. `UsedFeature.OnTurn`
+    `UsedFeature` <|.. `UsedFeature.Rides`
     `UsedFeature` <|.. `UsedFeature.RollsAgain`
     `UsedFeature` <|.. `UsedFeature.StrikesBack`
     `UsedFeature` <|.. `UsedFeature.SwapsInitiative`

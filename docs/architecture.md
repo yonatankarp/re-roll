@@ -747,6 +747,7 @@ flowchart BT
             package_dnd_feature --> package_dnd_ability
             package_dnd_feature --> package_dnd_action
             package_dnd_feature --> package_dnd_condition
+            package_dnd_feature --> package_dnd_creature_size
             package_dnd_feature --> package_dnd_damage
             package_dnd_feature --> package_dnd_dice
             package_dnd_feature --> package_dnd_equipment
@@ -785,6 +786,7 @@ flowchart BT
             package_dnd_monster --> package_dnd_grid_area
             package_dnd_monster --> package_dnd_grid_ground
             package_dnd_monster --> package_dnd_health
+            package_dnd_monster --> package_dnd_rest
             package_dnd_monster --> package_dnd_spellcasting
             package_dnd_shop --> package_dnd_equipment
             package_dnd_shop --> package_dnd_treasure
@@ -1694,8 +1696,8 @@ dnd.encounter -> dnd.grid.battlemap, dnd.treasure, kernel.content, kernel.encoun
 dnd.environment -> dnd.ability, dnd.check, dnd.damage
 dnd.equipment -> dnd.ability, dnd.creature.type, dnd.damage, dnd.dice, dnd.formula, dnd.grid.ground, dnd.spellcasting,
                  dnd.treasure, kernel.content
-dnd.feature -> dnd.ability, dnd.action, dnd.condition, dnd.damage, dnd.dice, dnd.equipment, dnd.formula, dnd.grid.ground,
-               dnd.progression, dnd.rest, dnd.spellcasting, kernel.content
+dnd.feature -> dnd.ability, dnd.action, dnd.condition, dnd.creature.size, dnd.damage, dnd.dice, dnd.equipment,
+               dnd.formula, dnd.grid.ground, dnd.progression, dnd.rest, dnd.spellcasting, kernel.content
 dnd.fog -> dnd.grid, dnd.grid.ground, dnd.sight, dnd.state, kernel.actor
 dnd.formula -> dnd.ability, dnd.dice, kernel.content, kernel.dice
 dnd.grid.area -> dnd.grid
@@ -1703,7 +1705,7 @@ dnd.grid.battlemap -> dnd.ability, dnd.check, dnd.damage, dnd.dice, dnd.grid, dn
 dnd.grid.ground -> dnd.creature.size, dnd.grid
 dnd.health -> dnd.dice
 dnd.monster -> dnd.ability, dnd.action, dnd.check, dnd.condition, dnd.creature, dnd.creature.size, dnd.creature.type,
-               dnd.damage, dnd.dice, dnd.feature, dnd.formula, dnd.grid.area, dnd.grid.ground, dnd.health,
+               dnd.damage, dnd.dice, dnd.feature, dnd.formula, dnd.grid.area, dnd.grid.ground, dnd.health, dnd.rest,
                dnd.spellcasting, kernel.content
 dnd.rest -> kernel.actor
 dnd.rulebook -> dnd.ability, dnd.character, dnd.check, dnd.disease, dnd.encounter, dnd.environment, dnd.equipment,
@@ -1747,8 +1749,8 @@ dnd.view.creation -> application.port.input.picture, application.port.input.show
 dnd.view.cue -> application.port.input.shown, dnd.action, dnd.state, dnd.system, dnd.view.line, dnd.view.words,
                 kernel.actor, kernel.encounter, kernel.event
 dnd.view.ending -> dnd.state, kernel.actor, kernel.event, run.log
-dnd.view.line -> application.port.input.shown, dnd.grid.battlemap, dnd.state, dnd.system, dnd.treasure, dnd.view.roll,
-                 dnd.view.words, kernel.actor, kernel.content, kernel.encounter, kernel.event
+dnd.view.line -> application.port.input.shown, dnd.feature, dnd.grid.battlemap, dnd.state, dnd.system, dnd.treasure,
+                 dnd.view.roll, dnd.view.words, kernel.actor, kernel.content, kernel.encounter, kernel.event
 dnd.view.rest -> application.port.input.shown, dnd.rest, dnd.state, dnd.system, dnd.view.words, kernel.decision
 dnd.view.roll -> application.port.input.shown, dnd.dice, dnd.state, dnd.view.words, kernel.actor
 dnd.view.sheet -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.feature, dnd.spellcasting,

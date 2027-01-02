@@ -21,7 +21,7 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  */
 internal fun Actor.rollAgainFor(attacker: Actor, critical: Boolean, spentAnything: Boolean, state: DndState, rulebook: Rulebook): Reaction.Feature? {
     if (critical || spentAnything || attacker.side == side || !budget.reaction || isIncapacitated) return null
-    return build?.features.orEmpty().firstNotNullOfOrNull { feature ->
+    return features.firstNotNullOfOrNull { feature ->
         val rolls = feature.passives.filterIsInstance<Passive.RollAgain>().firstOrNull() ?: return@firstNotNullOfOrNull null
         val sees = !rolls.seen || state.seesCreature(this, attacker, rulebook)
         Reaction.Feature(feature.id).takeIf { sees && hasUseLeft(rolls.spends, rulebook) }
@@ -33,7 +33,7 @@ internal fun Actor.rollAgainFor(attacker: Actor, critical: Boolean, spentAnythin
  * attacker rolls the attack again at the same target, the new roll standing.
  */
 internal fun DndState.rolledAgain(reactor: Actor, reaction: Reaction.Feature, hit: DndFrame.ApplyHit): Stepped {
-    val feature: Feature = reactor.build?.features.orEmpty().first { it.id == reaction.feature }
+    val feature: Feature = reactor.features.first { it.id == reaction.feature }
     val pool = feature.passives.filterIsInstance<Passive.RollAgain>().first().spends
     val spent = listOf(
         DndEvent.BudgetSpent(reactor.id, Actor.Budget.Part.Reaction),

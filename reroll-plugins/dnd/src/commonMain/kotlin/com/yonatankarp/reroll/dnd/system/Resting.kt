@@ -92,7 +92,9 @@ internal fun restFinished(rest: Rest, start: RestStart, state: DndState, ruleboo
     val members = state.resting(start)
     val rested = members.map { member ->
         val uses = member.build?.features.orEmpty().mapNotNull { it.uses }
-        val recharged = member.spent.afterRest(rest, uses)
+        val recharged = member.statBlockPoolsBack(rest, rulebook).fold(member.spent.afterRest(rest, uses)) { spent, pool ->
+            spent.restored(pool, DndEvent.ResourceRestored.Restoring.All)
+        }
         val spent = when (rest) {
             Rest.Short -> member.slotsRecovered(recharged, rulebook)
             Rest.Long -> recharged
@@ -106,7 +108,7 @@ internal fun restFinished(rest: Rest, start: RestStart, state: DndState, ruleboo
         Occurrence.Own(DndEvent.Rested(member.id, rest, maxHp, spent, healed, diceSpent, kept.hp, kept.exhaustion))
     }
     val inspired = members
-        .filter { member -> member.build?.passives.orEmpty().any { it == Passive.InspirationAfterRest(rest) } }
+        .filter { member -> member.passives.any { it == Passive.InspirationAfterRest(rest) } }
         .map { Occurrence.Own(DndEvent.InspirationGranted(it.id)) }
     // Each Long Rest finished takes 1 off an ordeal's penalty, until none is left.
     val eased = members.filter { rest == Rest.Long && it.ordeal > 0 }.map { Occurrence.Own(DndEvent.OrdealChanged(it.id, it.ordeal - 1)) }
@@ -155,7 +157,7 @@ private fun Actor.healedByHitDie(build: CharacterBuild, spent: Int, hp: Int, rul
     val die = checkNotNull(build.hitDice.getOrNull(spent)) { "${id.value} has no Hit Die left" }
     val sides = die.die.sides
     val face = dice.roll(sides)
-    val bonus = build.abilities[Ability.Constitution].modifier
+    val bonus = numbers(rulebook).abilities[Ability.Constitution].modifier
     val rolled = DndEvent.DieRolled(id, DndEvent.DieRolled.What.HitDie, sides, face, bonus, face + bonus)
     val healed = maxOf(1, rolled.total).let { if (halvesHitDice(rulebook)) it / 2 else it }
     return rolled to minOf(healed, maxHp(rulebook) - hp)

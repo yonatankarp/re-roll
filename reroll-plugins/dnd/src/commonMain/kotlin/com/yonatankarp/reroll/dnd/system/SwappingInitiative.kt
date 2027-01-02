@@ -16,7 +16,7 @@ internal fun DndState.initiativeSwap(apart: Boolean): Decision<DndFrame, DndResu
     val player = actors[ActorId.PLAYER] ?: return null
     val fielded = fielded(apart).map { it.id }
     if (player.isIncapacitated || player.id !in fielded) return null
-    val feature = player.build?.features?.firstOrNull { Passive.InitiativeSwap in it.passives } ?: return null
+    val feature = player.features.firstOrNull { Passive.InitiativeSwap in it.passives } ?: return null
     val allies = actors.values.filter {
         it.side == Actor.Side.Party && it.id != player.id && !it.isDead && !it.isDown && !it.isIncapacitated && it.id in fielded
     }

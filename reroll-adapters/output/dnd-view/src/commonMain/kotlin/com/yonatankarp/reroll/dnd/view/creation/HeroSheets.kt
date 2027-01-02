@@ -75,7 +75,7 @@ internal class HeroSheets(private val rulebook: Rulebook, private val names: Nam
             Row("HP", "${chosen.hp}"),
             Row("AC", "${actor.armorClass(rulebook)}"),
             Row("Speed", "${actor.walkingSpeed(rulebook)} ft"),
-            Row("Initiative", signed(actor.initiativeBonus(build))),
+            Row("Initiative", signed(actor.initiativeBonus(build, rulebook))),
         )
         val abilities = Ability.entries.map { ability ->
             val score = build.abilities[ability]

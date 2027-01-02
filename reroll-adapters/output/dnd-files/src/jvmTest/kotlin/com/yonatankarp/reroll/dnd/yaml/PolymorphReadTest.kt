@@ -9,7 +9,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A failed save's form, as Polymorph's: a Beast of the target's Challenge Rating or lower, held with Concentration,
-// keeping its creature type, ending once its Temporary Hit Points are gone. Any other limit on the forms, word kept,
+// keeping its creature type, ending once its Temporary Hit Points are gone; or, as True Polymorph's creature into
+// creature, of any creature type, keeping nothing and lasting on past them. Any other limit on the forms, word kept,
 // amount of Temporary Hit Points, or way of ending is told, and the spell does not play.
 
 /** The form a level 4 spell held for an hour gives a foe that fails its Wisdom save, [polymorph]'s keys after its kind and duration. */
@@ -47,7 +48,7 @@ class PolymorphReadTest {
         // Given
         val expected = listOf(
             null to listOf(NotPlayedYet(THE_FORM, "forms")),
-            null to listOf(NotPlayedYet("$THE_FORM.forms", "types"), NotPlayedYet("$THE_FORM.forms", "maxCr")),
+            null to listOf(NotPlayedYet("$THE_FORM.forms", "maxCr")),
             null to listOf(NotPlayedYet("$THE_FORM.forms.maxCr", "maxCr")),
             null to listOf(NotPlayedYet("$THE_FORM.forms.maxSize", "maxSize")),
         )
@@ -65,11 +66,10 @@ class PolymorphReadTest {
     }
 
     @Test
-    fun `each form keeping its mind, outlasting its temporary hit points, ending on incapacitation or lasting minutes alone is told`() {
+    fun `each form keeping its mind, ending on incapacitation or lasting minutes alone is told`() {
         // Given
         val expected = listOf(
             null to listOf(NotPlayedYet("$THE_FORM.keep.1", "mind")),
-            null to listOf(NotPlayedYet(THE_FORM, "untilNoTempHp")),
             null to listOf(NotPlayedYet("$THE_FORM.untilIncapacitated", "untilIncapacitated")),
             null to listOf(NotPlayedYet("$THE_FORM.duration", "duration")),
         )
@@ -77,10 +77,33 @@ class PolymorphReadTest {
         // When
         val actual = listOf(
             aSpellPolymorphing("$INTO_A_BEAST, keep: [type, mind], untilNoTempHp: true"),
-            aSpellPolymorphing("$INTO_A_BEAST, keep: [type]"),
             aSpellPolymorphing("$AS_PRINTED, untilIncapacitated: true"),
             aSpellPolymorphing(AS_PRINTED, duration = "{ minutes: 60 }"),
         ).map(::read)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a form of any creature type at the target's rating, keeping nothing and outlasting its temporary hit points, plays`() {
+        // Given
+        val expected = Polymorphs(emptySet(), emptySet(), untilNoTempHp = false) to emptyList<NotPlayedYet>()
+
+        // When
+        val actual = read(aSpellPolymorphing(", forms: { maxCr: target }"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the shipped true polymorph, whose forms are written with no limit, is told at its forms`() {
+        // Given
+        val expected = listOf(NotPlayedYet("$THE_FORM.forms", "maxCr"))
+
+        // When
+        val actual = shipped<SpellEntry>("srd52:spell/true-polymorph").notPlayed.filter { it.at.startsWith(THE_FORM) }
 
         // Then
         assertEquals(expected, actual)

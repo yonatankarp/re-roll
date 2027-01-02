@@ -19,6 +19,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
+import com.yonatankarp.reroll.dnd.system.HitOffer
 import com.yonatankarp.reroll.dnd.system.HitPointsChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
@@ -93,7 +94,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             )
             is ReactionOffer -> reaction(resume, options, state)
             is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is InitiativeSwap, is CastOn, is MoveTo, is PickTargets,
-            is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseCondition, is ChooseForm, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is LuckOffer, is PrepareChoice, is HitPointsChoice,
+            is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseCondition, is ChooseForm, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is LuckOffer, is HitOffer, is PrepareChoice, is HitPointsChoice,
             -> plain(options)
         }
     }
@@ -105,7 +106,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
     private fun reaction(offer: ReactionOffer, options: List<Pair<Option.Id, String>>, state: DndState): List<ChoiceGroup> {
         val hit = when (val trigger = offer.trigger) {
             is Trigger.Hit -> trigger.hit.target.takeIf { it != ActorId.PLAYER }
-            is Trigger.Damaged, is Trigger.Targeted -> null
+            is Trigger.Damaged, is Trigger.Targeted, is Trigger.DamageRolled -> null
         } ?: return plain(options)
         return listOf(ChoiceGroup("${names.of(hit, state)} is hit", options.map(::choice)))
     }
@@ -143,6 +144,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             is HitPointsChoice -> options.associate { it.id to it.label }
             is ReactionOffer -> asked.of(resume)
             is LuckOffer -> asked.of(resume)
+            is HitOffer -> asked.of(resume)
             is ChooseRetarget -> asked.of(resume)
         }
     }

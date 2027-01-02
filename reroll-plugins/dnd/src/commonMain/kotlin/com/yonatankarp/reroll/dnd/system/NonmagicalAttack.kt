@@ -25,7 +25,7 @@ internal fun KnownAction.Id.isNonmagicalAttack(rulebook: Rulebook): Boolean = wh
 internal fun Actor.attacksNonmagically(action: KnownAction.Id, rulebook: Rulebook): Boolean {
     val unattuned = weaponOf(action)?.let { unattunedTo(it, rulebook) } == true
     if (!unattuned && !action.isNonmagicalAttack(rulebook)) return false
-    val scopes = build?.passives.orEmpty().filterIsInstance<Passive.MagicalAttacks>().map { it.with }.toSet()
+    val scopes = passives.filterIsInstance<Passive.MagicalAttacks>().map { it.with }.toSet()
     val firing = (action as? KnownAction.Id.Wielded)?.let { rulebook.weapon(it.weapon) }?.takeIf { Weapon.Property.Ammunition in it.properties }
     val magical = when (action) {
         is KnownAction.Id.Wielded, is KnownAction.Id.Thrown ->

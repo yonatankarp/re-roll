@@ -9,7 +9,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 
 /** The pool a feature of [this] creature counts its casts of [spell] without a slot in; null when none lets it. */
 internal fun Actor.freeCastPool(spell: Spell.Id): Pool? =
-    build?.passives.orEmpty().filterIsInstance<Passive.FreeCasts>().firstOrNull { spell in it.spells }?.pool
+    passives.filterIsInstance<Passive.FreeCasts>().firstOrNull { spell in it.spells }?.pool
 
 // shortcut: a spell that spends a second slot is never cast without a slot, though the second is still spent so; offer
 // one once a feature casts such a spell freely.

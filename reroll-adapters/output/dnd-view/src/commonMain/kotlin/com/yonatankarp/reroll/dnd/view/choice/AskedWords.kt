@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.FightReads
 import com.yonatankarp.reroll.dnd.system.GearChoice
+import com.yonatankarp.reroll.dnd.system.HitOffer
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.LuckOffer
@@ -212,7 +213,7 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
             is ReactionOffer.Answer.Take -> when (val reaction = answer.reaction) {
                 is Reaction.Cast -> {
                     val at = when (val trigger = resume.trigger) {
-                        is Trigger.Hit, is Trigger.Targeted -> ""
+                        is Trigger.Hit, is Trigger.Targeted, is Trigger.DamageRolled -> ""
                         is Trigger.Damaged -> " at ${names.of(trigger.source, state)}"
                     }
                     "Cast ${names.nameOf(reaction.spell.content)}$at (level ${reaction.slot.value} slot)"
@@ -223,13 +224,33 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
                         is Trigger.Hit -> "Use $feature: ${names.of(trigger.source, state)} rolls again"
                         is Trigger.Damaged -> "Use $feature on ${names.of(trigger.source, state)}"
                         is Trigger.Targeted -> "Use $feature on ${names.of(trigger.source, state)}"
+                        is Trigger.DamageRolled -> {
+                            // What the feature does to the damage, by its own kind of dodge; a feature the rules don't
+                            // hold is offered by its name alone.
+                            val passives = rulebook.feature(reaction.feature)?.passives.orEmpty()
+                            val does = when {
+                                Passive.HalvesAHit in passives -> ": halve the damage"
+                                passives.any { it is Passive.CutsAHit } -> ": reduce the damage"
+                                else -> ""
+                            }
+                            "Use $feature$does"
+                        }
                     }
                 }
             }
             ReactionOffer.Answer.Decline -> when (resume.trigger) {
                 is Trigger.Hit -> "Take the hit"
+                is Trigger.DamageRolled -> "Take the damage"
                 is Trigger.Damaged, is Trigger.Targeted -> "Let it pass"
             }
+        }
+    }
+
+    /** Each feature the attacker may use on its hit by name and the creature hit ("Use Fire’s Burn on Goblin"), then going on. */
+    fun of(resume: HitOffer): Map<Option.Id, String> = worded(resume.offered) { answer ->
+        when (answer) {
+            is HitOffer.Answer.Use -> "Use ${names.nameOf(answer.feature.content)} on ${names.of(resume.hit.target, state)}"
+            HitOffer.Answer.Decline -> "Go on with the hit"
         }
     }
 

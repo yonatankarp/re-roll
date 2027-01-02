@@ -67,13 +67,17 @@ internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
 
 /**
  * Refuses [effect] where no run could have left it: a breath held that never runs out, a form that lasts other than
- * until ended or while its caster concentrates, or a light or darkness from no spell of the content that holds no light
+ * until ended or while its caster concentrates, a shape that lasts other than until ended or comes from no printed
+ * action, or a light or darkness from no spell of the content that holds no light
  * in hand (one with no spell level).
  */
 private fun heldWhole(effect: ActiveEffect) {
     require(effect.what != ActiveEffect.What.HoldingBreath || effect.runsOut != null) { "A breath held runs out" }
     val formed = (effect.what as? ActiveEffect.What.Changes)?.modifier is Modifier.Form
     require(!formed || effect.lasts in FORM_LASTS) { "A form lasts until it is ended or while its caster concentrates" }
+    val shaped = (effect.what as? ActiveEffect.What.Changes)?.modifier is Modifier.Shape
+    require(!shaped || effect.lasts == ActiveEffect.Lasts.UntilEnded) { "A shape lasts until it is ended" }
+    require(!shaped || effect.source.printedPlace?.let(ActiveEffect.Source::ofPrinted) == effect.source) { "A shape comes from a printed action" }
     val lit = (effect.what as? ActiveEffect.What.Changes)?.modifier as? Modifier.Lit ?: return
     val known = when (lit.level) {
         null -> effect.source == CARRIED_LIGHT
@@ -152,6 +156,7 @@ private val Modifier.stored: Stored.Record
         is Modifier.SpellSaveDcBonusFor ->
             tagged("spellSaveDcBonusFor", "class" to characterClass.toString().stored, "bonus" to bonus.stored)
         is Modifier.ImmuneAfterSave -> tagged("immuneAfterSave", "of" to of.stored)
+        is Modifier.Shape -> tagged("shape", "name" to name.stored)
         is Modifier.Form -> tagged(
             "form", "monster" to monster.toString().stored,
             "keeps" to keeps.takeIf { it.isNotEmpty() }?.let { kept -> texts(Kept.entries.filter { it in kept }.map { it.word }) },
@@ -212,6 +217,7 @@ private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
     "spellSaveDcBonusFor" to { fields -> Modifier.SpellSaveDcBonusFor(fields.value("class", ::classId), fields.whole("bonus")) },
     "immuneAfterSave" to { fields -> Modifier.ImmuneAfterSave(fields.record("of") { it.oneOf(IMMUNE_OF) }) },
     "form" to { fields -> fields.form() },
+    "shape" to { fields -> Modifier.Shape(fields.value("name") { it.takeIf(String::isNotEmpty) }) },
 )
 
 // A form as a save holds it: what it keeps of the creature's own, each word once and the list left out when it keeps

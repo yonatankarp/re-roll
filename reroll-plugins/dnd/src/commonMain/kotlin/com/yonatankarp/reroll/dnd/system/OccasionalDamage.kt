@@ -13,7 +13,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
  */
 internal fun Actor.occasionalDamage(action: KnownAction.Id, target: Actor, edge: Edge, rulebook: Rulebook): List<Damage>? {
     val place = (action as? KnownAction.Id.Printed)?.index ?: return null
-    val occasional = monster?.let { rulebook.monster(it) }?.action(place)?.occasional ?: return null
+    val occasional = playedStatBlock(rulebook)?.action(place)?.occasional ?: return null
     val now = when (occasional.on) {
         Monster.Action.Occasional.On.BloodiedTarget -> target.isBloodied(rulebook)
         Monster.Action.Occasional.On.Advantage -> edge == Edge.Advantage

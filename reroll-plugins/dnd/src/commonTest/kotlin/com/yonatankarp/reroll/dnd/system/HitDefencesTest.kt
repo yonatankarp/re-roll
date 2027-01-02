@@ -140,7 +140,7 @@ class HitDefencesTest {
             aGoblin(AVATAR, statBlock = AVATAR_OF_DEATH) to Square(5, 4),
             aDefendedGoblin("necrotic-resistant") to Square(5, 5),
         )
-        val expected = listOf(damagedBy(GOBLIN, 10, DamageType.Slashing), defeated(GOBLIN), damagedBy(GOBLIN, 3, DamageType.Necrotic))
+        val expected = listOf(damagedBy(GOBLIN, 10, DamageType.Slashing), damagedBy(GOBLIN, 3, DamageType.Necrotic), defeated(GOBLIN))
 
         // When
         val actual = dealtIn(fight, AVATAR, REAPING_SCYTHE, GOBLIN, 7, 7).events

@@ -6,9 +6,12 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
@@ -231,6 +234,51 @@ class LegendaryResistanceTest {
 
         // When
         val actual = aGoblin().legendaryResistanceLeft(ARENA_RULEBOOK, null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a use of legendary resistance is named so for a goblin that has it, and nothing for one without`() {
+        // Given
+        val expected = listOf("Legendary Resistance", null)
+
+        // When
+        val actual = listOf(aLegendaryGoblin(), aGoblin()).map { it.actionSpending(LEGENDARY_RESISTANCE, ARENA_RULEBOOK) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin in a legendary goblin's form names a use of the form's legendary resistance`() {
+        // Given: its own stat block prints none, the form's prints it once a day
+        val goblin = aGoblin().copy(
+            effects = listOf(
+                ActiveEffect(
+                    ActiveEffect.Source.of("test:effect"), GOBLIN, ActiveEffect.What.Changes(Modifier.Form(Monster.Id(LEGENDARY_GOBLIN), emptySet())),
+                    ActiveEffect.Lasts.UntilEnded,
+                ),
+            ),
+        )
+        val expected = "Legendary Resistance"
+
+        // When
+        val actual = goblin.actionSpending(LEGENDARY_RESISTANCE, ARENA_RULEBOOK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a legendary goblin names its scimitar used twice a day by the scimitar and not as legendary resistance`() {
+        // Given
+        val goblin = aLegendaryGoblin(statBlock = LIMITED_LEGENDARY_GOBLIN)
+        val expected = "Scimitar"
+
+        // When
+        val actual = goblin.actionSpending(Actor.Resource.of(LEGENDARY_SCIMITARS.name), ARENA_RULEBOOK)
 
         // Then
         assertEquals(expected, actual)

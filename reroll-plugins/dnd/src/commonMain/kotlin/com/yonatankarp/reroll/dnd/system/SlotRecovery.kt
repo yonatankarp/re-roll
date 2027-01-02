@@ -10,7 +10,7 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
  * spends its use when any came back.
  */
 internal fun Actor.slotsRecovered(spent: Actor.Spent, rulebook: Rulebook): Actor.Spent =
-    build?.passives.orEmpty().filterIsInstance<Passive.SlotRecovery>().fold(spent) { left, recovery ->
+    passives.filterIsInstance<Passive.SlotRecovery>().fold(spent) { left, recovery ->
         recovered(left, recovery, rulebook)
     }
 

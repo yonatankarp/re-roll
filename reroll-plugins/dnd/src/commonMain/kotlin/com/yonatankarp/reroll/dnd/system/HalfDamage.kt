@@ -34,7 +34,7 @@ internal fun Actor.savedDamageOf(spell: Spell): SavedDamage = if (spell.halvedOn
 private val Spell.halvedOnASave: Boolean
     get() = ((resolves as? Spell.Resolution.Save)?.onFail as? Spell.Resolution.Save.OnFail.Damages)?.halved == true
 
-private fun Actor.isPotent(spell: Spell): Boolean = spell.isCantrip && build?.passives.orEmpty().contains(Passive.PotentCantrip)
+private fun Actor.isPotent(spell: Spell): Boolean = spell.isCantrip && passives.contains(Passive.PotentCantrip)
 
 /**
  * [attacker]'s miss with its [action] at [target], dealt: each damage rolled as a hit's would be, at the cantrip's tier

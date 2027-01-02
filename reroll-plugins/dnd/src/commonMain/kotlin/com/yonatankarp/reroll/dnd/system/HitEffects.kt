@@ -26,7 +26,7 @@ internal fun DndState.leftOnAHit(
     rulebook: Rulebook,
 ): List<Occurrence<DndEvent>> {
     val place = (action as? KnownAction.Id.Printed)?.index ?: return emptyList()
-    val effects = hitting.statBlockId?.let { rulebook.monster(it) }?.action(place)?.onHit.orEmpty()
+    val effects = hitting.playedStatBlock(rulebook)?.action(place)?.onHit.orEmpty()
     if (afterOwn(dealt).actors.getValue(target).isDown) return emptyList()
     return effects.fold(emptyList()) { left, effect ->
         val state = afterOwn(dealt + left)

@@ -94,7 +94,7 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
             Sheet.Row("Hit Points", "${actor.hp}", note = "of ${actor.maxHp(rulebook)}$temp"),
             Sheet.Row("Armor Class", "${actor.armorClass(rulebook)}"),
             Sheet.Row("Speed", "${actor.walkingSpeed(rulebook)}", note = "feet"),
-            Sheet.Row("Initiative", signed(actor.initiativeBonus(build))),
+            Sheet.Row("Initiative", signed(actor.initiativeBonus(build, rulebook))),
             Sheet.Row("Proficiency", signed(build.proficiency)),
             Sheet.Row("Hit Dice", hitDiceLeft(actor, build), note = "of ${build.level.value}"),
         )

@@ -191,6 +191,18 @@ sealed interface Modifier {
             "Form(monster=$monster, keeps=$keeps, untilIncapacitated=$untilIncapacitated, untilNoTempHp=$untilNoTempHp, tempHpVanish=$tempHpVanish)"
     }
 
+    /**
+     * It is in its own stat block's shape called [name] while the effect lasts, as a werewolf in its wolf shape: the
+     * name its stat block prints the shape by. A stat block in the first shape it prints carries no such effect.
+     */
+    data class Shape(val name: String) : Modifier {
+        init {
+            require(name.isNotEmpty()) { "A shape is named" }
+        }
+
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
     /** It can't cast spells while the effect lasts. */
     data object NoSpells : Modifier {
         override val summary: ModifierSummary get() = ModifierSummary.NOTHING

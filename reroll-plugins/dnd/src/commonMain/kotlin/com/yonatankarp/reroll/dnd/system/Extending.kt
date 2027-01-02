@@ -51,7 +51,7 @@ internal fun Actor.wearsHeavyArmour(rulebook: Rulebook): Boolean = armourWorn(ru
 internal fun Actor.extensions(): List<TurnChoice.Extend> {
     if (!budget.bonusAction) return emptyList()
     val ending = endingThisTurn()
-    return build?.features.orEmpty().flatMap { feature ->
+    return features.flatMap { feature ->
         feature.activations.indices.filter { featureSource(feature.id, it) in ending }
             .map { TurnChoice.Extend(id, feature.id, it, feature.name) }
     }

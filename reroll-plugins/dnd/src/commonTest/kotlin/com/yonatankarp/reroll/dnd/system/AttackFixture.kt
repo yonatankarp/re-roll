@@ -71,6 +71,7 @@ val APPARATUS = requireNotNull(ContentId.parse("srd52:monster/apparatus-of-the-c
 val GIANT_FLY = requireNotNull(ContentId.parse("srd52:monster/giant-fly"))
 val SRD_ZOMBIE = requireNotNull(ContentId.parse("srd52:monster/zombie"))
 val SRD_ONI = requireNotNull(ContentId.parse("srd52:monster/oni"))
+val SRD_TROLL = requireNotNull(ContentId.parse("srd52:monster/troll"))
 
 /** The Avatar of Death, whose Reaping Scythe adds 30 to hit. */
 val AVATAR = ActorId("avatar")
@@ -185,10 +186,10 @@ val ARENA_RULEBOOK: Rulebook =
             listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS,
             SRD_MONSTERS + (Monster.Id(IRONCLAD_ID) to IRONCLAD) +
                 (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath) + MADE_UP_GOBLINS + CONDITION_IMMUNE_GOBLINS + LIMITED_USE_GOBLINS + SWARMS + OCCASIONAL_BITERS + CROCODILES + WATCHERS + CHAINERS + SAVERS + BREATHERS +
-                (Monster.Id(XORN) to SrdMonsters.xorn) + (Monster.Id(GUARD_CAPTAIN) to SrdMonsters.guardCaptain) + (Monster.Id(SRD_ZOMBIE) to SrdMonsters.zombie) + (Monster.Id(SRD_ONI) to SrdMonsters.oni) +
+                (Monster.Id(XORN) to SrdMonsters.xorn) + (Monster.Id(GUARD_CAPTAIN) to SrdMonsters.guardCaptain) + (Monster.Id(SRD_ZOMBIE) to SrdMonsters.zombie) + (Monster.Id(SRD_ONI) to SrdMonsters.oni) + (Monster.Id(SRD_TROLL) to SrdMonsters.troll) +
                 (Monster.Id(APPARATUS) to SrdMonsters.apparatusOfTheCrab) + (Monster.Id(GIANT_FLY) to SrdMonsters.giantFly) + SIZED_MONSTERS +
                 (Monster.Id(SRD_ROC) to SrdMonsters.roc) + SPELL_ATTACKERS + RAY_CASTERS + LEGENDARY_GOBLINS + MAGIC_RESISTANT_GOBLINS + MENDERS + PARRYING_GOBLINS +
-                CUTTING_GOBLINS + VEILERS + HIT_EFFECTERS + TRIGGERED_REACTORS,
+                CUTTING_GOBLINS + VEILERS + HIT_EFFECTERS + CHANGERS + TRIGGERED_REACTORS,
             items = emptyMap(),
         )
     ) {

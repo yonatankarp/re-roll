@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.dnd.system.playedStatBlock
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 
@@ -58,7 +59,7 @@ internal class Names(private val rulebook: Rulebook, private val words: ContentW
      * fist, and an action its stat block does not print a blow.
      */
     fun nounOf(actor: ActorId, id: KnownAction.Id, state: DndState): String = when (id) {
-        is KnownAction.Id.Printed -> state.actors[actor]?.monster?.let(rulebook::monster)?.action(id.index)?.name?.lowercase() ?: BLOW
+        is KnownAction.Id.Printed -> state.actors[actor]?.playedStatBlock(rulebook)?.action(id.index)?.name?.lowercase() ?: BLOW
         is KnownAction.Id.Wielded -> nameOf(id.weapon).lowercase()
         is KnownAction.Id.Thrown -> nameOf(id.weapon).lowercase()
         KnownAction.Id.UnarmedStrike -> "fist"
@@ -67,7 +68,7 @@ internal class Names(private val rulebook: Rulebook, private val words: ContentW
 
     /** What [actor]'s action [id] is called at [state]: its weapon, its spell, the stat block's own action, or a bare hand. */
     fun actionOf(actor: ActorId, id: KnownAction.Id, state: DndState): String = when (id) {
-        is KnownAction.Id.Printed -> state.actors[actor]?.monster?.let(rulebook::monster)?.action(id.index)
+        is KnownAction.Id.Printed -> state.actors[actor]?.playedStatBlock(rulebook)?.action(id.index)
             ?.name ?: "an action"
         is KnownAction.Id.Wielded -> nameOf(id.weapon)
         is KnownAction.Id.Thrown -> "Throw ${nameOf(id.weapon)}"
@@ -75,9 +76,12 @@ internal class Names(private val rulebook: Rulebook, private val words: ContentW
         is KnownAction.Id.Cast -> nameOf(id.spell.content)
     }
 
-    /** What [actor]'s stat block calls its action printed at [place] at [state]; null where it has none printed there. */
+    /**
+     * What the stat block [actor] plays at [state] (its form's, or its own in the shape it is in) calls its action
+     * printed at [place]; null where it has none printed there.
+     */
     fun printedOf(actor: ActorId, place: Int, state: DndState): String? =
-        state.actors[actor]?.monster?.let(rulebook::monster)?.nameAt(place)
+        state.actors[actor]?.playedStatBlock(rulebook)?.nameAt(place)
 
     /** What [build] is: its species and the class it began in, "Human Fighter". */
     fun kindOf(build: CharacterBuild): String =

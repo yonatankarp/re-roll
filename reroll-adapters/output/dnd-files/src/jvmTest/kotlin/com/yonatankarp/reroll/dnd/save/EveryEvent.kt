@@ -166,8 +166,8 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
  * a supernatural gift granted, a tool missing, three hours passing, a disease caught, fought and cured, a Long
  * Rest a disease hampered, the thief's ordeal eased to 3 and the thief revived with 2 Hit Points, a fight begun under
  * a plan keeping monsters out, a fight begun among objects, attacks on them, one damaged and destroyed, a fear left for the
- * next fight, the party running from the rearguard, two spells prepared, a blind Search, and a goblin turned Invisible
- * until a deed of its own ends it.
+ * next fight, the party running from the rearguard, two spells prepared, a blind Search, a goblin turned Invisible
+ * until a deed of its own ends it, and the goblin in a wolf shape its own Shape-Shift gave it.
  */
 val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.Approved(THE_ROGUE, -2),
@@ -234,6 +234,10 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
             ActiveEffect.Source.ofPrinted(1), THE_GOBLIN, ActiveEffect.What.Has(Condition.Invisible), ActiveEffect.Lasts.WhileConcentrating,
             ActiveEffect.RunsOut(THE_GOBLIN, 601), endedBy = Deed.entries.toSet(),
         ),
+    ) +
+    DndEvent.EffectAdded(
+        THE_GOBLIN,
+        ActiveEffect(ActiveEffect.Source.ofPrinted(3), THE_GOBLIN, ActiveEffect.What.Changes(Modifier.Shape("wolf")), ActiveEffect.Lasts.UntilEnded),
     )
 
 /** The ally set apart from the party, then brought back, and the loot of a fight held for the player's character apart. */
