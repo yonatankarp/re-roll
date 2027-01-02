@@ -29,6 +29,16 @@ private fun twoWands(spent: List<Int>, stowed: Boolean = false, effects: List<Ac
     return facingTwoGoblins(fighter.copy(chargesSpent = if (spent.any { it > 0 }) mapOf(A_HUMMING_WAND to spent) else emptyMap()), goblin = 20)
 }
 
+// The fighter carrying its longsword and three humming wands, the first two in its pack and the third at hand and
+// empty.
+private fun twoWandsStowedBesideAnEmptyOne(): DndState {
+    val fighter = carrying(
+        thePlayer(SRD_FIGHTER), SrdItems.longsword, A_HUMMING_WAND, A_HUMMING_WAND, A_HUMMING_WAND,
+        stowed = listOf(A_HUMMING_WAND, A_HUMMING_WAND),
+    )
+    return facingTwoGoblins(fighter.copy(chargesSpent = mapOf(A_HUMMING_WAND to listOf(0, 0, 7))), goblin = 20)
+}
+
 private fun DndState.wandOptions(): List<String> =
     checkNotNull(WAND_RULES.nextDecision(this)).options.map { it.id.value }.filter { it.startsWith("item:$A_HUMMING_WAND|") }
 
@@ -77,6 +87,45 @@ class WandAtHandTest {
 
         // When
         val actual = assertFailsWith<Refusal> { fight.played(casting(0), 4, 4, 4, rules = WAND_RULES) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with two full wands in its pack and an empty one at hand the fighter is offered no wand`() {
+        // Given
+        val fight = twoWandsStowedBesideAnEmptyOne()
+        val expected = emptyList<String>()
+
+        // When
+        val actual = fight.wandOptions()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `casting from the second of two wands in the pack is refused`() {
+        // Given
+        val fight = twoWandsStowedBesideAnEmptyOne()
+        val expected = "player holds no copy 1 of $A_HUMMING_WAND at hand"
+
+        // When
+        val actual = assertFailsWith<Refusal> { fight.played(casting(1), 4, 4, 4, rules = WAND_RULES) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a charge spent from a second wand with none left is refused`() {
+        // Given
+        val fight = twoWands(spent = listOf(0, 7))
+        val expected = "$A_HUMMING_WAND holds no more than 7 charges"
+
+        // When
+        val actual = assertFailsWith<Refusal> { WAND_RULES.applyEvent(fight, DndEvent.ChargesSpent(PLAYER, A_HUMMING_WAND, 1, 1)) }.message
 
         // Then
         assertEquals(expected, actual)

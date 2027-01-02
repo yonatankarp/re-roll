@@ -91,6 +91,20 @@ class ChargesFollowTheCopyTest {
     }
 
     @Test
+    fun `two wands found for the pack at once both go before the empty one at hand`() {
+        // Given: the copies stowed are the first carried
+        val expected = listOf(7, 7, 0)
+
+        // When
+        val actual = carryingAWandAtHand(spent = 7)
+            .apply(DndEvent.TreasureFound(PLAYER, Coins.None, listOf(A_HUMMING_WAND, A_HUMMING_WAND), listOf(A_HUMMING_WAND, A_HUMMING_WAND)))
+            .wandsLeft()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a wand used up by its copy takes that copy's charges`() {
         // Given
         val expected = listOf(4)

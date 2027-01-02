@@ -50,17 +50,21 @@ class FlaskWorthTest {
 
     @Test
     fun `a vial's worth is the goblin's share of the seven it fails to save against two times in five, less the vial`() {
-        // Given: the goblin's +2 fails DC 11 on a d20 of 1 to 8, and 2d6 deals 7 on average
+        // Given: the goblin's +2 fails DC 11 on a d20 of 1 to 8, and 2d6 deals 7 on average, so 2.8 of its 20 Hit
+        // Points. The goblin, the only foe, deals 4.0425 a round as the tactics reckon it, so a point of its Hit Points
+        // is worth 4.0425 / 20; the fighter's own round, with only its Unarmed Strike, is worth 2.31 of them.
         val fight = facing(GOBLIN_WARRIOR)
-        val fighter = fight.actors.getValue(PLAYER)
-        val judge = Judge(fight, fighter, FLASK_RULEBOOK)
-        val expected = judge.hurtWorth(fight.actors.getValue(GOBLIN), 8.0 / 20 * 7.0) - Judge.AN_ITEM * judge.reference(fighter)
+        val goblinsRound = 4.0425
+        val fightersRound = 2.31
+        val hurt = 2.8 / 20 * goblinsRound
+        val theVial = Judge.AN_ITEM * goblinsRound / 20 * fightersRound
+        val expected = hurt - theVial
 
         // When
-        val actual = fight.worthOfTheThrow()
+        val actual = checkNotNull(fight.worthOfTheThrow())
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(expected, actual, absoluteTolerance = 1e-9)
     }
 
     @Test
