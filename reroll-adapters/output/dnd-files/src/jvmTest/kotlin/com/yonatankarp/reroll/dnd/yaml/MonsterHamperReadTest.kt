@@ -15,6 +15,12 @@ import kotlin.test.assertEquals
 private const val FRIGHTENED = "{ kind: applyCondition, condition: frightened, duration: { until: yourNextTurnEnd } }"
 private const val POISONED = "{ kind: applyCondition, condition: poisoned, duration: { until: itsNextTurnEnd } }"
 private const val POISONED_BY_FIVE = "{ kind: applyCondition, condition: poisoned, duration: { until: itsNextTurnEnd }, failBy: 5 }"
+private const val POISONED_IF_SMALL = "{ kind: applyCondition, condition: poisoned, duration: { until: itsNextTurnEnd }, maxSize: small }"
+private const val POISONED_WHILE_FRIGHTENED =
+    "$FRIGHTENED, { kind: applyCondition, condition: poisoned, duration: { until: itsNextTurnEnd }, endsWith: frightened }"
+private const val POISONED_THEN_ASLEEP =
+    "{ kind: applyCondition, condition: poisoned, duration: { until: itsNextTurnEnd }, repeatSave: true, " +
+        "secondFailure: { condition: unconscious, duration: { minutes: 1 } } }"
 
 private fun aSave(onFail: String, cost: String = "action", damage: String = "[]") =
     "{ name: Breath, activation: { cost: [$cost], targeting: { creatures: 1, range: 60, side: enemy }, resolution: { kind: save, " +
@@ -131,13 +137,30 @@ class MonsterHamperReadTest {
     }
 
     @Test
-    fun `a limit that ends with a condition not every failure gives is told`() {
+    fun `a limit that ends with a condition not every failure gives, that worsens or that ends with another is told`() {
         // Given
         val tied = hampering("noReactions: true", rest = ", endsWith: poisoned")
+        val expected = List(5) { told("resolution.onFail", "onFail") }
+
+        // When
+        val actual = listOf(FRIGHTENED, POISONED_BY_FIVE, POISONED_IF_SMALL, POISONED_WHILE_FRIGHTENED, POISONED_THEN_ASLEEP)
+            .map { toldOf(aSave("$it, $tied")) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a limit beside another thing the save leaves is told`() {
+        // Given
+        val limit = hampering("noReactions: true")
         val expected = List(2) { told("resolution.onFail", "onFail") }
 
         // When
-        val actual = listOf(FRIGHTENED, POISONED_BY_FIVE).map { toldOf(aSave("$it, $tied")) }
+        val actual = listOf(
+            aSave("$FRIGHTENED, $limit"),
+            aSave("{ kind: drainMaxHp }, $limit", damage = "[{ amount: { dice: 2d6 }, type: necrotic }]"),
+        ).map(::toldOf)
 
         // Then
         assertEquals(expected, actual)

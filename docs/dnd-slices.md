@@ -17709,11 +17709,14 @@ save shapes its coordinator approved). AC and DC stay hidden.
 - **The turn's end.** The saves made again at the end of a turn are applied before the effects that end with that turn
   are looked for (`finishTurn`), since a save that ended or worsened one leaves it nothing to end; without it, a
   paralysis given as the turn ended was ended at once.
+- **Combinations told.** What one action's save leaves ends together, so these are told at `onFail` and leave the action
+  out: a worse condition or a lowered maximum beside another condition, and a condition tied to one with a `maxSize`. A
+  worse condition that is Grappled is told too, as it needs its escape DC. srd52 has none of them.
 - **What the readers can't play is told.** A piece of a failed save these slices read that is written in a shape they do
   not know (an unknown key, a missing one, a value of another type) is told whole as not played, as it was before they
   read it, never refused (`toldIfMisread`): a stat block's action is left out, and a spell plays without the piece. Over
   4.2 million entries made from srd52's with one thing changed in each, these readers refuse exactly what the earlier
-  ones did.
+  ones did. A key misspelt in the save itself, or in a condition a stat block gives, stays refused.
 - **Weaker than printed:**
   - Of two creatures' later damage printed at one place of their stat blocks, one is dealt: right for the same spell cast
     twice, weaker for two different actions. Later damage whose turn is passed over, or whose fight ends first, is never
@@ -17747,13 +17750,15 @@ save shapes its coordinator approved). AC and DC stay hidden.
 - **Tests.** `SecondFailureTest`, `SaveEdgeTest`, `FailedSaveSizeTest`, `FailedSaveLaterDamageTest`, `MaxHpDrainTest`,
   `FailedSaveSpellTest`, `FailedSaveRefusalTest`, `FailedSaveMisreadTest`, `MonsterFailureReadTest`,
   `SpellFailureReadTest`.
-- **Mutation.** 76 defects planted in what plays, all killed. Eighteen lived at first and have a test each: a spell's
+- **Mutation.** 83 defects planted in what plays, all killed. Twenty-one lived at first and have a test each: a spell's
   condition left to a creature immune to it, a spell's later damage at another time, a Short Rest lifting a lowered
-  maximum, and fifteen four validators planted or asked for (the worse condition counted against any giver, an edge naming a
+  maximum, and eighteen five validators planted or asked for (the worse condition counted against any giver, an edge naming a
   people beside a type, later damage that damage ends, a creature the draining damage kills, Legendary Resistance against
   a lowered maximum, a worse condition of hours, Grappled beside damage, dice a higher slot adds to later damage, a maximum lowered by
   the damage rolled, Legendary Resistance against a stat block's drain, another creature's drain added to, an edge by a
-  score, a maximum lowered twice, the same worse condition from another action, and an edge by a size).
+  score, a maximum lowered twice, the same worse condition from another action, an edge by a size, a charm's Advantage
+  left out of its worth, a save forced on a creature too large for all it gives, and the fight looked at before the
+  Concentration save).
 
 ## #238 lane M3b: what a failed save does, in the save shapes approved
 
@@ -17792,8 +17797,11 @@ each shape is written only where the new piece is held.
   now told at each of its keys that does not play.
 - **What the readers can't play is told**, as lane M3's: an `actionLimit`, or one of the three outlining modifiers, in a
   shape the rules do not know is told by its kind, never refused.
+- **Combinations told**, as lane M3's: an `actionLimit` beside another thing the save leaves is told at `onFail`, but one
+  that ends with a condition every failure gives, to a creature of any size, tied to no other and with no worse one after
+  it.
 - **Tests.** `EndsOnCasterSideDamageTest`, `ApprovedEffectShapesTest`, `HamperedTurnTest`, `HamperingSaveTest`,
   `MonsterHamperReadTest`, `FaerieFireCastTest`, `OutlinedTest`, `FaerieFireWorthTest`, `OutlineReadTest`,
   `HamperAndOutlineMisreadTest`, and one beside each Reaction's own tests.
-- **Mutation.** 46 defects planted in what plays, all killed. Two lived at first and have a test each: any condition that
+- **Mutation.** 50 defects planted in what plays, all killed. Two lived at first and have a test each: any condition that
   damage ends ended by the caster's side alone, and Faerie Fire's save without Magic Resistance.

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -11,9 +12,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A failed save that gives its condition only to a creature of a size or smaller, as SRD 5.2.1 prints the gladiator's
-// Shield Bash and the giant ape's Boulder Toss. The Bash (FailureFixture, monster:3) on a companion.
+// Shield Bash and the giant ape's Boulder Toss. The Bash (FailureFixture, monster:3) and the Trip (monster:5) on
+// a companion.
 
 private const val BASH = 3
+private const val TRIP = 5
 
 private fun bashed(statBlock: ContentId): List<DndEvent> =
     theRuinFacing(A_BREATHER_OF_STONE, aCompanionOf(statBlock)).ruinedBy(BASH, ALLY, 3, 5)
@@ -48,6 +51,21 @@ class FailedSaveSizeTest {
 
         // When
         val actual = bashed(A_LARGE_CONSTRUCT)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save that could only trip a creature is not forced on one too large to trip`() {
+        // Given
+        val expected = listOf(true, false)
+
+        // When
+        val actual = listOf(A_SHRUB, A_LARGE_CONSTRUCT).map { statBlock ->
+            val fight = theRuinFacing(A_BREATHER_OF_STONE, aCompanionOf(statBlock))
+            fight.actors.getValue(THE_RUIN).saveActions(fight, ARENA_RULEBOOK).any { it.action == KnownAction.Id.Printed(TRIP) && it.target == ALLY }
+        }
 
         // Then
         assertEquals(expected, actual)

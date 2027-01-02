@@ -1,14 +1,17 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.kernel.decision.Next
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -111,6 +114,24 @@ class FailedSaveLaterDamageTest {
 
         // When
         val actual = burning.afterAll(burning.endingTheTurn(2, 4)).actors.getValue(ALLY).let { it.isDown to it.concentratingOn }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the save to keep concentration comes before the look at the fight`() {
+        // Given: the 2d4 show 2 and 4
+        val burning = theCompanionBurningAsItConcentrates()
+        val expected = listOf(DndFrame.ConcentrationSave(ALLY, Dc.of(10)), DndFrame.CheckCombatEnd)
+
+        // When
+        val actual = ARENA_RULES.runFrame(DndFrame.TurnEndDamage(ALLY, THE_ACID.source), burning, ScriptedDice(listOf(2, 4))).next.map {
+            when (it) {
+                is Next.Run -> it.frame
+                is Next.Ask -> error("Later damage asks nothing")
+            }
+        }
 
         // Then
         assertEquals(expected, actual)
