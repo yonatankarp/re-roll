@@ -16772,6 +16772,15 @@ as its first user; Deflect Attacks comes next on the same offer.
   Deflect Attacks barred by sight; the halving taken though Deflect Attacks was picked; subclasses' features left out
   of the rules' lookup; a dodge that halves nothing worded as a cut; the downed line kept beside the defeated one; the
   downed line dropped for a hero only downed).
+- **The third validation's survivors**, each now pinned, the defect planted again and killed: a hit whose first part
+  drops the wizard exactly to 0 fails no death save with its second (the save read off the state after the part, not
+  as the instance found it); a part that only dents the Temporary Hit Points of a hero at 0 leaves the next part to
+  fail the save, and a part that leaves the wizard standing takes nothing off what a later part leaves over (what is
+  left over never below 0); damage a laughing goblin is immune to sets off no save against the laughter (the guard of
+  no damage); each dart of a bolt is a whole instance, the zombie holding on against each and the laughing goblin
+  saving after each (`InstanceEdgesTest`, `SavesPerInstanceTest`); a feature a feat grants, Alert, is found by the
+  rules (`FeatGrantFoundTest`). `leftOver` no longer adds damage held off: it reads the parts before Undead Fortitude
+  weighs the instance, where none is held.
 
 ## #285: a stat block's Invisibility, ended by its bearer's own deeds
 
