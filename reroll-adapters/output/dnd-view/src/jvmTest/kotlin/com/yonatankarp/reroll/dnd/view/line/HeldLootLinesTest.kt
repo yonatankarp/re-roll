@@ -14,7 +14,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // What the journal tells of the loot the companions win while the hero, Hollis Brand, is set apart, kept for them
-// until they rejoin the party and take it up. The companion beside them is the cleric pregen, Dara Wynn.
+// until no one is left apart and they take it up. The companion beside them is the cleric pregen, Dara Wynn.
 
 private val POTION = srdItem("potion-of-healing")
 private val SCALE_MAIL = srdItem("scale-mail")
@@ -125,6 +125,21 @@ class HeldLootLinesTest {
         val before = hollisApartHolding(lootHeld(1200, POTION), from = hollisWithAClericCompanion())
             .apply(DndEvent.ApartChanged(ALLY, apart = true))
         val expected = "Dara Wynn rejoins the party."
+
+        // When
+        val actual = told(DndEvent.ApartChanged(ALLY, apart = false), before)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion rejoining after the hero releases the loot held and is told the hero takes it`() {
+        // Given
+        val before = hollisApartHolding(lootHeld(1200, POTION), from = hollisWithAClericCompanion())
+            .apply(DndEvent.ApartChanged(ALLY, apart = true))
+            .apply(BROUGHT_BACK)
+        val expected = "Dara Wynn rejoins the party, and Hollis Brand takes: 12 gp, Potion of Healing."
 
         // When
         val actual = told(DndEvent.ApartChanged(ALLY, apart = false), before)
