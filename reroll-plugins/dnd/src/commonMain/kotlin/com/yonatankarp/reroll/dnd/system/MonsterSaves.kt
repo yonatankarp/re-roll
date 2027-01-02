@@ -227,6 +227,8 @@ private fun Actor.takes(rider: Monster.Save.Rider, rulebook: Rulebook): Boolean 
 
 // Whether [this] creature has what a second failure of the same save of [giver]'s left it, so a new first failure adds
 // nothing: a save against the lesser condition made again would end the worse one with it.
+// shortcut: caught again by the same breath, it is given neither condition anew, where the text begins the two failures
+// again and so would lengthen the worse one (weaker), upgrade when an effect of a source can be ended without its others.
 private fun Actor.worseAlready(given: Monster.Afflict, source: ActiveEffect.Source, giver: Actor): Boolean = given.worse?.let { worse ->
     effects.any { it.source == source && it.caster == giver.id && it.what == ActiveEffect.What.Has(worse.condition) }
 } ?: false
@@ -318,6 +320,10 @@ private fun DndState.afflictionOf(giver: Actor, source: ActiveEffect.Source, sav
  *
  * shortcut: a second failure once the giver is gone from the fight leaves nothing (weaker), as how long the worse
  * condition lasts is read off the giver's stat block, upgrade when an effect keeps how long its worse condition lasts.
+ *
+ * shortcut: it is kept no longer than the action's data writes: a silver dragon's Paralyzed to the end of the target's
+ * next turn, where the text repeats the save for up to a minute, and a gorgon's Petrified for a minute, where the text
+ * gives it no end (weaker), upgrade when the data writes the one's saves and the rules keep a condition with no end.
  */
 internal fun DndState.worseOfAStatBlock(first: ActiveEffect, condition: Condition, target: ActorId, rulebook: Rulebook): ActiveEffect? {
     val place = first.source.printedPlace ?: return null

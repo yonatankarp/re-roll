@@ -781,6 +781,10 @@ private fun DndState.afflicted(
  * Concentration or, for an affliction of so many minutes, until ended, at most until it [runsOut], each saved against
  * again at the end of the target's turns where it saves again, or, where the target breaks free of them, escaped with
  * its check against the same DC. One that ends with another of them is given with its tie.
+ *
+ * shortcut: a charm of an hour or a day (Charm Person, Charm Monster, Animal Friendship) ends with its fight (weaker),
+ * upgrade when a spell's condition lingers past a fight as a stat block's does. That the charmed creature is Friendly is
+ * not played (weaker), upgrade when a creature's attitude to the party is kept.
  */
 private fun given(
     caster: Actor,

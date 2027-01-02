@@ -43,4 +43,5 @@ internal fun Actor.undrained(): Actor = copy(effects = effects.filter { it.drain
 private val ActiveEffect.drainOfMaxHp: Int?
     get() = (modifier as? Modifier.MaxHpBonus)?.bonus?.takeIf { it < 0 }
 
-private const val LEAST_MAX_HP = 1
+/** The least a Hit Point maximum falls to. */
+internal const val LEAST_MAX_HP = 1

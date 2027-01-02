@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -141,6 +142,22 @@ class MaxHpDrainTest {
             drained.running(DndFrame.FinishRest(rest, drained.restStart())).events.owned().filterIsInstance<DndEvent.Rested>()
                 .single { it.actor == ActorId.PLAYER }.maxHp
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a maximum drained while raised falls to 1 and no lower once the raise ends with the fight`() {
+        // Given: 12 Hit Points raised by 5, drained of 8 and then 6, would be left 2 below zero
+        val raise = ActiveEffect(ActiveEffect.Source.ofPrinted(9), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.MaxHpBonus(5)), ActiveEffect.Lasts.UntilEnded)
+        val raised = anArena(theRuin(A_RUINER) to Square(5, 1), thePlayer(SRD_FIGHTER, listOf(raise)).copy(hp = 17) to Square(5, 5))
+        val once = raised.afterAll(raised.ruinedBy(LIFE_DRAIN, ActorId.PLAYER, 8, 2)).atTurnOf(THE_RUIN, round = 2)
+        val drained = once.afterAll(once.ruinedBy(LIFE_DRAIN, ActorId.PLAYER, 6, 2))
+        val expected = listOf(3 to 3, 1 to 1)
+
+        // When
+        val actual = listOf(drained, drained.after(fled(drained, ARENA_RULEBOOK))).map { it.player.maxHp(ARENA_RULEBOOK) to it.player.hp }
 
         // Then
         assertEquals(expected, actual)

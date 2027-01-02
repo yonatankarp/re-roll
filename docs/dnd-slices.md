@@ -17701,7 +17701,8 @@ save shapes its coordinator approved). AC and DC stay hidden.
   it is told, since dealing it ends all its source left.
 - **Slice 9, a lowered maximum.** `drainMaxHp` lowers the target's Hit Point maximum by the damage it took, until a
   Long Rest: the wight's Life Drain, the mummy lord's Harm and the spell Harm. It is a Hit Point maximum bonus below
-  zero that lingers (`maxHpLowered`); a second drain of the same source adds to the first. A Long Rest gives back the
+  zero that lingers (`maxHpLowered`); a second drain of the same source adds to the first. A maximum is never below 1,
+  even once what raised it when it was drained ends, as Aid does with its fight. A Long Rest gives back the
   Hit Points of the whole maximum.
 - **The turn's end.** The saves made again at the end of a turn are applied before the effects that end with that turn
   are looked for (`finishTurn`), since a save that ended or worsened one leaves it nothing to end; without it, a
@@ -17712,6 +17713,10 @@ save shapes its coordinator approved). AC and DC stay hidden.
   - The silver dragons' Paralyzed ends with the target's next turn, as srd52 writes it, where the text repeats the save
     for up to a minute; a Petrified one lasts the minute srd52 writes, where the text gives no end.
   - A second failure once the giver is gone from the fight leaves nothing, as its stat block says how long.
+  - A creature still Paralyzed, Unconscious or Petrified by a breath takes nothing of a new failure against the same
+    breath, where the text begins its two failures again.
+  - The three charms end with their fight, where the text gives them 1 hour or 24 hours, and the charmed creature is not
+    played as Friendly.
   - The tactics weigh a spell's new riders at nothing, so they never cast for them.
 - **Stays told.** Slice 1, a Speed of 0 held with a condition: only the incubus's Hypnotic Pattern has it alone, and
   only a creature that can see the pattern saves against it, which srd52's data does not write. Played as written there,
@@ -17720,16 +17725,20 @@ save shapes its coordinator approved). AC and DC stay hidden.
   holds, and so does Warding Bond's end when its caster is Incapacitated or the two are apart. `saveOnDamage` without Advantage comes only beside `controlled` (lane CC). `hpAtMost` and a cure of
   conditions come only on pieces other lanes own. A grapple by a failed save waits on its target's `maxSize` (lane M2).
   `sealed` waits on owner question B7. Eyebite's sleep stays told with its other options.
+- **Odds.** The odds a player is told of a spell at one creature, and the tactics' chance of it, count the edge the spell
+  itself gives the save: a charm's Advantage, and a type of creature its `edges` name. Every other edge stays left out, as
+  before.
 - **Recorded anew.** Charm Person plays, so the black-box cases and the camp's recorded sheets no longer mark it for the
   story only, and the sheets show the caster's own save DC for it. No answer, roll or outcome of a recorded run changed.
 - **Measured.** srd52's spells: 50 play whole (43 before), 10 with a piece told (14) and 279 not at all (282). 2205
   pieces not played (2218). The defeat bands did not move.
 - **Tests.** `SecondFailureTest`, `SaveEdgeTest`, `FailedSaveSizeTest`, `FailedSaveLaterDamageTest`, `MaxHpDrainTest`,
   `FailedSaveSpellTest`, `FailedSaveRefusalTest`, `MonsterFailureReadTest`, `SpellFailureReadTest`.
-- **Mutation.** 45 defects planted in what plays, all killed. Six lived at first and have a test each: a spell's
+- **Mutation.** 53 defects planted in what plays, all killed. Eleven lived at first and have a test each: a spell's
   condition left to a creature immune to it, a spell's later damage at another time, a Short Rest lifting a lowered
-  maximum, and three a validator planted or asked for (the worse condition counted against any giver, an edge naming a
-  people beside a type, later damage that damage ends).
+  maximum, and eight two validators planted or asked for (the worse condition counted against any giver, an edge naming a
+  people beside a type, later damage that damage ends, a creature the draining damage kills, Legendary Resistance against
+  a lowered maximum, a worse condition of hours, Grappled beside damage, and dice a higher slot adds to later damage).
 
 ## #238 lane M3b: what a failed save does, in the save shapes approved
 
@@ -17761,6 +17770,8 @@ each shape is written only where the new piece is held.
   and the nalfeshnee's Horror Nimbus cost a Bonus Action, and differ from the SRD's text or leave more than a turn.
 - **Seen in the log.** Each modifier is an effect of its own, so a line such as "is affected by Slowing Breath" comes
   once for each, as it did for Steady Aim. No new word is shown.
+- **Recorded anew.** Two black-box cases no longer mark Faerie Fire for the story only as a hero is made. No answer, roll
+  or outcome of a recorded run changed.
 - **Measured.** srd52's spells: 51 play whole (50 before), 10 with a piece told and 278 not at all (279); 222 stat blocks
   play every action (219). 2207 pieces not played (2205): fewer things are left, but a limit told before as one piece is
   now told at each of its keys that does not play.

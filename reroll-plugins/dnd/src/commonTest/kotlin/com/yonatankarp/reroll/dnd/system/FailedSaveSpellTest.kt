@@ -41,17 +41,17 @@ private fun aHurting(name: String, type: DamageType, rider: OnFail.Damages.Rider
 
 private fun aSpellSavedAgainst(name: String, save: Spell.Resolution.Save) = Spell(spellId(name), Spell.Level.of(1), 90, save)
 
+private val A_CHARM_LEFT = OnFail.Afflicts(listOf(Condition.Charmed), endsOnCasterSideDamage = true, minutes = 60, savesAgain = false)
+
 /** Charmed for an hour, ended by damage and never saved against again, the save made with Advantage. */
 private val A_CHARM = aSpellSavedAgainst(
     "made-up-charm",
-    Spell.Resolution.Save(
-        Ability.Wisdom, OnFail.Afflicts(listOf(Condition.Charmed), endsOnCasterSideDamage = true, minutes = 60, savesAgain = false), advantage = true,
-    ),
+    Spell.Resolution.Save(Ability.Wisdom, A_CHARM_LEFT, advantage = true),
 )
 
-private fun theWizardFacing(spell: Spell, foe: ContentId = A_SHRUB): DndState = anArena(
+private fun theWizardFacing(spell: Spell, foe: ContentId = A_SHRUB, hp: Int = 30): DndState = anArena(
     thePlayer(SRD_WIZARD).copy(build = wizardPregen(1, levelled = listOf(spell)).built()) to Square(5, 5),
-    theRuin(foe) to Square(5, 1),
+    theRuin(foe).copy(hp = hp) to Square(5, 1),
 )
 
 /** What the wizard's [spell] cast at the foe leads to on dice showing [faces], once it is paid for. */
@@ -160,6 +160,68 @@ class FailedSaveSpellTest {
 
         // When
         val actual = theWizardFacing(A_CHARM).cast(A_CHARM, 9, 5)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a creature the damage kills has no maximum lowered`() {
+        // Given
+        val harm = aHurting("made-up-harm", DamageType.Necrotic, OnFail.Damages.Rider.LowersItsMaxHp)
+        val expected = listOf(saving(Ability.Constitution, 5), hurt(4, DamageType.Necrotic), DndEvent.CombatEnded)
+
+        // When
+        val actual = theWizardFacing(harm, hp = 4).cast(harm, 4, 5)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a legend that fails succeeds instead where its maximum would fall, and not for the damage alone`() {
+        // Given
+        val spells = listOf(OnFail.Damages.Rider.LowersItsMaxHp, null).map { aHurting("made-up-harm", DamageType.Necrotic, it) }
+        val failed = saving(Ability.Constitution, 5)
+        val expected = listOf(
+            listOf(failed, aResistanceSpent(THE_RUIN), hurt(2, DamageType.Necrotic)),
+            listOf(failed, hurt(4, DamageType.Necrotic)),
+        )
+
+        // When
+        val actual = spells.map { theWizardFacing(it, LEGENDARY_GOBLIN, hp = 10).cast(it, 4, 5) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a charm saved against with advantage is a long shot, where a save on one d20 is even odds`() {
+        // Given: DC 13 is reached by 8 faces in 20, missed once 12 in 20, twice 144 in 400
+        val plain = aSpellSavedAgainst("made-up-plain-charm", Spell.Resolution.Save(Ability.Wisdom, A_CHARM_LEFT))
+        val expected = listOf(Odds.LongShot, Odds.EvenOdds)
+
+        // When
+        val actual = listOf(A_CHARM, plain).map { spell ->
+            val fight = theWizardFacing(spell)
+            fight.oddsOf(fight.player, TurnChoice.Cast(spell.id, TurnChoice.Cast.Aim.At(THE_RUIN, TurnChoice.Use.Looks.HitPoints(30))), ARENA_RULEBOOK)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a type of creature a spell's save goes worse for is likely to fail it, rolled twice or not at all`() {
+        // Given: DC 13 is missed by 12 faces in 20, even odds on one d20; on the lower of two, 336 in 400
+        val spells = SaveEdge.Roll.entries.map { aHurting("made-up-blight", DamageType.Necrotic, edges = listOf(SaveEdge(setOf(CreatureType.Plant), it))) }
+        val expected = listOf(Odds.Likely, Odds.Likely)
+
+        // When
+        val actual = spells.map { spell ->
+            val fight = theWizardFacing(spell)
+            fight.oddsOf(fight.player, TurnChoice.Cast(spell.id, TurnChoice.Cast.Aim.At(THE_RUIN, TurnChoice.Use.Looks.HitPoints(30))), ARENA_RULEBOOK)
+        }
 
         // Then
         assertEquals(expected, actual)
