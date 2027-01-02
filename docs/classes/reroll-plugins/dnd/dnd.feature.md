@@ -343,6 +343,10 @@ classDiagram
         <<data object>>
         +summary: PassiveSummary
     }
+    class `Passive.RerollsAOne` {
+        <<data object>>
+        +summary: PassiveSummary
+    }
     class `Passive.RescuedCheck` {
         <<data>>
         +dice: DiceExpression
@@ -516,6 +520,7 @@ classDiagram
     `Passive` <|.. `Passive.PotentCantrip`
     `Passive` <|.. `Passive.PreparedSpells`
     `Passive` <|.. `Passive.ProficiencyToInitiative`
+    `Passive` <|.. `Passive.RerollsAOne`
     `Passive` <|.. `Passive.RescuedCheck`
     `Passive` <|.. `Passive.Resistance`
     `Passive` <|.. `Passive.RollAgain`
@@ -584,6 +589,7 @@ classDiagram
     `Passive.PotentCantrip` --> `PassiveSummary` : summary
     `Passive.PreparedSpells` --> `PassiveSummary` : summary
     `Passive.ProficiencyToInitiative` --> `PassiveSummary` : summary
+    `Passive.RerollsAOne` --> `PassiveSummary` : summary
     `Passive.RescuedCheck` --> `PassiveSummary` : summary
     `Passive.RescuedCheck` --> `Pool` : pool
     `Passive.Resistance` --> `PassiveSummary` : summary

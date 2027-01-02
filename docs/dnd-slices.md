@@ -17700,3 +17700,9 @@ D20 Test: attack rolls, saving throws, Death Saving Throws, checks and Initiativ
   test kept between its two rolls does not say whether Luck already rolled one of its dice. Weaker than printed
   (`shortcut:` in `D20Test.kt`).
 - **Not counted in the odds.** The odds shown beside a choice do not count Luck, so a halfling's are a little low.
+- **Tests.** `D20RerolledOneTest` (7), `HalflingLuckTest` (7), `InitiativeTest` (7 added or changed),
+  `StoryConditionTest` (3, in place of the one that left Initiative alone), `CheckPassivesReadTest`,
+  `PlayedKindsTest` (29 of 262 passive kinds).
+- **Mutation pass.** 16 defects and a control: all 16 killed, the control survived.
+- **Checks.** checkPack over the shipped plugins: 0 issues, 2217 not played yet (2218 before). The six defeat bands
+  hold, unchanged (goblin-ambush at hard 3.5%, the rest 0%). No recorded case moved: no shipped hero is a halfling.
