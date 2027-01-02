@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -25,7 +26,7 @@ private val SPENT = DndEvent.BudgetSpent(THE_RUIN, Actor.Budget.Part.Action)
 private val THE_ACID = ActiveEffect(
     ActiveEffect.Source.ofPrinted(ACID_BALL), THE_RUIN,
     ActiveEffect.What.Changes(Modifier.DamageAtTurnEnd(DiceExpression.of("2d4"), DamageType.Acid)),
-    ActiveEffect.Lasts.UntilCastersNextTurnEnds,
+    ActiveEffect.Lasts.UntilEnded, ActiveEffect.RunsOut(ALLY, 1, atItsTurnEnd = true),
 )
 
 class FailedSaveLaterDamageTest {
@@ -63,6 +64,20 @@ class FailedSaveLaterDamageTest {
         val first = burning.endingTheTurn(2, 4)
         val second = burning.afterAll(first).atTurnOf(ALLY, round = 2).endingTheTurn()
         val actual = listOf(first, second).map { events -> events.filterIsInstance<DndEvent.Damaged>().sumOf { it.amount } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the later damage dealt ends nothing another creature's action printed at the same place left`() {
+        // Given
+        val poisoned = ActiveEffect(ActiveEffect.Source.ofPrinted(ACID_BALL), GOBLIN, ActiveEffect.What.Has(Condition.Poisoned), ActiveEffect.Lasts.UntilEnded)
+        val burning = theAcidThrown().let { it.afterAll(it.ruinedBy(ACID_BALL, ALLY, 3, 5) + DndEvent.EffectAdded(ALLY, poisoned)) }.atTurnOf(ALLY)
+        val expected = listOf(poisoned)
+
+        // When
+        val actual = burning.afterAll(burning.endingTheTurn(2, 4)).actors.getValue(ALLY).effects
 
         // Then
         assertEquals(expected, actual)

@@ -237,13 +237,13 @@ private fun Actor.worseAlready(given: Monster.Afflict, source: ActiveEffect.Sour
 internal fun Monster.Save.drainFrom(place: Int): ActiveEffect.Source? =
     ActiveEffect.Source.ofPrinted(place).takeIf { Monster.Save.Rider.LowersItsMaxHp in riders }
 
-// What [rider] of [giver]'s save, [source], leaves on [target] that failed it: damage at the end of the target's turn
-// until the end of the giver's next one, or what hampers its turns until the end of its next one. A maximum lowered is
-// the damage's own ([maxHpLowered]).
+// What [rider] of [giver]'s save, [source], leaves on [target], which failed it: damage at the end of its next turn,
+// or what hampers its turns until that turn ends. A maximum lowered is the damage's own ([maxHpLowered]).
 private fun DndState.ridersOf(giver: Actor, source: ActiveEffect.Source, rider: Monster.Save.Rider, target: ActorId): List<ActiveEffect> = when (rider) {
     is Monster.Save.Rider.DamageAtItsTurnEnd -> listOf(
         ActiveEffect(
-            source, giver.id, ActiveEffect.What.Changes(Modifier.DamageAtTurnEnd(rider.dice, rider.type)), ActiveEffect.Lasts.UntilCastersNextTurnEnds,
+            source, giver.id, ActiveEffect.What.Changes(Modifier.DamageAtTurnEnd(rider.dice, rider.type)), ActiveEffect.Lasts.UntilEnded,
+            nextTurnOf(target)?.copy(atItsTurnEnd = true),
         ),
     )
     Monster.Save.Rider.LowersItsMaxHp -> emptyList()

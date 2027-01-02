@@ -192,6 +192,13 @@ class MonsterFailureReadTest {
                 aBreath("", SOME_DAMAGE, ", edges: [{ creatureTypes: [undead, elf], roll: disadvantage }]") to
                     listOf(NotPlayedYet(at("edges.0.creatureTypes"), "creatureTypes"))
                 ),
+            "a type's save that goes worse by a score too" to (
+                aBreath("", SOME_DAMAGE, ", edges: [{ creatureTypes: [undead], maxScore: { ability: int, max: 5 }, roll: disadvantage }]") to
+                    listOf(NotPlayedYet(at("edges.0.maxScore"), "maxScore"))
+                ),
+            "a maximum lowered twice" to (
+                aBreath("{ kind: drainMaxHp }, { kind: drainMaxHp }", SOME_DAMAGE) to listOf(NotPlayedYet(at("onFail"), "onFail"))
+                ),
             "a type's save that succeeds" to (
                 aBreath("", SOME_DAMAGE, ", edges: [{ creatureTypes: [undead], roll: succeed }]") to
                     listOf(NotPlayedYet(at("edges.0.roll"), "succeed"))

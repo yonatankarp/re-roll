@@ -202,4 +202,20 @@ class SpellFailureReadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a save with advantage against conditions to pick from does not play`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activation.resolution.advantage", "advantage")) to null
+
+        // When
+        val actual = aSpellWith(
+            "level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 30, side: enemy }, " +
+                "resolution: { kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, advantage: true, damage: [], onFail: [" +
+                "{ kind: applyCondition, option: Dazed, condition: poisoned, duration: { concentration: true, minutes: 1 }, repeatSave: true }] } }",
+        ).let { it.notPlayed to it.spell }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

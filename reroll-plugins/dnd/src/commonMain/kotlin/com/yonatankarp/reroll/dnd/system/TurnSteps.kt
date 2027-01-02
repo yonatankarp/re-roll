@@ -69,7 +69,7 @@ internal fun endTurn(state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val ending = state.actors.getValue(combat.current)
     val suffocated = state.suffocating(ending, rulebook)
     val looked = if (suffocated.isEmpty()) emptyList() else listOf(Next.Run(DndFrame.CheckCombatEnd))
-    val ticks = ending.turnEndDamage()
+    val ticks = ending.turnEndDamage(combat.round)
     if (suffocated.isEmpty() && ticks.isEmpty()) return finishTurn(state, rulebook, dice)
     return SystemResult(suffocated, looked + ticks.map { Next.Run(it) } + Next.Run(DndFrame.FinishTurn))
 }

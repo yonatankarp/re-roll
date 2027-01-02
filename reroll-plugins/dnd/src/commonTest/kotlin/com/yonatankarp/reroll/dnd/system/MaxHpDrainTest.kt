@@ -100,6 +100,45 @@ class MaxHpDrainTest {
     }
 
     @Test
+    fun `a drain by another creature of the same place adds to the first`() {
+        // Given
+        val drained = theDrained().afterAll(listOf(DndEvent.EffectAdded(ALLY, loweredBy(6).copy(caster = GOBLIN))))
+        val expected = 20
+
+        // When
+        val actual = drained.afterAll(drained.ruinedBy(LIFE_DRAIN, ALLY, 4, 5)).companion().maxHp(ARENA_RULEBOOK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a creature that resists the damage has its maximum lowered by the half it takes`() {
+        // Given
+        val resisting = theRuinFacing(A_RUINER, aCompanionOf(THE_HARDY))
+        val expected = listOf(necrotic(3), DndEvent.EffectAdded(ALLY, loweredBy(3)))
+
+        // When
+        val actual = resisting.ruinedBy(LIFE_DRAIN, ALLY, 6, 5).takeLast(2)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a legend that fails succeeds instead where a stat block's drain would lower its maximum`() {
+        // Given
+        val legend = theRuinFacing(A_RUINER, aCompanionOf(LEGENDARY_GOBLIN))
+        val expected = 1
+
+        // When
+        val actual = legend.ruinedBy(LIFE_DRAIN, ALLY, 6, 5).count { it == aResistanceSpent(ALLY) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the maximum falls no lower than 1`() {
         // Given
         val nearly = theDrained().let { it.afterAll(listOf(DndEvent.EffectAdded(ALLY, loweredBy(27)))) }

@@ -17695,10 +17695,11 @@ save shapes its coordinator approved). AC and DC stay hidden.
   (`SaveEdge`) for stat blocks (the adult and ancient blue dragons' Shatter) and damaging spells (Blight, Shatter). On
   a spell dealing no damage such an edge is told, as it was; every other edge of a stat block's save (`succeed`, `immune`, by size, by
   people) is told and leaves the action out.
-- **Slice 6, later damage.** `lingeringDamage` at the end of the target's turn until the end of the giver's next turn
-  plays as the effect Acid Arrow leaves: the adult and ancient black dragons' Vitriolic Sphere, and the spell, whose
+- **Slice 6, later damage.** `lingeringDamage` at the end of the target's turn plays as the damage
+  Acid Arrow leaves, held until the end of the target's next turn, the one after this where it fails on its own: the adult and ancient black dragons' Vitriolic Sphere, and the spell, whose
   higher slots add dice to the damage dealt at once alone (`initial: true`, `Step.AddInitialDice`). Beside a condition
-  it is told, since dealing it ends all its source left.
+  it is told, since one never dealt, its turn passed over, ends with all its source left. Of two creatures' later
+  damage printed at one place, one is dealt, as the same spell cast twice does not add up.
 - **Slice 9, a lowered maximum.** `drainMaxHp` lowers the target's Hit Point maximum by the damage it took, until a
   Long Rest: the wight's Life Drain, the mummy lord's Harm and the spell Harm. It is a Hit Point maximum bonus below
   zero that lingers (`maxHpLowered`); a second drain of the same source adds to the first. A maximum is never below 1,
@@ -17725,20 +17726,22 @@ save shapes its coordinator approved). AC and DC stay hidden.
   holds, and so does Warding Bond's end when its caster is Incapacitated or the two are apart. `saveOnDamage` without Advantage comes only beside `controlled` (lane CC). `hpAtMost` and a cure of
   conditions come only on pieces other lanes own. A grapple by a failed save waits on its target's `maxSize` (lane M2).
   `sealed` waits on owner question B7. Eyebite's sleep stays told with its other options.
-- **Odds.** The odds a player is told of a spell at one creature, and the tactics' chance of it, count the edge the spell
-  itself gives the save: a charm's Advantage, and a type of creature its `edges` name. Every other edge stays left out, as
-  before.
+- **Odds.** The odds a player is told of a spell at one creature count the edge the spell itself gives the save: a charm's
+  Advantage, and a type of creature its `edges` name. The tactics count a charm's Advantage, and weigh damage by the
+  plain save, as before, as every other edge stays left out.
 - **Recorded anew.** Charm Person plays, so the black-box cases and the camp's recorded sheets no longer mark it for the
   story only, and the sheets show the caster's own save DC for it. No answer, roll or outcome of a recorded run changed.
 - **Measured.** srd52's spells: 50 play whole (43 before), 10 with a piece told (14) and 279 not at all (282). 2205
   pieces not played (2218). The defeat bands did not move.
 - **Tests.** `SecondFailureTest`, `SaveEdgeTest`, `FailedSaveSizeTest`, `FailedSaveLaterDamageTest`, `MaxHpDrainTest`,
   `FailedSaveSpellTest`, `FailedSaveRefusalTest`, `MonsterFailureReadTest`, `SpellFailureReadTest`.
-- **Mutation.** 54 defects planted in what plays, all killed. Eleven lived at first and have a test each: a spell's
+- **Mutation.** 63 defects planted in what plays, all killed. Sixteen lived at first and have a test each: a spell's
   condition left to a creature immune to it, a spell's later damage at another time, a Short Rest lifting a lowered
-  maximum, and eight two validators planted or asked for (the worse condition counted against any giver, an edge naming a
+  maximum, and thirteen three validators planted or asked for (the worse condition counted against any giver, an edge naming a
   people beside a type, later damage that damage ends, a creature the draining damage kills, Legendary Resistance against
-  a lowered maximum, a worse condition of hours, Grappled beside damage, and dice a higher slot adds to later damage).
+  a lowered maximum, a worse condition of hours, Grappled beside damage, dice a higher slot adds to later damage, a maximum lowered by
+  the damage rolled, Legendary Resistance against a stat block's drain, another creature's drain added to, an edge by a
+  score, and a maximum lowered twice).
 
 ## #238 lane M3b: what a failed save does, in the save shapes approved
 

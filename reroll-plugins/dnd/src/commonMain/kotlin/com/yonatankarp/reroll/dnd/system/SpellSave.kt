@@ -104,8 +104,8 @@ internal fun DndState.savedAgainst(
  * Disadvantage on its next attack lasts until the end of the target's next turn; a push moves it straight away
  * from the caster, if it is no larger than the spell pushes, as far as walls, the map's edge and other living creatures let it, whether or not the damage dropped
  * it. Fleeing is the target's own move with its Reaction, run next ([fledFrom]), so that it is chosen once the damage
- * is dealt and any creature that fled before it has moved. Damage at the end of its turn waits until the caster's next
- * turn ends, and a condition lasts its minutes, ended by the save made [again], for a creature not immune to it. A
+ * is dealt and any creature that fled before it has moved. Damage at the end of its turn waits for its next turn, the
+ * one after this where it fails on its own, and a condition lasts its minutes, ended by the save made [again], for a creature not immune to it. A
  * maximum lowered is the damage's own ([maxHpLowered]). Nothing for a spell without one.
  */
 private fun DndState.riderOnAFailure(
@@ -135,7 +135,7 @@ private fun DndState.riderOnAFailure(
         SystemResult(next = listOf(Next.Run(DndFrame.FleeFrom(target, caster.id))))
     is Spell.Resolution.Save.OnFail.Damages.Rider.DamageAtItsTurnEnd -> {
         val later = ActiveEffect.What.Changes(Modifier.DamageAtTurnEnd(rider.dice, rider.type))
-        val effect = ActiveEffect(ActiveEffect.Source.ofSpell(spell), caster.id, later, ActiveEffect.Lasts.UntilCastersNextTurnEnds)
+        val effect = ActiveEffect(ActiveEffect.Source.ofSpell(spell), caster.id, later, ActiveEffect.Lasts.UntilEnded, nextTurnOf(target)?.copy(atItsTurnEnd = true))
         owned(listOf(DndEvent.EffectAdded(target, effect)))
     }
     is Spell.Resolution.Save.OnFail.Damages.Rider.Gives -> if (actors.getValue(target).immuneTo(rider.condition, rulebook)) {

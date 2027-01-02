@@ -129,7 +129,7 @@ private fun tiedWithin(afflicts: List<Monster.Afflict>): Boolean = afflicts.all 
 }
 
 // Whether what a failure leaves besides its conditions fits with the rest: each thing once, a maximum lowered by damage
-// the save deals, and damage dealt later alone, as it ends all that its source left.
+// the save deals, and damage dealt later alone, as one never dealt, its turn passed over, ends with all that its source left.
 private fun leftWith(riders: List<Rider>, afflicts: List<Monster.Afflict>, damage: List<Damage>): Boolean =
     riders.distinct().size == riders.size && riders.all { rider ->
         when (rider) {
