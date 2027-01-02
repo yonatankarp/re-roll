@@ -223,13 +223,19 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
     }
 
     /**
-     * A rejoining that releases the loot held takes it all up: "Hollis Brand rejoins the party and takes: 12 gp.". It is
-     * released when the rules leave nothing held after the rejoining.
+     * A rejoining that releases the loot held has the player's character, the one the rules hold it for, take it all up:
+     * "Hollis Brand rejoins the party and takes: 12 gp.", or, where a companion's rejoining releases it, "Dara Wynn rejoins
+     * the party, and Hollis Brand takes: 12 gp.". It is released when the rules leave nothing held after the rejoining.
      */
     private fun apart(event: DndEvent.ApartChanged): String {
         if (event.apart) return "${name(event.actor)} is set apart from the party."
         val released = before.held?.takeIf { before.apply(event).held == null }?.let { listed(it.gold, it.items) }
-        return "${name(event.actor)} rejoins the party${released?.let { " and takes: $it" }.orEmpty()}."
+        val takes = when {
+            released == null -> ""
+            event.actor == ActorId.PLAYER -> " and takes: $released"
+            else -> ", and ${name(ActorId.PLAYER)} takes: $released"
+        }
+        return "${name(event.actor)} rejoins the party$takes."
     }
 
     /** The [gold] then each of the [items], or null for nothing. */

@@ -16793,8 +16793,11 @@ moves.
   - The journal tells the find held at the fight's end as "The party keeps for <name>: …", and the rejoin that releases
     it as "<name> rejoins the party and takes: …", listing everything held, the finds of each fight added up; a rejoin
     that releases nothing keeps its own line. The rejoin is read as releasing the loot when the rules leave nothing
-    held after it, never from who rejoined. The owner approved this wording (#314). A companion's rejoin that releases
-    the loot can't be reached yet, so its words are left unbuilt.
+    held after it, never from who rejoined. The owner approved this wording (#314). Since a fight may be fought by those
+    apart (#460), the hero can rejoin first and a companion's later rejoin release the loot; it is told as "<companion>
+    rejoins the party, and <hero> takes: …", naming the player's character, the one the rules hold the loot for, as
+    taking it, since the earlier line would have the companion take what was never theirs. The owner approved this
+    wording on 2027-01-02.
 - **A fight for those apart (deliberate change, #460, owner approved).** The third validation found that a fight
   meant for the member apart (the one shut in meets a guardian) was fought by those not apart, which could play
   stronger than printed, with nothing told. An encounter may now be marked `apart: true`, for those the story set
