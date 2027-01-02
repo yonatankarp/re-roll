@@ -56,8 +56,9 @@ class MonstersTest {
         // shape-changer plays the actions of the shape it starts in, and its Shape-Shifts, so three whose shifts were all
         // they lacked play all; a Parry plays, so the four whose only action left
         // out was their Parry play all, a sprite's Invisibility plays, so it plays them all, and a Redirect Attack plays, so
-        // the goblin boss plays all of its own; an emanation a save fills plays, and it was all the rakshasa lacked
-        val expected = mapOf("all" to 211, "some" to 121)
+        // the goblin boss plays all of its own; an emanation a save fills plays, and it was all the rakshasa lacked,
+        // and with its Shape-Shifts all the doppelganger lacked
+        val expected = mapOf("all" to 212, "some" to 120)
 
         // When
         val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
