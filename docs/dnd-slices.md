@@ -17781,3 +17781,5 @@ each shape is written only where the new piece is held.
 - **Tests.** `EndsOnCasterSideDamageTest`, `ApprovedEffectShapesTest`, `HamperedTurnTest`, `HamperingSaveTest`,
   `MonsterHamperReadTest`, `FaerieFireCastTest`, `OutlinedTest`, `FaerieFireWorthTest`, `OutlineReadTest`, and one beside
   each Reaction's own tests.
+- **Mutation.** 42 defects planted in what plays, all killed. Two lived at first and have a test each: any condition that
+  damage ends ended by the caster's side alone, and Faerie Fire's save without Magic Resistance.

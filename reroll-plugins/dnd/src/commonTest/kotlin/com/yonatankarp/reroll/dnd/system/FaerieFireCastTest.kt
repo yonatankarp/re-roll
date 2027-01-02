@@ -56,6 +56,19 @@ class FaerieFireCastTest {
     }
 
     @Test
+    fun `a goblin with magic resistance saves on the higher of two d20s and is not outlined`() {
+        // Given
+        val fight = theWizardAmong(aGoblin(G1, statBlock = MAGIC_RESISTANT_GOBLIN) to Square(12, 5))
+        val expected = emptyList<DndEvent>()
+
+        // When
+        val actual = fight.played(faerieFireAimedAt(AIMED), 2, 15).events.owned().filterIsInstance<DndEvent.EffectAdded>()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `aimed over the wizard itself it catches its caster too`() {
         // Given
         val fight = theWizardAmong(aGoblin(G1) to Square(20, 20))
