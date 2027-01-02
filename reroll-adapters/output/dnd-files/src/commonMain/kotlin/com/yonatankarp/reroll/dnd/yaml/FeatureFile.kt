@@ -21,7 +21,7 @@ private val AUTOMATION =
 /**
  * A feature read from its file: its name, its rules text, whether its content only tells what it does, its passives, the
  * uses its one resource counts, its activations, the variants printed in it by their ids and what each asks once picked,
- * whether it follows another feature's pick, the spells it always gives by level, what a character needs to take it
+ * the feature whose pick it follows, if any, the spells it always gives by level, what a character needs to take it
  * as a class's option, the spells taking it asks for, the pool whose uses cast its spells without a slot, and the
  * character level it starts at. Several resources and every other thing a feature may do (its spells cast without a
  * slot any other way, its table, its familiar, and more) are not played yet.
@@ -53,7 +53,7 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
     val variants = optional("variants", Values.list(VARIANT)).orEmpty()
     val prerequisite = optional("prerequisite", PREREQUISITE) ?: Invocation.Prerequisite.NONE
     val asks = optional("choices", Values.list(FEATURE_CHOICE)).orEmpty()
-    val follows = optional("follows", Values.contentId) != null
+    val follows = optional("follows", Values.contentId)
     val freeCasts = freeCastsWith(uses)
     notPlayed(
         "table", "items", "whileActive", "spellAbility", "widens", "freeCastsFrom",

@@ -34,8 +34,8 @@ internal fun Actor.markMoves(spell: Spell, state: DndState, rulebook: Rulebook):
 
 /**
  * [mover] moves its mark to [move]'s target: the mark lands there from the Concentration it keeps, for the spell's
- * minutes from now, its dice those a higher slot gave it while the
- * creature that bore it is still in the fight ([markCarried]); a mark that hinders an ability asks which, as casting it does.
+ * minutes from now, its dice those a higher slot gave it while the creature that bore it is still in the fight
+ * ([markCarried]); a mark that hinders an ability asks which, as casting it does.
  */
 internal fun DndState.markMoved(mover: Actor, move: TurnChoice.MoveMark, rulebook: Rulebook): SystemResult<DndEvent, DndFrame, DndResume> {
     val spell = mover.spells(rulebook).find { it.id == move.spell } ?: throw Refusal("${mover.id.value} knows no spell ${move.spell}")

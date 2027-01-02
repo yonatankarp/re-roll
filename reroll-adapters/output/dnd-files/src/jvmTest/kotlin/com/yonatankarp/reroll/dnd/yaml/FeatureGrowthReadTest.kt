@@ -26,6 +26,9 @@ private const val HEALS = "{ cost: [bonusAction], targeting: { self: true }, res
 private const val BURNS = "{ cost: [magic], targeting: { creatures: 1, range: 30, side: enemy }, " +
     "resolution: { kind: save, ability: con, dc: { base: 0, add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 2d6 }, type: necrotic }], onSuccessDamage: half } }"
 
+/** A surge: an activation that neither heals nor deals damage. */
+private const val SURGES = "{ cost: [], targeting: { self: true }, resolution: { kind: automatic, effects: [{ kind: extraAction }] } }"
+
 private fun aStrikeBackOf(dice: String) = "{ cost: [reaction], trigger: { damaged: true }, targeting: { creatures: 1, range: 60, side: enemy }, " +
     "resolution: { kind: automatic, damage: [{ amount: { dice: $dice }, type: thunder }] } }"
 
@@ -54,7 +57,7 @@ private fun Amount?.diceFor(creature: Numbers) = this?.diceFor(creature)?.let { 
 
 /** What the SRD's file of [features] writes for the feature [id] under [path], read by [reads]. */
 private fun <T> shippedPiece(features: String, id: String, vararg path: String, reads: Reads<T>): T {
-    val entry = (readYaml(SRD52.resolve("features/$features.yaml").readText()) as Yaml.Sequence).items
+    val entry = requireNotNull(readYaml(SRD52.resolve("features/$features.yaml").readText()) as? Yaml.Sequence).items
         .filterIsInstance<Yaml.Mapping>().single { (it["id"] as? Yaml.Text)?.text == "srd52:feature/$id" }
     val piece = path.fold<String, Yaml?>(entry) { at, key ->
         when (at) {
@@ -70,7 +73,7 @@ private val AS_DAMAGED = arrayOf("activations", "0", "resolution", "damage", "0"
 
 /** The amount grown by every step read for it. */
 private fun Amount.grownBy(steps: List<LevelStep>): Amount? =
-    steps.fold(this as Amount?) { amount, step -> step.growth?.let { amount?.growing(it) } }
+    steps.fold<LevelStep, Amount?>(this) { amount, step -> step.growth?.let { amount?.growing(it) } }
 
 class FeatureGrowthReadTest {
     @Test
@@ -359,6 +362,19 @@ class FeatureGrowthReadTest {
 
         // When
         val actual = expected.mapValues { (level, _) -> feature.diceFor(aCharacter(level)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `healing grows beside an activation that neither heals nor harms`() {
+        // Given
+        val feature = aFeatureWith("perTier: { addDice: 1d10 }, activations: [$SURGES, $HEALS]")
+        val expected = emptyList<NotPlayedYet>() to listOf(null, "2d10")
+
+        // When
+        val actual = feature.notPlayed to feature.diceFor(aCharacter(5))
 
         // Then
         assertEquals(expected, actual)

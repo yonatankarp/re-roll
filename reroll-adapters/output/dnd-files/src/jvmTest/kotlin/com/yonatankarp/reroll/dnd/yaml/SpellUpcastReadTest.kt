@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
@@ -49,6 +51,28 @@ class SpellUpcastReadTest {
             "level: 2, duration: instantaneous, upcast: { perSlotLevel: { addTargets: 1 } }, activation: { cost: [action, slot], $ONE_FOE, " +
                 "projectiles: 3, $A_SPELL_ATTACK }",
         ).spell?.let { (seen(it).resolves[8] as List<*>).take(3) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell attack's darts gain a ray and each ray a die for each higher slot`() {
+        // Given
+        val expected = Triple(emptyList<NotPlayedYet>(), listOf(3, 4, 11), listOf("1d10", "2d10", "9d10"))
+
+        // When
+        val actual = aSpellWith(
+            "level: 1, duration: instantaneous, upcast: { perSlotLevel: [{ addTargets: 1 }, { addDice: 1d10 }] }, " +
+                "activation: { cost: [action, slot], $ONE_FOE, projectiles: 3, $A_SPELL_ATTACK }",
+        ).let { read ->
+            val above = listOf(0, 1, 8)
+            val attack = read.spell?.resolves as? Spell.Resolution.Attack
+            Triple(
+                read.notPlayed, above.map { read.spell?.beamsAt(CantripTier.at(Level.of(1)), it) },
+                above.map { slot -> attack?.damageWith(slot)?.amount?.diceFor(ACreature)?.let { "${it.count}d${it.die.sides}" } },
+            )
+        }
 
         // Then
         assertEquals(expected, actual)

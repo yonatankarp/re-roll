@@ -123,13 +123,14 @@ class UpcastMarkTest {
     fun `moving a mark of 2d6 is worth twice what moving one of 1d6 is`() {
         // Given
         val expected = 2.0
+        val tolerance = 1e-9
 
         // When
         val actual = listOf("2d6", "1d6").map { checkNotNull(theMarkedGoblinDropped(it, hp = 200).worthOfTheTurns(MOVED_TO_THE_SECOND)) }
             .let { (grown, plain) -> grown / plain }
 
         // Then
-        assertEquals(expected, actual, 1e-9)
+        assertEquals(expected, actual, tolerance)
     }
 
     @Test
@@ -151,12 +152,13 @@ class UpcastMarkTest {
         // Given
         val fight = theWizardKnowing(GROWING_MARK, goblinHp = 200)
         val expected = 2.0
+        val tolerance = 1e-9
 
         // When
         val actual = checkNotNull(fight.worthOfTheTurns(marking(2))) / checkNotNull(fight.worthOfTheTurns(marking(null)))
 
         // Then
-        assertEquals(expected, actual, 1e-9)
+        assertEquals(expected, actual, tolerance)
     }
 
     @Test
@@ -164,12 +166,13 @@ class UpcastMarkTest {
         // Given
         val fight = theWizardKnowing(GROWING_FAVOR)
         val expected = 2.0
+        val tolerance = 1e-9
 
         // When
         val actual = checkNotNull(fight.worthOfTheTurns(favoring(2))) / checkNotNull(fight.worthOfTheTurns(favoring(null)))
 
         // Then
-        assertEquals(expected, actual, 1e-9)
+        assertEquals(expected, actual, tolerance)
     }
 
     @Test

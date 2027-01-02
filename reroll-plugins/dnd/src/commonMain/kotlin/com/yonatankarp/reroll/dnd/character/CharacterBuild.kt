@@ -474,7 +474,7 @@ class CharacterBuild private constructor(
             }
             ).distinctBy { it.id }
         features = granted.filter { it.starts.value <= level.value }
-        passives = features.flatMap { it.passivesWith(pickedVariants) }
+        passives = features.flatMap { it.passivesWith(pickedVariants, features) }
     }
 
     companion object {

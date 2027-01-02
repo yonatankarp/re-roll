@@ -257,7 +257,7 @@ classDiagram
         +activations: List#lt;Feature.Activation#gt;
         +asks: List#lt;SpellChoice#gt;
         +automation: FeatureEntry.Automation
-        +follows: Boolean
+        +follows: ContentId?
         +freeCasts: Pool?
         +id: ContentId
         +library: List#lt;String#gt;
