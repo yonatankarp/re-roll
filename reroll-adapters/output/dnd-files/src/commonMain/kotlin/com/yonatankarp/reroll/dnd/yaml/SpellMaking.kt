@@ -44,8 +44,8 @@ internal class Steps(private val upcast: List<WrittenStep>, private val cantrip:
      * Tells the dice of [die] a cantrip adds to every amount of that die, which what its hit leaves for later does not
      * gain. shortcut: that damage stays as written at every tier (weaker); upgrade when a hit's later damage grows by tier.
      */
-    fun leaveCantripLater(level: Spell.Level, die: Die) {
-        leftInPart += cantrip.filter { written -> level.isCantrip && (written.step as? Step.AddDice)?.let { it.dice.die == die && it.part == null } == true }
+    fun leaveCantripLater(die: Die) {
+        leftInPart += cantrip.filter { written -> (written.step as? Step.AddDice)?.let { it.dice.die == die && it.part == null } == true }
     }
 
     /**
@@ -184,7 +184,7 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
                 resolved.damage.types, resolved.leap, if (cast.darts != null) steps.upcastTargets(level) else 0,
                 // What a hit leaves for later grows only by a step that adds to every amount of its die, and by no tier.
                 laterUpcast = (resolved.onHit as? OnHit.DamageAtItsTurnEnd)?.let {
-                    steps.leaveCantripLater(level, it.dice.die)
+                    steps.leaveCantripLater(it.dice.die)
                     steps.upcastDice(level, it.dice.die)
                 },
             )

@@ -99,13 +99,13 @@ class AmountGrowthTest {
     }
 
     @Test
-    fun `the average counts the grown dice`() {
+    fun `the average, and twice it, count the grown dice`() {
         // Given
         val breath = requireNotNull(anAmountOf("1d10").growing(BY_TIER))
-        val expected = 16.5
+        val expected = 16.5 to 33
 
         // When
-        val actual = breath.averageAt(aCharacterOfLevel(11), times = 1)
+        val actual = aCharacterOfLevel(11).let { breath.averageAt(it, times = 1) to breath.doubledAverage(it) }
 
         // Then
         assertEquals(expected, actual)

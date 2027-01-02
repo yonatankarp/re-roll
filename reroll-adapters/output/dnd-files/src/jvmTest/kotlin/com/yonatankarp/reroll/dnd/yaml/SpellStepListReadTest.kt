@@ -39,11 +39,11 @@ private fun anAcidArrowGrowingBy(step: String, later: String = "2d4") = aSpellWi
         "damage: [{ amount: { dice: $later }, type: acid }], once: true }, duration: { until: yourNextTurnEnd } }] } }",
 )
 
-/** A cantrip of 1d8 Acid on a hit and 1d8 more as its target's turn ends. */
-private fun aLingeringCantripGrowingBy(step: String) = aSpellWith(
+/** A cantrip of 1d8 Acid on a hit and [later] more, 1d8 unless told, as its target's turn ends. */
+private fun aLingeringCantripGrowingBy(step: String, later: String = "1d8") = aSpellWith(
     "level: 0, duration: instantaneous, cantrip: { perTier: $step }, activation: { cost: [action], $ONE_FOE, resolution: { kind: attack, " +
         "attack: { type: spell }, damage: [{ amount: { dice: 1d8 }, type: acid }], onHit: [{ kind: modifier, modifier: { kind: lingeringDamage, " +
-        "when: turnEnd, damage: [{ amount: { dice: 1d8 }, type: acid }], once: true }, duration: { until: yourNextTurnEnd } }] } }",
+        "when: turnEnd, damage: [{ amount: { dice: $later }, type: acid }], once: true }, duration: { until: yourNextTurnEnd } }] } }",
 )
 
 private const val THE_MARKING = "targeting: { creatures: 1, range: 90, side: enemy }, resolution: { kind: automatic, damage: [], effects: [{ kind: modifier, " +
@@ -371,6 +371,47 @@ class SpellStepListReadTest {
 
         // When
         val actual = aMindSpikeGrowingBy("{ addDice: { dice: 1d8, part: 0 } }").let { it.notPlayed to it.failedDice() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `dice of another die than what a cantrip's hit leaves are not told of it`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>()
+
+        // When
+        val actual = aLingeringCantripGrowingBy("{ addDice: 1d8 }", later = "1d6").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `beams added in two steps add up at each tier`() {
+        // Given
+        val expected = listOf(1, 4, 7, 10)
+
+        // When
+        val actual = aSpellWith(
+            "level: 0, duration: instantaneous, cantrip: { perTier: [{ addTargets: 1 }, { addTargets: 2 }] }, " +
+                "activation: { cost: [action], $ONE_FOE, projectiles: 1, $A_SPELL_ATTACK }",
+        ).let { read -> CantripTier.entries.map { read.spell?.beamsAt(it) } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `dice added to one damage of a list are told on a mark, which lists none`() {
+        // Given
+        val expected = listOf(NotPlayedYet("upcast.perSlotLevel", "addDice")) to listOf("1d6", "1d6", "1d6")
+
+        // When
+        val actual = aMarkGrowingBy("{ addDice: { dice: 1d6, part: 0 } }").let { read ->
+            read.notPlayed to ABOVE.map { (read.gives?.gift as? Automatic.Mark)?.diceAbove(it).words }
+        }
 
         // Then
         assertEquals(expected, actual)
