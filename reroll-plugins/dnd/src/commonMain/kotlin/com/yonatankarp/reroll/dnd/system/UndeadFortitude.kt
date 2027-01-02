@@ -48,14 +48,25 @@ private fun Occurrence<DndEvent>.drops(target: ActorId): Boolean = when (this) {
 }
 
 // The damage to [held] in [events] cut, from the last hurt back, to what leaves it at 1 Hit Point; a hurt cut to nothing
-// is not told.
+// is not told, unless every hurt is, as for a creature held at the 1 Hit Point it had: then the last is told as 0, so
+// the damage it took is not lost from the journal.
 private fun heldAtOne(held: Actor, events: List<Occurrence<DndEvent>>): List<Occurrence<DndEvent>> {
     var over = events.damageTo(held.id) - (held.tempHp + held.hp - 1)
-    return events.asReversed().mapNotNull { occurrence ->
+    val cut = events.asReversed().map { occurrence ->
         val hurt = ((occurrence as? Occurrence.Own)?.event as? DndEvent.Damaged)?.takeIf { it.actor == held.id }
-        if (hurt == null || over <= 0) return@mapNotNull occurrence
-        val cut = minOf(over, hurt.amount)
-        over -= cut
-        if (cut == hurt.amount) null else Occurrence.Own(hurt.copy(amount = hurt.amount - cut, deathSaves = null))
+        if (hurt == null || over <= 0) return@map occurrence
+        val taken = minOf(over, hurt.amount)
+        over -= taken
+        Occurrence.Own(hurt.copy(amount = hurt.amount - taken, deathSaves = null))
     }.asReversed()
+    val last = cut.indexOfLast { it.hurts(held.id) }
+    val nothingLeft = cut.damageTo(held.id) == 0
+    return cut.filterIndexed { at, it -> !it.hurts(held.id) || it.damageTo(held.id) > 0 || (nothingLeft && at == last) }
 }
+
+// Whether this is damage to [actor].
+private fun Occurrence<DndEvent>.hurts(actor: ActorId): Boolean =
+    ((this as? Occurrence.Own)?.event as? DndEvent.Damaged)?.actor == actor
+
+// The damage this occurrence deals [actor].
+private fun Occurrence<DndEvent>.damageTo(actor: ActorId): Int = listOf(this).damageTo(actor)

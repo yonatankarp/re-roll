@@ -189,4 +189,19 @@ class UndeadFortitudeTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a laughing zombie held at the 1 hit point it had is told 0 damage and saves against the laughter`() {
+        // Given: 6 damage, DC 11, which 8 + 3 reaches; none of it leaves its 1 Hit Point; then the laughter's save with
+        // Advantage, 15 beside 3, reaches 13
+        val laughing = aZombie(hp = 1, effects = LAUGHING_FIT)
+        val expected = listOf(theZombieHurt(0, DamageType.Slashing), theZombieHoldingOn(8, 11, 11)) + theZombieLaughingItOff(15, 3) to emptyList<Int>()
+
+        // When
+        val actual = theFighterBesideTheZombie(laughing).zombieTakes(mapOf(DamageType.Slashing to 6), 8, 15, 3)
+            .let { (events, left) -> fortitudeOf(events) to left }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

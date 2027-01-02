@@ -16892,12 +16892,16 @@ damage is Radiant or from a Critical Hit; on a success it drops to 1 Hit Point i
   Hex) are one instance of damage: one save against their sum (`hit` deals each part with `whole = false`, which leaves
   out both the Fortitude save and the saves damage gives again, then weighs the parts together), so a hit never gives
   two saves at lower DCs. The saves damage gives again (`savedOnDamage`, as Hideous Laughter's) come once a hit, after
-  the Fortitude save, on the creature as it left it: held at 1 it makes them. The order is the damage dice, the
+  the Fortitude save, on the creature as it left it: held at 1 it makes them, and so does one held at the 1 it had, as
+  what hurt it is read before Undead Fortitude cut it (`dealt`'s damage before `fortified`, and the hit's parts), for
+  those saves and for a fit of laughter a disease sets off alike. (The second validation found one at 1 making none.) The order is the damage dice, the
   Fortitude save, then those saves. (The first validation found the hit making them inside each part, while the zombie
   still lay at 0 and counted as dead, so one held at 1 lost its laughter's save; a party-side creature would have
   rolled them before its Fortitude save. Those saves were once a part of a hit each; they are now once a hit.) Damage from anything else (a save spell, a burst, damage
   as a turn ends) is one instance per `dealt`. On a failure the save is told, then the defeat; on a success the damage
-  told is what leaves it at 1 Hit Point, cut from the last part back (a part cut to nothing is not told), and it is
+  told is what leaves it at 1 Hit Point, cut from the last part back (a part cut to nothing is not told, unless every
+  part is, as for a creature held at the 1 Hit Point it had: then the last is told as 0, "takes 0 Slashing damage", in
+  the words `Damaged` already has, which the view draws as any hurt), and it is
   neither defeated nor downed, nor does it mark a turn as one a mark's bearer dropped on. The journal tells the save in
   the words of any monster's save; its DC is never shown.
 - **Not changed.** No new event, stored state, kernel, port or view change: the save is a `RollReported`, the damage a
@@ -16913,7 +16917,10 @@ damage is Radiant or from a Critical Hit; on a success it drops to 1 Hit Point i
   rolled after the dagger's and cut first; the laughing zombie held at 1 by the longsword's hit saves against the
   laughter after its fortitude (the damage dice, the Fortitude save, then the laughter's two d20s); the longsword's
   critical hit drops it with no save; the hexed zombie held at 1 on the warlock's turn has not dropped on it, and one
-  failing has. `MonsterLeavingOutTest` keeps `undeadFortitude` and `regeneration`. `MonsterRecoveryReadTest` (3: read
+  failing has; after the second validation, the laughing zombie at 1 held there by the longsword's hit is told 0 damage
+  and saves against the laughter, and the laughing hexed goblin hit by the warlock's dagger and its curse makes one save
+  against the laughter (8). `UndeadFortitudeTest` gains a laughing zombie held at the 1 it had (14).
+  `MonsterLeavingOutTest` keeps `undeadFortitude` and `regeneration`. `MonsterRecoveryReadTest` (3: read
   untold; `except` told and giving nothing; the shipped zombie and ogre zombie have it and the goblin warrior none).
   `PlayedKindsTest`: 27 of 262 kinds of passive.
 - **Possible follow-up (tactics).** Companions don't weigh it: a Radiant attack or a likely Critical Hit is not
@@ -16946,6 +16953,15 @@ damage is Radiant or from a Critical Hit; on a success it drops to 1 Hit Point i
   | the dropped mark kept on a success | `the hexed zombie held at 1 on the warlock's turn has not dropped on it` |
   | `dealt` not folding its state again after `fortified` | `a laughing zombie held at 1 saves against the laughter after its fortitude` |
   | the hit making no save damage gives again after its fortitude | `the laughing zombie held at 1 by the longsword's hit saves against the laughter after its fortitude` |
+
+  After the second validation (each killed):
+
+  | defect | killed by |
+  |---|---|
+  | the hit reading its hurt after Undead Fortitude cut it | `the laughing zombie at 1 hit point held there by the longsword's hit is told 0 damage and saves against the laughter` |
+  | `dealt` reading its hurt after Undead Fortitude cut it | `a laughing zombie held at the 1 hit point it had is told 0 damage and saves against the laughter` |
+  | the 0 damage not told | `the laughing zombie at 1 hit point held there by the longsword's hit is told 0 damage and saves against the laughter` |
+  | the save inside each part of a hit brought back | `the laughing hexed goblin hit by the warlock's dagger and its curse makes one save against the laughter` |
 
 ## #314 Regeneration plays where nothing stops it
 

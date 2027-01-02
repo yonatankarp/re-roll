@@ -90,16 +90,18 @@ internal fun DndState.hit(
         so + afterOwn(so).dealt(target, hits, critical, rulebook, dice, laughs = false, nonmagicalAttack = nonmagical && index == 0, whole = false)
     }
     // The hit's damage, all its parts, is one instance of damage: Undead Fortitude weighs it once, and then, once it
-    // hurt the target, the saves damage gives it again are made once.
+    // hurt the target, the saves damage gives it again are made once. It hurt the target however little of it Undead
+    // Fortitude left told.
+    val hurt = parted.drop(events.size).damageTo(target) > 0
     val fortified = events + afterOwn(events).fortified(target, parted.drop(events.size), critical, rulebook, dice)
-    val struck = if (fortified.drop(events.size).damageTo(target) > 0) {
+    val struck = if (hurt) {
         val after = afterOwn(fortified)
         fortified + after.savedOnDamage(after.actors.getValue(target), rulebook, dice).map { Occurrence.Own(it) }
     } else {
         fortified
     }
     // One hit sets off one fit of laughter at most, however many parts its damage is dealt in.
-    val laughed = if (struck.drop(events.size).damageTo(target) > 0) {
+    val laughed = if (hurt) {
         afterOwn(struck).laughed(target, parts.flatMap { hits -> hits.filterValues { it > 0 }.keys }.toSet(), rulebook, dice)
     } else {
         emptyList()
@@ -168,7 +170,8 @@ internal fun DndState.dealt(
     if (!whole) return loop
     val events = fortified(target, loop, critical, rulebook, dice)
     state = afterOwn(events)
-    if (events.damageTo(target) <= 0) return events
+    // It was hurt however little of the damage Undead Fortitude left told.
+    if (loop.damageTo(target) <= 0) return events
     val saved = events + state.savedOnDamage(state.actors.getValue(target), rulebook, dice).map { Occurrence.Own(it) }
     return if (laughs) saved + state.laughed(target, hits.filterValues { it > 0 }.keys, rulebook, dice) else saved
 }
