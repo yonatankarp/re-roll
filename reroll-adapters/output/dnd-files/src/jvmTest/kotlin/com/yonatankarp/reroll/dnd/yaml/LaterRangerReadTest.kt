@@ -2,7 +2,9 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.test.Test
@@ -12,6 +14,8 @@ import kotlin.test.assertEquals
 // to the wounded written otherwise, told.
 
 private val HUNTERS_MARK = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/hunter-s-mark")))
+
+private const val VIGOUR = "{ kind: tempHp, amount: { dice: 1d8 } }"
 
 private fun passivesAndTold(read: FeatureEntry) = read.passives.map(::seen) to read.notPlayed.map { it.at }
 
@@ -43,12 +47,45 @@ class LaterRangerReadTest {
     }
 
     @Test
-    fun `tireless plays its exhaustion`() {
+    fun `tireless plays whole, its exhaustion and its temporary hit points`() {
         // Given
-        val expected = listOf<Passive>(Passive.ShortRestEasesExhaustion)
+        val vigour = ActivationSeen(
+            Feature.Activation.Cost.Action, Pool.of("tireless"), null, Feature.Activation.Reach.Itself, "temporary hit points" to 17, magic = true,
+        )
+        val expected = Triple(listOf<Any>(Passive.ShortRestEasesExhaustion), listOf(vigour), emptyList<String>())
 
         // When
-        val actual = shipped<FeatureEntry>("srd52:feature/tireless").passives
+        val tireless = shipped<FeatureEntry>("srd52:feature/tireless")
+        val actual = Triple(tireless.passives.map(::seen), seen(tireless).activations, tireless.notPlayed.map { it.at })
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a flat number of temporary hit points, as fiendish vigor's in place of a spell, is told and left out`() {
+        // Given
+        val expected = emptyList<Any>() to listOf("activations.0.resolution.effects.0")
+
+        // When
+        val actual = shipped<FeatureEntry>("srd52:feature/warlock-fiendish-vigor").let { read -> seen(read).activations to read.notPlayed.map { it.at } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `temporary hit points given to another or together with something else are told and left out`() {
+        // Given
+        val expected = listOf("activations.0.targeting", "activations.0.resolution").map { emptyList<Any>() to listOf(it) }
+
+        // When
+        val actual = listOf(
+            "targeting: { creatures: 1, range: touch, side: ally }" to VIGOUR, "targeting: { self: true }" to "$VIGOUR, { kind: disengage }",
+        ).map { (targeting, effects) ->
+            aFeatureWith("activations: [{ cost: [bonusAction], $targeting, resolution: { kind: automatic, effects: [$effects] } }]")
+                .let { read -> seen(read).activations to read.notPlayed.map { it.at } }
+        }
 
         // Then
         assertEquals(expected, actual)

@@ -78,6 +78,7 @@ private fun seen(spends: List<Feature.Activation.Spend>): Any? =
 
 private fun seen(effect: Feature.Activation.Effect): Any = when (effect) {
     is Feature.Activation.Effect.Heal -> "heal" to effect.amount.doubledAverage(ACreature)
+    is Feature.Activation.Effect.TempHp -> "temporary hit points" to effect.amount.doubledAverage(ACreature)
     is Feature.Activation.Effect.SharedHeal -> "shared heal" to effect.amount.doubledAverage(ACreature)
     is Feature.Activation.Effect.SaveDamage ->
         listOf(effect.ability, effect.damage.amount.doubledAverage(ACreature), effect.damage.type)

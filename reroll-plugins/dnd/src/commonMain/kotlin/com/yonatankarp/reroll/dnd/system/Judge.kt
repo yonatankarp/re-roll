@@ -167,7 +167,7 @@ internal class Judge(internal val state: DndState, side: Actor, internal val rul
      * Hit Points [kept] on a standing creature, by healing it or sparing it hits: worth most while the hardest hitter
      * could drop it before it acts again, and twice as much for the player, whose fall ends the run.
      */
-    private fun keepUpWorth(target: Actor, kept: Double): Double {
+    internal fun keepUpWorth(target: Actor, kept: Double): Double {
         if (kept <= 0 || target.isDown) return 0.0
         val value = maxOf(threat(target), HALF * meanFoeThreat)
         val risk = (RISKIEST - target.hp / worstFoe).coerceIn(0.0, 1.0)

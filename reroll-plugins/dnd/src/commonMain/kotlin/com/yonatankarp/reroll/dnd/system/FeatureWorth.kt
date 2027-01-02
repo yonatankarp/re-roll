@@ -28,6 +28,9 @@ internal fun Judge.featureWorth(actor: Actor, use: TurnChoice.UseFeature): Doubl
     val gained = when (val effect = activation.effect) {
         is Feature.Activation.Effect.Heal ->
             healWorth(target, effect.amount.doubledAverage(actor.numbers(rulebook)) / 2.0)
+        // Only what goes past the Temporary Hit Points it has is gained, since they don't add up.
+        is Feature.Activation.Effect.TempHp ->
+            keepUpWorth(target, effect.amount.doubledAverage(actor.numbers(rulebook)) / 2.0 - target.tempHp)
         is Feature.Activation.Effect.SharedHeal -> sharedHealWorth(actor, effect, activation.reaches)
         is Feature.Activation.Effect.SaveDamage ->
             hurtWorth(target, likelySaveDamage(actor, target, effect.ability, effect.damage, SavedDamage.Half, rulebook))
@@ -88,7 +91,7 @@ internal fun Judge.extendWorth(actor: Actor, extending: TurnChoice.Extend): Doub
     val (_, activation) = actor.activationOf(extending.feature, extending.activation)
     return when (val effect = activation.effect) {
         is Feature.Activation.Effect.Lasting -> changesWorth(actor, effect)
-        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal, is Feature.Activation.Effect.SaveDamage,
+        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.TempHp, is Feature.Activation.Effect.SharedHeal, is Feature.Activation.Effect.SaveDamage,
         Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, Feature.Activation.Effect.UnarmedStrike,
         is Feature.Activation.Effect.PoolHeal, is Feature.Activation.Effect.EndConditions, is Feature.Activation.Effect.Tactics,
         is Feature.Activation.Effect.Regain,

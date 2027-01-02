@@ -93,6 +93,8 @@ internal fun featureUsed(
         } else {
             listOf(Occurrence.Own(DndEvent.Healed(target.id, user.healed(target, effect, rulebook, dice))))
         }
+        is Feature.Activation.Effect.TempHp ->
+            listOf(Occurrence.Own(DndEvent.TempHpGained(target.id, maxOf(0, effect.amount.roll(user.numbers(rulebook), dice, 1)))))
         is Feature.Activation.Effect.SaveDamage -> {
             val rolled = mapOf(effect.damage.type to effect.damage.amount.roll(user.numbers(rulebook), dice, 1))
             // shortcut: what runs next of the save (the target's save to keep Concentration) is dropped, so a
@@ -252,7 +254,7 @@ private fun Feature.Activation.Effect.worksOn(target: Actor): Boolean = when (th
     is Feature.Activation.Effect.EndConditions -> conditions.any(target::has)
     is Feature.Activation.Effect.Tactics -> tactics.any { it == Tactic.Dash || target.took(it) == 0 }
     is Feature.Activation.Effect.Regain -> target.spent[regained.resource] > 0
-    is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal, is Feature.Activation.Effect.PoolHeal,
+    is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.TempHp, is Feature.Activation.Effect.SharedHeal, is Feature.Activation.Effect.PoolHeal,
     is Feature.Activation.Effect.SaveDamage, Feature.Activation.Effect.UnarmedStrike, Feature.Activation.Effect.ExtraAction,
     Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
     -> true
@@ -276,7 +278,7 @@ internal fun featureUsedOn(
     }
     val heal = when (val effect = activation.effect) {
         is Feature.Activation.Effect.SharedHeal -> effect
-        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SaveDamage, Feature.Activation.Effect.ExtraAction,
+        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.TempHp, is Feature.Activation.Effect.SaveDamage, Feature.Activation.Effect.ExtraAction,
         Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting, Feature.Activation.Effect.UnarmedStrike,
         is Feature.Activation.Effect.PoolHeal, is Feature.Activation.Effect.EndConditions, is Feature.Activation.Effect.Tactics,
         is Feature.Activation.Effect.Regain,
@@ -345,7 +347,7 @@ private fun Actor.canUse(activation: Feature.Activation, state: DndState, rulebo
         Feature.Activation.Cost.Free -> true
     }
     val effectAllows = when (activation.effect) {
-        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SaveDamage, is Feature.Activation.Effect.SharedHeal,
+        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.TempHp, is Feature.Activation.Effect.SaveDamage, is Feature.Activation.Effect.SharedHeal,
         is Feature.Activation.Effect.EndConditions, is Feature.Activation.Effect.Tactics, is Feature.Activation.Effect.Regain,
         -> true
         is Feature.Activation.Effect.PoolHeal -> hasUseLeft(activation.effect.pool, rulebook)

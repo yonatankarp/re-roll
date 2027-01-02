@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Pool
+import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
@@ -17,6 +18,8 @@ import com.yonatankarp.reroll.yaml.system.Values
  */
 internal sealed interface Leaf {
     class Heal(val effect: Feature.Activation.Effect) : Leaf
+
+    class TempHp(val amount: Amount) : Leaf
 
     data object ExtraAction : Leaf
 
@@ -55,6 +58,7 @@ internal sealed interface Leaf {
 internal val EFFECT: Reads<Leaf> = kinded(
     mapOf(
         "heal" to { heal() },
+        "tempHp" to { tempHp() },
         "extraAction" to { Leaf.ExtraAction },
         "swapInitiative" to { Leaf.SwapInitiative },
         "modifier" to { modifier() },
@@ -90,6 +94,14 @@ private fun Keys.heal(): Leaf? {
         else -> amount?.let { if (divided) Feature.Activation.Effect.SharedHeal(it) else Feature.Activation.Effect.Heal(it) }
     }
     return effect?.let(Leaf::Heal)?.takeIf { allPlayed }
+}
+
+// Temporary Hit Points gained, rolled. A flat number of them is told whole: the features that give one cast a spell, which
+// what stops a spell would stop, or give them with something else.
+private fun Keys.tempHp(): Leaf? {
+    val amount = required("amount", AMOUNT)
+    if ((written("amount") as? Yaml.Mapping)?.get("dice") == null) tellWhole("tempHp")
+    return amount?.let(Leaf::TempHp)?.takeIf { allPlayed }
 }
 
 // The pool a heal draws on, by the resource it names; a most spent at once, or Temporary Hit Points given, is told.

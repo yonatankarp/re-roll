@@ -51,12 +51,12 @@ internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     // The same pool written twice is not played.
     if (cost != null && (turn == null || spends.map { it.pool }.distinct().size < spends.size)) notPlayed("cost")
     val effect = resolved?.let { effectOf(it, unmoved, spends.singleOrNull()?.pool, decided) }
-    // Tactics a feature gives are played with the Bonus Action alone, and only on its user; getting something back, on
-    // its user alone.
+    // Tactics a feature gives are played with the Bonus Action alone, and only on its user; getting something back and
+    // gaining Temporary Hit Points, on its user alone.
     if (effect is Feature.Activation.Effect.Tactics && turn != null && turn != Feature.Activation.Cost.BonusAction) notPlayed("cost")
-    if ((effect is Feature.Activation.Effect.Tactics || effect is Feature.Activation.Effect.Regain) && reaches != null &&
-        reaches != Feature.Activation.Reach.Itself
-    ) {
+    val onItselfAlone = effect is Feature.Activation.Effect.Tactics || effect is Feature.Activation.Effect.Regain ||
+        effect is Feature.Activation.Effect.TempHp
+    if (onItselfAlone && reaches != null && reaches != Feature.Activation.Reach.Itself) {
         notPlayed("targeting")
     }
     // A change that ends early when its user is Incapacitated plays only as a Rage, which such a user cannot keep up.
@@ -364,6 +364,7 @@ private fun effectOf(resolved: Resolved, unmoved: Boolean, pool: Pool?, decided:
         when {
             unmoved -> Feature.Activation.Effect.SteadyAim.takeIf { leaves == listOf(Leaf.NextAttackAdvantage, Leaf.NoMoving) }
             single is Leaf.Heal -> single.effect
+            single is Leaf.TempHp -> Feature.Activation.Effect.TempHp(single.amount)
             single == Leaf.ExtraAction -> Feature.Activation.Effect.ExtraAction
             single is Leaf.Regain -> Feature.Activation.Effect.Regain(single.regained)
             leaves.isNotEmpty() && leaves.all { it is Leaf.EndCondition } ->
@@ -386,7 +387,7 @@ private fun lastingOf(leaves: List<Leaf>, extended: Boolean): Feature.Activation
     val lasting = (if (ends) leaves.dropLast(1) else leaves).map { leaf ->
         when (leaf) {
             is Leaf.Lasting -> leaf
-            is Leaf.Heal, Leaf.ExtraAction, Leaf.NextAttackAdvantage, Leaf.NoMoving, Leaf.SwapInitiative, is Leaf.UntilNextTurn,
+            is Leaf.Heal, is Leaf.TempHp, Leaf.ExtraAction, Leaf.NextAttackAdvantage, Leaf.NoMoving, Leaf.SwapInitiative, is Leaf.UntilNextTurn,
             Leaf.EndConcentration, Leaf.Reroll, is Leaf.EndCondition, is Leaf.Takes, is Leaf.Regain,
             -> return null
         }

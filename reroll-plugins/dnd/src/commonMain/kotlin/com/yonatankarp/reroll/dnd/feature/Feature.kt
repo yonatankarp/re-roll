@@ -154,6 +154,9 @@ class Feature(
              */
             class Heal(val amount: Amount) : Effect
 
+            /** Its user gains Temporary Hit Points, as Tireless' 1d8 plus the ranger's Wisdom modifier. */
+            class TempHp(val amount: Amount) : Effect
+
             /**
              * The [amount], worked out from the one using it and rolled once, is shared out among the creatures it
              * works on, the one with the most room first, each healed up to half its Hit Point maximum, as Preserve

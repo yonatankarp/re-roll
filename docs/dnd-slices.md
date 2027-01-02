@@ -17726,11 +17726,16 @@ spell's level or higher per casting).
 - **Foe Slayer** (`srd52:feature/foe-slayer`): `redice` is read as `Passive.MarkDice`, the die its bearer's mark of that
   spell deals, cast with a slot or without one. The mark itself is stored as it was, so a save holds nothing new.
 - **Tireless** (`srd52:feature/tireless`): a level of Exhaustion goes as a Short Rest finishes, before its hour passes.
-  Its Temporary Hit Points are told: no effect of a feature gives any yet.
+- **Tireless' Temporary Hit Points** (approved by the coordinator with their branch in dnd-view): a Magic action and a use
+  give 1d8 and the Wisdom modifier, 1 at least. They don't add up with those held: the larger number stands. The new
+  `Effect.TempHp` is read only on its user alone and with dice. A flat number is told whole, as
+  `srd52:feature/warlock-fiendish-vigor`'s: that feature casts a spell, and read this way nothing that stops a spell would stop it.
+  Temporary Hit Points given together with something else (Heightened Focus' Patient Defense, Adrenaline Rush) are told.
+  The tactics weigh what goes past the Temporary Hit Points held, as they weigh healing. New words: "1d8+2 temporary HP".
 - **Slippery Mind** (`srd52:feature/slippery-mind`), whole, and the proficiencies of
   `srd52:feature/disciplined-survivor`: `Passive.SaveProficiency`, never counted twice with the class's own. Disciplined
   Survivor's reroll is told. The sheet shows the new bonus but marks only the class's saves as proficient, since the
   view is another lane's.
 - **Told:** Stroke of Luck, which needs a question after a failed roll; Superior Hunter's Prey, a choice on a hit,
   which waits for `hitOffer`.
-- Tests: `WoundedFoeTest`, `FoeSlayerTest`, `TirelessTest`, `SaveProficiencyTest`, `LaterRangerReadTest`.
+- Tests: `WoundedFoeTest`, `FoeSlayerTest`, `TirelessTest`, `TirelessVigourTest`, `FightFiguresTest`, `SaveMarksTest`, `SaveProficiencyTest`, `LaterRangerReadTest`.
