@@ -18390,13 +18390,19 @@ The validator failed lane IT at e9a01b24. What changed, in `system/Reading.kt`, 
   cast's spell named by words rather than an id, a key of a cast's own, an empty `recharge`, or a recharge's `roll`
   that is no dice. Before lane IT every charged item's charges were told as not played, so those items loaded; the
   refusals cost the books' check over five hundred findings, most of them items named elsewhere that no longer loaded.
-- Now the pools and casts are first read on the side (`chargesRead`). Where anything in them does not read, `resources`
-  and `casts` (and the other charged keys) are told as not played and the item loads with no charges, as before lane
-  IT. Only a pool and a cast that read cleanly play. What is wrong elsewhere in the item still refuses it.
-- The attunement slots an item allows and whether a creature reads any scroll now come from `Actor.passives`, so a
-  creature in a form reads them as its form keeps its features.
-- Test: `ChargedItemReadTest`'s "charges written in a shape the wand does not read are told, and it still loads
-  holding none", one row for each of the four shapes, each with invented content.
+- Now those four shapes, which the rules could one day read, are each told at their own key, and the item loads with
+  no charges: a cast's `spell` written as words that are no id, a key of a cast's own beside those it reads or tells
+  (`Keys.writtenKeys`), an empty `recharge`, and a `roll` written as words that are no dice. What is malformed still
+  refuses the item: a number out of range (a `max` below 1), a value of the wrong type (`resources` as a map, a pool as
+  words, a spell or a roll as a number), and an unknown key in a pool, which is read strictly. A flaw elsewhere in the
+  item refuses it too, even where its charges are told.
+- The attunement slots an item allows, whether a creature reads any scroll and whether its attacks are made magical now
+  come from `Actor.passives`, so a creature in a form reads them as its form keeps its features.
+- Tests: `ChargedItemReadTest`'s "charges written in a shape the wand does not read are told, and it still loads
+  holding none" (one row for each of the four shapes), "charges written wrong are refused with the wand" and "a flaw
+  outside the charges still refuses a wand whose charges are told", each with invented content; `PassivesInAFormTest`,
+  the druid in the wolf's form keeping its features or none, for the attunement slots, a scroll read off its lists and
+  a bite made magical. Each form read planted back as the character's own passives was caught by the keeping-none test.
 
 ## #238 SH1: a stat block's shapes as state, and Shape-Shift
 
