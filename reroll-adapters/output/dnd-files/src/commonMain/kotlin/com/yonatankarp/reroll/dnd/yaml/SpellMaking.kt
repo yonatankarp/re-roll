@@ -1,55 +1,59 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Attack.OnHit
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.yaml.system.Keys
 
-/** A spell's upcast and cantrip growth, each step marked once something it adds to takes it. */
-internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
+/** A spell's upcast and cantrip growth, one step or several each, each step marked once something it adds to takes it. */
+internal class Steps(private val upcast: List<WrittenStep>, private val cantrip: List<WrittenStep>) {
     private val taken = mutableListOf<Step>()
 
-    /** The dice each level of a higher slot adds, taken, for a levelled spell. */
-    fun upcastDice(level: Spell.Level): DiceExpression? = dice(upcast.takeUnless { level.isCantrip })
+    /** The dice of [die] each level of a higher slot adds to every amount of that die, taken, for a levelled spell. */
+    fun upcastDice(level: Spell.Level, die: Die): DiceExpression? = dice(upcast.takeUnless { level.isCantrip }, die, parts = NO_PART)
+
+    /**
+     * The dice of [die] each level of a higher slot adds to a spell's one damage, taken, for a levelled spell: those
+     * added to every amount of that die, and those added to the first damage alone.
+     */
+    fun upcastDamage(level: Spell.Level, die: Die): DiceExpression? = dice(upcast.takeUnless { level.isCantrip }, die, parts = THE_ONE_DAMAGE)
 
     /** The targets each level of a higher slot adds, taken, for a levelled spell; none when it adds none. */
-    fun upcastTargets(level: Spell.Level): Int = when (val step = upcast.takeUnless { level.isCantrip }) {
-        is Step.AddTargets -> step.count.also { taken += step }
-        is Step.AddDice, is Step.AddBonus, Step.DoubleRange, null -> 0
-    }
+    fun upcastTargets(level: Spell.Level): Int = taking<Step.AddTargets>(upcast.takeUnless { level.isCantrip }).sumOf { it.count }
 
     /** The flat bonus each level of a higher slot adds, taken, for a levelled spell; none when it adds none. */
-    fun upcastBonus(level: Spell.Level): Int = when (val step = upcast.takeUnless { level.isCantrip }) {
-        is Step.AddBonus -> step.bonus.also { taken += step }
-        is Step.AddDice, is Step.AddTargets, Step.DoubleRange, null -> 0
-    }
+    fun upcastBonus(level: Spell.Level): Int = taking<Step.AddBonus>(upcast.takeUnless { level.isCantrip }).sumOf { it.bonus }
 
     /** The beams a cantrip's spell attack adds each time it grows, taken; none when it adds none. */
-    fun cantripTargets(level: Spell.Level): Int = when (val step = cantrip.takeIf { level.isCantrip }) {
-        is Step.AddTargets -> step.count.also { taken += step }
-        is Step.AddDice, is Step.AddBonus, Step.DoubleRange, null -> 0
-    }
+    fun cantripTargets(level: Spell.Level): Int = taking<Step.AddTargets>(cantrip.takeIf { level.isCantrip }).sumOf { it.count }
 
     /** Whether a cantrip's range doubles each time it grows, taken where it does. */
-    fun cantripDoublesRange(level: Spell.Level): Boolean = when (val step = cantrip.takeIf { level.isCantrip }) {
-        Step.DoubleRange -> true.also { taken += step }
-        is Step.AddDice, is Step.AddTargets, is Step.AddBonus, null -> false
-    }
+    fun cantripDoublesRange(level: Spell.Level): Boolean = taking<Step.DoubleRange>(cantrip.takeIf { level.isCantrip }).isNotEmpty()
 
-    /** The dice a cantrip adds each time it grows, taken. */
-    fun cantripDice(level: Spell.Level): DiceExpression? = dice(cantrip.takeIf { level.isCantrip })
+    /** The dice of [die] a cantrip adds to its one damage each time it grows, taken. */
+    fun cantripDice(level: Spell.Level, die: Die): DiceExpression? = dice(cantrip.takeIf { level.isCantrip }, die, parts = THE_ONE_DAMAGE)
 
     /** Each step written and taken by nothing, as a spell that does not play takes none, told at its place as what it adds. */
-    fun tellUntaken(keys: Keys) {
-        upcast?.takeIf { it !in taken }?.let { keys.tellAt("upcast.perSlotLevel", it.word) }
-        cantrip?.takeIf { it !in taken }?.let { keys.tellAt("cantrip.perTier", it.word) }
-    }
+    fun tellUntaken(keys: Keys) =
+        (upcast + cantrip).filter { it.step !in taken }.forEach { keys.tellAt(it.at, it.step.word) }
 
-    private fun dice(step: Step?): DiceExpression? = when (step) {
-        is Step.AddDice -> step.dice.also { taken += step }
-        is Step.AddTargets, is Step.AddBonus, Step.DoubleRange, null -> null
+    private fun dice(steps: List<WrittenStep>?, die: Die, parts: Set<Int?>): DiceExpression? =
+        taking<Step.AddDice>(steps) { it.dice.die == die && it.part in parts }
+            .map { it.dice }.reduceOrNull { all, more -> DiceExpression(all.count + more.count, die) }
+
+    private inline fun <reified S : Step> taking(steps: List<WrittenStep>?, fits: (S) -> Boolean = { true }): List<S> =
+        steps.orEmpty().map { it.step }.filterIsInstance<S>().filter(fits).also { taken += it }
+
+    private companion object {
+        /** A step naming no part, which adds to every amount of its die. */
+        val NO_PART: Set<Int?> = setOf(null)
+
+        /** What adds to a spell's one damage: a step naming no part, or the first. */
+        val THE_ONE_DAMAGE: Set<Int?> = setOf(null, 0)
     }
 }
 
@@ -160,14 +164,18 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
             resolved.leap != null && (level.isCantrip || darted) -> tellAt("activation.resolution.leap", "leap")
             // A levelled spell's darts grow by the targets a higher slot adds, as Scorching Ray's rays.
             else -> Spell.Resolution.Attack(
-                resolved.damage.dice, resolved.damage.type, steps.cantripDice(level), steps.upcastDice(level), resolved.onHit,
+                resolved.damage.dice, resolved.damage.type, steps.cantripDice(level, resolved.damage.dice.die),
+                steps.upcastDamage(level, resolved.damage.dice.die), resolved.onHit,
                 resolved.halvesOnAMiss, cast.darts ?: 1, if (cast.darts != null) steps.cantripTargets(level) else 0,
                 resolved.damage.types, resolved.leap, if (cast.darts != null) steps.upcastTargets(level) else 0,
+                // What a hit leaves for later grows only by a step that adds to every amount of its die.
+                laterUpcast = (resolved.onHit as? OnHit.DamageAtItsTurnEnd)?.let { steps.upcastDice(level, it.dice.die) },
             )
         }
         is SpellResolved.SaveDamage -> if ((chosen != null || sphere != null || cube != null) && !darted) {
             val damages = Save.OnFail.Damages(
-                resolved.damage.dice, resolved.damage.type, steps.cantripDice(level), resolved.rider, steps.upcastDice(level),
+                resolved.damage.dice, resolved.damage.type, steps.cantripDice(level, resolved.damage.dice.die), resolved.rider,
+                steps.upcastDamage(level, resolved.damage.dice.die),
                 resolved.halved,
             )
             Save(resolved.ability, damages, sphere ?: cube, chosenTargets(chosen, level, steps), chosen?.first ?: 1, chosen?.second)
@@ -196,7 +204,7 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
         }
         is SpellResolved.SaveCommand -> if (oneFoe && !darted) Save(resolved.ability, resolved.commanded, moreTargets = steps.upcastTargets(level)) else misaimed(darted)
         is SpellResolved.SavePick -> if (oneFoe && !darted) Save(resolved.ability, resolved.picked, moreTargets = steps.upcastTargets(level)) else misaimed(darted)
-        is SpellResolved.SaveForm -> if (oneFoe && !darted) Save(resolved.ability, resolved.polymorphs) else misaimed(darted)
+        is SpellResolved.SaveForm -> if (oneFoe && !darted) Save(resolved.ability, resolved.polymorphs, moreTargets = steps.upcastTargets(level)) else misaimed(darted)
         is SpellResolved.Automatic -> automaticOf(resolved.gives, cast, oneFoe, level, steps)
     }
 }
@@ -247,15 +255,15 @@ private fun Keys.given(gift: Gift, side: Spell.Side, targets: Spell.Targets.Crea
     val given = when (gift) {
         is Gift.Heals -> {
             // Healing grows by its own dice with each higher slot.
-            val more = steps.upcastDice(level)?.takeIf { it.die == gift.dice.die }
+            val more = steps.upcastDice(level, gift.dice.die)
             more?.let { Automatic.Healing(gift.dice, it) } ?: return tellAt("upcast", "upcast")
         }
         is Gift.Bonuses -> Automatic.Bonuses(gift.bonuses)
         is Gift.Wards -> gift.ward
         is Gift.Toughens -> gift.toughness.copy(upcast = steps.upcastBonus(level))
         is Gift.Cures -> gift.cure
-        is Gift.Marks -> gift.mark
-        is Gift.Favors -> gift.favor
+        is Gift.Marks -> gift.mark.copy(upcast = steps.upcastDice(level, gift.mark.dice.die))
+        is Gift.Favors -> gift.favor.copy(upcast = steps.upcastDice(level, gift.favor.dice.die))
         Gift.Stabilizes -> Automatic.Stabilize
         is Gift.Darts, is Gift.Revives, is Gift.Glows -> return null
     }
@@ -318,7 +326,7 @@ private fun Keys.movedBy(id: Spell.Id, resolves: Spell.Resolution, cast: Cast, m
     if (moved == null) return resolves
     val gives = resolves as? Automatic.Gives
     val mark = gives?.gift as? Automatic.Mark
-    val same = ((moved.resolved as? SpellResolved.Automatic)?.gives as? Gift.Marks)?.mark == mark
+    val same = ((moved.resolved as? SpellResolved.Automatic)?.gives as? Gift.Marks)?.mark == mark?.copy(upcast = null)
     val fits = mark != null && same && moved.time == Spell.CastingTime.BonusAction && !moved.slot && moved.darts == null && moved.aim == cast.aim
     if (gives == null || mark == null || !fits) return resolves.also { tellAt("lasting", "lasting") }
     return Automatic.Gives(gives.side, gives.targets, mark.copy(moves = true, laterTurn = id.content.name == HEX), gives.moreTargets)

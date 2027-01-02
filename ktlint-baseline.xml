@@ -74,12 +74,6 @@
         <error line="495" column="21" source="standard:mixed-condition-operators" />
         <error line="495" column="21" source="standard:mixed-condition-operators" />
     </file>
-    <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/spellcasting/Spell.kt">
-        <error line="244" column="25" source="standard:mixed-condition-operators" />
-        <error line="244" column="25" source="standard:mixed-condition-operators" />
-        <error line="314" column="25" source="standard:mixed-condition-operators" />
-        <error line="431" column="33" source="standard:mixed-condition-operators" />
-    </file>
     <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/system/Areas.kt">
         <error line="67" column="41" source="standard:mixed-condition-operators" />
     </file>

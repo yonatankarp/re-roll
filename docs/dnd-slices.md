@@ -17666,3 +17666,38 @@ spell's level or higher per casting).
   refuses a pick its choice can't offer), is a malformed save.
 - Tests: `GeneralFeatOffersTest`, `LevelFeatAskedTest`, `CompanionFeatPolicyTest`, `LevelIncreasePromptTest`, `LevelIncreaseCardsTest`,
   `ShippedImprovementTest`, `AbilityScoreImprovementSavedTest`, `LevelAnswersTakenUpTest`; the golden save of every kind holds both new choices.
+
+## #287 (#238 lane UP, slice 1): slot steps in full
+
+What a higher slot, or a cantrip's tier, adds to a spell, read in the shapes the content format writes and the rules
+did not take yet. No save changes.
+
+- **Several steps at once.** `perSlotLevel` and `perTier` take one step or a list of them, as `[{ addTargets: 1 },
+  { addDice: 1d6 }]`, all taken together (`StepFile`, `Steps`). Targets and flat bonuses of several steps add up, and so
+  do dice of one die. A step of a list that nothing takes is told at its place (`upcast.perSlotLevel.1`) and the others
+  play; a step written alone is told at `upcast.perSlotLevel`, as before. An empty list is refused.
+- **Dice for one damage.** `addDice: { dice: 1d4, part: 0 }` adds to the damage at that place of the spell's list alone,
+  so what a hit leaves for later stays as written (`Attack.laterUpcast`); `addDice: 1d4` still adds to every amount of
+  its die. A spell the rules play deals one damage, so any other part is told.
+- **Dice of another die are told.** A step whose die is not the amount's own grew nothing and was told nowhere, except
+  on healing; it is now told, on healing beside the `upcast` already told.
+- **New shapes that grow.** A mark's and a favor's dice grow by `addDice` (`Mark.upcast`, `Favor.upcast`), stored as the
+  dice of the effect they already leave, so no save changes; a mark that moves keeps the dice it was laid with
+  (`markCarried`). A save that gives a form strikes more foes by `addTargets`, the caster picking each one's form. The
+  tactics weigh the grown dice.
+- **No shipped spell writes these shapes**: every one of `srd52` with a list, a part, a growing mark, a growing favor or
+  a growing form is none, so the tests' spells are invented, and the count of pieces not played stays as it was (2218).
+  58 `srd52` spells still tell a step. `hex` and `hunter-s-mark` tell it alone, for its longer `durations`, which change
+  nothing in play, as what a fight leaves ends with the fight; the other 56 each have another
+  piece not played yet, another lane's.
+- **Left told.**
+  - Dice added to darts that strike without a roll (`magic-missile`'s shape): a dart's frame, which a save stores, holds
+    no slot, so its dice cannot grow before the save does.
+  - Targets added to a spell attack at one creature: the rules' extra attack rolls may all go at the same creature,
+    more than an extra target gives.
+  - Targets added to an area, which catches whom it catches, and dice added to the dice a gift gives rolls.
+  - Healing that grows by targets alone, or not at all: its view always tells the dice a slot adds.
+  - `every`, `max`, `at`, `initial`, `addRadius`, `slotOnly` and `durations`.
+- **Not done.** `scaleActivation`, which grows an activation as it is written for the importer's monsters, takes one step
+  at a time and no part: the importer's spell schema writes neither, so nothing would read them.
+- Tests: `SpellStepListReadTest`, `UpcastMarkTest`, `PolymorphUpcastTest`.

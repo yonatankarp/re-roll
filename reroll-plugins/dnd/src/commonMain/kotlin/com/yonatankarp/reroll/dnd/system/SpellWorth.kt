@@ -179,8 +179,9 @@ internal fun Judge.readWorth(actor: Actor, read: TurnChoice.Read): Double? {
 /** What moving [actor]'s mark as [move] says is worth: what the mark is worth on its new bearer ([worthOn]), as it spends no slot. */
 internal fun Judge.moveWorth(actor: Actor, move: TurnChoice.MoveMark): Double {
     val spell = actor.knownSpell(move.spell)
-    val automatic = spell.resolves as? Spell.Resolution.Automatic ?: error("${move.spell} leaves no mark")
-    return worthOn(actor, state.actors.getValue(move.target), move.spell, automatic, 1, 0)
+    val mark = checkNotNull(spell.mark) { "${move.spell} leaves no mark" }
+    val carried = Spell.Resolution.Automatic.Gives(spell.side, Spell.Targets.Creatures(1), state.markCarried(actor, mark))
+    return worthOn(actor, state.actors.getValue(move.target), move.spell, carried, 1, 0)
 }
 
 /**
@@ -313,7 +314,8 @@ private fun Judge.spread(
  * average as the target takes it on one hit a round while the fight lasts, as a share of its Hit Points, and where
  * it hinders an ability, a tenth of the target's round for the one picked, the first offered (nothing where the
  * caster's same spell already marks it, cast with a slot or without one); or its favor, a fifth of the target's own
- * round (nothing where the caster's same spell already favors it).
+ * round, more by as much as a higher slot raises its dice's average (nothing where the caster's same spell already
+ * favors it).
  */
 private fun Judge.worthOn(
     actor: Actor,
@@ -349,9 +351,10 @@ private fun Judge.worthOn(
                 0.0
             } else {
                 val hindered = if (gift.hinders.isEmpty()) 0.0 else HINDERED * threat(target)
-                hurtWorth(target, state.damageResponseOf(target, rulebook).takenOnAverage(gift.dice.average, gift.type) * MARKED * horizon) + hindered
+                hurtWorth(target, state.damageResponseOf(target, rulebook).takenOnAverage(gift.diceAbove(levels).average, gift.type) * MARKED * horizon) + hindered
             }
-            is Spell.Resolution.Automatic.Favor -> if (already) 0.0 else HARDER_HITTING * threat(target)
+            is Spell.Resolution.Automatic.Favor ->
+                if (already) 0.0 else HARDER_HITTING * threat(target) * (gift.diceAbove(levels).average / gift.dice.average)
             // A death undone is undone for good, and the chance closes with the fight the death is kept for: worth the
             // ally's round (an average foe's at least) twice over in a long fight, up to five times as it may end now.
             is Spell.Resolution.Automatic.Revival -> if (target.cannotHeal) {

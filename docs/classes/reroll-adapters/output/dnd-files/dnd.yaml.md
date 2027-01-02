@@ -835,6 +835,7 @@ classDiagram
     }
     class `Step.AddDice` {
         +dice: DiceExpression
+        +part: Int?
         +word: String
     }
     class `Step.AddTargets` {
@@ -846,12 +847,13 @@ classDiagram
         +word: String
     }
     class `Steps` {
-        +cantripDice(level: Spell.Level) DiceExpression?
+        +cantripDice(level: Spell.Level, die: Die) DiceExpression?
         +cantripDoublesRange(level: Spell.Level) Boolean
         +cantripTargets(level: Spell.Level) Int
         +tellUntaken(keys: Keys) Unit
         +upcastBonus(level: Spell.Level) Int
-        +upcastDice(level: Spell.Level) DiceExpression?
+        +upcastDamage(level: Spell.Level, die: Die) DiceExpression?
+        +upcastDice(level: Spell.Level, die: Die) DiceExpression?
         +upcastTargets(level: Spell.Level) Int
     }
     class `SubclassEntry` {
@@ -940,6 +942,10 @@ classDiagram
         +unplayedWeaponProperties: Set#lt;String#gt;
         +weaponCategories: Map#lt;String, Weapon.Category#gt;
         +weaponProperties: Map#lt;String, Weapon.Property#gt;
+    }
+    class `WrittenStep` {
+        +at: String
+        +step: Step
     }
     `Aim` <|.. `Aim.Area`
     `Aim` <|.. `Aim.ChosenInCube`
@@ -1102,5 +1108,7 @@ classDiagram
     `SpellResolved.Automatic` --> `Gift` : gives
     `SpellResolved.SaveAffliction` --> `RoughZone` : roughZone
     `SpellResolved.SaveDamage` --> `DiceDamage` : damage
-    `Steps` --> `Step` : cantrip, taken, upcast
+    `Steps` --> `Step` : taken
+    `Steps` --> `WrittenStep` : cantrip, upcast
+    `WrittenStep` --> `Step` : step
 ```
