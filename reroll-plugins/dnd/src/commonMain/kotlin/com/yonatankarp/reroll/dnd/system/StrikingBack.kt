@@ -155,9 +155,8 @@ internal fun DndState.featureStruckBack(reactor: Actor, strike: Reaction.Feature
             val dealt = afterOwn(spent).dealt(source, mapOf(does.type to does.dice.roll(dice, 1)), critical = false, rulebook, dice)
             val damage = dealt.takenBy(source)
             val after = afterOwn(spent + dealt)
-            val next = listOfNotNull(after.strikeBackOffer(source, reactor.id, damage, rulebook), after.concentrationTested(source, damage)) +
-                DndFrame.CheckCombatEnd
-            SystemResult(events = spent + dealt, next = next.map { Next.Run(it) })
+            val offer = listOfNotNull(after.strikeBackOffer(source, reactor.id, damage, rulebook)).map { Next.Run(it) }
+            SystemResult(events = spent + dealt, next = offer + after.concentrationSaves(dealt) + Next.Run(DndFrame.CheckCombatEnd))
         }
         Passive.StrikeBack.Does.Attack -> {
             val feet = distance(reactor.id, source) ?: return SystemResult()

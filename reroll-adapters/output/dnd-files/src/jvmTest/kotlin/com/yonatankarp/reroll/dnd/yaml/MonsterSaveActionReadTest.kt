@@ -305,7 +305,7 @@ class MonsterSaveActionSpellReadTest {
     }
 
     @Test
-    fun `spell written beside an attack is told and leaves the attack out`() {
+    fun `spell written beside a weapon attack is told and leaves the attack out`() {
         // Given
         val expected = true to null
 

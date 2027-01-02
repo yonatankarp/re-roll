@@ -74,10 +74,10 @@ internal fun endTurn(state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     return SystemResult(suffocated, looked + ticks.map { Next.Run(it) } + Next.Run(DndFrame.FinishTurn))
 }
 
-/** What one source of [frame]'s damage deals as the turn ends, then a look at the fight when it dealt any. */
+/** What one source of [frame]'s damage deals as the turn ends, then keeping Concentration through it, then a look at the fight when it dealt any. */
 internal fun turnEndDamageDealt(frame: DndFrame.TurnEndDamage, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val dealt = state.turnEndDamaged(frame, rulebook, dice)
-    return if (dealt.isEmpty()) SystemResult() else SystemResult(events = dealt, next = listOf(Next.Run(DndFrame.CheckCombatEnd)))
+    return if (dealt.isEmpty()) SystemResult() else SystemResult(events = dealt, next = state.concentrationSaves(dealt) + Next.Run(DndFrame.CheckCombatEnd))
 }
 
 /**

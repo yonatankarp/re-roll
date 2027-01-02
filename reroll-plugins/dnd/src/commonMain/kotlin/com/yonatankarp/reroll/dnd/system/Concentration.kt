@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.system.SystemResult
@@ -18,6 +19,28 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  */
 internal fun DndState.concentrationTested(target: ActorId, damage: Int): DndFrame.ConcentrationSave? =
     DndFrame.ConcentrationSave(target, concentrationDc(damage)).takeIf { damage > 0 && actors[target]?.concentratingOn != null }
+
+// shortcut: a hit that sets off a fit of laughter still asks one save for both instances, against the DC of their total,
+// as the hit works its own out (`hitApplied`), where each is printed to ask its own; upgrade by having it call this.
+
+/**
+ * The saves to keep Concentration that the damage these [events] tell of calls for, to run next: for each creature hurt
+ * while it concentrates, in the order they were first hurt, one for each instance of damage it took
+ * ([concentrationTested]).
+ */
+internal fun DndState.concentrationSaves(events: List<Occurrence<DndEvent>>): List<Next.Run<DndFrame>> {
+    val hurt = events.mapNotNull { ((it as? Occurrence.Own)?.event as? DndEvent.Damaged)?.actor }.distinct()
+    return hurt.flatMap { creature -> events.instancesOn(creature).mapNotNull { concentrationTested(creature, it) } }.map { Next.Run(it) }
+}
+
+/**
+ * The damage of each instance [creature] took in these events. The parts of one instance come with no d20 of the
+ * creature's between them, and the damage of a fit of laughter comes after the save against it, an instance of its own.
+ */
+private fun List<Occurrence<DndEvent>>.instancesOn(creature: ActorId): List<Int> = fold(listOf(0)) { taken, occurrence ->
+    val rolled = ((occurrence as? Occurrence.Own)?.event as? DndEvent.RollReported)?.actor == creature
+    if (rolled) taken + 0 else taken.dropLast(1) + (taken.last() + listOf(occurrence).takenBy(creature))
+}
 
 /** The DC of a Constitution save to keep Concentration through [damage]: half of it, rounded down, at least 10 and at most 30. */
 internal fun concentrationDc(damage: Int): Dc = Dc.of((damage / 2).coerceIn(LOWEST_DC, HIGHEST_DC))

@@ -121,7 +121,10 @@ internal fun DndState.attackRoll(
         AttackOutcome.Miss
     }
     val against = DndEvent.RollReported.Against.Attack(aimed.id, armorClass, outcome, action)
-    val spent = attacking.nextAttackSpent() + aimed.openingsSpent(attacking.id) + attacking.givenAway() + attacking.endedByItsDeeds(Deed.AttackRoll)
+    // A stat block's spell attack is the casting of its spell too; a character's spell was cast before its attack.
+    val deeds = listOfNotNull(Deed.AttackRoll, Deed.SpellCast.takeIf { attacking.castsAPrintedSpell(action, rulebook) })
+    val spent = attacking.nextAttackSpent() + aimed.openingsSpent(attacking.id) + attacking.givenAway() +
+        attacking.endedByItsDeeds(*deeds.toTypedArray())
     return AttackRolled(
         DndEvent.RollReported(attacker, natural, total, against, made.setAside), aimed.id, edge, spent,
         D20Test.Again(made.kept, made.added),

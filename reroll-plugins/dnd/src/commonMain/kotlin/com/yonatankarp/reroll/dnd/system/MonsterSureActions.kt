@@ -101,49 +101,52 @@ internal fun DndState.sureActed(actor: ActorId, choice: TurnChoice.Use, rulebook
     }
     val already = action.spell?.takeIf { action.does is Monster.SureAction.Does.Deals }
         ?.let { spell -> wardedAlready(spell, listOf(choice.target), rulebook) }.orEmpty()
-    return SystemResult<DndEvent, DndFrame, DndResume>(events = paid + already + afterOwn(paid).sureDone(monster, place, action, choice.target, rulebook, dice))
-        .thenDoneActing(actor)
+    val done = afterOwn(paid).sureDone(monster, place, action, choice.target, rulebook, dice)
+    return SystemResult(events = paid + already + done.events, next = done.next).thenDoneActing(actor)
 }
 
 /** What [frame]'s sure action does to its target once any ward against it was answered ([sureDone]); nothing once either is gone. */
-internal fun DndState.sureDone(frame: DndFrame.SureDone, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
-    val actor = actors[frame.actor]?.takeIf { frame.target in actors } ?: return emptyList()
-    val action = actor.sureActionOf(frame.action, rulebook) ?: return emptyList()
+internal fun DndState.sureDone(frame: DndFrame.SureDone, rulebook: Rulebook, dice: Dice): Stepped {
+    val actor = actors[frame.actor]?.takeIf { frame.target in actors } ?: return SystemResult()
+    val action = actor.sureActionOf(frame.action, rulebook) ?: return SystemResult()
     return sureDone(actor, frame.action.index, action, frame.target, rulebook, dice)
 }
 
 /**
  * What [actor]'s sure [action] printed at [place] does to [target]: each projectile's damage rolled, part by part in the
  * order printed, and dealt in turn, those after the target drops lost, and none of it for a spell the target is warded
- * against ([untouchedBy]); the heal rolled and given, no more
+ * against ([untouchedBy]), the target's save to keep its Concentration through each projectile that hurt it run next
+ * ([concentrationSaves]); the heal rolled and given, no more
  * than the Hit Points the target has room for and never below 0, nothing for one that can't regain Hit Points; the
  * target pulled straight toward the actor as far as it goes; the condition given, the actor's Concentration begun on it
  * (ending any it held), running out ten rounds on for each of its minutes and ended by the target's deeds it names.
  */
-private fun DndState.sureDone(actor: Actor, place: Int, action: Monster.SureAction, target: ActorId, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
+private fun DndState.sureDone(actor: Actor, place: Int, action: Monster.SureAction, target: ActorId, rulebook: Rulebook, dice: Dice): Stepped {
     val numbers = actor.numbers(rulebook)
     return when (val does = action.does) {
         is Monster.SureAction.Does.Deals -> {
-            if (action.spell?.let { actors.getValue(target).untouchedBy(it, rulebook) } == true) return emptyList()
+            if (action.spell?.let { actors.getValue(target).untouchedBy(it, rulebook) } == true) return SystemResult()
             var state = this
             val events = mutableListOf<Occurrence<DndEvent>>()
+            val saves = mutableListOf<Next.Run<DndFrame>>()
             repeat(does.projectiles) {
-                if (state.actors.getValue(target).isDown) return events
+                if (state.actors.getValue(target).isDown) return SystemResult(events = events, next = saves)
                 val rolled = does.damage.groupBy { it.type }.mapValues { (_, parts) -> parts.sumOf { it.amount.roll(numbers, dice, times = 1) } }
                 val dealt = state.dealt(target, rolled, critical = false, rulebook, dice)
                 events += dealt
+                saves += state.concentrationSaves(dealt)
                 state = state.afterOwn(dealt)
             }
-            events
+            SystemResult(events = events, next = saves)
         }
         is Monster.SureAction.Does.Heal -> {
             val healed = actors.getValue(target)
-            if (healed.cannotHeal) return emptyList()
+            if (healed.cannotHeal) return SystemResult()
             val room = maxOf(0, healed.maxHp(rulebook) - maxOf(healed.hp, 0))
-            listOf(Occurrence.Own(DndEvent.Healed(target, minOf(maxOf(0, does.amount.roll(numbers, dice, times = 1)), room))))
+            SystemResult(events = listOf(Occurrence.Own(DndEvent.Healed(target, minOf(maxOf(0, does.amount.roll(numbers, dice, times = 1)), room)))))
         }
         is Monster.SureAction.Does.Pull ->
-            listOfNotNull(pulledAlong(squareOf(actor), actors.getValue(target), does.pulls)?.let { Occurrence.Own(DndEvent.Moved(target, it.last(), 0, it)) })
+            SystemResult(events = listOfNotNull(pulledAlong(squareOf(actor), actors.getValue(target), does.pulls)?.let { Occurrence.Own(DndEvent.Moved(target, it.last(), 0, it)) }))
         is Monster.SureAction.Does.Gives -> {
             val source = ActiveEffect.Source.ofPrinted(place)
             val round = checkNotNull(combat) { "A stat block takes its action in a fight" }.round
@@ -151,7 +154,7 @@ private fun DndState.sureDone(actor: Actor, place: Int, action: Monster.SureActi
                 source, actor.id, ActiveEffect.What.Has(does.condition), ActiveEffect.Lasts.WhileConcentrating,
                 ActiveEffect.RunsOut(actor.id, round + ROUNDS_A_MINUTE * does.minutes), endedBy = does.endedBy,
             )
-            (concentrationBegun(actor, source) + DndEvent.EffectAdded(target, given)).map { Occurrence.Own(it) }
+            SystemResult(events = (concentrationBegun(actor, source) + DndEvent.EffectAdded(target, given)).map { Occurrence.Own(it) })
         }
     }
 }
