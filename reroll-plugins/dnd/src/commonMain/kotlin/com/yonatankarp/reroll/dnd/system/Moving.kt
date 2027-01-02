@@ -87,7 +87,7 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook, left: Stri
     // shortcut: one that passes walls makes no Long Jump, so it never leaps through a wall as over difficult terrain
     // (weaker than printed); let it jump when a leap can tell a wall from rough ground.
     val jump = if (throughWalls) null else longJump(rulebook)
-    val climbs = build?.passives.orEmpty().contains(Passive.ClimbSpeed)
+    val climbs = passives.contains(Passive.ClimbSpeed)
     val climbing = if (climbs) combat.terrain.withDifficultOnly(costly) else null
     val fears = fearSources(state).mapNotNull { combat.placement.positions[it] }
     val held = heldIn(state)
@@ -129,7 +129,7 @@ private fun roomToPass(own: Size?, other: Size?): Boolean =
 
 /** What it may move through by a trait of its species or its stat block; null where it has none. */
 private fun Actor.passage(rulebook: Rulebook): Passage? =
-    build?.passives.orEmpty().filterIsInstance<Passive.MovesThrough>().firstOrNull()?.passage
+    passives.filterIsInstance<Passive.MovesThrough>().firstOrNull()?.passage
         ?: playedStatBlock(rulebook)?.passage
 
 /**
@@ -149,11 +149,13 @@ private fun cheaper(walked: List<Terrain.Reach>, climbed: List<Terrain.Reach>, t
 }
 
 /**
- * Its walking speed: its character's in the armour it wears, or its stat block's, 5 feet less for each level of
- * Exhaustion, and never below 0.
+ * Its walking speed: its character's in the armour it wears, or its stat block's (a character's form's), 5 feet less
+ * for each level of Exhaustion, and never below 0.
  */
-fun Actor.walkingSpeed(rulebook: Rulebook): Int =
-    maxOf(0, (build?.speedIn(armourWorn(rulebook)) ?: statBlock(rulebook).speed) - EXHAUSTED_BY * exhaustion.levels)
+fun Actor.walkingSpeed(rulebook: Rulebook): Int = maxOf(
+    0,
+    (build?.takeIf { playsItsCharacter }?.speedIn(armourWorn(rulebook)) ?: statBlock(rulebook).speed) - EXHAUSTED_BY * exhaustion.levels,
+)
 
 /**
  * The speed it walks at now: its walking speed, 10 feet less while it is Slowed, and never below 0; none while
@@ -166,8 +168,7 @@ internal fun Actor.walkSpeed(rulebook: Rulebook): Int = now(walkingSpeed(ruleboo
  * block's, less what Exhaustion and Slowed take from every speed; null without one.
  */
 internal fun Actor.swimSpeed(rulebook: Rulebook): Int? {
-    val build = build
-    if (build != null) return walkSpeed(rulebook).takeIf { Passive.SwimSpeed in build.passives }
+    if (playsItsCharacter) return walkSpeed(rulebook).takeIf { Passive.SwimSpeed in passives }
     val printed = statBlock(rulebook).speeds[Monster.Movement.Swim] ?: return null
     return now(maxOf(0, printed - EXHAUSTED_BY * exhaustion.levels))
 }
@@ -192,8 +193,8 @@ internal val Actor.isHalted: Boolean
  * and Dexterity scores with a feature that lets it jump by Dexterity, as Second-Story Work.
  */
 private fun Actor.longJump(rulebook: Rulebook): LongJump {
-    val abilities = build?.abilities ?: statBlock(rulebook).stats().abilities
-    val byDexterity = build?.passives.orEmpty().contains(Passive.JumpsByDexterity)
+    val abilities = numbers(rulebook).abilities
+    val byDexterity = passives.contains(Passive.JumpsByDexterity)
     val score = if (byDexterity) {
         maxOf(abilities[Ability.Strength].value, abilities[Ability.Dexterity].value)
     } else {

@@ -87,10 +87,10 @@ internal fun DndState.grappledOnAHit(
 
 /**
  * [this] creature's DC for a Grapple or a Shove: 8, its Strength modifier (a character's Dexterity's when greater under
- * Martial Arts) and its proficiency bonus.
+ * Martial Arts) and its proficiency bonus; a character in a form, the form's.
  */
 internal fun Actor.unarmedDc(rulebook: Rulebook): Dc {
-    val build = build
+    val build = build?.takeIf { playsItsCharacter }
     val (strength, proficiency) = if (build != null) {
         build.abilities[unarmedAbility(rulebook) ?: Ability.Strength].modifier to build.proficiency
     } else {
@@ -213,8 +213,8 @@ internal fun DndState.releasedGrapples(rulebook: Rulebook): List<DndEvent> = com
 internal fun Actor.betterSave(rulebook: Rulebook): Ability =
     if (saveBonus(Ability.Dexterity, rulebook) > saveBonus(Ability.Strength, rulebook)) Ability.Dexterity else Ability.Strength
 
-/** Its size: its species' for a character, its stat block's for a monster; null where neither is written. */
-internal fun Actor.size(rulebook: Rulebook): Size? = build?.species?.size ?: playedStatBlock(rulebook)?.size
+/** Its size: its species' for a character, its stat block's for a monster or a character in a form; null where neither is written. */
+internal fun Actor.size(rulebook: Rulebook): Size? = build?.takeIf { playsItsCharacter }?.species?.size ?: playedStatBlock(rulebook)?.size
 
 /**
  * Whether [this] creature is no larger than [largest]: never where its size is unknown, so a size limit never moves or

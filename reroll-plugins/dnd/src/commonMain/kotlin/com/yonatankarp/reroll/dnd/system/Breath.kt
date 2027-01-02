@@ -15,7 +15,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /** Whether [this] creature breathes underwater: its stat block says so, or a feature of its character lets it. */
 internal fun Actor.breathesUnderwater(rulebook: Rulebook): Boolean =
-    build?.let { Passive.WaterBreathing in it.passives } ?: statBlock(rulebook).breathesWater
+    if (playsItsCharacter) Passive.WaterBreathing in passives else statBlock(rulebook).breathesWater
 
 /**
  * The rounds [this] creature holds its breath: its stat block's printed minutes, or 1 plus its Constitution modifier

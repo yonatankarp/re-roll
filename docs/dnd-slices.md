@@ -17420,3 +17420,45 @@ Lane SH, after SH2, the save shape approved by the coordinator (#309, 2027-01-02
     Latent: the policy never shifts a vampire.
   - The reversal (`revertShape`) does not stop a creature shifting back while it is in Moonbeam. When Z2 plays
     Moonbeam this must be built, or a shape-changer in it plays stronger than printed: it could shift again at once.
+
+## #238 SH3: a character's numbers in a form
+
+A character in a form (Wild Shape's or a spell's) plays the form's stat block for its body and keeps its own mind,
+features and proficiencies where the form says so (`Modifier.Form.keeps`).
+
+- **From the form:** Armor Class (the form's, with what effects add; no armour, shield, armour base or item bonus of
+  its own, `itemBonus` is 0 in a form), the actions it knows and their routines (`knownActions`, `routineOf`, through
+  `playsItsCharacter`, a character in no form), Bloodied still measured against its own Hit Point maximum, speeds
+  (`walkingSpeed`, `swimSpeed`; climbing and passing through from its kept features), Strength, Dexterity and
+  Constitution (`numbers`, through `FormNumbers`, the character's numbers with the form's body; the form's mind too
+  where the form keeps none), the long jump by those scores, a Grapple's and a Shove's DC and its size, its damage
+  response, condition immunities (and an affliction that spares the immune to Exhaustion), water breathing, light
+  sensitivity and Bonus Action tactics with those of its kept features added, and senses: the form's printed senses
+  with the farthest Darkvision its kept features give.
+- **Saves:** the higher of the form's printed modifier and its own, the modifier of the score it has now with its own
+  proficiency bonus where it is proficient and the form keeps its proficiencies.
+- **Checks:** its own proficiencies with the score it has now where the form keeps them, else the form's ability
+  modifier alone. Weaker than printed: a form's printed skill modifiers are not read, so a form whose skill is higher
+  than the character's check is checked lower (a `shortcut:` in `AbilityCheck.kt`).
+- **Kept:** Intelligence, Wisdom and Charisma where the form keeps its mind; Hit Points, Hit Dice and the Hit Point
+  maximum; its creature type where the form keeps it; Concentration; and, where the form keeps its features, the
+  passives of its class features and feats, never its species' traits' (`CharacterBuild.classAndFeatPassives`, read by
+  `Actor.passives` everywhere a character's passives were read, the reaction files aside). Casting stays barred unless
+  the form keeps `spells` (`barredFromSpells`, SH2).
+- `Kept`'s shortcut is gone: mind, features and proficiencies play for a character. A spell's form (`PolymorphFile`)
+  still tells `keep: [mind, features, proficiencies]`: a spell's target may be a monster, which plays its form's stat
+  block whole, and keeping its own mind or features there would need a stat block mixed of two. srd52's Wild Shape and
+  True Polymorph data are unchanged.
+- Left as they were: the reaction files (RX's) still read `build.passives`, so a kept feature's reaction in a form waits
+  on them; weapon paths (Mastery, a Heavy weapon's Disadvantage, object attacks) read the character's own scores, and a
+  character in a form wields no weapon. Exposure's Constitution grace and a Hit Die's Constitution modifier read the
+  score it has now, the form's in a form.
+- Tests: `FormNumbersTest` (16), a dwarf druid of level 5 given a form directly: the SRD's wolf (Armor Class, the Bite
+  known, speed, the body and the mind kept or not, the Grapple DC, Resistances kept or not, senses, Wisdom saves with
+  and without proficiencies, a Strength check), the swarm of rats (Bloodied by its own maximum), and goblins made up
+  immune to Poisoned, proficient in Dexterity saves (the form's higher save) and printing Darkvision 60 ft.
+- **Mutants, 13 of 13 killed:** the character's Armor Class, actions, walking speed, Grapple DC or own scores in a check
+  played in a form; Bloodied by the form's maximum; species traits kept with the features, or features kept though the
+  form keeps none; the mind kept though the form keeps none; a save's higher of two dropped, or its proficiency kept
+  though the form keeps none; a character never immune to a condition in a form; and a character's senses ignoring
+  its form's.

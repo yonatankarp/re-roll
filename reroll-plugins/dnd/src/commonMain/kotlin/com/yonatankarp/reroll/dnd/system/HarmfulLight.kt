@@ -10,10 +10,11 @@ import com.yonatankarp.reroll.dnd.sight.squareOf
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 
-/** The light sensitivities it has: its character's features', or its stat block's. */
-private fun Actor.lightSensitivities(rulebook: Rulebook): List<LightSensitivity> =
-    build?.passives?.filterIsInstance<Passive.LightSensitive>()?.map { it.sensitivity }
-        ?: listOfNotNull(statBlock(rulebook).lightSensitivity)
+/** The light sensitivities it has: its character's features', or its stat block's (in a form, with the features' it keeps). */
+private fun Actor.lightSensitivities(rulebook: Rulebook): List<LightSensitivity> {
+    val own = passives.filterIsInstance<Passive.LightSensitive>().map { it.sensitivity }
+    return if (playsItsCharacter) own else own + listOfNotNull(statBlock(rulebook).lightSensitivity)
+}
 
 /**
  * Whether the light where [actor] stands in this fight hampers its [roll], Bright Light from any source among it

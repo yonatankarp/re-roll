@@ -23,7 +23,7 @@ internal fun DndState.sneakAttack(
     edge: Edge,
     rulebook: Rulebook,
 ): Passive.SneakAttack? {
-    val sneak = attacker.build?.passives.orEmpty().filterIsInstance<Passive.SneakAttack>().firstOrNull() ?: return null
+    val sneak = attacker.passives.filterIsInstance<Passive.SneakAttack>().firstOrNull() ?: return null
     if (SNEAK_ATTACK in attacker.usedThisTurn || !carriesSneakDice(action, rulebook)) return null
     val opened = when (edge) {
         Edge.Advantage -> true
