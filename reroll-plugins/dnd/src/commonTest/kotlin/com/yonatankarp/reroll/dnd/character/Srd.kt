@@ -49,6 +49,7 @@ import com.yonatankarp.reroll.dnd.feature.INNATE_SORCERY
 import com.yonatankarp.reroll.dnd.feature.MAGIC_INITIATE_CLERIC
 import com.yonatankarp.reroll.dnd.feature.MAGIC_INITIATE_WIZARD
 import com.yonatankarp.reroll.dnd.feature.RAGE
+import com.yonatankarp.reroll.dnd.feature.RECKLESS_ATTACK
 import com.yonatankarp.reroll.dnd.feature.SAVAGE_ATTACKER
 import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
 import com.yonatankarp.reroll.dnd.feature.SNEAK_ATTACK
@@ -167,13 +168,13 @@ val FIGHTER = characterClass(
 )
 
 /**
- * The Barbarian at its first level, granting Rage, with 2 rages and 2 of rageDamage, and asking for two skills and the
- * mastery of two melee weapons.
+ * The Barbarian at its first two levels, granting Rage, with 2 rages and 2 of rageDamage, and Reckless Attack at the
+ * second, and asking for two skills and the mastery of two melee weapons.
  */
 val BARBARIAN = characterClass(
     "srd52:class/barbarian", D12, setOf(Strength, Constitution),
     weapons = ALL_WEAPONS, armor = ArmorTraining(setOf(LIGHT, MEDIUM), shields = true),
-    grants = mapOf(Level.of(1) to listOf(RAGE)),
+    grants = mapOf(Level.of(1) to listOf(RAGE), Level.of(2) to listOf(RECKLESS_ATTACK)),
     scaling = mapOf(Level.of(1) to mapOf(ScalingKey.of("rages") to 2, ScalingKey.of("rageDamage") to 2)),
     choices = mapOf(
         Level.of(1) to listOf(

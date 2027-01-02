@@ -83,6 +83,14 @@ sealed interface Passive {
         override val summary: PassiveSummary get() = PassiveSummary(speed = feet)
     }
 
+    /** [bonus] more feet of Speed while its bearer wears nothing it is [lostIn], as Fast Movement's and Unarmored Movement's. */
+    data class UnburdenedSpeed(val bonus: Formula, val lostIn: LostIn) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+
+        /** What its bearer loses the bonus in: Heavy armour, as a barbarian, or any armour or a Shield, as a monk. */
+        enum class LostIn { HeavyArmour, ArmourOrShield }
+    }
+
     /** One more Hit Point maximum for each character level, as Dwarven Toughness gives. */
     data object HitPointPerLevel : Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
@@ -168,6 +176,28 @@ sealed interface Passive {
      * an ally stands beside, as Sneak Attack's d6s, as many as the rogue's sneakAttackD6 number.
      */
     class SneakAttack(val dice: Amount.Rolled) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Once a turn, [dice] more damage on a hit with a weapon at a creature missing any of its Hit Points, as Colossus Slayer's 1d8. */
+    data class WoundedFoeDamage(val dice: DiceExpression) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** The mark its bearer's [spell] leaves deals [dice] in place of the spell's own, as Foe Slayer's d10 for Hunter's Mark. */
+    data class MarkDice(val spell: Spell.Id, val dice: DiceExpression) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Proficiency in the saving throws of the [abilities], beside those of its bearer's class, as Slippery Mind's. */
+    class SaveProficiency(abilities: Set<Ability>) : Passive {
+        val abilities: Set<Ability> = abilities.toSet()
+
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** A level of Exhaustion lost as its bearer finishes a Short Rest, as Tireless. */
+    data object ShortRestEasesExhaustion : Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 
@@ -311,6 +341,34 @@ sealed interface Passive {
         override fun hashCode(): Int = listOf(abilities, unlessIncapacitated).hashCode()
 
         override fun toString(): String = "SaveAdvantage(abilities=$abilities, unlessIncapacitated=$unlessIncapacitated)"
+    }
+
+    /**
+     * An attack roll that misses a creature gives its bearer Advantage on its next one against that creature before the end
+     * of its next turn, as Studied Attacks.
+     */
+    data object StudiedAttacks : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Heroic Inspiration as its bearer's turn starts in a fight, where it has none, as Heroic Warrior. */
+    data object TurnInspiration : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Death Saving Throws rolled with Advantage, as Survivor's. */
+    data object DeathSaveAdvantage : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** A Death Saving Throw whose d20 shows [from] or higher counts as a 20, as Survivor's 18. */
+    data class DeathSaveTwenty(val from: D20Face) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** [hp] Hit Points regained as its bearer's turn starts while it is Bloodied with at least 1, as Survivor's Heroic Rally. */
+    class BloodiedHealing(val hp: Formula) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 
     /**

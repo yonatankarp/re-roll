@@ -72,10 +72,20 @@ sealed interface DndEvent : SystemEvent {
     /**
      * The [actor] rolled a Death Saving Throw: [counts] is the roll the d20 counts as (the natural roll, or what a
      * feature turns it into), [total] that with what is added, and [setAside] the other d20 of a save with Advantage,
-     * null for one die.
+     * null for one die. [natural] is the face the d20 showed where it counts as a higher one, null where it counts as
+     * itself.
      */
-    data class DeathSaveRolled(override val actor: ActorId, val counts: D20Face, val total: Int, val setAside: D20Face? = null) :
-        ToActor
+    data class DeathSaveRolled(
+        override val actor: ActorId,
+        val counts: D20Face,
+        val total: Int,
+        val setAside: D20Face? = null,
+        val natural: D20Face? = null,
+    ) : ToActor {
+        init {
+            require(natural == null || natural < counts) { "A d20 that shows $natural does not count up to $counts" }
+        }
+    }
 
     /** Someone made the dying [actor] Stable. */
     data class Stabilized(override val actor: ActorId) : ToActor

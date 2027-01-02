@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.dnd.feature.MAGIC_INITIATE_CLERIC
 import com.yonatankarp.reroll.dnd.feature.POTENT_CANTRIP
 import com.yonatankarp.reroll.dnd.feature.PRESERVE_LIFE
 import com.yonatankarp.reroll.dnd.feature.RAGE
+import com.yonatankarp.reroll.dnd.feature.RECKLESS_ATTACK
 import com.yonatankarp.reroll.dnd.feature.REMARKABLE_ATHLETE
 import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
 import com.yonatankarp.reroll.dnd.feature.SNEAK_ATTACK
@@ -41,6 +42,7 @@ class FeaturesTest {
             "steady aim gives advantage and stands still before moving under the label its content writes" to ("srd52:feature/steady-aim" to seen(STEADY_AIM).let { it.copy(activations = it.activations.map { use -> use.copy(label = "Steady Aim") }) }),
             "innate sorcery gives advantage on spell attacks and a higher spell save dc for a minute, two uses a long rest gives back" to ("srd52:feature/innate-sorcery" to seen(INNATE_SORCERY)),
             "rage changes the barbarian for ten minutes with a bonus action for a use that rests give back" to ("srd52:feature/rage" to seen(RAGE)),
+            "reckless attack is decided free before the action and lasts until the next turn starts" to ("srd52:feature/reckless-attack" to seen(RECKLESS_ATTACK)),
             "second-story work climbs at its speed and jumps by dexterity" to ("srd52:feature/second-story-work" to seen(SECOND_STORY_WORK)),
             "arcane recovery brings back slots up to half the wizard level for a use" to ("srd52:feature/arcane-recovery" to seen(ARCANE_RECOVERY)),
             "potent cantrip deals half on a missed cantrip" to ("srd52:feature/potent-cantrip" to seen(POTENT_CANTRIP)),

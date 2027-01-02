@@ -34,7 +34,7 @@ internal val PASSIVE: Reads<List<Passive>> = kinded(
         "seesInDarkness" to { required("feet", Values.whole(least = LEAST_DARKVISION))?.let { listOf(Passive.Darkvision(it)) } },
         "initiativeAdvantage" to { played(Passive.InitiativeAdvantage) { notPlayedWhenTrue("allies") } },
         "checkRescue" to { checkRescue() },
-        "extraDamage" to { sneakAttack() },
+        "extraDamage" to { if (written("when") == TARGET_HURT && !has("diceCount")) woundedFoeDamage() else sneakAttack() },
         "bonusTactics" to { bonusTactics() },
         "jump" to { jump() },
         "moveThrough" to { passage()?.let { listOf(Passive.MovesThrough(it)) } },
@@ -52,6 +52,13 @@ internal val PASSIVE: Reads<List<Passive>> = kinded(
         "lightSensitive" to { lightSensitivity()?.let { listOf(Passive.LightSensitive(it)) } },
         "saveAdvantage" to { saveAdvantage() },
         "evasion" to { evasion() },
+        "saveProficiency" to { required("abilities", Values.list(Values.oneOf(Words.abilities), atLeastOne = true))?.let { listOf(Passive.SaveProficiency(it.toSet())) } },
+        "restExhaustion" to { listOf(Passive.ShortRestEasesExhaustion) },
+        "missRider" to { studiedAttacks() },
+        "turnInspiration" to { listOf(Passive.TurnInspiration) },
+        "deathSaveAdvantage" to { listOf(Passive.DeathSaveAdvantage) },
+        "deathSaveRoll" to { required("twentyFrom", Values.whole(least = LOWEST_CRITICAL, most = HIGHEST_CRITICAL))?.let { listOf(Passive.DeathSaveTwenty(D20Face.of(it))) } },
+        "regeneration" to { bloodiedHealing() },
         "aura" to { aura() },
         "weaponRider" to { martialArts() },
         "toolProficiency" to {
@@ -71,10 +78,39 @@ private fun Keys.played(passive: Passive, rest: Keys.() -> Unit): List<Passive>?
 }
 
 private fun Keys.modifier(): List<Passive>? {
+    if (has("armor") && written("modifier").isBonusToSpeed()) return unburdenedSpeed()
     val passives = required("modifier", PASSIVE_MODIFIER)
     notPlayedWhenTrue(*KnownKeys.passiveModifierWhenTrue)
     notPlayed(*KnownKeys.passiveModifier)
     return passives.takeIf { allPlayed }
+}
+
+private fun Yaml?.isBonusToSpeed(): Boolean =
+    this is Yaml.Mapping && this["kind"] == Yaml.Text("bonus") && this["to"] == Yaml.Text("speed")
+
+private val LOST_IN = mapOf(
+    "noHeavy" to Passive.UnburdenedSpeed.LostIn.HeavyArmour,
+    "none" to Passive.UnburdenedSpeed.LostIn.ArmourOrShield,
+)
+
+// A bonus to Speed out of some armour, as Fast Movement's out of Heavy armour and Unarmored Movement's out of any.
+private fun Keys.unburdenedSpeed(): List<Passive>? {
+    val bonus = required("modifier", UNBURDENED_BONUS)
+    val lostIn = required("armor", Values.oneOf(LOST_IN))
+    notPlayedWhenTrue(*KnownKeys.passiveModifierWhenTrue)
+    notPlayed(*KnownKeys.passiveModifier.without("armor"))
+    if (bonus == null || lostIn == null || !allPlayed) return null
+    return listOf(Passive.UnburdenedSpeed(bonus, lostIn))
+}
+
+// What such a bonus adds: a number that rolls no dice. Any other key it writes is told.
+private val UNBURDENED_BONUS: Reads<Formula> = Keys.map {
+    required("kind", ANYTHING)
+    required("to", ANYTHING)
+    val bonus = required("amount", CHECK_AMOUNT)
+    notPlayedWhenTrue(*KnownKeys.bonusModifierWhenTrue)
+    notPlayed(*KnownKeys.bonusModifier)
+    bonus
 }
 
 // Martial Arts' rider, with Monk weapons and the Unarmed Strike, out of armour and a Shield: Dexterity, and at least the
@@ -94,6 +130,41 @@ private fun Keys.martialArts(): List<Passive>? {
 }
 
 private val RESTS = mapOf("short" to Rest.Short, "long" to Rest.Long)
+
+// What a miss leaves as Studied Attacks writes it: Advantage once for the attacker alone on attacks against the creature
+// missed, until its next turn ends. Any other rider on a miss is told whole, left unread.
+private fun Keys.studiedAttacks(): List<Passive>? {
+    if (written("effects").isStudied()) {
+        required("effects", ANYTHING)
+        return listOf(Passive.StudiedAttacks)
+    }
+    leaveTheRest()
+    return tellWhole("missRider")
+}
+
+private fun Yaml?.isStudied(): Boolean {
+    val effect = (this as? Yaml.Sequence)?.items?.singleOrNull() as? Yaml.Mapping ?: return false
+    val opened = effect["modifier"] as? Yaml.Mapping
+    val lasts = effect["duration"] as? Yaml.Mapping
+    return effect.entries.map { it.first }.toSet() == setOf("kind", "modifier", "duration") &&
+        effect["kind"] == Yaml.Text("modifier") &&
+        opened?.entries?.toSet() == STUDIED_OPENING &&
+        lasts?.entries == listOf("until" to Yaml.Text("yourNextTurnEnd"))
+}
+
+private val STUDIED_OPENING = setOf(
+    "kind" to Yaml.Text("advantage"), "on" to Yaml.Text("attacksAgainst"),
+    "once" to Yaml.TrueOrFalse(true), "casterOnly" to Yaml.TrueOrFalse(true),
+)
+
+// Hit Points regained each turn while Bloodied, as Heroic Rally's; those regained whatever its Hit Points are told whole.
+private fun Keys.bloodiedHealing(): List<Passive>? {
+    val hp = required("hp", CHECK_AMOUNT)
+    notPlayed("stoppedBy")
+    notPlayedWhenTrue("cures")
+    if (optional("bloodied", Values.trueOrFalse) != true) tellWhole("regeneration")
+    return hp?.takeIf { allPlayed }?.let { listOf(Passive.BloodiedHealing(it)) }
+}
 
 private fun Keys.restInspiration(): List<Passive>? {
     val rests = required("rests", Values.list(Values.oneOf(RESTS), atLeastOne = true))
@@ -129,6 +200,20 @@ private fun Keys.sneakAttack(): List<Passive>? {
     // Extra damage on every hit, rather than once a turn, is not played.
     if (optional("oncePerTurn", Values.trueOrFalse) != true) tellWhole("extraDamage")
     return if (dice != null && count != null && allPlayed) listOf(Passive.SneakAttack(Amount.Rolled(dice, count))) else null
+}
+
+private val TARGET_HURT = Yaml.Text("targetHurt")
+
+// Extra dice once a turn on a weapon's hit at a creature missing Hit Points, as Colossus Slayer's; said of anything else
+// it is dealt with, to, when or as, it is told.
+private fun Keys.woundedFoeDamage(): List<Passive>? {
+    required("when", Values.oneOf(mapOf("targetHurt" to Unit)))
+    val dice = required("dice", DICE)
+    notPlayed(*KnownKeys.extraDamageRolled, *KnownKeys.extraDamage.without("with"))
+    if (writtenText("with") == "weapon") required("with", Values.words) else notPlayed("with")
+    if (!has("with")) tellWhole("extraDamage")
+    if (optional("oncePerTurn", Values.trueOrFalse) != true) tellWhole("extraDamage")
+    return dice?.takeIf { allPlayed }?.let { listOf(Passive.WoundedFoeDamage(it)) }
 }
 
 /** The tactics the rules let a creature take with its Bonus Action, by the content's word for each. */

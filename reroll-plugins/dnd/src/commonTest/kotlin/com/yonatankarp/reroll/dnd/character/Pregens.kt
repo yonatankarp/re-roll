@@ -60,12 +60,13 @@ private val FIGHTER_LEVEL_1 = level(
     skills(Insight), feats(ALERT),
 )
 
-/** The fighter pregen at level 1, mastering the SRD weapons named [items] in place of its own. */
-fun fighterPregenMastering(vararg items: String) = buildOf(
+/** The fighter pregen at level 1, a human unless of [species], mastering the SRD weapons named [items] in place of its own. */
+fun fighterPregenMastering(vararg items: String, species: Species = HUMAN) = buildOf(
     abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
     listOf(
         level(FIGHTER, skills(Perception, Survival), feats(DEFENSE), weaponMastery(*items), skills(Insight), feats(ALERT)),
     ),
+    species = species,
 )
 
 fun fighterPregen(count: Int, species: Species = HUMAN) = buildOf(
@@ -86,11 +87,11 @@ fun fighterPregenWith(subclass: Subclass, fighterLevels: Int, rogueLevels: Int =
 
 /**
  * The fighter pregen's scores, species and background on a level 1 Barbarian, with Athletics and Intimidation, mastering
- * the longsword and the handaxe.
+ * the longsword and the handaxe; then Barbarian levels up to [count], answering nothing else.
  */
-fun barbarianFromTheFighter() = buildOf(
+fun barbarianFromTheFighter(count: Int = 1) = buildOf(
     abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
-    listOf(level(BARBARIAN, skills(Athletics, Intimidation), weaponMastery("longsword", "handaxe"))),
+    listOf(level(BARBARIAN, skills(Athletics, Intimidation), weaponMastery("longsword", "handaxe"))) + levels(BARBARIAN, count - 1),
 )
 
 /**
@@ -291,7 +292,7 @@ val wizardFirstLevel = wizardFirstLevelKnowing()
  * spells named. Level 4 takes the Ability Score Improvement's +2 Strength; its cantrip (Acid Splash, a save) and the
  * spells of levels 4 and 5, none of which plays yet, are left out.
  */
-fun wizardPregen(count: Int, levelled: List<Spell> = WIZARD_LEVELLED) = buildOf(
+fun wizardPregen(count: Int, levelled: List<Spell> = WIZARD_LEVELLED, species: Species = HUMAN) = buildOf(
     wizardScores, SAGE, wizardIncrease,
     upTo(
         count,
@@ -303,6 +304,7 @@ fun wizardPregen(count: Int, levelled: List<Spell> = WIZARD_LEVELLED) = buildOf(
             level(WIZARD),
         ),
     ),
+    species = species,
 )
 
 /** The wizard pregen up to level 5, as [wizardPregen], answering [subclass] at its third level. */

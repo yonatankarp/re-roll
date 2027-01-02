@@ -154,6 +154,9 @@ class Feature(
              */
             class Heal(val amount: Amount) : Effect
 
+            /** Its user gains Temporary Hit Points, as Tireless' 1d8 plus the ranger's Wisdom modifier. */
+            class TempHp(val amount: Amount) : Effect
+
             /**
              * The [amount], worked out from the one using it and rolled once, is shared out among the creatures it
              * works on, the one with the most room first, each healed up to half its Hit Point maximum, as Preserve
@@ -232,11 +235,12 @@ class Feature(
              * It is changed as each of [changes] says, in their order, for [minutes] of a fight, as Rage changes the
              * barbarian; when it [endsConcentration], the user's Concentration ends too. One [extended] turn by turn,
              * as Rage is, lasts only until the end of the user's next turn unless the user extends it, and ends early
-             * when the user is Incapacitated.
+             * when the user is Incapacitated. One of no [minutes] lasts [untilNextTurn], as Reckless Attack: it is decided by
+             * the user's first attack roll of its turn, and lasts from that roll until the user's next turn starts.
              */
             class Lasting(
                 changes: List<Change>,
-                val minutes: Int,
+                val minutes: Int?,
                 val endsConcentration: Boolean,
                 val extended: Boolean,
             ) : Effect {
@@ -244,8 +248,14 @@ class Feature(
 
                 init {
                     require(this.changes.isNotEmpty()) { "A lasting effect changes something" }
-                    require(minutes >= 1) { "A lasting effect lasts at least a minute, not $minutes" }
+                    require(minutes == null || minutes >= 1) { "A lasting effect lasts at least a minute, not $minutes" }
+                    require(this.changes.all { (it is Change.UntilNextTurn) == (minutes == null) }) {
+                        "What lasts until its user's next turn starts lasts no minutes, and nothing else does"
+                    }
                 }
+
+                /** Whether it lasts until its user's next turn starts, and not for minutes. */
+                val untilNextTurn: Boolean get() = minutes == null
 
                 /** One way a lasting effect changes the creature it works on. */
                 sealed interface Change {
@@ -275,6 +285,15 @@ class Feature(
                      * the user when it is used.
                      */
                     class SpellSaveDcBonus(val bonus: Formula) : Change
+
+                    /** A change from the user's attack roll until its next turn starts. */
+                    sealed interface UntilNextTurn : Change
+
+                    /** Its attack rolls made with [ability] have Advantage, as Reckless Attack gives Strength's. */
+                    data class AdvantageOnAttacks(val ability: Ability) : UntilNextTurn
+
+                    /** Attack rolls against it have Advantage. */
+                    data object OpenToAttacks : UntilNextTurn
                 }
             }
         }

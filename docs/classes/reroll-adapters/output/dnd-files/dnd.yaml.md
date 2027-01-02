@@ -447,6 +447,12 @@ classDiagram
         <<data>>
         +tactic: Tactic
     }
+    class `Leaf.TempHp` {
+        +amount: Amount
+    }
+    class `Leaf.UntilNextTurn` {
+        +change: Feature.Activation.Effect.Lasting.Change.UntilNextTurn
+    }
     class `Line.Fielded` {
         +at: String
         +fielded: DndEncounter.Fielded
@@ -1008,6 +1014,8 @@ classDiagram
     `Leaf` <|.. `Leaf.Reroll`
     `Leaf` <|.. `Leaf.SwapInitiative`
     `Leaf` <|.. `Leaf.Takes`
+    `Leaf` <|.. `Leaf.TempHp`
+    `Leaf` <|.. `Leaf.UntilNextTurn`
     `Line` <|.. `Line.Fielded`
     `Line` <|.. `Line.LeftOut`
     `MapRows.Finding` <|.. `MapRows.Finding.UnknownCode`

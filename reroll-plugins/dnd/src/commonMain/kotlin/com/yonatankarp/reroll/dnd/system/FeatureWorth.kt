@@ -28,6 +28,9 @@ internal fun Judge.featureWorth(actor: Actor, use: TurnChoice.UseFeature): Doubl
     val gained = when (val effect = activation.effect) {
         is Feature.Activation.Effect.Heal ->
             healWorth(target, effect.amount.doubledAverage(actor.numbers(rulebook)) / 2.0)
+        // Only what goes past the Temporary Hit Points it has is gained, since they don't add up.
+        is Feature.Activation.Effect.TempHp ->
+            keepUpWorth(target, effect.amount.doubledAverage(actor.numbers(rulebook)) / 2.0 - target.tempHp)
         is Feature.Activation.Effect.SharedHeal -> sharedHealWorth(actor, effect, activation.reaches)
         is Feature.Activation.Effect.SaveDamage ->
             hurtWorth(target, likelySaveDamage(actor, target, effect.ability, effect.damage, SavedDamage.Half, rulebook))
@@ -69,11 +72,13 @@ private fun Judge.sharedHealWorth(actor: Actor, heal: Feature.Activation.Effect.
  * use already holds the target or on a foe; on one of the actor's side, the sum of its changes: each Resistance
  * [RESISTING] of an average foe's round, a bonus to damage [HARDER_HITTING] of the target's own round, Advantage on
  * checks or saves [FAVOURED] of it, Advantage on its spell attacks [SURER] of it, a higher spell save DC nothing, and
- * being barred from spells costs [BARRED] of it.
+ * being barred from spells costs [BARRED] of it. What lasts until the user's next turn starts is worth what it makes of its
+ * attack, less what it opens it to ([recklessWorth]).
  */
 private fun Judge.lastingWorth(actor: Actor, target: Actor, use: TurnChoice.UseFeature, effect: Feature.Activation.Effect.Lasting): Double {
     val held = target.effects.any { it.source == use.source && it.caster == actor.id }
     if (held || target.side != actor.side) return 0.0
+    if (effect.untilNextTurn) return recklessWorth(actor, use)
     return changesWorth(target, effect)
 }
 
@@ -86,7 +91,7 @@ internal fun Judge.extendWorth(actor: Actor, extending: TurnChoice.Extend): Doub
     val (_, activation) = actor.activationOf(extending.feature, extending.activation)
     return when (val effect = activation.effect) {
         is Feature.Activation.Effect.Lasting -> changesWorth(actor, effect)
-        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal, is Feature.Activation.Effect.SaveDamage,
+        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.TempHp, is Feature.Activation.Effect.SharedHeal, is Feature.Activation.Effect.SaveDamage,
         Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, Feature.Activation.Effect.UnarmedStrike,
         is Feature.Activation.Effect.PoolHeal, is Feature.Activation.Effect.EndConditions, is Feature.Activation.Effect.Tactics,
         is Feature.Activation.Effect.Regain,
@@ -106,7 +111,8 @@ private fun Judge.changesWorth(target: Actor, effect: Feature.Activation.Effect.
             -> FAVOURED * own
             Feature.Activation.Effect.Lasting.Change.NoSpells -> -BARRED * own
             Feature.Activation.Effect.Lasting.Change.AdvantageOnSpellAttacks -> SURER * own
-            is Feature.Activation.Effect.Lasting.Change.SpellSaveDcBonus -> 0.0
+            // What lasts until the next turn starts is weighed by the attack it is for ([recklessWorth]).
+            is Feature.Activation.Effect.Lasting.Change.SpellSaveDcBonus, is Feature.Activation.Effect.Lasting.Change.UntilNextTurn -> 0.0
         }
     }
 }

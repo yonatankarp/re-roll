@@ -32,7 +32,9 @@ import com.yonatankarp.reroll.dnd.system.SRD_SHIELDS
 import com.yonatankarp.reroll.dnd.system.SRD_WEAPONS
 import com.yonatankarp.reroll.dnd.system.SRD_WIZARD
 import com.yonatankarp.reroll.dnd.system.SrdItems
+import com.yonatankarp.reroll.dnd.system.TIRELESS_VIGOUR
 import com.yonatankarp.reroll.dnd.system.TurnChoice
+import com.yonatankarp.reroll.dnd.system.aRangerBuiltWith
 import com.yonatankarp.reroll.dnd.system.after
 import com.yonatankarp.reroll.dnd.view.DndView
 import com.yonatankarp.reroll.dnd.view.SHIPPED_NAMES
@@ -307,6 +309,20 @@ class FightFiguresTest {
 
         // When
         val actual = figuresOf(choice, corinAtTheRoadside())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `tireless gives the ranger itself temporary hp`() {
+        // Given
+        val choice = TurnChoice.UseFeature(ActorId.PLAYER, feature("tireless"), 0, "Tireless")
+        val state = THE_ROADSIDE.withBuild(aRangerBuiltWith(TIRELESS_VIGOUR))
+        val expected = Figures("Tireless", "Self", null, "1d8+2 temporary HP")
+
+        // When
+        val actual = figuresOf(choice, state)
 
         // Then
         assertEquals(expected, actual)

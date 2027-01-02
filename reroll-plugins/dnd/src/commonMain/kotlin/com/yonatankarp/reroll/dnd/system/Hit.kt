@@ -57,11 +57,14 @@ internal fun DndState.hit(
     val times = if (critical) CRITICAL else 1
     val advantageDamage = hitting.statBlockId?.let { statBlock -> rulebook.monster(statBlock)?.advantageDamage }
     val sneak = sneakAttack(hitting, action, actors.getValue(target), edge, rulebook)
+    val wounding = woundedFoeDamage(hitting, action, actors.getValue(target), rulebook)
     val extra = (advantageDamage?.takeIf { edge == Edge.Advantage }?.roll(dice, times) ?: 0) +
-        (sneak?.dice?.roll(numbers, dice, times) ?: 0)
+        (sneak?.dice?.roll(numbers, dice, times) ?: 0) +
+        (wounding?.roll(dice, times) ?: 0)
     val savage = SavageDamage.strikes(hitting, action)
     val events = mutableListOf<Occurrence<DndEvent>>()
     if (sneak != null) events += Occurrence.Own(DndEvent.OncePerTurnUsed(attacker, SNEAK_ATTACK))
+    if (wounding != null) events += Occurrence.Own(DndEvent.OncePerTurnUsed(attacker, WOUNDED_FOE))
     if (savage) events += Occurrence.Own(DndEvent.OncePerTurnUsed(attacker, SavageDamage.used))
     // An attack without its modifier deals none of the weapon's ability modifier above 0.
     val unmodified = if (withoutModifier) maxOf(0, hitting.weaponModifier(action, rulebook)) else 0
@@ -78,7 +81,7 @@ internal fun DndState.hit(
     // The favors on the attacker, then the marks it left on the target, each rolled after the attack's own damage and
     // dealt after it.
     val favors = hitting.favorsOn(action).map { mapOf(it.type to it.dice.roll(dice, times)) }
-    val marks = actors.getValue(target).marksBy(attacker).map { mapOf(it.type to it.dice.roll(dice, times)) }
+    val marks = actors.getValue(target).marksBy(hitting).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val rider = riderOf(hitting, action, target, slot, rulebook).map { Occurrence.Own(it) }
     // A stat block's Reaction may cut the damage once it is all rolled, before any of it is dealt.
     val cut = cut(listOf(byType) + favors + marks, attack, actors.getValue(target), rulebook, dice)

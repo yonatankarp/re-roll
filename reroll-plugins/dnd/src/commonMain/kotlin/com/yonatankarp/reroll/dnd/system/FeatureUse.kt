@@ -25,7 +25,8 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * The features this creature can use now, in the order it has them, each in its ways of being used in their order:
  * while it has a use left of the pool one spends, its action or Bonus Action left for one that takes it, for one more
  * action only once its own is spent and not already this turn, for one that takes the Magic action not with the action
- * Action Surge gave ([onSurgedAction]), for a steady aim only before it has moved this turn, for a Rage only out
+ * Action Surge gave ([onSurgedAction]), for one that lasts until its next turn starts, as Reckless Attack, only before its
+ * first attack roll of the turn ([hasItsFirstAttackRollAhead]) and once a turn, for a steady aim only before it has moved this turn, for a Rage only out
  * of Heavy armour, and for an Unarmed Strike only with the Bonus Action, while it wears no armour, holds no Shield and
  * wields only Monk weapons (one taking the action is the Unarmed Strike every creature makes with it). One used on itself is offered once; one that reaches a creature of its side, or a foe, at each in
  * reach, and for one of creatures it must see, at each in reach it sees itself, whatever its allies see.
@@ -33,6 +34,7 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 internal fun Actor.featureUses(state: DndState, rulebook: Rulebook): List<TurnChoice.UseFeature> =
     build?.features.orEmpty().flatMap { feature ->
         feature.activations.withIndex().filter { (_, activation) -> canUse(activation, state, rulebook) }
+            .filterNot { (index, _) -> TurnChoice.UseFeature(id, feature.id, index, feature.name).untilNextTurnMark in usedThisTurn }
             .flatMap { (index, activation) ->
                 val name = activation.label?.let { "${feature.name} ($it)" } ?: feature.name
                 val reached = when (val reaches = activation.reaches) {
@@ -91,6 +93,10 @@ internal fun featureUsed(
         } else {
             listOf(Occurrence.Own(DndEvent.Healed(target.id, user.healed(target, effect, rulebook, dice))))
         }
+        // shortcut: used only on a turn of a fight, as every feature that costs an action, weaker than Tireless' text, which
+        // asks for no fight. Upgrade when such a feature can be used between fights.
+        is Feature.Activation.Effect.TempHp ->
+            listOf(Occurrence.Own(DndEvent.TempHpGained(target.id, maxOf(0, effect.amount.roll(user.numbers(rulebook), dice, 1)))))
         is Feature.Activation.Effect.SaveDamage -> {
             val rolled = mapOf(effect.damage.type to effect.damage.amount.roll(user.numbers(rulebook), dice, 1))
             // shortcut: what runs next of the save (the target's save to keep Concentration) is dropped, so a
@@ -136,7 +142,7 @@ internal fun featureUsed(
  * until the end of the user's next turn. Then the end of the user's Concentration when the effect ends it and the user
  * holds one. A bonus to damage or to a save DC is worked out from the user now; a change to the spells of the class that
  * grants the feature is left out for a feature no class grants. One used instead of another feature's pool leaves that
- * feature's effects.
+ * feature's effects. One that lasts until the user's next turn starts leaves its mark alone ([untilNextTurnMark]).
  */
 private fun DndState.lastingFrom(
     user: Actor,
@@ -146,7 +152,9 @@ private fun DndState.lastingFrom(
     rulebook: Rulebook,
 ): List<Occurrence<DndEvent>> {
     val (leaving, source) = user.leaverOf(use)
-    val runsOut = combat?.let { ActiveEffect.RunsOut(user.id, it.round + ROUNDS_A_MINUTE * effect.minutes) }
+    // Until the user's next turn starts, the use is marked and its changes read from the feature ([attacksRecklessly]).
+    val minutes = effect.minutes ?: return listOf(Occurrence.Own(DndEvent.OncePerTurnUsed(user.id, use.untilNextTurnMark)))
+    val runsOut = combat?.let { ActiveEffect.RunsOut(user.id, it.round + ROUNDS_A_MINUTE * minutes) }
     val numbers = user.numbers(rulebook)
     val lasts = if (effect.extended) ActiveEffect.Lasts.UntilCastersNextTurnEnds else ActiveEffect.Lasts.UntilEnded
     val granting = user.build?.classGranting(leaving)
@@ -161,6 +169,7 @@ private fun DndState.lastingFrom(
                 granting?.let(Modifier::AdvantageOnSpellAttacksOf) ?: return@mapNotNull null
             is Feature.Activation.Effect.Lasting.Change.SpellSaveDcBonus ->
                 granting?.let { Modifier.SpellSaveDcBonusFor(it, change.bonus.evaluate(numbers)) } ?: return@mapNotNull null
+            is Feature.Activation.Effect.Lasting.Change.UntilNextTurn -> return@mapNotNull null
         }
         DndEvent.EffectAdded(
             target.id,
@@ -208,11 +217,13 @@ internal fun featureSource(feature: Feature.Id, activation: Int): ActiveEffect.S
 
 /**
  * What [this] creature pays to use a feature in its way of being used [activation] besides the part of its turn, which
- * is its choice's cost ([Feature.Activation.Cost.turnCost]): a use, and its hiding.
+ * is its choice's cost ([Feature.Activation.Cost.turnCost]): a use, and its hiding, unless it only decides how to attack.
  */
 private fun Actor.paidFor(activation: Feature.Activation): List<Occurrence<DndEvent>> {
     val spent = activation.spends.map { DndEvent.ResourceSpent(id, Actor.Resource.of(it.pool.name), it.count) }
-    return (spent + givenAway()).map { Occurrence.Own(it) }
+    // Deciding to attack recklessly gives nobody away: the attack roll does.
+    val decided = (activation.effect as? Feature.Activation.Effect.Lasting)?.untilNextTurn == true
+    return (spent + if (decided) emptyList() else givenAway()).map { Occurrence.Own(it) }
 }
 
 /**
@@ -245,7 +256,7 @@ private fun Feature.Activation.Effect.worksOn(target: Actor): Boolean = when (th
     is Feature.Activation.Effect.EndConditions -> conditions.any(target::has)
     is Feature.Activation.Effect.Tactics -> tactics.any { it == Tactic.Dash || target.took(it) == 0 }
     is Feature.Activation.Effect.Regain -> target.spent[regained.resource] > 0
-    is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal, is Feature.Activation.Effect.PoolHeal,
+    is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.TempHp, is Feature.Activation.Effect.SharedHeal, is Feature.Activation.Effect.PoolHeal,
     is Feature.Activation.Effect.SaveDamage, Feature.Activation.Effect.UnarmedStrike, Feature.Activation.Effect.ExtraAction,
     Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
     -> true
@@ -269,7 +280,7 @@ internal fun featureUsedOn(
     }
     val heal = when (val effect = activation.effect) {
         is Feature.Activation.Effect.SharedHeal -> effect
-        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SaveDamage, Feature.Activation.Effect.ExtraAction,
+        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.TempHp, is Feature.Activation.Effect.SaveDamage, Feature.Activation.Effect.ExtraAction,
         Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting, Feature.Activation.Effect.UnarmedStrike,
         is Feature.Activation.Effect.PoolHeal, is Feature.Activation.Effect.EndConditions, is Feature.Activation.Effect.Tactics,
         is Feature.Activation.Effect.Regain,
@@ -338,11 +349,12 @@ private fun Actor.canUse(activation: Feature.Activation, state: DndState, rulebo
         Feature.Activation.Cost.Free -> true
     }
     val effectAllows = when (activation.effect) {
-        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SaveDamage, is Feature.Activation.Effect.SharedHeal,
+        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.TempHp, is Feature.Activation.Effect.SaveDamage, is Feature.Activation.Effect.SharedHeal,
         is Feature.Activation.Effect.EndConditions, is Feature.Activation.Effect.Tactics, is Feature.Activation.Effect.Regain,
         -> true
         is Feature.Activation.Effect.PoolHeal -> hasUseLeft(activation.effect.pool, rulebook)
-        is Feature.Activation.Effect.Lasting -> !activation.effect.extended || !wearsHeavyArmour(rulebook)
+        is Feature.Activation.Effect.Lasting ->
+            if (activation.effect.untilNextTurn) hasItsFirstAttackRollAhead else !activation.effect.extended || !wearsHeavyArmour(rulebook)
         Feature.Activation.Effect.ExtraAction -> !budget.action && SURGED !in usedThisTurn
         Feature.Activation.Effect.SteadyAim -> state.combat?.moved(id) == 0
         Feature.Activation.Effect.UnarmedStrike ->
