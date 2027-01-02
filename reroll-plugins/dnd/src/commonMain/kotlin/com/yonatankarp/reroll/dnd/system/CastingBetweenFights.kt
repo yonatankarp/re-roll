@@ -118,6 +118,9 @@ fun DndState.alreadyWardedBy(caster: ActorId, spell: Spell, rulebook: Rulebook):
     return unarmoured.isNotEmpty() && unarmoured.all { member -> member.effects.any { it.source == ActiveEffect.Source.ofSpell(spell.id) } }
 }
 
+// shortcut: Guidance is not cast between fights, so it helps no check of a scene; offer it once spells are cast before a
+// scene's checks (D43).
+
 // shortcut: a spell that gives light (Light, #363) is not cast between fights, though its light lasts past one; offer it once a
 // scene between fights reads light.
 

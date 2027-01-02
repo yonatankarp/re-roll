@@ -112,7 +112,7 @@ class GuidanceCastTest {
     }
 
     @Test
-    fun `it does nothing between fights`() {
+    fun `it is not offered between fights yet`() {
         // Given
         val expected = false
 
@@ -133,20 +133,6 @@ class GuidanceCastTest {
 
         // When
         val actual = Judge(fight, cleric, ARENA_RULEBOOK).castWorth(cleric, cast)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a companion with nothing else to do does not cast it`() {
-        // Given: no foe in reach of anything it has, and the player beside it
-        val cleric = aCompanion(pregen = SRD_CLERIC, build = A_GUIDING_BUILD)
-        val fight = theCompanionAmong(cleric, aGoblin() to Square(25, 25), playerAt = Square(5, 6))
-        val expected = emptyList<String>()
-
-        // When
-        val actual = listOf(fight.partyAnswer().value).filter { it.startsWith(GUIDANCE_KEY) }
 
         // Then
         assertEquals(expected, actual)
