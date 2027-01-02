@@ -56,13 +56,13 @@ class RiposteTest {
     @Test
     fun `a miss by a claw from 10 feet off, past the duelist's own reach, is answered by nothing`() {
         // Given: 9 + 4 = 13 on the hunter's Claw, short of 12 + 3
-        val expected = false
-
-        // When
         val fight = anArena(
             fighter(HUNTER, Actor.Side.Enemy, hp = 30, statBlock = A_LUNGING_HUNTER) to Square(5, 2),
             fighter(DUELIST, Actor.Side.Enemy, hp = 30, statBlock = A_RIPOSTING_DUELIST) to Square(5, 4),
         )
+        val expected = false
+
+        // When
         val next = ARENA_RULES.runFrame(DndFrame.AttackRoll(HUNTER, CLAW, DUELIST), fight, ScriptedDice(listOf(9))).next
         val actual = Next.Run(DndFrame.AttackRoll(DUELIST, CLAW, HUNTER)) in next
 
@@ -73,13 +73,13 @@ class RiposteTest {
     @Test
     fun `a miss by the same claw from beside it is answered by the duelist's claw`() {
         // Given
-        val expected = true
-
-        // When
         val fight = anArena(
             fighter(HUNTER, Actor.Side.Enemy, hp = 30, statBlock = A_LUNGING_HUNTER) to Square(5, 3),
             fighter(DUELIST, Actor.Side.Enemy, hp = 30, statBlock = A_RIPOSTING_DUELIST) to Square(5, 4),
         )
+        val expected = true
+
+        // When
         val next = ARENA_RULES.runFrame(DndFrame.AttackRoll(HUNTER, CLAW, DUELIST), fight, ScriptedDice(listOf(9))).next
         val actual = Next.Run(DndFrame.AttackRoll(DUELIST, CLAW, HUNTER)) in next
 

@@ -97,6 +97,18 @@ class RiposteReadTest {
     }
 
     @Test
+    fun `an attack back at an ally is told by it`() {
+        // Given
+        val expected = TOLD to listOf("ally")
+
+        // When
+        val actual = ripostesOf(aRiposte(targeting = "{ creatures: 1, range: 120, side: ally }"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an attack back at two creatures is told by its targeting`() {
         // Given
         val expected = TOLD to listOf("targeting")
