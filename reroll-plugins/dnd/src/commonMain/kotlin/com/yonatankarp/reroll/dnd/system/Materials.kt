@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -28,17 +29,17 @@ internal fun DndState.hasMaterialFor(caster: Actor, spell: Spell, rulebook: Rule
 /**
  * Whether [this] creature has what a Component Pouch or a Spellcasting Focus gives of [spell]'s Material components,
  * when it has one (one with a cost [hasMaterialFor] weighs in its place): a character casts it only with a pouch at
- * hand, or a Spellcasting Focus at hand of the kind one of its classes casts with whose spell list holds the spell,
- * though not for a spell its species or lineage gives. A creature that is no character, a monster casting as its stat
- * block does, needs none.
+ * hand, or a Spellcasting Focus at hand of the kind one of its classes casts with that has the spell among its own
+ * ([CharacterBuild.spellsOf]), on its spell list or off it. A spell its species or lineage gives is fetched from a pouch
+ * alone. A creature that is no character, a monster casting as its stat block does, needs none.
  */
-// shortcut: a spell a subclass or a feature keeps prepared off its class's spell list is fetched from a Component Pouch
-// alone (weaker: a focus would serve for one that counts as the class's).
+// shortcut: a spell its species or lineage gives that it learned in a class too is cast as the species' alone, with that
+// ability, so no focus of the class serves for it (weaker); upgrade when a character picks which of the two it casts.
 internal fun Actor.hasFreeMaterialFor(spell: Spell, rulebook: Rulebook): Boolean {
     val build = build
     if (build == null || !spell.materialComponent) return true
-    val focuses = build.classes.filter { characterClass -> characterClass.spellList.any { it.id == spell.id } }
-        .mapNotNull { it.focus }.takeIf { spell.id !in build.originSpells }.orEmpty()
+    val focuses = build.classes.filter { spell.id in build.spellsOf(it.id) }.mapNotNull { it.focus }
+        .takeIf { spell.id !in build.originSpells }.orEmpty()
     return atHand().mapNotNull(rulebook::item).any { item -> item.componentPouch || item.focus in focuses }
 }
 

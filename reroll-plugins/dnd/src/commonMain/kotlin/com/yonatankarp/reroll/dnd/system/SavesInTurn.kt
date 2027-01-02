@@ -21,7 +21,9 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * leaves of it ([savedAgainst]); what each failure leaves to happen next besides Concentration (a flight) is
  * [released] once the last has saved, after any that saved earlier. Each target saves in the state the targets before it left. A target that may
  * strike back at the caster is offered it right after its own damage: the saves then stop there and the targets left
- * save in [DndFrame.SavesAgainst] once the offer is answered. A target whose damage calls for a save to keep
+ * save in [DndFrame.SavesAgainst] once the offer is answered. A failure that makes the target flee spends its Reaction
+ * at once, so its flight, after any still [released] before it, comes before its offer, which finds the Reaction gone
+ * unless there was nowhere to flee. A target whose damage calls for a save to keep
  * Concentration makes it right after its own damage and strike-back, the saves likewise going on from the next, so a
  * spell its broken Concentration ends no longer holds those after it. A target that may spend a Luck Point on its save is asked
  * before it (the first target's [luck] already chosen), the saves going on from it once answered. With neither the saves
@@ -72,8 +74,11 @@ internal fun DndState.savedInTurn(
         val offer = now.strikeBackOffer(target, caster, struck.events.takenBy(target), rulebook)
         if (offer == null && kept.isEmpty()) return@forEachIndexed
         val rest = targets.drop(index + 1)
+        // A failure's own flight takes the Reaction at once, before any other use of it is offered.
+        val first = if (offer != null && ridden.isNotEmpty()) kept + left + offer else listOfNotNull(offer) + kept
+        if (offer != null && ridden.isNotEmpty()) left.clear()
         val after = if (rest.isEmpty()) left.map { Next.Run(it) } else listOf(Next.Run(DndFrame.SavesAgainst(caster, spell, rolled, rest, left)))
-        return SystemResult(events = events, next = (listOfNotNull(offer) + kept).map { Next.Run(it) } + after)
+        return SystemResult(events = events, next = first.map { Next.Run(it) } + after)
     }
     return SystemResult(events = events, next = left.map { Next.Run(it) })
 }

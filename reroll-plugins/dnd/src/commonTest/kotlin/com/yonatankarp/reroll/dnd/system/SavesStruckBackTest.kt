@@ -81,7 +81,7 @@ class SavesStruckBackTest {
     }
 
     @Test
-    fun `a flight a failure before the cut released is left to come after the targets left`() {
+    fun `a target that flees and may strike back flees first, after the flights before it, then is offered it, then the targets left save`() {
         // Given
         val fight = anArena(
             aWizardOnlyKnowing(DISSONANT_WHISPERS, 1, 20) to Square(5, 5), aGoblin() to Square(5, 2), aRebukingRival() to Square(5, 3),
@@ -89,8 +89,9 @@ class SavesStruckBackTest {
         )
         val psychic = mapOf(DamageType.Psychic to 9)
         val expected: List<Next<DndFrame, DndResume>> = listOf(
+            Next.Run(DndFrame.FleeFrom(GOBLIN, PLAYER)), Next.Run(DndFrame.FleeFrom(RIVAL, PLAYER)),
             Next.Run(DndFrame.OfferReaction(Trigger.Damaged(RIVAL, PLAYER, 9))),
-            Next.Run(DndFrame.SavesAgainst(PLAYER, DISSONANT_WHISPERS.id, psychic, listOf(GOBLIN_2), listOf(DndFrame.FleeFrom(GOBLIN, PLAYER), DndFrame.FleeFrom(RIVAL, PLAYER)))),
+            Next.Run(DndFrame.SavesAgainst(PLAYER, DISSONANT_WHISPERS.id, psychic, listOf(GOBLIN_2), emptyList())),
         )
 
         // When
@@ -101,13 +102,13 @@ class SavesStruckBackTest {
     }
 
     @Test
-    fun `the flights released come right after the offer when the last target strikes back`() {
+    fun `the last target's flight, after any released before it, comes before its offer to strike back`() {
         // Given
         val fight = anArena(aWizardOnlyKnowing(DISSONANT_WHISPERS, 1, 20) to Square(5, 5), aGoblin() to Square(5, 2), aRebukingRival() to Square(5, 3))
         val psychic = mapOf(DamageType.Psychic to 9)
         val expected: List<Next<DndFrame, DndResume>> = listOf(
-            Next.Run(DndFrame.OfferReaction(Trigger.Damaged(RIVAL, PLAYER, 9))), Next.Run(DndFrame.FleeFrom(GOBLIN, PLAYER)),
-            Next.Run(DndFrame.FleeFrom(RIVAL, PLAYER)),
+            Next.Run(DndFrame.FleeFrom(GOBLIN, PLAYER)), Next.Run(DndFrame.FleeFrom(RIVAL, PLAYER)),
+            Next.Run(DndFrame.OfferReaction(Trigger.Damaged(RIVAL, PLAYER, 9))),
         )
 
         // When

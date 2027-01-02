@@ -83,7 +83,7 @@ internal fun DndState.savedAgainst(
     val byMargin = onAFailureBy.filterKeys { margin != null && margin >= it }.values.flatten()
     val left = SystemResult(events = (if (thrown.saved) onASuccess else onAFailure + byMargin).map { Occurrence.Own(it) } + ridden.events, next = ridden.next)
     // Keeping Concentration through the damage comes before what the spell leaves on a failure.
-    val kept = listOfNotNull(concentrationTested(target, damaged.takenBy(target))).map { Next.Run(it) }
+    val kept = concentrationSaves(damaged)
     return SystemResult(events = damaged + left.events, next = kept + left.next)
 }
 

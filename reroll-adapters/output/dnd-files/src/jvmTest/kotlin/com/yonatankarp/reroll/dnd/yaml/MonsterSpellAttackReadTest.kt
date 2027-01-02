@@ -46,6 +46,48 @@ class MonsterSpellAttackReadTest {
     }
 
     @Test
+    fun `a spell attack marked spell true plays as it does unmarked, and is known as a spell`() {
+        // Given
+        val marked = anIceKnife().replaceFirst("{ name: Ice Knife,", "{ name: Ice Knife, spell: true,")
+        val expected = seen(aMonsterWith("actions: [${anIceKnife()}]").monster).actions to emptyList<NotPlayedYet>()
+
+        // When
+        val read = aMonsterWith("actions: [$marked]")
+        val actual = seen(read.monster).actions to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell attack marked spell false contradicts itself, so it is told and left out`() {
+        // Given
+        val marked = anIceKnife().replaceFirst("{ name: Ice Knife,", "{ name: Ice Knife, spell: false,")
+        val expected = emptyList<ActionSeen>() to NotPlayedYet("actions.0.spell", "spell")
+
+        // When
+        val read = aMonsterWith("actions: [$marked]")
+        val actual = seen(read.monster).actions to read.notPlayed.first()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a weapon attack marked spell false plays, no spell attack`() {
+        // Given
+        val marked = A_CLAW.replaceFirst("{ name: Claw,", "{ name: Claw, spell: false,")
+        val expected = listOf(false) to emptyList<NotPlayedYet>()
+
+        // When
+        val read = aMonsterWith("actions: [$marked]")
+        val actual = seen(read.monster).actions.map { it.spell } to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a spell attack worked out from an ability stays told`() {
         // Given
         val expected = listOf(NotPlayedYet("actions.0.activation.resolution.attack.ability", "ability"), NotPlayedYet("", "monster"))

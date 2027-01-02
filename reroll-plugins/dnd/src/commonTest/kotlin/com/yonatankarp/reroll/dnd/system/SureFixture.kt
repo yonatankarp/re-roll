@@ -22,13 +22,19 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // within 60 feet), a Mend at monster:2 (its Bonus Action, once a day: 2d4 + 2 Hit Points to one of its side within 30
 // feet), a Snare at monster:3 (Dexterity save DC 12, 30 feet, Restrained for 1 minute) and a Haul at monster:4 (its Bonus
 // Action: a foe within 30 feet its Snare holds pulled up to 20 feet toward it). The spell mender is the same with its
-// Bolt the Magic Missile its Spellcasting casts. Nothing here reads the other fixture files but the spells'.
+// Bolt the Magic Missile its Spellcasting casts, and two more throw a Bolt of one dart and of two. Nothing here reads the other fixture files but the spells'.
 
 /** The id of the stat block made up to take sure actions. */
 val A_MENDER: ContentId = requireNotNull(ContentId.parse("test:monster/mender"))
 
 /** The id of the mender whose Bolt is a spell. */
 val A_SPELL_MENDER: ContentId = requireNotNull(ContentId.parse("test:monster/spell-mender"))
+
+/** The id of the mender whose Bolt is one dart. */
+val A_ONE_DART_MENDER: ContentId = requireNotNull(ContentId.parse("test:monster/one-dart-mender"))
+
+/** The id of the mender whose Bolt is two darts. */
+val A_TWO_DART_MENDER: ContentId = requireNotNull(ContentId.parse("test:monster/two-dart-mender"))
 
 /** The pool the Mend's use is counted in. */
 val THE_MENDS_USE: Pool = Pool.of("day:mend")
@@ -37,13 +43,15 @@ val THE_MENDS_USE: Pool = Pool.of("day:mend")
 val MENDERS: Map<Monster.Id, Monster> = mapOf(
     Monster.Id(A_MENDER) to aMender(boltIsASpell = false),
     Monster.Id(A_SPELL_MENDER) to aMender(boltIsASpell = true),
+    Monster.Id(A_ONE_DART_MENDER) to aMender(boltIsASpell = false, darts = 1),
+    Monster.Id(A_TWO_DART_MENDER) to aMender(boltIsASpell = false, darts = 2),
 )
 
-private fun aMender(boltIsASpell: Boolean) = Monster(
+private fun aMender(boltIsASpell: Boolean, darts: Int = 3) = Monster(
     12, 30, abilityScores(10, 12, 12, 10, 12, 10), 2, 1,
     listOf(
         action("Claw", 4, 5, printed("1d4", 2, DamageType.Slashing)),
-        Monster.SureAction("Bolt", Monster.SureAction.Does.Deals(60, listOf(printed("1d4", 1, DamageType.Force)), projectiles = 3), spell = MAGIC_MISSILE.id.takeIf { boltIsASpell }),
+        Monster.SureAction("Bolt", Monster.SureAction.Does.Deals(60, listOf(printed("1d4", 1, DamageType.Force)), projectiles = darts), spell = MAGIC_MISSILE.id.takeIf { boltIsASpell }),
         Monster.SureAction(
             "Mend", Monster.SureAction.Does.Heal(30, Amount(Amount.Rolled(DiceExpression.of("2d4"), null), Formula(2, emptyList(), null))), bonusAction = true,
             uses = Monster.Action.Uses.PerDay(THE_MENDS_USE, 1),
