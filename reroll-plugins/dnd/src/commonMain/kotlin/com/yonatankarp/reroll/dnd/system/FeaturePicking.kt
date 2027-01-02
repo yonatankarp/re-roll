@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.system.Refusal
 
 // Choosing the creatures a feature works on, one by one, as Preserve Life's Bloodied friends.
 
@@ -35,10 +36,14 @@ internal fun DndState.nextFeaturePick(
     return free.sortedWith(compareByDescending<Actor> { it.hp > 0 }.thenBy { it.hp }).firstOrNull()?.id
 }
 
-/** [this] creature's feature [id] and whom its way of being used at [activation] reaches, chosen one by one. */
+/**
+ * [this] creature's feature [id] and whom its way of being used at [activation] reaches, chosen one by one; refused for
+ * a feature it does not have at its level, as one that starts at a later level ([Feature.starts]), and for a way the
+ * feature has not.
+ */
 private fun Actor.pickedFor(id: Feature.Id, activation: Int): Pair<Feature, Feature.Activation.Reach.BloodiedAllies> {
-    val feature = checkNotNull(build?.features?.find { it.id == id }) { "${this.id.value} has no $id" }
-    val way = checkNotNull(feature.activations.getOrNull(activation)) { "$id has no way of being used at $activation" }
+    val feature = build?.features?.find { it.id == id } ?: throw Refusal("${this.id.value} has no $id")
+    val way = feature.activations.getOrNull(activation) ?: throw Refusal("$id has no way of being used at $activation")
     return when (val reaches = way.reaches) {
         is Feature.Activation.Reach.BloodiedAllies -> feature to reaches
         Feature.Activation.Reach.Itself, is Feature.Activation.Reach.Ally, is Feature.Activation.Reach.Foe ->
