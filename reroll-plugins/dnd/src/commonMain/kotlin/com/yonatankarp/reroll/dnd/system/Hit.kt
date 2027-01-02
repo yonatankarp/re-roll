@@ -187,7 +187,8 @@ private fun DndState.markerOf(target: Actor): ActorId? =
     combat?.current?.takeIf { current -> target.effects.any { it.caster == current && it.modifier is Modifier.Marked } }
 
 /**
- * [amount] damage of [type] taken, and right after it each effect on [target] that any damage ends runs out, once.
+ * [amount] damage of [type] taken, and right after it each effect on [target] that any damage ends runs out, once, and
+ * its Regeneration is stopped where [type] stops it ([regenerationStoppedBy]).
  * What is left over once Temporary Hit Points and Hit Points are gone kills a party member outright when it is at least
  * the maximum; otherwise one dropping to 0 is downed, and an enemy dropping to 0 is defeated. A creature dropping while it bears the mark of the creature whose turn it is ([marker]) marks that turn
  * ([Actor.TurnMark.MARK_DROPPED]), so a mark that moves only on a later turn waits for one.
@@ -214,7 +215,8 @@ private fun hurtBy(
     }
     val markDropped = marker?.takeIf { dropped }?.let { Occurrence.Own(DndEvent.OncePerTurnUsed(it, Actor.TurnMark.MARK_DROPPED)) }
     val woken = target.effects.filter { it.endsOnDamage }.distinct().map { Occurrence.Own(DndEvent.EffectRanOut(target.id, it)) }
-    return listOf(damaged) + woken + listOfNotNull(told?.let { Occurrence.Told(it) }, markDropped)
+    val stopped = target.regenerationStoppedBy(type, rulebook)?.let { Occurrence.Own(it) }
+    return listOf(damaged) + woken + listOfNotNull(told?.let { Occurrence.Told(it) }, markDropped, stopped)
 }
 
 /** A party member's share of [amount] damage: the fight's, or the difficulty's. Anyone else takes it all. */

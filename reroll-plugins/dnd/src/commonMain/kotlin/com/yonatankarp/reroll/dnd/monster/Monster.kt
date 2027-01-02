@@ -49,7 +49,8 @@ import com.yonatankarp.reroll.dnd.grid.area.Area.Shape as GridShape
  * cut the damage of one. Its [challenge] rating, null where it prints none, is kept to be read, and plays nothing yet.
  * Its [passage], where it prints one, lets it move through other creatures' spaces, as an air elemental's Air Form.
  * With [undeadFortitude] damage that drops it to 0 Hit Points may leave it at 1 instead, as a zombie's, and it regains
- * its [regeneration], where it prints one, as each of its turns starts while it has at least 1 Hit Point.
+ * its [regeneration], where it prints one, as each of its turns starts while it has at least 1 Hit Point, but the turn
+ * after it takes damage that stops it.
  */
 class Monster(
     private val armorClass: Int,
@@ -82,7 +83,7 @@ class Monster(
     val passage: Passage? = null,
     val packTactics: Boolean = false,
     val undeadFortitude: Boolean = false,
-    val regeneration: Int? = null,
+    val regeneration: Regeneration? = null,
 ) {
     val speeds: Map<Movement, Int> = speeds.toMap()
 
@@ -250,6 +251,24 @@ class Monster(
 
         /** How many times a day it is used, in its lair or not. */
         fun most(inItsLair: Boolean): Int = if (inItsLair) inLair ?: perDay else perDay
+    }
+
+    /**
+     * Regeneration: [hp] Hit Points regained as each of its turns starts, except the turn after it takes damage of a type
+     * it is [stoppedBy], as a troll's after Acid or Fire.
+     */
+    class Regeneration(val hp: Int, stoppedBy: Set<DamageType>) {
+        init {
+            require(hp >= 1) { "Regeneration regains at least 1 Hit Point, not $hp" }
+        }
+
+        val stoppedBy: Set<DamageType> = stoppedBy.toSet()
+
+        override fun equals(other: Any?): Boolean = other is Regeneration && other.hp == hp && other.stoppedBy == stoppedBy
+
+        override fun hashCode(): Int = 31 * hp + stoppedBy.hashCode()
+
+        override fun toString(): String = "Regeneration(hp=$hp, stoppedBy=$stoppedBy)"
     }
 
     /**

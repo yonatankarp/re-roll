@@ -17187,11 +17187,8 @@ next turn; it dies only if it starts its turn with 0 Hit Points and doesn't rege
   it, at 1 Hit Point or more and under nothing that keeps it from regaining Hit Points (`cannotHeal`), regains the
   printed number up to its maximum, told as a `Healed`. A creature at 0 never regenerates: an enemy there is dead and
   its turn passed over, and a party-side one dying takes its turn without it. It rolls no dice.
-- **Weaker than printed.** The troll and the troll limb don't regenerate at all (their passive is told, as before this
-  slice): playing them needs a mark kept from the Acid or Fire damage to the start of the troll's next turn, and a troll
-  at 0 Hit Points that is not dead until its turn starts, which the fight's end, the turn order, the party's targeting,
-  XP, loot and the view all read as dead today. That waits on the coordinator (the save shape and the plain question
-  are in the slice's report). A character in a regenerating form doesn't regenerate (`build != null`), as with Pack
+- **Weaker than printed.** The troll and the troll limb didn't regenerate at all in this slice (their passive was told);
+  they play since the troll slice below. A character in a regenerating form doesn't regenerate (`build != null`), as with Pack
   Tactics; no SRD form a character can take prints it. The creature whose turn opens the fight doesn't regenerate on
   that first turn, as no turn is passed to it (recharges are the same). A monster comes into a fight at its full Hit
   Points, so this loses nothing yet; it would for one hurt before the fight, and its later turns regenerate as printed.
@@ -17240,6 +17237,84 @@ next turn; it dies only if it starts its turn with 0 Hit Points and doesn't rege
   | #8: Regeneration read off the creature's own stat block, not its form's | `a goblin warrior in the oni's form regenerates up to its own maximum` |
   | #9: no regeneration on the party's side | `a party-side oni at 100 hit points regains 10 as its turn starts` |
   | #11: the reader giving 10 whatever the data says | `regeneration that nothing stops is read untold` |
+
+## #314 The troll's Regeneration, stopped by Acid or Fire
+
+Rules text: `plugins/rules/srd52/library/1687-troll.md` and `1688-troll-limb.md`, as the regeneration slice above
+sums them up. Approved by the coordinator as a troll slice after it, on its own branch.
+
+- **Read** (`MonsterPassiveFile`, `MonsterTrait.Regenerates`, `MonsterFile`'s `Defences`). `stoppedBy` is read, a list
+  of damage types (none when left out), and no longer told; a type the rules don't know is refused. The regeneration is
+  `Monster.Regeneration(hp, stoppedBy)` (`hp` at least 1, `stoppedBy` kept as a copy), so the shipped troll regenerates 15 and its limb 5, each
+  stopped by Acid or Fire. `cures` and `bloodied` are still told and leave the passive out whole.
+- **Stopped** (`system/Regeneration.kt`'s `regenerationStoppedBy`, called in `Hit.kt`'s `hurtBy`). A creature with no
+  character that takes damage of a type its stat block's Regeneration (its form's, if it has taken one) is stopped by
+  is marked `Actor.TurnMark.REGENERATION_STOPPED`, named `regenerationStopped`, through `DndEvent.OncePerTurnUsed`,
+  on any creature's turn. Damage its defences cut to 0 hurts it not and marks nothing; Temporary Hit Points taking it
+  all is still damage taken. A creature already bearing the mark takes no second one, so two hits leave one. No new
+  event, record or stored state: the mark is kept in `usedThisTurn` as every turn mark is.
+- **Read at the turn's start** (`TurnSteps`' `passing`). `usedThisTurn` is cleared as its bearer's own turn starts, by
+  the fold of `TurnAdvanced`, and as the fight ends, never as another creature's turn starts, so the marks it bore are read off the state before that fold and handed to
+  `regenerated`, which regains nothing where they hold the mark. The turn's start clears it, so only the next turn is
+  stopped: damage on the troll's own turn stops its next regeneration, never the one that turn began with.
+  `Actor.usedThisTurn`'s KDoc says it may hold a mark set on another creature's turn.
+- **Weaker than printed.** A troll (or troll limb) dropped to 0 Hit Points is defeated at once, as every monster is,
+  where the book has it die only if it starts its turn at 0 and doesn't regenerate; playing that needs a creature at 0
+  that is not dead, which the fight's end, the turn order, the party's targeting, XP, loot and the view all read as
+  dead today. Loathsome Limbs (`kind: severedLimbs`) stays left out and told, so no limb is severed, the troll takes no
+  Exhaustion for one and has none to regrow. Damage dealt by a scene (`SceneDamage`), which comes outside a fight,
+  marks nothing, as it doesn't go through `hurtBy`; the fight's end clears the party's marks, and a monster comes
+  into a fight bearing none.
+- **Tests.** `TrollRegenerationTest` (15, the SRD troll transcribed in `SrdMonsters.troll`, its Rend alone, at 50 Hit
+  Points beside the fighter): bearing the mark as its turn comes it regains nothing, the turn passing to it clearing the
+  mark; Acid marks it; burnt on the fighter's turn it regains nothing as its next turn starts; slashed it regains 15;
+  fire on its own turn stops the next regeneration, not the one its turn began with, and the one after regains 15
+  again; fire and then acid leave one mark; fire its resistance cuts to 0 leaves it regenerating; a goblin warrior in the troll's form, burnt, regains
+  nothing; dropped to 0 it is defeated at once; after the validation, the sorcerer's Fire Bolt hitting it marks it
+  (the part of a hit, `whole = false`); fire its Temporary Hit Points take all of still marks it; a party-side troll
+  burnt is marked and regains nothing, and one dropped by fire and healed before its turn is still marked and regains
+  nothing; bearing another mark (a Sneak Attack's) it regains 15 as its turn comes, and fire still marks it.
+  `MonsterRegenerationTest` (2): regeneration of 0 Hit Points can't be made; what stops it is kept as a copy.
+  `MonsterRecoveryReadTest`: regeneration that Acid or Fire stops read untold with what stops it; a
+  type the rules don't know refused; `stoppedBy` left out read as stopped by nothing; the shipped census now has the troll at 15 and its limb at 5, each stopped by Acid
+  or Fire. `RegenerationStoppedSavedTest`: a creature bearing the mark, in a fight between turns, saved and read back
+  as it was, the mark being `Actor.TurnMark.REGENERATION_STOPPED` (the run's content holds no troll, so the goblin
+  bears it), and written by its name, `regenerationStopped`. `PlayedKindsTest` is unchanged (regeneration
+  already played).
+- **Possible follow-up (tactics).** Companions could prefer Acid or Fire against a regenerating foe.
+- **Mutants** (each planted and run over every test of the rules or of the files):
+
+  | defect | killed by |
+  |---|---|
+  | the marks read after the turn's passing cleared them | `the troll bearing the mark as its turn comes regains nothing, though the turn passing to it clears the mark` and three more |
+  | the mark not read | the same four |
+  | any damage stopping it | `the troll slashed on the fighter's turn regains 15 as its next turn starts`, `the troll dropped to 0 hit points is defeated at once` |
+  | a second mark on a creature bearing one | `fire and then acid leave the troll one mark` |
+  | damage cut to 0 marking it | `fire its resistance cuts to 0 leaves the troll regenerating` |
+  | every creature's marks cleared as any turn starts | `fire on the troll's own turn stops its next regeneration, not the one its turn began with` |
+  | the creature's own stat block read, not its form's | `a goblin warrior in the troll's form, burnt, regains nothing as its next turn starts` |
+  | no mark at all | `fire and then acid leave the troll one mark` and three more |
+  | no guard for a character | four tests of characters taking damage (a stat block read for a character is refused) |
+  | the reader dropping `stoppedBy` | `regeneration that acid or fire stops is read untold with what stops it`, the shipped census |
+
+  After the validation, which judged the code right and 9 of its 13 defects surviving the tests, each planted again
+  and run over the whole of the rules' or the files' tests (each killed):
+
+  | defect | killed by |
+  |---|---|
+  | M6: another mark keeping off the regeneration | `the troll bearing another mark as its turn comes regains 15` |
+  | M2: a party-side creature not marked | `a party-side troll burnt on the fighter's turn is marked and regains nothing as its next turn starts` and one more |
+  | M3: Temporary Hit Points taking it all marking nothing | `fire its temporary hit points take all of still marks the troll` |
+  | M1: another mark keeping off the mark | `the troll bearing another mark is still marked by fire` |
+  | M7: a creature dropped not marked | `a party-side troll dropped by fire and healed before its turn is still marked and regains nothing` |
+  | M8: `stoppedBy` required | `regeneration with what stops it left out is read as stopped by nothing` |
+  | M10: no floor on `Monster.Regeneration`'s Hit Points | `regeneration of no hit points cannot be made` |
+  | M11: the part of a hit losing the mark | `the sorcerer's fire bolt hitting the troll marks it` |
+  | M12: a party-side creature's mark not read | `a party-side troll burnt on the fighter's turn is marked and regains nothing as its next turn starts` and one more |
+  | M13: the mark stored under another name | `the regeneration stopped is written by its name` |
+
+  The test of fire on the troll's own turn now runs its three turns under When. `Monster.Regeneration` keeps a copy of
+  what stops it (rule 2), and the mark is `Actor.TurnMark.REGENERATION_STOPPED`, beside `MARK_DROPPED`.
 
 ## #314 H: older books' backgrounds, and what a Custom Lineage-like species still needs
 

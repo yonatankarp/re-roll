@@ -73,7 +73,12 @@ class Actor(
      */
     val prepared: List<Spell.Id>? = prepared?.toList()
 
-    /** What it has done this turn that it may do only once a turn, in the order it did it, each time it did it. */
+    /**
+     * What it has done this turn that it may do only once a turn, in the order it did it, each time it did it. It is
+     * cleared as its own turn starts and as the fight ends, never as another creature's turn starts, so it may also hold
+     * a mark set on another creature's turn, as its Regeneration stopped by the Acid or Fire damage it took then
+     * ([TurnMark.REGENERATION_STOPPED]), which its next turn reads as it starts.
+     */
     val usedThisTurn: List<TurnMark> = usedThisTurn.toList()
 
     /** The whole hours of fuel left in each light it carries that burns fuel, as a lamp burns Oil, while it is out. */
@@ -208,8 +213,9 @@ class Actor(
     }
 
     /**
-     * Something a creature may do only once a turn, as making the Attack action or a once-a-turn feature: one known by
-     * its name, or an attack with a Light weapon, which an off-hand attack waits on.
+     * Something a creature may do only once a turn, as making the Attack action or a once-a-turn feature, or what befell
+     * it that its next turn reads, as its Regeneration stopped: one known by its name, or an attack with a Light weapon,
+     * which an off-hand attack waits on.
      */
     sealed interface TurnMark {
         /** A once-a-turn thing known by its name. */
@@ -234,6 +240,9 @@ class Actor(
 
             /** A creature bearing the mark of the creature whose turn it is dropped this turn. */
             val MARK_DROPPED: TurnMark = Named.of("markDropped")
+
+            /** Damage that stops its Regeneration was taken since its own turn last started. */
+            val REGENERATION_STOPPED: TurnMark = Named.of("regenerationStopped")
         }
     }
 

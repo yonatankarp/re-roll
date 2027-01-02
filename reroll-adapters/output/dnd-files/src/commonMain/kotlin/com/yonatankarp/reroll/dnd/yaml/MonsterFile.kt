@@ -160,7 +160,7 @@ private class Defences {
     var packTactics = false
     var passage: Passage? = null
     var undeadFortitude = false
-    var regeneration: Int? = null
+    var regeneration: Monster.Regeneration? = null
 
     fun take(trait: MonsterTrait) {
         when (trait) {
@@ -177,7 +177,7 @@ private class Defences {
             MonsterTrait.PackTactics -> packTactics = true
             is MonsterTrait.MovesThrough -> passage = trait.passage
             MonsterTrait.UndeadFortitude -> undeadFortitude = true
-            is MonsterTrait.Regenerates -> regeneration = trait.hp
+            is MonsterTrait.Regenerates -> regeneration = trait.regeneration
         }
     }
 

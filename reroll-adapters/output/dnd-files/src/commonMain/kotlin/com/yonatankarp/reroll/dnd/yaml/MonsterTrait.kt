@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.dnd.grid.ground.Passage
+import com.yonatankarp.reroll.dnd.monster.Monster
 
 /** What a stat block's passive gives the monster, as far as the rules play it. */
 internal sealed interface MonsterTrait {
@@ -45,8 +46,8 @@ internal sealed interface MonsterTrait {
     /** A Constitution save against damage that drops it to 0 Hit Points, to drop to 1 instead, as a zombie's Undead Fortitude. */
     data object UndeadFortitude : MonsterTrait
 
-    /** The [hp] it regains as each of its turns starts while it has at least 1 Hit Point, as an oni's Regeneration. */
-    data class Regenerates(val hp: Int) : MonsterTrait
+    /** The Hit Points it regains as each of its turns starts while it has at least 1 Hit Point, as an oni's or a troll's Regeneration. */
+    data class Regenerates(val regeneration: Monster.Regeneration) : MonsterTrait
 
     /** Moving through other creatures' spaces, as an air elemental's Air Form. */
     data class MovesThrough(val passage: Passage) : MonsterTrait
