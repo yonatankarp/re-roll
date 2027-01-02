@@ -24,6 +24,9 @@ private const val HEALS = "{ cost: [bonusAction], targeting: { self: true }, res
 private const val BURNS = "{ cost: [magic], targeting: { creatures: 1, range: 30, side: enemy }, " +
     "resolution: { kind: save, ability: con, dc: { base: 0, add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 2d6 }, type: necrotic }], onSuccessDamage: half } }"
 
+private fun aStrikeBackOf(dice: String) = "{ cost: [reaction], trigger: { damaged: true }, targeting: { creatures: 1, range: 60, side: enemy }, " +
+    "resolution: { kind: automatic, damage: [{ amount: { dice: $dice }, type: thunder }] } }"
+
 private val DRUID = requireNotNull(ContentId.parse("srd52:class/druid"))
 private val BARBARIAN = requireNotNull(ContentId.parse("srd52:class/barbarian"))
 
@@ -215,12 +218,24 @@ class FeatureGrowthReadTest {
     @Test
     fun `dice a strike back would take are told, its healing beside it growing`() {
         // Given
-        val strikesBack = "{ cost: [reaction], trigger: { damaged: true }, targeting: { creatures: 1, range: 60, side: enemy }, " +
-            "resolution: { kind: automatic, damage: [{ amount: { dice: 1d10 }, type: thunder }] } }"
         val expected = listOf(NotPlayedYet("perTier", "addDice")) to listOf("2d10")
 
         // When
-        val actual = aFeatureWith("perTier: { addDice: 1d10 }, activations: [$HEALS, $strikesBack]").let { it.notPlayed to it.diceFor(aCharacter(5)) }
+        val actual = aFeatureWith("perTier: { addDice: 1d10 }, activations: [$HEALS, ${aStrikeBackOf("1d10")}]")
+            .let { it.notPlayed to it.diceFor(aCharacter(5)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `dice of another die than its strike back's grow the healing beside it, nothing told`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>() to listOf("2d10")
+
+        // When
+        val actual = aFeatureWith("perTier: { addDice: 1d10 }, activations: [$HEALS, ${aStrikeBackOf("1d8")}]")
+            .let { it.notPlayed to it.diceFor(aCharacter(5)) }
 
         // Then
         assertEquals(expected, actual)

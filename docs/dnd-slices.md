@@ -17685,12 +17685,12 @@ did not take yet. No save changes.
   its die. A spell the rules play deals one damage, so any other part is told.
 - **Dice of another die are told.** A step whose die is not the amount's own grew nothing and was told nowhere, except
   on healing; it is now told, on healing beside the `upcast` already told.
-- **New shapes that grow.** A mark's and a favor's dice grow by `addDice` (`Mark.upcast`, `Favor.upcast`), stored as the
-  dice of the effect they already leave, so no save changes; a mark that moves keeps the dice it was laid with
+- **New shapes that grow.** A mark's and a favor's dice grow by `addDice` (`Mark.upcast`, `Favor.upcast`), stored as
+  the dice of the effect they already leave, so no save changes; a mark that moves keeps the dice it was laid with
   (`markCarried`), and a favor cast again from another slot while the first lasts deals the stronger dice of the two
-  (`favorsOn`), not the first as other effects of one source do. The small print on a choice says nothing of the dice a
-  higher slot adds to a mark or a favor, though the slot is offered: that is the view's. A save that gives a form strikes more foes by `addTargets`, the caster picking each one's form. The
-  tactics weigh the grown dice.
+  (`favorsOn`), not the first as other effects of one source do. The small print on a choice says nothing of the dice
+  a higher slot adds to a mark or a favor, though the slot is offered: that is the view's. A save that gives a form
+  strikes more foes by `addTargets`, the caster picking each one's form. The tactics weigh the grown dice.
 - **No `srd52` spell writes any of these shapes** (a list, a part, or a mark, a favor or a form that grows by a step),
   so the tests' spells are invented and the count of pieces not played stays as it was (2218). 58 `srd52` spells still
   tell a step. `hex` and `hunter-s-mark` tell it alone, for its longer `durations`, which change nothing in play, as what
@@ -17713,9 +17713,10 @@ What a feature gains at its bearer's levels. No save changes.
 
 - **Dice by level.** A feature's `perTier` adds its dice at character levels 5, 11 and 17, all classes counted, and
   `classTiers` at each of its `at` levels in its `class` alone (`FeatureGrowthFile`). The dice are added to every
-  healing and damage of the same die among the activations the feature is used by on a turn, and are counted from the bearer as they are
-  rolled (`Amount.Growth`, `Numbers.level`), so a level gained shows at once, in play, in the tactics and in the figures
-  on the sheet. Both take one step or a list of steps, as a spell's do; a level written twice in `at` is refused.
+  healing and damage of the same die among the activations the feature is used by on a turn, and are counted from the
+  bearer as they are rolled (`Amount.Growth`, `Numbers.level`), so a level gained shows at once, in play, in the
+  tactics and in the figures on the sheet. Both take one step or a list of steps, as a spell's do; a level written
+  twice in `at` is refused.
   shortcut (weaker, told): the damage of a feature's strike back (`Passive.StrikeBack`) stays as written, so a step
   whose die it deals is told, even where the feature's healing takes it.
 - **Told.** A step no dice take (another die, dice for one damage of a list, targets, a flat bonus) is told at its place
