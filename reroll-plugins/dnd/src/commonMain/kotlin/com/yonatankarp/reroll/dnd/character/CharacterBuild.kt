@@ -260,7 +260,7 @@ class CharacterBuild private constructor(
      * but those of its species' traits and its lineage.
      */
     internal val classAndFeatPassives: List<Passive>
-        get() = classAndFeatFeatures.flatMap { it.passivesWith(pickedVariants) }
+        get() = classAndFeatFeatures.flatMap { it.passivesWith(pickedVariants, features) }
 
     /** Its class features and feats, as a form that keeps its features leaves them: [features] but its species' traits and its lineage. */
     internal val classAndFeatFeatures: List<Feature>
