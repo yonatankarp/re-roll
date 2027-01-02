@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -19,15 +21,20 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 /**
  * The Spell Scrolls [this] creature can read, each kind once, in the order it has them at hand, with the spell each
  * holds: a character in armour it is trained with ([trainedInItsArmour]) reads a scroll whose spell is on one of its
- * classes' lists. The rules read a scroll whose spell makes darts; one of any other spell is not offered yet.
+ * classes' lists, or any scroll with Use Magic Device ([Passive.AnyScroll]). The rules read a scroll whose spell makes
+ * darts; one of any other spell is not offered yet.
  */
 internal fun Actor.scrollsToRead(rulebook: Rulebook): List<Pair<ContentId, Spell>> {
     if (!trainedInItsArmour(rulebook)) return emptyList()
-    val listed = build?.classes.orEmpty().flatMap { it.spellList }.map { it.id }.toSet()
     return atHand().distinct().mapNotNull { scroll ->
-        rulebook.item(scroll)?.spell?.takeIf { it.resolves is Spell.Resolution.Automatic.Darts && it.id in listed }?.let { scroll to it }
+        rulebook.item(scroll)?.spell?.takeIf { it.resolves is Spell.Resolution.Automatic.Darts && (readsAnyScroll || lists(it)) }
+            ?.let { scroll to it }
     }
 }
+
+private val Actor.readsAnyScroll: Boolean get() = build?.passives.orEmpty().any { it is Passive.AnyScroll }
+
+private fun Actor.lists(spell: Spell): Boolean = build?.classes.orEmpty().any { list -> list.spellList.any { it.id == spell.id } }
 
 /**
  * The ways [this] creature can read each Spell Scroll it can ([scrollsToRead]) on its turn, with the part of its turn
@@ -54,15 +61,22 @@ private fun Actor.canReadNow(spell: Spell): Boolean = when (spell.castingTime) {
 internal fun Rulebook.spellOfScroll(scroll: ContentId): Spell = checkNotNull(item(scroll)?.spell) { "$scroll holds no spell" }
 
 /**
- * The check [this] creature makes before reading [spell] from a scroll, where the spell's level is above every spell
- * slot it has: of its spellcasting ability against 10 plus the spell's level. Null for a spell of a level it has a slot
- * of.
+ * The check [this] creature makes before reading [spell] from a scroll, against 10 plus the spell's level: where the
+ * spell is on its list and of a level above every spell slot it has, of its spellcasting ability; where it reads the
+ * scroll by Use Magic Device instead, an Intelligence (Arcana) check for a spell above level 1. Null for a spell on its
+ * list of a level it has a slot of, or a cantrip or level 1 spell read by Use Magic Device.
  */
+// shortcut: a creature with Use Magic Device reading a spell on its own list above its slots checks Arcana, never its
+// spellcasting ability, though printed it may pick either (weaker where that ability beats Intelligence (Arcana));
+// upgrade when a reader can be asked which.
 internal fun Actor.readingCheck(spell: Spell, rulebook: Rulebook): DndCheck.Rolled? {
     val highest = build?.spellSlots?.counts.orEmpty().indexOfLast { it > 0 } + 1
-    if (spell.level.value <= highest) return null
-    val ability = checkNotNull(spellAbility(rulebook)) { "${id.value} casts no spells" }
-    return DndCheck.OfAbility(ability, Dc.of(READING_DC + spell.level.value))
+    val dc = Dc.of(READING_DC + spell.level.value)
+    return when {
+        lists(spell) && spell.level.value <= highest -> null
+        readsAnyScroll -> DndCheck.OfSkill(Skill.Arcana, dc).takeIf { spell.level.value > RELIABLY_READ }
+        else -> DndCheck.OfAbility(checkNotNull(spellAbility(rulebook)) { "${id.value} casts no spells" }, dc)
+    }
 }
 
 /**
@@ -109,3 +123,6 @@ internal fun DndState.readTargetsToPick(frame: DndFrame.ChooseReadTargets, ruleb
 internal fun Rulebook.readingCost(scroll: ContentId): TurnCost = TurnCost.Part(spellOfScroll(scroll).castingTime.part)
 
 private const val READING_DC = 10
+
+// The highest spell level Use Magic Device reads with no check.
+private const val RELIABLY_READ = 1

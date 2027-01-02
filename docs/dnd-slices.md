@@ -17699,3 +17699,48 @@ view change.
   | `loading` dropped from the words the reader knows | `EquipmentNotPlayedTest`, both tests |
   | The reader drops Loading from a weapon's properties | `EquipmentNotPlayedTest`, a Loading weapon keeps every property |
   | Ammunition magic skips Loading weapons | `NonmagicalAttackTest`, each scope covers its own attacks (the blowgun) |
+
+#### Lane IT slice 2: thrown and used gear (#238, skipped 2027-01-02)
+
+Acid, Alchemist's Fire and Holy Water stay told (`activation`), and so does the Healer's Kit (`uses`).
+- **Why skipped.** Throwing a flask is a use of an item on a turn. No turn choice names one today, so it would need a
+  new `TurnChoice` and its record in `TurnChoiceRecords.kt`, which is a save change. The other way is to have
+  `FeatureUse.kt` (lane CL-a) read the activations of items carried.
+- **Question.** Add a `useItem {item, aim}` turn choice for an item's activation, spent with the item? Or let a
+  feature's use reach the items carried?
+- **The Healer's Kit** counts down ten uses. That is the charges save shape (below), so it waits for it.
+
+#### Lane IT slice 3: Spell Scrolls read by Use Magic Device (#238, as built 2027-01-02)
+
+`system/Reading.kt`, `feature/Passive.kt` (`Passive.AnyScroll`), dnd-files' `PassiveFile.kt` (the one `anyScroll`
+line); no engine, kernel, story, port, save or view change.
+
+- **Already played.** Reading a Spell Scroll in a fight already played: the spell cast without a slot, the check for
+  one above the reader's slots against 10 plus its level, and the scroll crumbling
+  (`plugins/rules/srd52/library/1397-spell-scroll.md`). Of the five shipped scrolls, only Magic Missile's spell plays
+  (it makes darts). Disintegrate, Teleport, Detect Magic and Magic Circle are spells the rules don't play yet. A
+  scroll whose spell takes a save or an attack would need the scroll's own DC and attack bonus from the table, which
+  is Casting's (lane CS). So the reader's `spell` finding on each scroll stays told.
+- **Plays now.** Use Magic Device's Scrolls (srd52 `feature/use-magic-device`, `anyScroll`). A character with it
+  reads any Spell Scroll, whatever its list. A cantrip or level 1 spell is read with no check. A higher one takes an
+  Intelligence (Arcana) check against 10 plus its level, and a failure wastes the scroll. The DC is never shown.
+- **Weaker than printed (`shortcut:`).** A reader with Use Magic Device whose own list holds a spell above its slots
+  always checks Arcana. As printed it may instead make the spellcasting-ability check of the scroll rules.
+- Not-played count: the `anyScroll` finding goes (one fewer).
+- Tests: `ScrollUseMagicDeviceTest` (a rogue with use magic device is offered the magic missile scroll no list of its
+  own holds; a rogue without it is offered no scroll to read; a level 1 scroll is read reliably, with no check before
+  its three darts; a level 2 scroll takes an intelligence arcana check against 12 first, and on a 19 its darts fly;
+  failing the arcana check on a 2 wastes the level 2 scroll and no dart flies; a level 1 wizard with use magic device
+  checks arcana for a level 2 scroll of its own list above its slots; a level 3 wizard with use magic device reads
+  the level 2 scroll of its own list with no check), `UseMagicDeviceReadTest` (its scrolls play, and its charges are
+  told; any scroll with an ability nobody knows is refused), `PlayedKindsTest` (29 of 262 kinds of passive).
+- Defects planted, each killed:
+
+  | Defect | Killed by |
+  |---|---|
+  | Use Magic Device not asked when scrolls are offered | a rogue with use magic device is offered the magic missile scroll |
+  | A level 1 spell checked too (reliable up to level 0) | a level 1 scroll is read reliably |
+  | A level 2 spell read reliably (reliable up to level 2) | the level 2 arcana check on a 19 and on a 2, and the level 1 wizard's |
+  | A plain Intelligence check in place of Arcana | the same three |
+  | Use Magic Device asked before the reader's own slots | a level 3 wizard reads the level 2 scroll of its own list with no check |
+  | The reader makes no passive of `anyScroll` | `UseMagicDeviceReadTest`, its scrolls play |
