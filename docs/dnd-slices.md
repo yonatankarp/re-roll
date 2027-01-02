@@ -17683,9 +17683,24 @@ spell's level or higher per casting).
   anything was replaced. An item found by the replaced id plays as the replacing one (its name, healing, weapon, armour
   or shield); the id held stays the one named, so a log and a save keep what the story wrote. On a tie (starting gear,
   the first focus) the replacing entry's own id wins, as it comes first.
-- **Left as it was.** Only items are mapped: a replaced stat block, spell, feature or class named elsewhere is looked up
-  as before. The same item held under both ids counts as two items.
-- Tests: `ReplacedItemsAssembledTest`, `ReplacedLootPlayedTest`.
+- **The other kinds play looks up by id.** A stat block an encounter names, an environmental effect and a disease a story
+  names are shelved the same way (the rulebook's stat blocks keyed by the shelf's ids), so a fight, an hour in an effect
+  and a contagion play the one replacing it. A replaced id whose replacing entry is of a kind the rules do not play (an
+  older edition's reprint) is not played either, so the run is refused with a typed `NotPlayed` rather than playing it
+  as nothing. Mapping, not refusing, was chosen as the smaller change: refusing would newly refuse every book adventure
+  that names an SRD stat block its own rules replace, which the same few lines let play.
+- **Left as it was.** A replaced spell, feature or feat is not shelved under its own id: those are listed by value (a
+  class's spells, its invocations, a category's feats), so the replacing entry would be listed twice. None throws in
+  play: assembly finds a feature or feat not played (a typed refusal), and leaves out a spell a pregen or feature
+  names (`shortcut:` in `Shelf`). A replaced stat block the content names is a second form a polymorph offers, the same
+  as the one replacing it (`shortcut:`). A scene's check against a dungeon feature names no reference the story counts,
+  so a replaced feature is not mapped and its check throws in play, as a check against any feature the content lacks
+  already did; closing it needs the story to count its checks' features (`shortcut:`). The same item held under both ids
+  counts as two items.
+- Tests: `ReplacedItemsAssembledTest` (the pregens' replaced gear, an item, armour, a weapon and a shield by the replaced
+  id, and a new character's focus by the replacing entry's own id), `ReplacedContentAssembledTest` (a stat block, an
+  environmental effect, a disease, and a disease replaced by an unplayed reprint refused), `ReplacedLootPlayedTest`
+  (a treasure, a run holding a replaced id saved, taken up and played again the same, and a merchant's stock).
 
 ## Gap fix: Incapacitated ends Concentration
 

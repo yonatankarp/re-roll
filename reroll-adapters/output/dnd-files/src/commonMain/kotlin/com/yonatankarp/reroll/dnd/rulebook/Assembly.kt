@@ -21,9 +21,9 @@ import com.yonatankarp.reroll.story.adventure.Adventure
  * every item, with the armour, weapons and shields among them; every stat block the rules play; the classes, species
  * and backgrounds a hero is made of, the first the rules play of each name; the pregens, each with the content it
  * names; the check each dungeon feature asks; what each environmental effect does; and each disease. The [derived] entries, made
- * from declared ones as a version of an item, are found by their ids and never offered as gear. An item the adventure or
- * an entry names that another entry replaces is found by that id too, as the entry [playing] for it, after the entry
- * itself, so a tie between them goes to the entry replacing it. Or everything that
+ * from declared ones as a version of an item, are found by their ids and never offered as gear. An item, a stat block,
+ * an environmental effect or a disease the adventure or an entry names that another entry replaces is found by that id too, as the entry [playing] for it, after the entry itself, so a tie between them goes
+ * to the entry replacing it; one an entry the rules do not play replaces is not played. Or everything that
  * keeps the rules from playing the content, in the order found: what the entries name that the rules do not play as
  * what it is named for, as the classes, species, backgrounds and pregens are made, with each pregen's build the rules
  * refuse; then what the adventure names; then each fight for those set apart that says nothing of their losing it;
@@ -60,7 +60,7 @@ fun assembled(
         armour,
         weapons,
         shields,
-        shelf.monsters.values.associate { entry -> Monster.Id(entry.id) to entry.playedBeside(shelf.spells.values) },
+        shelf.monsters.entries.associate { (id, entry) -> Monster.Id(id) to entry.playedBeside(shelf.spells.values) },
         shelf.equipment.mapValues { (_, entry) -> entry.spell?.let(shelf::playedSpell)?.let(entry.item::holding) ?: entry.item },
         offered,
         species,

@@ -4,7 +4,9 @@
 package com.yonatankarp.reroll.installed
 
 import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.Loaded
 import com.yonatankarp.reroll.application.port.input.play.PlaysTheRun
+import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Table
 import com.yonatankarp.reroll.application.port.output.Opened
@@ -25,7 +27,8 @@ import kotlin.test.assertEquals
 
 /**
  * The SRD 5.2 as it ships beside the adventure a, whose own Elixir replaces the SRD's Potion of Healing: at its gate the
- * player's character takes a treasure that names the SRD's potion, then the adventure ends.
+ * player's character takes a treasure that names the SRD's potion and goes on through a hall to the end, or visits a
+ * merchant stocking the SRD's potion.
  */
 @OptIn(ExperimentalPathApi::class)
 private fun theTable(): Table {
@@ -46,7 +49,10 @@ private fun theTable(): Table {
             "type: magicItem, category: potion, rarity: common, attunement: false, text: T, healing: { dice: 4d4, bonus: { base: 4 } } }\n",
         "plugins/adventures/a/scenes.yaml" to "- id: gate\n  text: G\n  choices:\n" +
             "    - { id: take, label: Take, effects: [{ kind: system, effect: \"dnd5.5e:treasure\", " +
-            "args: { items: ['srd52:item/potion-of-healing'] } }, { kind: goto, scene: end }] }\n" +
+            "args: { items: ['srd52:item/potion-of-healing'] } }, { kind: goto, scene: hall }] }\n" +
+            "    - { id: visit, label: Visit, effects: [{ kind: system, effect: \"dnd5.5e:shop\", " +
+            "args: { merchant: Mira, stock: [{ item: 'srd52:item/potion-of-healing', price: 50 }] } }] }\n" +
+            "- id: hall\n  text: H\n  choices:\n    - { id: on, label: On, effects: [{ kind: goto, scene: end }] }\n" +
             "- { id: end, text: E }\n",
     )
     for ((name, text) in files) storage.resolve(name).createParentDirectories().writeText(text)
@@ -61,6 +67,15 @@ private fun Session.answering(option: String): Session = when (val answered = an
     is Answered.Refused -> error("Refused: ${answered.reason}")
 }
 
+/** The run of [this] table once a ready-made wizard stands at the gate and has [answered] those options after. */
+private fun Table.atTheGate(vararg answered: String): Session = (listOf("ready:srd52:class/wizard", "name:Ash", "accept") + answered)
+    .fold(start(Seed("gate"), emptyMap())) { now, option -> now.answering(option) }
+
+private fun Table.takenUp(session: Session): Session = when (val loaded = load(session.saved())) {
+    is Loaded.Playing -> loaded.session
+    else -> error("Not taken up: $loaded")
+}
+
 // Loot that names an item another entry replaces is picked up as the one replacing it.
 class ReplacedLootPlayedTest {
     @Test
@@ -69,8 +84,33 @@ class ReplacedLootPlayedTest {
         val expected = "Found: Elixir."
 
         // When
-        val actual = listOf("ready:srd52:class/wizard", "name:Ash", "accept", "take")
-            .fold(theTable().start(Seed("gate"), emptyMap())) { now, option -> now.answering(option) }.prompt
+        val actual = theTable().atTheGate("take").prompt
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run holding the potion by the id it replaces is saved with it and taken up again as the same run`() {
+        // Given
+        val table = theTable()
+        val expected = Pair(true, true)
+
+        // When
+        val taken = table.takenUp(table.atTheGate("take"))
+        val actual = Pair("srd52:item/potion-of-healing" in taken.saved().text, (taken.replayed() as? Replayed.Again)?.same)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a merchant stocking a replaced potion sells the potion replacing it`() {
+        // Given
+        val expected = listOf("Elixir")
+
+        // When
+        val actual = theTable().atTheGate("visit").shop?.buy?.map { it.name }
 
         // Then
         assertEquals(expected, actual)
