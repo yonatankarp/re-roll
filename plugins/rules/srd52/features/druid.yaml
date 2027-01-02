@@ -102,6 +102,7 @@
             keep:
               - mind
               - features
+              - proficiencies
             tempHpAmount:
               bonus:
                 add:
