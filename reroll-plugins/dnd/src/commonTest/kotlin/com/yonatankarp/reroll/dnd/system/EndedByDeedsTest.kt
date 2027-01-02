@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.Deed
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -13,8 +14,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The deeds that end an effect on the one who has it, done on the paths a stat block's own actions never take: an attack
-// roll at an object on the map, and a spell cast free of a slot.
+// The deeds that end an effect on the one who has it, done on less trodden paths: an attack roll at an object on the
+// map, a spell cast free of a slot, and a stat block's spell attack, which is its spell's casting.
 
 // Invisible on the player until the deeds [endedBy] end it.
 private fun invisibleUntil(vararg endedBy: Deed) = ActiveEffect(
@@ -55,6 +56,27 @@ class EndedByDeedsTest {
         val events = fight.played(DndFrame.TakeAction(ActorId.PLAYER, free), rules = FAVORED_RANGER_RULES).events
             .mapNotNull { (it as? Occurrence.Own)?.event }
         val actual = DndEvent.EffectRanOut(ActorId.PLAYER, veiled) in events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a stat block's spell attack ends what a spell cast ends on its monster, and its weapon attack does not`() {
+        // Given: a monster rending at place 0 and casting Ice Knife at place 2, each attack missing on a 2
+        val veiled = invisibleUntil(Deed.SpellCast)
+        val monster = ActorId("m")
+        val fight = anArena(
+            aGoblin(monster, effects = listOf(veiled), hp = 200, statBlock = RENDS_OR_ICE_KNIFE) to Square(5, 4),
+            thePlayer(SRD_FIGHTER) to Square(5, 5),
+        )
+        val expected = mapOf(0 to false, 2 to true)
+
+        // When
+        val actual = expected.mapValues { (place, _) ->
+            val attack = DndFrame.AttackRoll(monster, KnownAction.Id.Printed(place), ActorId.PLAYER)
+            Occurrence.Own(DndEvent.EffectRanOut(monster, veiled)) in ARENA_RULES.runFrame(attack, fight, ScriptedDice(listOf(2, 2))).events
+        }
 
         // Then
         assertEquals(expected, actual)

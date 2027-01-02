@@ -51,8 +51,9 @@ private const val LOWEST_RECHARGE = 2
  * rules do not play, is left out, and each piece told. An action that forces a saving throw is read as [SAVE_ACTIVATION] says, its uses as an
  * attack's, and one that lands with no roll and no save as [SURE_ACTIVATION] says, its uses as an attack's too;
  * `spell: true` beside a save says it casts a spell, as the spell's id (`spell: srd52:spell/magic-missile`) beside a
- * sure action does, and `spell` beside any other action, or written the other way beside either, is told and leaves it
- * out. Its name, and the name of each shape it is printed for, may be anything but empty.
+ * sure action does, and beside an attack it says again what the attack's `type` says, a spell attack or not; `spell`
+ * beside any other action, or written the other way beside one of these, is told and leaves it out. Its name, and the
+ * name of each shape it is printed for, may be anything but empty.
  */
 internal fun printedAction(shapes: Shapes, attacks: Map<String, Int> = emptyMap()): Reads<PrintedRead> = Keys.map {
     val toldBefore = told
@@ -150,8 +151,9 @@ internal fun printedAction(shapes: Shapes, attacks: Map<String, Int> = emptyMap(
             )
         }
     }
-    if (spell != null) tellAt("spell", "spell")
     val attack = required("activation", ATTACK_ACTIVATION)
+    // The mark beside a spell attack says what its `type` does; one the attack's type gives the lie to is told.
+    if (spell != null && spell != attack?.spell) tellAt("spell", "spell")
     val withTheAction = attacksWithTheAction(written("activation"))
     val uses = usesOf(attack?.pool, recharge, perDay)
     val plays = attack?.takeIf { told - toldBefore == it.ridersLeftOff }
