@@ -251,6 +251,11 @@ classDiagram
         +from: D20Face
         +summary: PassiveSummary
     }
+    class `Passive.CutsAHit` {
+        +against: Set#lt;DamageType#gt;
+        +amount: Amount
+        +summary: PassiveSummary
+    }
     class `Passive.Darkvision` {
         <<data>>
         +feet: Int
@@ -527,6 +532,7 @@ classDiagram
     `Passive` <|.. `Passive.CheckBonus`
     `Passive` <|.. `Passive.ClimbSpeed`
     `Passive` <|.. `Passive.CriticalRange`
+    `Passive` <|.. `Passive.CutsAHit`
     `Passive` <|.. `Passive.Darkvision`
     `Passive` <|.. `Passive.Evasion`
     `Passive` <|.. `Passive.FreeCasts`
@@ -593,6 +599,7 @@ classDiagram
     `Passive.CheckBonus` --> `PassiveSummary` : summary
     `Passive.ClimbSpeed` --> `PassiveSummary` : summary
     `Passive.CriticalRange` --> `PassiveSummary` : summary
+    `Passive.CutsAHit` --> `PassiveSummary` : summary
     `Passive.Darkvision` --> `PassiveSummary` : summary
     `Passive.Evasion` --> `PassiveSummary` : summary
     `Passive.FreeCasts` --> `PassiveSummary` : summary

@@ -46,6 +46,8 @@ private val THE_SPELL = Trigger.Targeted(ActorId.PLAYER, ROADSIDE_GOBLIN_1, spel
 
 private val UNCANNY_DODGE = Feature.Id(requireNotNull(ContentId.parse("srd52:feature/uncanny-dodge")))
 
+private val DEFLECT_ATTACKS = Feature.Id(requireNotNull(ContentId.parse("srd52:feature/deflect-attacks")))
+
 private val THE_DAMAGE_ROLLED = Trigger.DamageRolled(
     ActorId.PLAYER, ROADSIDE_GOBLIN_1, listOf(Trigger.DamageRolled.Part(DamageType.Slashing, 6)), THE_HIT.hit,
 )
@@ -111,10 +113,13 @@ class ReactionChoicesTest {
     }
 
     @Test
-    fun `uncanny dodge is named for halving the damage, then the damage is taken`() {
+    fun `uncanny dodge and deflect attacks are each named on the damage, then the damage is taken`() {
         // Given
-        val offer = ReactionOffer(ActorId.PLAYER, THE_DAMAGE_ROLLED, listOf(Reaction.Feature(UNCANNY_DODGE)))
-        val expected = listOf("feature:$UNCANNY_DODGE" to "Use Uncanny Dodge: take half the damage", "decline" to "Take the damage")
+        val offer = ReactionOffer(ActorId.PLAYER, THE_DAMAGE_ROLLED, listOf(Reaction.Feature(UNCANNY_DODGE), Reaction.Feature(DEFLECT_ATTACKS)))
+        val expected = listOf(
+            "feature:$UNCANNY_DODGE" to "Use Uncanny Dodge on the damage", "feature:$DEFLECT_ATTACKS" to "Use Deflect Attacks on the damage",
+            "decline" to "Take the damage",
+        )
 
         // When
         val actual = THE_VIEW.choices(asked(offer), THE_ROADSIDE).labels()

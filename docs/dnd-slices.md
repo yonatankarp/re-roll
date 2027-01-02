@@ -16637,14 +16637,45 @@ as its first user; Deflect Attacks comes next on the same offer.
   dodge.
 - **Heavy Armor Master** is left out of RX: it is not in the SRD, so it waits on a book's rules data, and its play
   would be a passive cut of the damage taken, not a Reaction.
-- **View** (`AskedWords`, `Choices`, `Spots.strike` draws nothing for it): "Use Uncanny Dodge: take half the damage",
-  then "Take the damage".
+- **View** (`AskedWords`, `Choices`, `Spots.strike` draws nothing for it): "Use Uncanny Dodge on the damage" (since
+  RX6, worded as every dodge is), then "Take the damage".
 - **Tests.** `UncannyDodgeTest` (17), `DodgeReadTest` (7), `DamageRolledSavedTest` (7), one in `ReactionChoicesTest`;
   the golden save gains the offer, the reaction taken and let pass, and the question.
 - **Mutants**: 12 planted, 12 killed (the sight, Reaction and Incapacitated checks dropped, no Reaction spent, halving
   rounded up, each part floored on its own, a mark halved too, a companion asked, letting it pass halving, the offer
   made without the feature, a trigger read as a hit when it only holds `hitByAttack`, a saved offer's parts cut short).
   The trigger one survived until a dodge against Slashing alone was tested.
+
+## RX6 (#238 lane 8, #310): a monk's Deflect Attacks
+
+- **Saved.** Nothing new: the cut is offered on the damage rolled (`damageRolled`, RX5), and a `React` names the
+  feature.
+- **Read** (`DodgeFile.kt`). A feature's activation for the Reaction alone, on itself, when an attack roll hits its user
+  (`hitByAttack`, with `damagedBy` the types it is taken against, where it lists any), whose one effect cuts the damage
+  by an amount (`reduceDamage` with `amount`), plays as `Passive.CutsAHit`, read with the stat blocks' damage-cut readers
+  (`RANGED_HIT_TRIGGER`, `CUT_FROM_THE_HIT`). Its label is read: the Reaction is offered by the feature's name. A cut
+  only against ranged attacks, a halving against some types alone, and every other cost, reach, resolution or key is
+  told, and nothing plays.
+- **Played** (`Dodging.kt`). The offer stands where the damage rolled includes, in a part that deals some, a type the
+  cut is taken against; the player is asked as for Uncanny Dodge, a companion takes it at once. Taking it spends the
+  Reaction and rolls the amount (1d10 plus the Dexterity modifier and Monk level in srd52's data) on the bearer's
+  numbers, taken off the attack's total damage in the order the parts are dealt (its own, then favors', marks' and
+  riding features'), none below 0. The d10 is drawn only once the cut is taken, after the damage roll.
+- **Weaker than printed, recorded here.** The throw back, spending a Focus Point once the damage is cut to 0 to make a
+  creature within 5 feet (melee) or 60 feet (ranged) make a Dexterity save against the monk's DC or take two Martial
+  Arts dice plus its Dexterity modifier of the attack's type, is told (`deflect`) and not played: no feature of a hero
+  forces a save outside a spell yet, as only a stat block's do (`MonsterSaves`), and a stat block's Deflect Missile
+  leaves it told the same way.
+- **Deflect Energy** (Monk 13) writes `overrides` of Deflect Attacks, which is told, so its own activation plays as a
+  second cut against any type beside the first: a level 13 monk is offered both, the same cut. Nothing plays stronger,
+  as only one Reaction is spent.
+- **View.** Every dodge is worded by its feature on the damage ("Use Deflect Attacks on the damage"), so the view reads
+  no passive.
+- **Tests.** `DeflectAttacksTest` (7); `DodgeReadTest` 10 (the shipped Deflect Attacks, a cut against any type, one
+  against ranged attacks alone, one for an ally; a dodge's label now plays, and a dodge that heals is told where the
+  one cutting by dice was); one in `ReactionChoicesTest` for both dodges' words.
+- **Mutants**: 8 planted, 8 killed (the types ignored, a part dealing nothing counted, the cut one short, taken from the
+  last part first, played as a halving; read with the throw back refused, against any type, a ranged-only cut played).
 
 ## #285: a stat block's Invisibility, ended by its bearer's own deeds
 

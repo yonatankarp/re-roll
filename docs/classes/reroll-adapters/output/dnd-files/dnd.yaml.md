@@ -658,6 +658,10 @@ classDiagram
         +area: Monster.SaveAction.Area
         +feet: Int
     }
+    class `ReadCut` {
+        +amount: Amount
+        +deflects: Int
+    }
     class `ReadRampage` {
         +makes: String
         +uses: Monster.Action.Uses.PerDay
@@ -893,6 +897,9 @@ classDiagram
     class `UsedFeature.ActionStrike` {
         <<data object>>
     }
+    class `UsedFeature.CutsAHit` {
+        +cut: Passive.CutsAHit
+    }
     class `UsedFeature.HalvesAHit` {
         <<data object>>
     }
@@ -1074,6 +1081,7 @@ classDiagram
     `SureDoes` <|.. `SureDoes.Pull`
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
     `UsedFeature` <|.. `UsedFeature.ActionStrike`
+    `UsedFeature` <|.. `UsedFeature.CutsAHit`
     `UsedFeature` <|.. `UsedFeature.HalvesAHit`
     `UsedFeature` <|.. `UsedFeature.Lucky`
     `UsedFeature` <|.. `UsedFeature.OnTurn`

@@ -92,6 +92,9 @@ internal sealed interface UsedFeature {
     /** Halving an attack's damage against it with its Reaction, once the damage is rolled. */
     data object HalvesAHit : UsedFeature
 
+    /** Cutting an attack's damage against it with its Reaction, once the damage is rolled, as [cut] says. */
+    class CutsAHit(val cut: Passive.CutsAHit) : UsedFeature
+
     /** The Unarmed Strike any creature makes with its action, as Martial Arts' first strike, which it improves. */
     data object ActionStrike : UsedFeature
 

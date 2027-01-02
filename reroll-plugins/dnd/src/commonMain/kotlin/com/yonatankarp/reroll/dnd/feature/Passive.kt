@@ -160,6 +160,17 @@ sealed interface Passive {
     }
 
     /**
+     * When an attacker it can see hits it with an attack roll whose damage includes a type it is taken [against] (any,
+     * where that is empty), it may take its Reaction to cut that attack's total damage against it by [amount], rolled, as
+     * Deflect Attacks: the damage rolled, before its resistances and the like.
+     */
+    class CutsAHit(val amount: Amount, against: Set<DamageType>) : Passive {
+        val against: Set<DamageType> = against.toSet()
+
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /**
      * Once its attack roll hits a target within [feet], before the damage is rolled, it may spend a use of [spends] to do
      * each of [does] to the target, one no larger than [largest] where it says, as Fire's Burn's 1d10 Fire damage and
      * Hill's Tumble's Prone; what it does besides damage only once the hit deals the target some.

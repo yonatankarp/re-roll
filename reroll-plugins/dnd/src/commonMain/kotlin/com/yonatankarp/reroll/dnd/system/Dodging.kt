@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.sight.seesCreature
@@ -24,20 +25,27 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 internal fun DndState.dodgeOffer(frame: DndFrame.ApplyHit, rolled: RolledHit, rulebook: Rulebook): Stepped? {
     if (rolled.leaps || rolled.parts.sumOf { it.values.sum() } <= 0) return null
     val target = actors[frame.target] ?: return null
-    if (dodgesFor(target, frame.attacker, rulebook).isEmpty()) return null
     val parts = rolled.parts.flatMap { hits -> hits.map { (type, amount) -> Trigger.DamageRolled.Part(type, amount) } }
+    if (dodgesFor(target, frame.attacker, parts, rulebook).isEmpty()) return null
     val offer = DndFrame.OfferReaction(Trigger.DamageRolled(frame.target, frame.attacker, parts, frame))
     return SystemResult(events = rolled.events, next = listOf(Next.Run(offer)))
 }
 
 /**
- * The Reactions [bearer] may take to lessen the damage of a hit by [attacker]: each feature that halves a hit
- * ([Passive.HalvesAHit]), while it sees the attacker. None while it is down or Incapacitated, or has no Reaction.
+ * The Reactions [bearer] may take to lessen the [parts] of damage of a hit by [attacker]: each feature that halves a hit
+ * ([Passive.HalvesAHit]) or cuts one whose damage includes a type it is taken against ([Passive.CutsAHit]), while it
+ * sees the attacker. None while it is down or Incapacitated, or has no Reaction.
  */
-internal fun DndState.dodgesFor(bearer: Actor, attacker: ActorId, rulebook: Rulebook): List<Reaction.Feature> {
+internal fun DndState.dodgesFor(bearer: Actor, attacker: ActorId, parts: List<Trigger.DamageRolled.Part>, rulebook: Rulebook): List<Reaction.Feature> {
     val hitting = actors[attacker] ?: return emptyList()
     if (bearer.isDown || bearer.isIncapacitated || !bearer.budget.reaction || !seesCreature(bearer, hitting, rulebook)) return emptyList()
-    return bearer.build?.features.orEmpty().filter { Passive.HalvesAHit in it.passives }.map { Reaction.Feature(it.id) }
+    val dealt = parts.filter { it.amount > 0 }.map { it.type }.toSet()
+    return bearer.build?.features.orEmpty().filter { feature -> feature.dodge(dealt) != null }.map { Reaction.Feature(it.id) }
+}
+
+/** The passive by which this feature lessens a hit dealing [dealt] types of damage, if any. */
+private fun Feature.dodge(dealt: Set<DamageType>): Passive? = passives.firstOrNull { passive ->
+    passive == Passive.HalvesAHit || (passive is Passive.CutsAHit && (passive.against.isEmpty() || passive.against.any { it in dealt }))
 }
 
 /**
@@ -46,7 +54,7 @@ internal fun DndState.dodgesFor(bearer: Actor, attacker: ActorId, rulebook: Rule
  */
 internal fun DndState.dodgeOffered(trigger: Trigger.DamageRolled, rulebook: Rulebook, dice: Dice): Stepped {
     val bearer = actors[trigger.bearer] ?: return SystemResult()
-    val dodges = dodgesFor(bearer, trigger.source, rulebook)
+    val dodges = dodgesFor(bearer, trigger.source, trigger.parts, rulebook)
     if (dodges.isEmpty()) return rolledLanded(trigger, trigger.parts, rulebook, dice)
     if (bearer.id != ActorId.PLAYER) return SystemResult(next = listOf(Next.Run(DndFrame.React(bearer.id, dodges.first(), trigger))))
     val offer = ReactionOffer(bearer.id, trigger, dodges)
@@ -56,14 +64,32 @@ internal fun DndState.dodgeOffered(trigger: Trigger.DamageRolled, rulebook: Rule
 
 /**
  * [reactor] taking [reaction] against [trigger]'s damage: where it still may ([dodgesFor]), its Reaction spent and the
- * attack's own damage halved ([halved]) before the hit lands; otherwise the damage lands as rolled.
+ * damage lessened before the hit lands, the attack's own halved ([halved]) or the whole cut by the amount rolled on
+ * [dice] ([cutBy]); otherwise the damage lands as rolled.
  */
 internal fun DndState.dodged(reactor: ActorId, reaction: Reaction, trigger: Trigger.DamageRolled, rulebook: Rulebook, dice: Dice): Stepped {
     val bearer = actors[reactor]?.takeIf { it.id == trigger.bearer }
-    if (bearer == null || reaction !in dodgesFor(bearer, trigger.source, rulebook)) return rolledLanded(trigger, trigger.parts, rulebook, dice)
+    if (bearer == null || reaction !in dodgesFor(bearer, trigger.source, trigger.parts, rulebook)) return rolledLanded(trigger, trigger.parts, rulebook, dice)
+    val dealt = trigger.parts.filter { it.amount > 0 }.map { it.type }.toSet()
+    val dodge = bearer.build?.features.orEmpty().firstOrNull { it.id == (reaction as? Reaction.Feature)?.feature }?.dodge(dealt)
     val spent = listOf(Occurrence.Own(DndEvent.BudgetSpent(reactor, Actor.Budget.Part.Reaction)))
-    val landed = afterOwn(spent).rolledLanded(trigger, halved(trigger.parts, ownParts(trigger)), rulebook, dice)
+    val lessened = if (dodge is Passive.CutsAHit) {
+        cutBy(trigger.parts, dodge.amount.roll(bearer.numbers(rulebook), dice, 1))
+    } else {
+        halved(trigger.parts, ownParts(trigger))
+    }
+    val landed = afterOwn(spent).rolledLanded(trigger, lessened, rulebook, dice)
     return SystemResult(events = spent + landed.events, next = landed.next)
+}
+
+/** [parts] with [amount] taken off them in the order they are dealt, none below 0: the attack's total damage cut. */
+internal fun cutBy(parts: List<Trigger.DamageRolled.Part>, amount: Int): List<Trigger.DamageRolled.Part> {
+    var left = maxOf(0, amount)
+    return parts.map { part ->
+        val taken = minOf(part.amount, left)
+        left -= taken
+        part.copy(amount = part.amount - taken)
+    }
 }
 
 /**

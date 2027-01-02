@@ -1,12 +1,16 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A feature taken with the Reaction alone when an attack roll hits its user (`hitByAttack: true`), on itself, halving
-// the damage (`reduceDamage` with `halve: true`), plays as Uncanny Dodge; any other cost, reach or resolution is told.
+// the damage (`reduceDamage` with `halve: true`), plays as Uncanny Dodge, and cutting it by an amount, as Deflect
+// Attacks; any other cost, reach or resolution is told.
 
 private const val WHEN_HIT = "trigger: { hitByAttack: true }"
 
@@ -14,11 +18,13 @@ private const val ITSELF = "targeting: { self: true }"
 
 private const val HALVED = "resolution: { kind: automatic, effects: [{ kind: reduceDamage, halve: true }] }"
 
+private const val CUT = "resolution: { kind: automatic, effects: [{ kind: reduceDamage, amount: { dice: 1d10 } }] }"
+
 private fun aDodge(keys: String): FeatureEntry = aFeatureWith("activations: [{ $keys }]")
 
 private fun FeatureEntry.read() = passives.map(::seen) to notPlayed
 
-private fun told(key: String) = emptyList<Any>() to listOf(NotPlayedYet("activations.0.$key", key))
+private fun told(key: String, piece: String = key) = emptyList<Any>() to listOf(NotPlayedYet("activations.0.$key", piece))
 
 class DodgeReadTest {
     @Test
@@ -34,12 +40,49 @@ class DodgeReadTest {
     }
 
     @Test
-    fun `the shipped deflect attacks, taken only against some types of damage, plays no dodge`() {
-        // Given
-        val expected = false
+    fun `the shipped deflect attacks plays as cutting a bludgeoning, piercing or slashing hit by 1d10, its throw back told`() {
+        // Given: 1d10 plus the creature's Dexterity modifier, 3, and its levels in the class, 7
+        val expected = listOf("cuts a hit" to listOf(DiceExpression(1, Die.D10), 10, setOf(DamageType.Bludgeoning, DamageType.Piercing, DamageType.Slashing))) to
+            listOf(NotPlayedYet("activations.0.resolution.effects.0.deflect", "deflect"))
 
         // When
-        val actual = Passive.HalvesAHit in shipped<FeatureEntry>("srd52:feature/deflect-attacks").passives
+        val actual = shipped<FeatureEntry>("srd52:feature/deflect-attacks").read()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cut taken against any type of damage plays against any`() {
+        // Given
+        val expected = listOf("cuts a hit" to listOf(DiceExpression(1, Die.D10), 0, emptySet<DamageType>())) to emptyList<NotPlayedYet>()
+
+        // When
+        val actual = aDodge("cost: [reaction], $WHEN_HIT, $ITSELF, $CUT").read()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cut taken only against ranged attacks is told at its trigger`() {
+        // Given
+        val expected = told("trigger", "ranged")
+
+        // When
+        val actual = aDodge("cost: [reaction], trigger: { hitByAttack: true, ranged: true }, $ITSELF, $CUT").read()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cut for an ally is told at its targeting`() {
+        // Given
+        val expected = told("targeting")
+
+        // When
+        val actual = aDodge("cost: [reaction], $WHEN_HIT, targeting: { creatures: 1, range: 5, side: ally }, $CUT").read()
 
         // Then
         assertEquals(expected, actual)
@@ -82,12 +125,12 @@ class DodgeReadTest {
     }
 
     @Test
-    fun `a dodge lessening the damage by dice is told at its resolution`() {
+    fun `a dodge healing its user in place of lessening the damage is told at its resolution`() {
         // Given
-        val expected = told("resolution")
+        val expected = told("resolution.effects.0", "heal")
 
         // When
-        val actual = aDodge("cost: [reaction], $WHEN_HIT, $ITSELF, resolution: { kind: automatic, effects: [{ kind: reduceDamage, amount: { dice: 1d10 } }] }")
+        val actual = aDodge("cost: [reaction], $WHEN_HIT, $ITSELF, resolution: { kind: automatic, effects: [{ kind: heal, amount: { dice: 1d10 } }] }")
             .read()
 
         // Then
@@ -95,9 +138,9 @@ class DodgeReadTest {
     }
 
     @Test
-    fun `a dodge with a label is told at its label`() {
+    fun `a dodge with a label plays, offered by its feature's name`() {
         // Given
-        val expected = told("label")
+        val expected = listOf(seen(Passive.HalvesAHit)) to emptyList<NotPlayedYet>()
 
         // When
         val actual = aDodge("cost: [reaction], label: Dodge, $WHEN_HIT, $ITSELF, $HALVED").read()
