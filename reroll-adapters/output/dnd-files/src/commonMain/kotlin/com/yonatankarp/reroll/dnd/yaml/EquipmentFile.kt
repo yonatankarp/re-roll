@@ -5,6 +5,8 @@ import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.Shield
 import com.yonatankarp.reroll.dnd.equipment.Weapon
+import com.yonatankarp.reroll.dnd.formula.Amount
+import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -38,7 +40,8 @@ private val WEAPON_RIDERS = arrayOf("hitSave", "hitEffects", "natural20", "break
  * magic item's attunement, who may attune to it as `attuneBy` names them, and its bonuses to Armor Class and saving
  * throws, play, and a weapon made from a plain one or giving bonuses is a magic weapon; a magic weapon's bonuses to
  * attack and damage rolls and magic armour's or a shield's to Armor Class play where the item needs no attunement and
- * carries no curse; its other bonuses, curses, charges and activations, and all of these on magic gear, are not played yet.
+ * carries no curse, and a magic item's charges where they cast one spell ([charged]); its other bonuses, curses, charges
+ * and activations, and all of these on magic gear, are not played yet.
  */
 internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(item) {
     val (id, replaces, library) = base()
@@ -59,7 +62,8 @@ internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(ite
     // A magic weapon, armour or shield that needs attunement is attuned to as a magic item is, at rest.
     val attunedGear = (type == Type.Weapon || type == Type.Armor || type == Type.Shield) && attunes() && !bound()
     val magic = if (type == Type.MagicItem) magic() else Magic(attunement = attunedGear, bonuses = emptyList())
-    val spell = if (type == Type.MagicItem) scrollSpell() else null
+    val charged = if (type == Type.MagicItem) charged() else null
+    val spell = if (type == Type.MagicItem) charged?.second ?: scrollSpell() else null
     val attunementBy = if (type == Type.MagicItem) optional("attunementBy", Values.words) else null
     val artisan = type == Type.Tool && optional("artisan", Values.trueOrFalse) == true
     val toolAbility = if (type == Type.Tool) optional("ability", Values.oneOf(Words.abilities)) else null
@@ -73,7 +77,7 @@ internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(ite
             name, cost, healing, magic.attunement, magic.bonuses, described.category, described.rarity,
             weight = weight, attunementBy = attunementBy, artisan = artisan, attunedBy = magic.attunedBy,
             toolAbility = toolAbility, sheds = shedding?.glow, fuel = shedding?.fuel, kindles = kindles,
-            burnsFor = shedding?.burnsFor, focus = focus, componentPouch = pouch,
+            burnsFor = shedding?.burnsFor, focus = focus, componentPouch = pouch, charges = charged?.first,
         )
         EquipmentEntry(id, replaces, library, item, gear, tool = type == Type.Tool, described.text, weight, spell)
     } else {
@@ -278,9 +282,77 @@ private fun Keys.magicItem(): Described {
         "abilities", "passives", "study", "chooseSkill", "weaponTraining", "anyTraining", "noStrength",
         "ammunition", "forms", "altTypes", "returning", "hitDamage", "damageType", "addProperties", "activation", "verb",
         "untilLongRest", "unknownSpell", "coats", "storesSpells", "boundSpell", "evolving", "variants",
-        *WEAPON_RIDERS, *CHARGED,
+        *WEAPON_RIDERS,
     )
     return Described(text, category, rarity)
+}
+
+/**
+ * A charged magic item's charges and the spell they cast, as a Wand of Magic Missiles': one pool (`resources`) of a
+ * whole number of charges, regained at `dawn` by a whole number and dice (`amount`, `roll`); one spell cast for one
+ * charge (`casts`), its `level` and `upTo` read; and its last charge destroying it on a d20's 1 (`lastCharge:
+ * destroyed`), or doing nothing where none is written. Anything else charged, or charges on a potion that heals, is
+ * told, and the item plays with no charges.
+ */
+private fun Keys.charged(): Pair<Item.Charges, ContentId>? {
+    if (CHARGED.none(::has)) return null
+    val other = has("healing") || has("spell") || has("boundSpell") || has("activation")
+    if (other || !has("resources") || !has("casts")) return null.also { notPlayed(*CHARGED) }
+    val pool = required("resources", Values.list(CHARGE_POOL, atLeastOne = true))
+    val cast = required("casts", Values.list(CHARGE_CAST, atLeastOne = true))
+    // One that becomes another item with its last charge (`{ becomes }`) is told, as is one that vanishes.
+    val last = if (written("lastCharge") is Yaml.Mapping) {
+        null.also { notPlayed("lastCharge") }
+    } else {
+        optional("lastCharge", Values.oneOf(mapOf("destroyed" to Item.Charges.LastCharge.Destroys), setOf("vanishes")))
+    }
+    notPlayed("granted", "split", "whileCharged", "activations", "lastChargeTwenty")
+    if ((pool?.size ?: 1) > 1) notPlayed("resources")
+    if ((cast?.size ?: 1) > 1) notPlayed("casts")
+    val (most, regained) = pool?.singleOrNull() ?: return null
+    val spell = cast?.singleOrNull() ?: return null
+    if (!allPlayed) return null
+    // Its spell is told as a scroll's is: the rules cast only one that makes darts, and only in a fight.
+    tellAt("casts.0.spell", "spell")
+    return Item.Charges(most, regained, last ?: Item.Charges.LastCharge.Nothing) to spell
+}
+
+// A pool of charges: `max` a whole number and one `recharge` at dawn, its `amount` and the dice it rolls, added up; a
+// `max` or an `amount` worked out, or "all", is told.
+private val CHARGE_POOL: Reads<Pair<Int, Amount>> = Keys.map {
+    required("id", Values.words)
+    val most = if (written("max") is Yaml.Number) required("max", Values.whole(least = 1)) else null.also { notPlayed("max") }
+    val recharge = required("recharge", Values.list(DAWN_RECHARGE, atLeastOne = true))
+    notPlayed("rolled", "startsWith")
+    if ((recharge?.size ?: 1) > 1) notPlayed("recharge")
+    val regained = recharge?.singleOrNull()
+    if (most != null && regained != null && allPlayed) most to regained else null
+}
+
+// shortcut: dawn is read as the end of a Long Rest, once a day; upgrade when the hours of the day are kept.
+private val DAWN_RECHARGE: Reads<Amount> = Keys.map {
+    required("on", Values.oneOf(mapOf("dawn" to Unit), setOf("turnStart", "shortRest", "longRest", "initiative")))
+    val amount = if (written("amount") is Yaml.Number) required("amount", Values.whole(least = 0)) else null.also { notPlayed("amount") }
+    val roll = optional("roll", DICE)
+    notPlayed("rollAtLeast", "upTo", "uses", "heal", "every", "everyDie")
+    when {
+        amount == null || !allPlayed -> null
+        amount == 0 && roll == null -> tellWhole("amount")
+        else -> Amount(roll?.let { Amount.Rolled(it, null) }, Formula(amount, emptyList(), null).takeIf { amount > 0 })
+    }
+}
+
+// A spell cast for one charge, as a Wand of Magic Missiles' level 1 Magic Missile; more charges for a higher level
+// (`upTo`) are read and cast at level 1. Numbers of the item's own (`dc`, `attack`) and limits on the cast are told.
+private val CHARGE_CAST: Reads<ContentId> = Keys.map {
+    val spell = required("spell", Values.contentId)
+    val charges = optional("charges", Values.whole(least = 0)) ?: 1
+    val level = optional("level", Values.whole(least = 0, most = 9))
+    optional("upTo", Values.whole(least = 2))
+    notPlayed("resource", "dc", "attack", "gold", "self", "radius", "creatureTypes", "swimmers", "userEffects", "bonusAction")
+    if (charges != 1) tellWhole("charges")
+    if (level != null && level != 1) tellWhole("level")
+    spell?.takeIf { allPlayed }
 }
 
 /**

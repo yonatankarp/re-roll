@@ -189,10 +189,15 @@ sealed interface TurnChoice {
 
     /**
      * Read the Spell Scroll [scroll] it has at hand, named [name], casting its spell without a slot as [aim] says, the
-     * scroll used up.
+     * scroll used up; or cast the spell of a charged item, as a Wand of Magic Missiles, from the [copy] it carries of it
+     * (the first, 0, for a scroll), spending a charge.
      */
-    data class Read(val scroll: ContentId, val name: String, val aim: Cast.Aim) : TurnChoice {
-        override val option get() = Option(Option.Id("item:$scroll|${aim.id}"), "Read $name: ${aim.words}")
+    data class Read(val scroll: ContentId, val name: String, val aim: Cast.Aim, val copy: Int = 0) : TurnChoice {
+        init {
+            require(copy >= 0) { "A copy is counted from 0, not $copy" }
+        }
+
+        override val option get() = Option(Option.Id("item:$scroll|${aim.id}${if (copy > 0) "|$copy" else ""}"), "Read $name: ${aim.words}")
     }
 
     /**

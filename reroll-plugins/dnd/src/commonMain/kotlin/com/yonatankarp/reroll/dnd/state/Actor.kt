@@ -55,8 +55,15 @@ class Actor(
     val ordeal: Int = 0,
     prepared: List<Spell.Id>? = null,
     fuelKept: Map<ContentId, Int> = emptyMap(),
+    chargesSpent: Map<ContentId, List<Int>> = emptyMap(),
 ) {
     val effects: List<ActiveEffect> = effects.toList()
+
+    /**
+     * The charges spent from each copy of a charged item it carries, as a wand's, one for each copy in the order it
+     * carries them; an item none of whose copies has spent any has no entry.
+     */
+    val chargesSpent: Map<ContentId, List<Int>> = chargesSpent.mapValues { it.value.toList() }
 
     /** The magic items it is attuned to, in the order it attuned to them. */
     val attuned: List<ContentId> = attuned.toList()
@@ -85,6 +92,9 @@ class Actor(
         require(ordeal >= 0) { "An ordeal's penalty can't be $ordeal" }
         require(build == null || monster == null) { "A creature is a character or a monster, not both" }
         require(this.fuelKept.values.all { it >= 1 }) { "A light kept out keeps some fuel" }
+        require(this.chargesSpent.values.all { spent -> spent.all { it >= 0 } && spent.any { it > 0 } }) {
+            "An item's entry of charges spent has some spent, and none fewer than none"
+        }
     }
 
     internal fun copy(
@@ -108,6 +118,7 @@ class Actor(
         prepared: List<Spell.Id>? = this.prepared,
         ordeal: Int = this.ordeal,
         fuelKept: Map<ContentId, Int> = this.fuelKept,
+        chargesSpent: Map<ContentId, List<Int>> = this.chargesSpent,
     ) = Actor(
         id = id,
         side = side,
@@ -132,6 +143,7 @@ class Actor(
         prepared = prepared,
         ordeal = ordeal,
         fuelKept = fuelKept,
+        chargesSpent = chargesSpent,
     )
 
     enum class Side { Party, Enemy }
@@ -429,11 +441,12 @@ class Actor(
         other.concentratingOn == concentratingOn && other.pregen == pregen && other.attuned == attuned && other.name == name &&
         other.granted == granted &&
         other.diseases == diseases && other.ordeal == ordeal && other.prepared == prepared &&
-        other.fuelKept == fuelKept
+        other.fuelKept == fuelKept && other.chargesSpent == chargesSpent
 
     override fun hashCode(): Int = listOf(
         id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory, build,
         heroicInspiration, monster, concentratingOn, pregen, attuned, name, granted, diseases, ordeal, prepared, fuelKept,
+        chargesSpent,
     ).hashCode()
 
     override fun toString(): String =
@@ -442,7 +455,7 @@ class Actor(
             "inventory=$inventory, build=$build, heroicInspiration=$heroicInspiration, monster=$monster, " +
             "concentratingOn=$concentratingOn, pregen=$pregen, attuned=$attuned, name=$name, granted=$granted, " +
             "diseases=$diseases, " +
-            "ordeal=$ordeal, prepared=$prepared, fuelKept=$fuelKept)"
+            "ordeal=$ordeal, prepared=$prepared, fuelKept=$fuelKept, chargesSpent=$chargesSpent)"
 
     /** A dying party member with three successes and fewer than three failures: no more Death Saving Throws. */
     val isStable: Boolean get() =

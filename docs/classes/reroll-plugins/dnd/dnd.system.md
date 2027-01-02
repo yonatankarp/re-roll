@@ -1855,6 +1855,7 @@ classDiagram
     class `TurnChoice.Read` {
         <<data>>
         +aim: TurnChoice.Cast.Aim
+        +copy: Int
         +name: String
         +option: Option
         +scroll: ContentId

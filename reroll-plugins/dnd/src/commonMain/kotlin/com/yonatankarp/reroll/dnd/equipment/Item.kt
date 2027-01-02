@@ -22,7 +22,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * [burnsFor] hours and is used up; a light has one or the other, and anything else neither. One that [kindles], as a
  * Tinderbox, lights a light. A Spellcasting Focus is one of a [focus] kind, which the classes using that kind cast
  * with in place of their spells' Material components that have no cost; a [componentPouch] holds those components for
- * any spellcaster.
+ * any spellcaster. A charged magic item, as a Wand of Magic Missiles, has [charges], each copy its own, spent to cast
+ * its [spell]; null for anything else.
  */
 class Item(
     val name: String,
@@ -44,6 +45,7 @@ class Item(
     val burnsFor: Int? = null,
     val focus: Focus? = null,
     val componentPouch: Boolean = false,
+    val charges: Charges? = null,
 ) {
     val bonuses: List<Bonus> = bonuses.toList()
 
@@ -61,7 +63,7 @@ class Item(
     fun holding(spell: Spell): Item =
         Item(
             name, cost, healing, attunement, bonuses, category, rarity, spell, weight, attunementBy, artisan, attunedBy,
-            toolAbility, sheds, fuel, kindles, burnsFor, focus, componentPouch,
+            toolAbility, sheds, fuel, kindles, burnsFor, focus, componentPouch, charges,
         )
 
     /** What it adds to [to], each of its bonuses to it together; 0 for none. */
@@ -75,6 +77,20 @@ class Item(
         init {
             require(hours >= 1) { "A flask of fuel burns an hour or more, not $hours" }
         }
+    }
+
+    /**
+     * A charged item's charges: [most] of them, one spent to cast its spell, each copy regaining [regained] of those
+     * spent at dawn, and, where its [lastCharge] [LastCharge.Destroys] it, a d20 rolled as its last is spent, a 1
+     * destroying it, as a Wand of Magic Missiles'.
+     */
+    class Charges(val most: Int, val regained: Amount, val lastCharge: LastCharge) {
+        init {
+            require(most >= 1) { "A charged item holds at least one charge, not $most" }
+        }
+
+        /** What spending an item's last charge does. */
+        enum class LastCharge { Nothing, Destroys }
     }
 
     /** An [amount] a magic item adds [to] one of its bearer's numbers. */

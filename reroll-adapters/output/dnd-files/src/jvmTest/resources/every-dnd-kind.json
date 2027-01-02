@@ -11462,6 +11462,26 @@
                     "held": true
                 },
                 {
+                    "kind": "dnd5.5e:chargesSpent",
+                    "actor": "player",
+                    "item": "a:item/humming-wand",
+                    "copy": 0,
+                    "count": 1
+                },
+                {
+                    "kind": "dnd5.5e:chargesRegained",
+                    "actor": "player",
+                    "item": "a:item/humming-wand",
+                    "copy": 1,
+                    "count": 3
+                },
+                {
+                    "kind": "dnd5.5e:itemUsed",
+                    "actor": "player",
+                    "item": "a:item/humming-wand",
+                    "copy": 1
+                },
+                {
                     "kind": "runStarted",
                     "state": {
                         "dice": {

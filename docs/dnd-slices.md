@@ -17854,3 +17854,87 @@ seam:
 3. Each lane moves its own reads of `build?.passives` onto the seam and adds its kind to the list.
 
 Nothing shipped carries an item's passives, so nothing plays and everything is told until then.
+
+#### Lane IT slice 7: charged items (#238, as built 2027-01-02)
+
+`equipment/Item.kt` (`Item.Charges`, its `LastCharge`), `state/Actor.kt` (`chargesSpent`), `state/DndEvent.kt`
+(`ChargesSpent`, `ChargesRegained`, `ItemUsed.copy`), `state/DndState.kt` (the charges kept by the copy),
+`system/TurnChoice.kt` (`Read.copy`), `system/Reading.kt` (a charged item cast from), `system/ChargesRegained.kt`,
+`system/Resting.kt` (one call, lane SH's file: the charges regained as a Long Rest ends), dnd-files' `EquipmentFile.kt`
+(`resources`, `casts`, `lastCharge`), `save/ActorRecords.kt`, `EventRecords.kt`, `TurnChoiceRecords.kt` and
+`LaterCopy.kt`, dnd-view's `words/Charges.kt`, `sheet/EquipmentRows.kt` and `shop/Stalls.kt` (cleared by the UI track),
+and the two new events' no-line branches in `line/OwnLines.kt`, `roll/Rolls.kt` and `cue/Cues.kt` (cleared).
+
+- **What plays.** A magic item with one pool of charges (`resources`: a whole `max`, one `recharge` `on: dawn` of a
+  whole `amount` and an optional `roll`), one spell cast for one charge (`casts`: `spell`, `charges: 1`, `level: 1`,
+  `upTo` read) and `lastCharge: destroyed` or none, as `1162-wands.md` and `1172-charges.md` print a Wand of Magic
+  Missiles. Anyone holding it casts its spell while a copy has a charge left, the reading rules of slice 3 (a spell that
+  makes darts, in a fight) deciding what plays: one charge spent, the darts thrown, the item kept. Spending the last
+  charge of one that is destroyed rolls a d20 before the darts, a 1 using the copy up in the same fold. A Long Rest's end
+  is dawn: each party member still alive regains, copy by copy in the order carried, the pool's roll plus its amount,
+  kept to what that copy spent.
+- **The count follows the copy.** An actor keeps the charges spent from each copy it carries, in inventory order, and no
+  entry for an item none of whose copies has spent any. A copy sold is the first, with its charges; a copy bought comes
+  full, after those carried; a copy used up is named (`ItemUsed.copy`) and takes its own. A cast names its copy
+  (`Read.copy`), one offered for each count of charges left. The fold refuses a copy not carried and regaining more
+  than was spent.
+- **Save shape (approved).** The actor writes `charges`, the charges each copy has left, only while one has spent some;
+  a save holding all copies full, a count for each copy but one carried, a count outside 0 to the item's charges, or
+  charges on an item with none is refused as malformed. Events `chargesSpent` and `chargesRegained` {actor, item, copy,
+  count}; `copy` on `itemUsed` and on the `read` choice written only past the first, and a written 0 refused. The
+  golden save `every-dnd-kind.json` holds the three new event records.
+- **Shown.** The sheet's row and a stall's ware name the charges left: "Humming Wand (2 of 7 charges)", a count for each
+  copy ("×2 (4, 7 of 7 charges)"), the stall the first copy's, which is the one sold. No line or roll is told for a
+  charge spent or regained yet (regaining waits on the owner). The option to cast still reads "Read …": the wand's
+  own "Use" wording waits on the owner.
+- **Still told, the item playing with no charges.** Charges on an item that heals, holds a `spell`, a bound spell or an
+  activation; charges that cast nothing; two pools or two casts; a `max` or `amount` worked out or `all`; a recharge not
+  at dawn, or regaining none; `rolled`, `startsWith`, `granted`, `split`, `whileCharged`, `activations`,
+  `lastChargeTwenty`, a last charge that vanishes or becomes another item; a cast for more than one charge, above level
+  1, or with its own DC, attack, limits or costs. Its spell is told as a scroll's is.
+- shortcut: a charged item always casts for one charge at level 1, never more charges for a higher level as a Wand of
+  Magic Missiles may spend up to three (weaker); upgrade when a reader can be asked how many.
+- shortcut: a charged item's darts go all at one creature or by Hit Points, never chosen one by one, as the choosing keeps
+  no copy (weaker); upgrade when a frame of choosing names the copy.
+- shortcut: dawn comes as a Long Rest ends, once a day; upgrade when the hours of the day are kept.
+- srd52 ships no charged item, so the not-played count and every recorded screen stay as they were.
+- Tests: `ChargedWandTest` (a fighter with no spell list is offered the wand while a charge is left; a wand with no
+  charge left is not offered; an empty wand adds nothing to the fighter's threat; casting from a full wand spends one
+  charge, keeps the wand and sends three darts; a full wand has six charges left once cast from; its last charge rolls
+  a d20 before the darts, and a 1 destroys the wand; a wand destroyed by its last charge is carried no more and keeps no
+  charges; its last charge on a d20 of 2 leaves the wand carried with none left; a wand whose last charge does nothing
+  rolls no d20 for it; with its first wand empty the fighter is offered only its second, by that copy; two wands with as
+  many charges left are offered as one; two wands with different charges left are offered a copy each; casting from the
+  second wand spends that copy's charge), `ChargesFollowTheCopyTest` (selling a wand takes the first copy with its
+  charges; a wand bought comes with all its charges after those carried; a wand used up by its copy takes that copy's
+  charges; a wand regaining all it spent beside a full one keeps no charges spent; a wand regaining more than it spent
+  is refused; spending from a copy not carried is refused; using up a copy not carried is refused),
+  `ChargesAtDawnTest` (each copy rolls in the order carried, the first kept to the five it spent; a copy that spent none
+  rolls no die; the end of a long rest regains a wand's charges; the end of a short rest regains none; a dead fighter's
+  wand regains none), `ChargedItemReadTest` (the wand holds seven charges and magic missile, its spell told as a
+  scroll's; its last charge destroying it is read, and none written does nothing; what the wand regains at dawn rolls
+  its die and adds its amount; charges a potion holds beside its healing are told, and it holds none; charges that cast
+  nothing are told, and it holds none; charges of another kind are each told, and the wand holds none; a wand of two
+  pools is told, and holds none; a wand regaining no charges at dawn is told, and holds none), `ChargesSavedTest` (the
+  charges each wand has left are written with the creature; wands that have spent nothing write no charges; a
+  creature's charges spent read back as they were; a turn casting from the second wand reads back with its copy;
+  charges no run could leave are refused as malformed; a first copy written where none is written for it is refused as
+  malformed), `ChargesShownTest` (a wand with five charges spent is shown with two of seven left; a full wand is shown
+  with all seven; two wands are shown with each copy's charges in the order carried; a wand at a stall is sold with the
+  first copy's charges), and the golden save's every kind.
+- Defects planted, each killed:
+
+  | Defect | Killed by |
+  |---|---|
+  | An empty wand still counts as one to read | an empty wand adds nothing to the fighter's threat |
+  | The d20 rolled with two charges left, not the last | its last charge rolls a d20 before the darts, and a 1 destroys the wand; destroyed, carried no more |
+  | A potion's charges read beside its healing | charges a potion holds beside its healing are told |
+  | The stall shows every copy's charges | a wand at a stall is sold with the first copy's charges |
+  | The sheet shows only the first copy's charges | two wands are shown with each copy's charges in the order carried |
+  | A first copy written as 0 read | a first copy written where none is written for it is refused |
+  | Regaining not kept to what was spent | each copy rolls in the order carried, the first kept to the five it spent |
+  | A save's count for one copy of two read | charges no run could leave are refused as malformed |
+  | The dawn amount's bonus dropped beside its die | what the wand regains at dawn rolls its die and adds its amount |
+  | A Long Rest regains no charges | the end of a long rest regains a wand's charges |
+  | A dead member's wand regains | a dead fighter's wand regains none |
+  | A copy used up takes the first copy's charges | a wand used up by its copy takes that copy's charges |

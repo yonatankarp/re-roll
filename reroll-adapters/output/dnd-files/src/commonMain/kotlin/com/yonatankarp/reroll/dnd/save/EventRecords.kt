@@ -89,7 +89,15 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             "traded", event.actor, "merchant" to event.merchant.toString().stored, "item" to event.item.toString().stored,
             "price" to event.price.stored, "bought" to event.bought.stored, "stowed" to event.stowed.stored,
         )
-        is DndEvent.ItemUsed -> kinded("itemUsed", event.actor, "item" to event.item.toString().stored)
+        is DndEvent.ItemUsed ->
+            kinded("itemUsed", event.actor, "item" to event.item.toString().stored, "copy" to event.copy.takeIf { it > 0 }?.stored)
+        is DndEvent.ChargesSpent -> kinded(
+            "chargesSpent", event.actor, "item" to event.item.toString().stored, "copy" to event.copy.stored, "count" to event.count.stored,
+        )
+        is DndEvent.ChargesRegained -> kinded(
+            "chargesRegained", event.actor, "item" to event.item.toString().stored, "copy" to event.copy.stored,
+            "count" to event.count.stored,
+        )
         is DndEvent.FuelKept -> kinded("fuelKept", event.actor, "item" to event.item.toString().stored, "hours" to event.hours?.stored)
         is DndEvent.Rested -> kinded(
             "rested", event.actor, "rest" to event.rest.name.stored, "maxHp" to event.maxHp.stored, "spent" to event.spent.stored,
@@ -292,7 +300,14 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 fields.coins("price"), fields.truth("bought"), fields.truth("stowed"),
             )
         },
-        "itemUsed" to { fields -> DndEvent.ItemUsed(fields.actor(), fields.value("item", actors::item)) },
+        // A copy is written only past the first, so one written as the first is refused.
+        "itemUsed" to { fields -> DndEvent.ItemUsed(fields.actor(), fields.value("item", actors::item), fields.laterCopy()) },
+        "chargesSpent" to { fields ->
+            DndEvent.ChargesSpent(fields.actor(), fields.value("item", actors::item), fields.whole("copy"), fields.whole("count"))
+        },
+        "chargesRegained" to { fields ->
+            DndEvent.ChargesRegained(fields.actor(), fields.value("item", actors::item), fields.whole("copy"), fields.whole("count"))
+        },
         "fuelKept" to { fields -> DndEvent.FuelKept(fields.actor(), fields.value("item", actors::item), fields.wholeOrNull("hours")) },
         "rested" to { fields ->
             DndEvent.Rested(

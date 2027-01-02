@@ -11,12 +11,14 @@ import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.atHand
 import com.yonatankarp.reroll.dnd.system.attunementLimit
 import com.yonatankarp.reroll.dnd.system.changes
+import com.yonatankarp.reroll.dnd.system.chargesLeft
 import com.yonatankarp.reroll.dnd.system.dousingBetween
 import com.yonatankarp.reroll.dnd.system.drinking
 import com.yonatankarp.reroll.dnd.system.lightHeld
 import com.yonatankarp.reroll.dnd.system.maxHp
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.Names
+import com.yonatankarp.reroll.dnd.view.words.charges
 import com.yonatankarp.reroll.dnd.view.words.coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -39,7 +41,9 @@ internal class EquipmentRows(private val rulebook: Rulebook, private val names: 
         val atHand = actor.atHand()
         val items = actor.inventory.items.distinct().map { item ->
             val count = actor.inventory.items.count { it == item }
-            val label = names.nameOf(item) + (if (count > 1) " ×$count" else "") + if (usable(build, item)) "" else " (can't use)"
+            val label = names.nameOf(item) + (if (count > 1) " ×$count" else "") +
+                charges(actor.chargesLeft(item, rulebook), rulebook.item(item)?.charges?.most) +
+                if (usable(build, item)) "" else " (can't use)"
             val gear = rulebook.weapon(item) != null || rulebook.armor(item) != null || rulebook.shield(item) != null
             val attunes = rulebook.item(item)?.attunement == true
             if (gear) {

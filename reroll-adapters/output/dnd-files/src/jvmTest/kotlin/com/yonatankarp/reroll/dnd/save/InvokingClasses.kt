@@ -108,11 +108,12 @@ private val A_ROPE_AND_A_CLOAK = mapOf(
 
 /**
  * The SRD's four classes, the invoking druid, the light bearer and the improving fighter, every species, the SRD's backgrounds, and every item a save of every
- * kind carries: the SRD's gear and tools, its potion, ring and scroll, a rope and a Cloak of Protection; and a disease.
+ * kind carries: the SRD's gear and tools, its potion, ring and scroll, a rope, a Cloak of Protection and a charged
+ * wand; and a disease.
  */
 val THE_RULEBOOK_WITH_INVOCATIONS: Rulebook = aRulebookWithCompanions(
     classes = listOf(CLERIC, FIGHTER, ROGUE, WIZARD, AN_INVOKING_DRUID, A_LIGHT_BEARER, AN_IMPROVING_FIGHTER),
     species = EVERY_SRD_SPECIES,
-    items = SRD_PRICES + SrdItems.catalogue + A_ROPE_AND_A_CLOAK,
+    items = SRD_PRICES + SrdItems.catalogue + A_ROPE_AND_A_CLOAK + THE_HUMMING_WAND,
     diseases = listOf(A_DISEASE),
 )

@@ -249,8 +249,8 @@ sealed interface DndEvent : SystemEvent {
 
     /**
      * The [actor] traded [item] with [merchant] for [price]: [bought] it, putting it in its pack when [stowed], as found
-     * gear goes, or sold it, a copy in the pack before one at hand. Buying spends the party's gold and counts against
-     * the merchant's stock; selling adds to the gold.
+     * gear goes, or sold it, a copy in the pack before one at hand, the first copy of a charged item taking its charges
+     * with it. Buying spends the party's gold and counts against the merchant's stock; selling adds to the gold.
      */
     data class Traded(
         override val actor: ActorId,
@@ -265,8 +265,29 @@ sealed interface DndEvent : SystemEvent {
         }
     }
 
-    /** The [actor] used up one [item] it carried, as a potion drunk. */
-    data class ItemUsed(override val actor: ActorId, val item: ContentId) : ToActor
+    /**
+     * The [actor] used up one [item] it carried, as a potion drunk, the [copy] it carries of a charged item, as a wand
+     * destroyed with its last charge, taking its charges with it (the first, 0, for any other).
+     */
+    data class ItemUsed(override val actor: ActorId, val item: ContentId, val copy: Int = 0) : ToActor {
+        init {
+            require(copy >= 0) { "A copy is counted from 0, not $copy" }
+        }
+    }
+
+    /** The [actor] spent [count] charges of the [copy] it carries of the charged [item], as a wand's to cast its spell. */
+    data class ChargesSpent(override val actor: ActorId, val item: ContentId, val copy: Int, val count: Int) : ToActor {
+        init {
+            require(copy >= 0 && count >= 1) { "At least one charge is spent from a copy counted from 0" }
+        }
+    }
+
+    /** The [copy] the [actor] carries of the charged [item] regained [count] of its spent charges, as a wand's at dawn. */
+    data class ChargesRegained(override val actor: ActorId, val item: ContentId, val copy: Int, val count: Int) : ToActor {
+        init {
+            require(copy >= 0 && count >= 1) { "At least one charge is regained by a copy counted from 0" }
+        }
+    }
 
     /**
      * The [actor]'s [item], a light that burns fuel, as a lamp burns Oil, keeps [hours] of it while it is out, or, with

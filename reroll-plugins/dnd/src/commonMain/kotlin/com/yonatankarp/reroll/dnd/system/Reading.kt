@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
+import com.yonatankarp.reroll.dnd.dice.Die
+import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -22,14 +24,35 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * The Spell Scrolls [this] creature can read, each kind once, in the order it has them at hand, with the spell each
  * holds: a character in armour it is trained with ([trainedInItsArmour]) reads a scroll whose spell is on one of its
  * classes' lists, or any scroll with Use Magic Device ([Passive.AnyScroll]). The rules read a scroll whose spell makes
- * darts; one of any other spell is not offered yet.
+ * darts; one of any other spell is not offered yet. A charged item, as a Wand of Magic Missiles, casts its spell for
+ * anyone holding it, while a copy of it has a charge left.
  */
 internal fun Actor.scrollsToRead(rulebook: Rulebook): List<Pair<ContentId, Spell>> {
     if (!trainedInItsArmour(rulebook)) return emptyList()
     return atHand().distinct().mapNotNull { scroll ->
-        rulebook.item(scroll)?.spell?.takeIf { it.resolves is Spell.Resolution.Automatic.Darts && (readsAnyScroll || lists(it)) }
+        val charged = rulebook.item(scroll)?.charges != null
+        rulebook.item(scroll)?.spell
+            ?.takeIf { it.resolves is Spell.Resolution.Automatic.Darts }
+            ?.takeIf { if (charged) chargesLeft(scroll, rulebook).any { it > 0 } else readsAnyScroll || lists(it) }
             ?.let { scroll to it }
     }
+}
+
+/**
+ * The charges each copy of the charged [item] it carries has left, in the order it carries them; empty for an item
+ * with no charges.
+ */
+fun Actor.chargesLeft(item: ContentId, rulebook: Rulebook): List<Int> {
+    val most = rulebook.item(item)?.charges?.most ?: return emptyList()
+    return (chargesSpent[item] ?: List(inventory.items.count { it == item }) { 0 }).map { most - it }
+}
+
+// The copies to cast a charged [item]'s spell from, one for each count of charges left, the first copy with it: a
+// scroll has only its first.
+private fun Actor.copiesToRead(item: ContentId, rulebook: Rulebook): List<Int> {
+    val left = chargesLeft(item, rulebook)
+    if (left.isEmpty()) return listOf(0)
+    return left.withIndex().filter { it.value > 0 }.distinctBy { it.value }.map { it.index }
 }
 
 private val Actor.readsAnyScroll: Boolean get() = build?.passives.orEmpty().any { it is Passive.AnyScroll }
@@ -46,9 +69,14 @@ internal fun Actor.reads(state: DndState, rulebook: Rulebook): List<TurnChoice.R
         val reached = if (canReadNow(spell)) state.inReachOf(this, spell, spell.side, rulebook) else emptyList()
         if (reached.isEmpty()) return@flatMap emptyList()
         val name = rulebook.itemNamed(scroll).name
-        reached.map { TurnChoice.Read(scroll, name, TurnChoice.Cast.Aim.At(it.id, it.looks(rulebook))) } +
-            TurnChoice.Read(scroll, name, TurnChoice.Cast.Aim.Choose(spell.targetsAbove(0))) +
-            TurnChoice.Read(scroll, name, TurnChoice.Cast.Aim.LowestHitPoints)
+        // shortcut: a charged item's darts are all at one creature or spread by Hit Points, never chosen one by one,
+        // as the choosing keeps no copy; upgrade when a frame of choosing names the copy.
+        val charged = rulebook.item(scroll)?.charges != null
+        copiesToRead(scroll, rulebook).flatMap { copy ->
+            reached.map { TurnChoice.Read(scroll, name, TurnChoice.Cast.Aim.At(it.id, it.looks(rulebook)), copy) } +
+                listOfNotNull(TurnChoice.Read(scroll, name, TurnChoice.Cast.Aim.Choose(spell.targetsAbove(0)), copy).takeUnless { charged }) +
+                TurnChoice.Read(scroll, name, TurnChoice.Cast.Aim.LowestHitPoints, copy)
+        }
     }
 
 private fun Actor.canReadNow(spell: Spell): Boolean = when (spell.castingTime) {
@@ -89,10 +117,12 @@ internal fun DndState.read(
     scroll: ContentId,
     rulebook: Rulebook,
     dice: Dice,
+    copy: Int = 0,
     aimed: (Int) -> List<DndFrame.Dart.Aimed>,
 ): SystemResult<DndEvent, DndFrame, DndResume> {
     val reading = actors.getValue(reader)
     val spell = rulebook.spellOfScroll(scroll)
+    rulebook.item(scroll)?.charges?.let { charges -> return castFromCharges(reading, scroll, copy, charges, spell, rulebook, dice, aimed) }
     val checked = reading.readingCheck(spell, rulebook)?.let { checkedInAFight(reading, it, rulebook, dice) }
     if (checked?.success == false) return SystemResult(events = checked.events + Occurrence.Own(DndEvent.ItemUsed(reader, scroll)))
     val aims = aimed(spell.targetsAbove(0).count)
@@ -105,6 +135,39 @@ internal fun DndState.read(
     return SystemResult(
         events = checked?.events.orEmpty() + reading.givenAway().map { Occurrence.Own(it) } + wardedAlready(spell.id, targets, rulebook),
         next = darts + Next.Run(DndFrame.UsedUp(reader, scroll)),
+    )
+}
+
+/**
+ * [reader] casts [spell] from the [copy] it carries of the charged [item], its darts going as [aimed] puts them: a
+ * charge spent, and with it the last, where that destroys it, a d20 rolled, a 1 taking the copy and its charges in the
+ * same fold; then its hiding given away, the wards offered and the darts striking one at a time, the item kept.
+ */
+// shortcut: it always casts the level 1 spell for one charge, never more charges for a higher level, as a Wand of
+// Magic Missiles may spend up to three (weaker); upgrade when a reader can be asked how many.
+private fun DndState.castFromCharges(
+    reader: Actor,
+    item: ContentId,
+    copy: Int,
+    charges: Item.Charges,
+    spell: Spell,
+    rulebook: Rulebook,
+    dice: Dice,
+    aimed: (Int) -> List<DndFrame.Dart.Aimed>,
+): SystemResult<DndEvent, DndFrame, DndResume> {
+    val left = reader.chargesLeft(item, rulebook)[copy]
+    val destroyed = left == 1 && charges.lastCharge == Item.Charges.LastCharge.Destroys && dice.roll(Die.D20.sides) == 1
+    val spent = listOf(DndEvent.ChargesSpent(reader.id, item, copy, 1)) + listOfNotNull(DndEvent.ItemUsed(reader.id, item, copy).takeIf { destroyed })
+    val aims = aimed(spell.targetsAbove(0).count)
+    val targets = aims.map { aim ->
+        when (aim) {
+            is DndFrame.Dart.Aimed.At -> aim.target
+        }
+    }
+    val darts = (wardsOffered(reader.id, spell.id, targets, rulebook) + aims.map { DndFrame.Dart(reader.id, spell.id, it) }).map { Next.Run(it) }
+    return SystemResult(
+        events = spent.map { Occurrence.Own(it) } + reader.givenAway().map { Occurrence.Own(it) } + wardedAlready(spell.id, targets, rulebook),
+        next = darts,
     )
 }
 

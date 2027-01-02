@@ -79,6 +79,7 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?, priva
         )
         is TurnChoice.Read -> tagged(
             "read", "scroll" to choice.scroll.toString().stored, "name" to choice.name.stored, "aim" to choice.aim.stored,
+            "copy" to choice.copy.takeIf { it > 0 }?.stored,
         )
     }
 
@@ -172,7 +173,9 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?, priva
             )
         },
         "read" to { fields ->
-            TurnChoice.Read(fields.value("scroll", item), fields.value("name") { it }, fields.record("aim") { it.oneOf(CAST_AIMS) })
+            TurnChoice.Read(
+                fields.value("scroll", item), fields.value("name") { it }, fields.record("aim") { it.oneOf(CAST_AIMS) }, fields.laterCopy(),
+            )
         },
     )
 

@@ -30,8 +30,10 @@ import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
 import com.yonatankarp.reroll.dnd.system.TurnOf
+import com.yonatankarp.reroll.dnd.system.chargesLeft
 import com.yonatankarp.reroll.dnd.system.numbers
 import com.yonatankarp.reroll.dnd.view.words.Names
+import com.yonatankarp.reroll.dnd.view.words.charges
 import com.yonatankarp.reroll.dnd.view.words.coins
 import com.yonatankarp.reroll.dnd.view.words.summaryOf
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -84,8 +86,11 @@ internal class Stalls(private val rulebook: Rulebook, private val names: Names) 
         val carried = player?.inventory?.items.orEmpty()
         val sell = selling.map { (offer, option) ->
             val count = carried.count { it == offer.item }
+            // The first copy is the one sold, with the charges it has left.
+            val left = player?.chargesLeft(offer.item, rulebook)?.take(1).orEmpty()
             Shop.Ware(
-                offer.name, summary(offer.item, numbers), coins(offer.price), "You have $count".takeIf { count > 1 },
+                offer.name + charges(left, rulebook.item(offer.item)?.charges?.most), summary(offer.item, numbers), coins(offer.price),
+                "You have $count".takeIf { count > 1 },
                 option,
             )
         }

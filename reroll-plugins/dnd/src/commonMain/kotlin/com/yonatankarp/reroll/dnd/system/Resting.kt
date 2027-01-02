@@ -117,7 +117,8 @@ internal fun restFinished(rest: Rest, start: RestStart, state: DndState, ruleboo
 /**
  * The [rest] ends as [restFinished] ends it, and after a Long Rest each living member's diseases come a rest nearer to
  * their symptoms or, for a member who began the rest, are fought, one member after another, each as the rest and the
- * members before it left it, before the hours pass.
+ * members before it left it, then its charged items regain their charges as at dawn ([chargesRegainedAtDawn]), before
+ * the hours pass.
  */
 internal fun restEnded(rest: Rest, start: RestStart, state: DndState, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val finished = restFinished(rest, start, state, rulebook)
@@ -129,7 +130,7 @@ internal fun restEnded(rest: Rest, start: RestStart, state: DndState, rulebook: 
         if (member.side != Actor.Side.Party || member.isDead) return@flatMap emptyList()
         after.diseasesAfterLongRest(id, id in start.members && member.hp >= 1, rulebook, dice).also { after = after.afterOwn(it) }
     }
-    return ended + fought + finished.last()
+    return ended + fought + after.chargesRegainedAtDawn(rulebook, dice) + finished.last()
 }
 
 /** This creature's Hit Dice spent one by one, from its next, until it is healed or has none left. */

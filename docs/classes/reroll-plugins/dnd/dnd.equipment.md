@@ -53,6 +53,7 @@ classDiagram
         +burnHours: Int?
         +burnsFor: Int?
         +category: Item.Category?
+        +charges: Item.Charges?
         +componentPouch: Boolean
         +cost: Coins?
         +focus: Item.Focus?
@@ -105,6 +106,16 @@ classDiagram
         Wand
         Weapon
         WondrousItem
+    }
+    class `Item.Charges` {
+        +lastCharge: Item.Charges.LastCharge
+        +most: Int
+        +regained: Amount
+    }
+    class `Item.Charges.LastCharge` {
+        <<enum>>
+        Nothing
+        Destroys
     }
     class `Item.Focus` {
         <<enum>>
@@ -223,9 +234,11 @@ classDiagram
     `Armor` *-- `Armor.Dexterity` : dexterity
     `Armor` *-- `Armor.Type` : type
     `Item.Bonus` *-- `Item.Bonus.To` : to
+    `Item.Charges` *-- `Item.Charges.LastCharge` : lastCharge
     `Item` *-- `Item.AttunedBy` : attunedBy
     `Item` *-- `Item.Bonus` : bonuses
     `Item` *-- `Item.Category` : category
+    `Item` *-- `Item.Charges` : charges
     `Item` *-- `Item.Focus` : focus
     `Item` *-- `Item.Fuel` : fuel
     `Item` *-- `Item.Rarity` : rarity
