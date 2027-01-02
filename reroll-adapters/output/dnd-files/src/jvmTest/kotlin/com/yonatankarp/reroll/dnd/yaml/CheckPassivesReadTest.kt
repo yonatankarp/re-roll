@@ -19,4 +19,17 @@ class CheckPassivesReadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `jack of all trades as the srd ships it adds half the proficiency bonus and tells nothing`() {
+        // Given
+        val expected = listOf<Passive>(Passive.HalfProficiency) to emptyList<NotPlayedYet>()
+
+        // When
+        val read = shipped<FeatureEntry>("srd52:feature/jack-of-all-trades")
+        val actual = read.passives to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

@@ -162,8 +162,9 @@ internal fun Actor.checksWithAdvantage(ability: Ability, skill: Skill?, toolAndS
 
 /**
  * What [this] creature adds to a check of [ability] with [skill]: a character's ability modifier, proficiency bonus with
- * a skill it has (twice it with expertise) or with the tool it makes the check with, once, and its features' bonuses, a
- * monster's ability modifier, and 2 less for each level of Exhaustion.
+ * a skill it has (twice it with expertise) or with the tool it makes the check with, once, half of it with a skill it
+ * lacks under Jack of All Trades, and its features' bonuses, a monster's ability modifier, and 2 less for each level of
+ * Exhaustion.
  */
 fun Actor.checkBonus(ability: Ability, skill: Skill?, rulebook: Rulebook, toolProficient: Boolean = false): Int {
     val build = build
@@ -177,7 +178,8 @@ fun Actor.checkBonus(ability: Ability, skill: Skill?, rulebook: Rulebook, toolPr
 
 /**
  * The ability's modifier, the proficiency bonus with a skill the character has (twice it with expertise) or with the
- * tool the check is made with, and what its features add to checks with the skill, as Thaumaturge's Wisdom modifier to
+ * tool the check is made with, or half of it, rounded down, with a skill it lacks where a feature gives that
+ * ([Passive.HalfProficiency]), and what its features add to checks with the skill, as Thaumaturge's Wisdom modifier to
  * Arcana.
  */
 private fun Actor.checkBonus(build: CharacterBuild, ability: Ability, skill: Skill?, rulebook: Rulebook, toolProficient: Boolean): Int {
@@ -185,6 +187,7 @@ private fun Actor.checkBonus(build: CharacterBuild, ability: Ability, skill: Ski
     val proficiency = when {
         skilled && skill in build.expertise -> 2 * build.proficiency
         skilled || toolProficient -> build.proficiency
+        skill != null && Passive.HalfProficiency in build.passives -> build.proficiency / 2
         else -> 0
     }
     val added = build.passives.filterIsInstance<Passive.CheckBonus>()

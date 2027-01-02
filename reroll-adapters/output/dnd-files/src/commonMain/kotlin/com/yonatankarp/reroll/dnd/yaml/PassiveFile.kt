@@ -34,6 +34,7 @@ internal val PASSIVE: Reads<List<Passive>> = kinded(
         "seesInDarkness" to { required("feet", Values.whole(least = LEAST_DARKVISION))?.let { listOf(Passive.Darkvision(it)) } },
         "initiativeAdvantage" to { played(Passive.InitiativeAdvantage) { notPlayedWhenTrue("allies") } },
         "checkRescue" to { checkRescue() },
+        "halfProficiency" to { listOf(Passive.HalfProficiency) },
         "rerollOnes" to { listOf(Passive.RerollsAOne) },
         "extraDamage" to { sneakAttack() },
         "bonusTactics" to { bonusTactics() },

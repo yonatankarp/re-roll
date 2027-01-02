@@ -244,6 +244,14 @@ sealed interface Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 
+    /**
+     * Half the proficiency bonus, rounded down, added to a check with a skill its character isn't proficient in, where
+     * nothing else adds the proficiency bonus to it, as Jack of All Trades.
+     */
+    data object HalfProficiency : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
     /** The first d20 of a D20 Test that shows a 1 is rolled again, and its new face stands, as a halfling's Luck. */
     data object RerollsAOne : Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING

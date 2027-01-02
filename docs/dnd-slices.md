@@ -17705,4 +17705,20 @@ D20 Test: attack rolls, saving throws, Death Saving Throws, checks and Initiativ
   `PlayedKindsTest` (29 of 262 passive kinds).
 - **Mutation pass.** 16 defects and a control: all 16 killed, the control survived.
 - **Checks.** checkPack over the shipped plugins: 0 issues, 2217 not played yet (2218 before). The six defeat bands
-  hold, unchanged (goblin-ambush at hard 3.5%, the rest 0%). No recorded case moved: no shipped hero is a halfling.
+  hold, unchanged (goblin-ambush at hard 3.5%, the rest 0%). No recorded case moved.
+
+## #308 R9d: Jack of All Trades
+
+Rules text: `srd52:feature/jack-of-all-trades` and `sources/srd52/text/01-playing-the-game.txt` (Proficiency; the bonus
+doesn't stack). `halfProficiency` plays as `Passive.HalfProficiency`, read by `Actor.checkBonus`, so a check in a scene,
+a tool check, an escape from a grapple and the sheet's skills all have it.
+
+- **Rule.** Half the proficiency bonus, rounded down, added to a check with a skill the character isn't proficient in.
+  It is left out where the check already has the proficiency bonus, as one made with a tool the character has, and a
+  check of an ability alone gains nothing, Initiative among them.
+- **Tests.** `HalfProficiencyTest` (7), `CheckPassivesReadTest`, `PlayedKindsTest` (30 of 262 passive kinds).
+- **Mutation pass.** 9 defects and a control: all 9 killed, the control survived.
+- **Checks.** checkPack over the shipped plugins: 0 issues, 2216 not played yet (2217 before). The six defeat bands
+  hold, unchanged. No recorded case moved.
+- **Not built: Heat Metal's and Phantasmal Killer's Disadvantage on every ability check.** No saved modifier names every
+  check (`DisadvantageOnChecksWith` names one ability). The coordinator ruled it a slice of its own, after lane M3.

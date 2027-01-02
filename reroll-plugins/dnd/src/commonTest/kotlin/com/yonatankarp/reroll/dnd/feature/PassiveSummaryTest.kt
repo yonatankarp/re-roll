@@ -44,6 +44,7 @@ private val ADDING_NOTHING = listOf(
     Passive.SlotHealing(A_FORMULA),
     Passive.FreeCasts(A_POOL, setOf(BLESS.id)),
     Passive.RerollsAOne,
+    Passive.HalfProficiency,
 )
 
 class PassiveSummaryTest {

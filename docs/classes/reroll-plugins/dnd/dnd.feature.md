@@ -265,6 +265,10 @@ classDiagram
         +spells: Set#lt;Spell.Id#gt;
         +summary: PassiveSummary
     }
+    class `Passive.HalfProficiency` {
+        <<data object>>
+        +summary: PassiveSummary
+    }
     class `Passive.HitPointPerLevel` {
         <<data object>>
         +summary: PassiveSummary
@@ -506,6 +510,7 @@ classDiagram
     `Passive` <|.. `Passive.Darkvision`
     `Passive` <|.. `Passive.Evasion`
     `Passive` <|.. `Passive.FreeCasts`
+    `Passive` <|.. `Passive.HalfProficiency`
     `Passive` <|.. `Passive.HitPointPerLevel`
     `Passive` <|.. `Passive.InitiativeAdvantage`
     `Passive` <|.. `Passive.InitiativeSwap`
@@ -572,6 +577,7 @@ classDiagram
     `Passive.Evasion` --> `PassiveSummary` : summary
     `Passive.FreeCasts` --> `PassiveSummary` : summary
     `Passive.FreeCasts` --> `Pool` : pool
+    `Passive.HalfProficiency` --> `PassiveSummary` : summary
     `Passive.HitPointPerLevel` --> `PassiveSummary` : summary
     `Passive.InitiativeAdvantage` --> `PassiveSummary` : summary
     `Passive.InitiativeSwap` --> `PassiveSummary` : summary
