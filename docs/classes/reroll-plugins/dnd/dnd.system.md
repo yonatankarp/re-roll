@@ -1096,6 +1096,7 @@ classDiagram
         ~healWorth(target: Actor, healed: Double) Double
         ~horizon: Double
         ~hurtWorth(target: Actor, dealt: Double) Double
+        ~keepUpWorth(target: Actor, kept: Double) Double
         ~meanFoeThreat: Double
         ~rate: Double
         +recklessWorth(actor: Actor, use: TurnChoice.UseFeature) Double

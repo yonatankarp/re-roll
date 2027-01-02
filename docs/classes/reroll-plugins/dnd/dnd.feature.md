@@ -148,6 +148,9 @@ classDiagram
     class `Feature.Activation.Effect.Tactics` {
         +tactics: Set#lt;Tactic#gt;
     }
+    class `Feature.Activation.Effect.TempHp` {
+        +amount: Amount
+    }
     class `Feature.Activation.Effect.UnarmedStrike` {
         <<data object>>
     }
@@ -545,6 +548,7 @@ classDiagram
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SharedHeal`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SteadyAim`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.Tactics`
+    `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.TempHp`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.UnarmedStrike`
     `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.Ally`
     `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.BloodiedAllies`
