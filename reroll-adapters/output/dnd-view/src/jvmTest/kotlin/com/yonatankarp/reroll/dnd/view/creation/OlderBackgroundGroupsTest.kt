@@ -215,12 +215,12 @@ class OlderBackgroundGroupsTest {
     @Test
     fun `its card's details say its abilities are any`() {
         // Given
-        val expected = true
+        val expected = listOf("Abilities: any")
 
         // When
         val (shown, _) = shownAfter("at:background")
         val card = shown?.groups.orEmpty().flatMap { it.choices }.single { it.label == WANDERER }
-        val actual = card.detail.orEmpty().lines().contains("Abilities: any")
+        val actual = card.detail.orEmpty().lines().filter { it.startsWith("Abilities:") }
 
         // Then
         assertEquals(expected, actual)

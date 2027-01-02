@@ -68,7 +68,7 @@ class BookSectionsTest {
     }
 
     @Test
-    fun `a book whose record the storage will not let be read has no section, never an error, and the other books' still lead`() {
+    fun `a book whose record cannot be read has no section, never an error, and the other books' still lead`() {
         // Given
         val storage = aStorage {
             aHandbookSavedAgain()
