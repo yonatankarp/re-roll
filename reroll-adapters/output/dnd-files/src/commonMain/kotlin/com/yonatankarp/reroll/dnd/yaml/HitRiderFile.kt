@@ -83,7 +83,7 @@ private val SLOWED = yamlOf(
 private val PRONE = yamlOf("kind" to text("applyCondition"), "condition" to text("prone"), "duration" to text("instantaneous"))
 
 // Whether two values are written alike, a map's keys in any order.
-private fun alike(written: Yaml?, expected: Yaml): Boolean = when (expected) {
+internal fun alike(written: Yaml?, expected: Yaml): Boolean = when (expected) {
     is Yaml.Mapping ->
         written is Yaml.Mapping && written.entries.size == expected.entries.size &&
             expected.entries.all { (key, value) -> alike(written[key], value) }

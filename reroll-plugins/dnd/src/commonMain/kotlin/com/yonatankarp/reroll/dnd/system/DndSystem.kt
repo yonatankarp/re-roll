@@ -156,7 +156,7 @@ class DndSystem(private val rulebook: Rulebook) :
         DndFrame.KeepPlace -> SystemResult()
         is DndFrame.CastBetween -> state.castBetween(frame, rulebook, dice)
         is DndFrame.React -> reacted(frame, state, rulebook, dice)
-        is DndFrame.LetPass -> letPass(frame)
+        is DndFrame.LetPass -> letPass(frame, state, rulebook, dice)
         is DndFrame.OfferReaction -> reactionOffered(frame, state, rulebook, dice)
         is DndFrame.SavesAgainst ->
             state.savedInTurn(frame.caster, frame.spell, frame.rolled, frame.targets, rulebook, dice, released = frame.released, luck = frame.luck)

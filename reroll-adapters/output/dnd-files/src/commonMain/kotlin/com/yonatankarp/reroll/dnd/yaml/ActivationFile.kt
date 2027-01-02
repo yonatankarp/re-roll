@@ -23,6 +23,7 @@ import com.yonatankarp.reroll.yaml.system.Values
 internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     if (written("trigger").isAFoesHit()) return@map rollingAgain()
     if (written("trigger").isAfterAnyHit()) return@map riding()
+    if (written("trigger").isHitByAnAttack()) return@map dodging()
     // shortcut: a trigger of damage about to land (`before`), as Stone's Endurance's, is told: a Reaction is offered only
     // once damage has landed. Upgrade when the hit is cut into damage rolled and damage dealt (#310 D31d).
     if (written("trigger").isDamaged()) return@map strikingBack()
@@ -87,6 +88,9 @@ internal sealed interface UsedFeature {
 
     /** Using it on its own hit, before the damage is rolled, as [rider] says. */
     data class Rides(val rider: Passive.HitRider) : UsedFeature
+
+    /** Halving an attack's damage against it with its Reaction, once the damage is rolled. */
+    data object HalvesAHit : UsedFeature
 
     /** The Unarmed Strike any creature makes with its action, as Martial Arts' first strike, which it improves. */
     data object ActionStrike : UsedFeature

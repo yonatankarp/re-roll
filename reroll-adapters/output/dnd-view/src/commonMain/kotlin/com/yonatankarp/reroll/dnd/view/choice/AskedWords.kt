@@ -213,7 +213,7 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
             is ReactionOffer.Answer.Take -> when (val reaction = answer.reaction) {
                 is Reaction.Cast -> {
                     val at = when (val trigger = resume.trigger) {
-                        is Trigger.Hit, is Trigger.Targeted -> ""
+                        is Trigger.Hit, is Trigger.Targeted, is Trigger.DamageRolled -> ""
                         is Trigger.Damaged -> " at ${names.of(trigger.source, state)}"
                     }
                     "Cast ${names.nameOf(reaction.spell.content)}$at (level ${reaction.slot.value} slot)"
@@ -224,11 +224,13 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
                         is Trigger.Hit -> "Use $feature: ${names.of(trigger.source, state)} rolls again"
                         is Trigger.Damaged -> "Use $feature on ${names.of(trigger.source, state)}"
                         is Trigger.Targeted -> "Use $feature on ${names.of(trigger.source, state)}"
+                        is Trigger.DamageRolled -> "Use $feature: take half the damage"
                     }
                 }
             }
             ReactionOffer.Answer.Decline -> when (resume.trigger) {
                 is Trigger.Hit -> "Take the hit"
+                is Trigger.DamageRolled -> "Take the damage"
                 is Trigger.Damaged, is Trigger.Targeted -> "Let it pass"
             }
         }

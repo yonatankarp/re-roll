@@ -106,6 +106,7 @@ internal fun DndState.strikeBackFor(bearer: Actor, source: ActorId, rulebook: Ru
 internal fun reactionOffered(frame: DndFrame.OfferReaction, state: DndState, rulebook: Rulebook, dice: Dice): Stepped = when (val trigger = frame.trigger) {
     is Trigger.Damaged -> strikeBackOffered(trigger, state, rulebook, dice)
     is Trigger.Targeted -> state.wardOffered(trigger, rulebook)
+    is Trigger.DamageRolled -> state.dodgeOffered(trigger, rulebook, dice)
 }
 
 /**

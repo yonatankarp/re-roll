@@ -16593,6 +16593,41 @@ the class lanes', built on the same offer.
   reach dropped, no doubling on a Critical Hit, riders dealt or spent where the hit hurt nothing, effects on a dropped
   target, a companion asked, Prone given to one immune, `settled` read as true, `riding` not read back).
 
+## RX5 (#238 lane 8, #310): a hit's damage rolled, and a rogue's Uncanny Dodge
+
+The Reaction offered once a hit's damage is rolled and before any of it is dealt (`damageRolled`), with Uncanny Dodge
+as its first user; Deflect Attacks comes next on the same offer.
+
+- **Saved** (approved on #310). The `offerReaction` frame's trigger may be `damageRolled {bearer, source, parts: [{type,
+  amount}], hit}`: the damage rolled, one part for each type in the order it is dealt (the attack's own, then each
+  favor's, mark's and riding feature's), before the bearer's defences, and the hit it comes from. Refused as malformed:
+  no part, a part of less than no damage or of a type the rules don't know, and a bearer or source other than the hit's
+  target and attacker. A save from before reads as it was.
+- **Read** (`DodgeFile`). A feature taken with the Reaction alone, on an attack roll hitting its user
+  (`hitByAttack: true` and nothing else), on itself, with an automatic resolution that halves the damage
+  (`reduceDamage` with `halve: true`): a `Passive.HalvesAHit`. Any other cost, reach, resolution or key is told, so
+  Deflect Attacks (which names the damage types it answers) and Deflect Energy stay told.
+- **Played** (`Dodging.kt`, `Hit.kt` cut into `hitRolled` and `hitDealt`). Once a hit's damage is rolled, its target is
+  offered the dodge where it has the feature, is neither down nor Incapacitated, has its Reaction and sees its attacker
+  (the printed "an attacker that you can see"), and the hit deals some damage. The player is asked (the prompt names
+  no roll or Armor Class); a companion takes it at once, and the tactics answer the first offered. Taking it spends the
+  Reaction, then halves the attack's own damage, rounded down over its parts, and the hit is dealt: defences, then
+  mastery, striking back and Concentration as any hit. Letting it pass, or an offer the bearer can no longer take, deals
+  the damage as rolled. No die is drawn and no frame pushed where the target has no such feature.
+- **Weaker than printed, recorded here.** The damage halved is the attack's own alone: a favor's, a mark's or a riding
+  feature's damage dealt with the hit is dealt whole. A spell attack that leaps (its dice read as they land) offers no
+  dodge.
+- **Heavy Armor Master** is left out of RX: it is not in the SRD, so it waits on a book's rules data, and its play
+  would be a passive cut of the damage taken, not a Reaction.
+- **View** (`AskedWords`, `Choices`, `Spots.strike` draws nothing for it): "Use Uncanny Dodge: take half the damage",
+  then "Take the damage".
+- **Tests.** `UncannyDodgeTest` (17), `DodgeReadTest` (7), `DamageRolledSavedTest` (7), one in `ReactionChoicesTest`;
+  the golden save gains the offer, the reaction taken and let pass, and the question.
+- **Mutants**: 12 planted, 12 killed (the sight, Reaction and Incapacitated checks dropped, no Reaction spent, halving
+  rounded up, each part floored on its own, a mark halved too, a companion asked, letting it pass halving, the offer
+  made without the feature, a trigger read as a hit when it only holds `hitByAttack`, a saved offer's parts cut short).
+  The trigger one survived until a dodge against Slashing alone was tested.
+
 ## #285: a stat block's Invisibility, ended by its bearer's own deeds
 
 Option A of the Coordinator question on #285, approved with its policy.

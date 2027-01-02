@@ -1403,6 +1403,12 @@ classDiagram
         +report: DndEvent.RollReported
         +spent: DndEvent.ResourceSpent?
     }
+    class `RolledHit` {
+        +events: List#lt;Occurrence#lt;DndEvent#gt;#gt;
+        +leaps: Boolean
+        +parts: List#lt;Map#lt;DamageType, Int#gt;#gt;
+        +riders: Int
+    }
     class `Rulebook` {
         +armor(item: ContentId) Armor?
         ~armour: Map#lt;ContentId, Armor#gt;
@@ -1675,6 +1681,19 @@ classDiagram
         <<sealed interface>>
         +letPass: String
         +source: ActorId?
+    }
+    class `Trigger.DamageRolled` {
+        <<data>>
+        +bearer: ActorId
+        +hit: DndFrame.ApplyHit
+        +letPass: String
+        +parts: List#lt;Trigger.DamageRolled.Part#gt;
+        +source: ActorId
+    }
+    class `Trigger.DamageRolled.Part` {
+        <<data>>
+        +amount: Int
+        +type: DamageType
     }
     class `Trigger.Damaged` {
         <<data>>
@@ -2239,6 +2258,7 @@ classDiagram
     `SystemEffect` <|.. `DndEffect`
     `SystemFrame` <|.. `DndFrame`
     `SystemPredicate` <|.. `DndPredicate`
+    `Trigger.Queued` <|.. `Trigger.DamageRolled`
     `Trigger.Queued` <|.. `Trigger.Damaged`
     `Trigger.Queued` <|.. `Trigger.Targeted`
     `Trigger` <|.. `Trigger.Hit`
@@ -2390,6 +2410,8 @@ classDiagram
     `ShopChoice` --> `Offering` : offered
     `ShortRestChoice` *-- `ShortRestChoice.Next` : offered
     `ShortRestChoice` --> `Offering` : offered
+    `Trigger.DamageRolled` *-- `Trigger.DamageRolled.Part` : parts
+    `Trigger.DamageRolled` --> `DndFrame.ApplyHit` : hit
     `Trigger.Hit` --> `DndFrame.ApplyHit` : hit
     `TurnChoice.Cast.Aim.At` --> `TurnChoice.Use.Looks` : looks
     `TurnChoice.Cast` *-- `TurnChoice.Cast.Aim` : aim

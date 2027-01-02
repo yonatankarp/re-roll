@@ -175,6 +175,7 @@ internal object Spots {
             }
             is Trigger.Damaged -> null
             is Trigger.Targeted -> null
+            is Trigger.DamageRolled -> null
         }
         is TurnOf, is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is CastOn, is MissedAttack, is LuckOffer, is HitOffer, is ChooseCommand, is ChooseCondition, is ChooseForm, is ChooseHindrance,
         is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is HitPointsChoice, is MakeHero, is ShopChoice,

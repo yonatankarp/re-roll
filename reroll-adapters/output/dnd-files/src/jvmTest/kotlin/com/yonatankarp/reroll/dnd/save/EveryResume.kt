@@ -313,7 +313,9 @@ val EVERY_RESUME: List<DndResume> =
         LuckOffer(PLAYER, Passive.Lucky.Test.Save, SAVES_AGAINST_AN_ACTION_LUCKY, 2) +
         ReactionOffer(PLAYER, A_SPELL_OFFERED, listOf(SHIELD_AT_A_SPELL)) + LEVEL_FEATS +
         // The features a hit offers its attacker, one already riding it, since #310.
-        HitOffer(PLAYER, DndFrame.ApplyHit(PLAYER, A_DAGGER, THE_GOBLIN, false, Edge.None, riding = listOf(anAncestry("fire"))), listOf(anAncestry("hill"), anAncestry("frost")))
+        HitOffer(PLAYER, DndFrame.ApplyHit(PLAYER, A_DAGGER, THE_GOBLIN, false, Edge.None, riding = listOf(anAncestry("fire"))), listOf(anAncestry("hill"), anAncestry("frost"))) +
+        // A hit's damage rolled offered to be dodged, since #310.
+        ReactionOffer(THE_ROGUE, A_HIT_ROLLED, listOf(UNCANNY_DODGE))
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

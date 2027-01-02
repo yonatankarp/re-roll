@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -58,6 +59,26 @@ sealed interface Trigger {
     /** [bearer] taking [amount] damage from [source], which a Reaction may strike back at. */
     data class Damaged(val bearer: ActorId, override val source: ActorId, val amount: Int) : Queued {
         override val letPass: String get() = "Let it pass"
+    }
+
+    /**
+     * [bearer] hit by [source]'s attack, whose damage is rolled as [parts] in the order they are dealt, before any of the
+     * bearer's defences: a Reaction (Uncanny Dodge) may lessen them before the [hit] is dealt with them.
+     */
+    data class DamageRolled(val bearer: ActorId, override val source: ActorId, val parts: List<Part>, val hit: DndFrame.ApplyHit) : Queued {
+        init {
+            require(parts.isNotEmpty()) { "Damage rolled has at least one part" }
+            require(bearer == hit.target && source == hit.attacker) { "Damage rolled is the hit's, by its attacker on its target" }
+        }
+
+        override val letPass: String get() = "Take the damage"
+
+        /** [amount] of damage of [type]. */
+        data class Part(val type: DamageType, val amount: Int) {
+            init {
+                require(amount >= 0) { "A part of damage is not below 0, not $amount" }
+            }
+        }
     }
 
     /** [target] targeted by [source]'s [spell], which a Reaction (Shield) may answer before any of it lands. */

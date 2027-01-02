@@ -152,6 +152,14 @@ sealed interface Passive {
     }
 
     /**
+     * When an attacker it can see hits it with an attack roll, it may take its Reaction to halve that attack's damage
+     * against it, rounded down, as Uncanny Dodge: the damage rolled, before its resistances and the like.
+     */
+    data object HalvesAHit : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /**
      * Once its attack roll hits a target within [feet], before the damage is rolled, it may spend a use of [spends] to do
      * each of [does] to the target, one no larger than [largest] where it says, as Fire's Burn's 1d10 Fire damage and
      * Hill's Tumble's Prone; what it does besides damage only once the hit deals the target some.

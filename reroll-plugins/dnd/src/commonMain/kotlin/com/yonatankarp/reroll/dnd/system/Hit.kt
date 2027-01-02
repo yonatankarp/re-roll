@@ -16,7 +16,8 @@ import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /**
- * [attacker]'s hit with its [action] on [target], dealt: every damage die rolled twice over on a Critical Hit. A stat
+ * [attacker]'s hit with its [action] on [target], its damage rolled ([hitRolled]) then dealt ([hitDealt]): every damage
+ * die rolled twice over on a Critical Hit. A stat
  * block's attack that prints more damage against a Bloodied target or with Advantage deals it then ([occasionalDamage]).
  * A stat block's dice for a roll with Advantage, or a rogue's Sneak Attack dice, are rolled first and added to the first
  * damage, and so is what the attacker's effects add to a weapon attack's ([damageBonus]), as Rage Damage, never doubled.
@@ -36,19 +37,16 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * printed with `types`, it deals the one the target takes the most from ([typedAgainst]); a spell attack that leaps
  * [Struck.leaps] when two or more of its first damage's dice show the same number.
  */
-internal fun DndState.hit(
-    attacker: ActorId,
-    action: KnownAction.Id,
-    target: ActorId,
-    critical: Boolean,
-    edge: Edge,
-    withoutModifier: Boolean,
-    slot: Spell.Level?,
-    type: DamageType?,
-    rulebook: Rulebook,
-    dice: Dice,
-    riding: List<Feature.Id> = emptyList(),
-): Struck {
+internal fun DndState.hitRolled(frame: DndFrame.ApplyHit, rulebook: Rulebook, dice: Dice): RolledHit {
+    val attacker = frame.attacker
+    val action = frame.action
+    val target = frame.target
+    val critical = frame.critical
+    val edge = frame.edge
+    val withoutModifier = frame.withoutModifier
+    val slot = frame.slot
+    val type = frame.type
+    val riding = frame.riding
     val hitting = actors.getValue(attacker)
     val attack = hitting.knownActions(rulebook).single { it.id == action }.attack
     // A stat block's attack that prints more damage for a Bloodied target, or with Advantage, deals it then.
@@ -86,14 +84,36 @@ internal fun DndState.hit(
     val marks = actors.getValue(target).marksBy(attacker).map { mapOf(it.type to it.dice.roll(dice, times)) }
     // The features riding the hit add their damage after the rest, rolled twice over on a Critical Hit as its own is.
     val ridden = ridersDamage(hitting, riding, times, dice)
-    val rider = riderOf(hitting, action, target, slot, rulebook).map { Occurrence.Own(it) }
     // A stat block's Reaction may cut the damage once it is all rolled, before any of it is dealt.
     val cut = cut(listOf(byType) + favors + marks + ridden, attack, actors.getValue(target), rulebook, dice)
     val parts = cut?.parts ?: (listOf(byType) + favors + marks + ridden)
     events += cut?.spent.orEmpty().map { Occurrence.Own(it) }
+    return RolledHit(events, parts, ridden.size, faces.distinct().size < faces.size)
+}
+
+/**
+ * A hit's damage rolled: what rolling it did ([events], as a once-a-turn use, a damage cut's Reaction), the [parts] of
+ * damage to deal in order, the last [riders] of them the features' riding the hit, and whether its attack [leaps].
+ */
+internal class RolledHit(events: List<Occurrence<DndEvent>>, parts: List<Map<DamageType, Int>>, val riders: Int, val leaps: Boolean) {
+    val events: List<Occurrence<DndEvent>> = events.toList()
+    val parts: List<Map<DamageType, Int>> = parts.toList()
+}
+
+/** [frame]'s hit dealt with the damage [rolled] for it, as [hitRolled] says. */
+internal fun DndState.hitDealt(frame: DndFrame.ApplyHit, rolled: RolledHit, rulebook: Rulebook, dice: Dice): Struck {
+    val attacker = frame.attacker
+    val action = frame.action
+    val target = frame.target
+    val critical = frame.critical
+    val riding = frame.riding
+    val hitting = actors.getValue(attacker)
+    val events = rolled.events
+    val parts = rolled.parts
+    val rider = riderOf(hitting, action, target, frame.slot, rulebook).map { Occurrence.Own(it) }
     // Favors and marks are a spell's, so only the attack's own damage can be a nonmagical attack's.
     val nonmagical = hitting.attacksNonmagically(action, rulebook)
-    val own = parts.size - ridden.size
+    val own = parts.size - rolled.riders
     val struckOwn = parts.take(own).foldIndexed(events.toList()) { index, so, hits ->
         so + afterOwn(so).dealt(target, hits, critical, rulebook, dice, laughs = false, nonmagicalAttack = nonmagical && index == 0)
     }
@@ -115,7 +135,7 @@ internal fun DndState.hit(
     val grappled = grappledOnAHit(hitting, action, target, dealt, rulebook)
     val left = leftOnAHit(hitting, action, target, dealt, rulebook)
     val rode = afterOwn(dealt + grappled + left + rider).ridersLeft(hitting, riding, target, hurt, rulebook)
-    return Struck(dealt + stabilized(hitting, action, target, dealt, rulebook) + grappled + left + rider + rode, faces.distinct().size < faces.size)
+    return Struck(dealt + stabilized(hitting, action, target, dealt, rulebook) + grappled + left + rider + rode, rolled.leaps)
 }
 
 /**

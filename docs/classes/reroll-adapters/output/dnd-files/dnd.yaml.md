@@ -893,6 +893,9 @@ classDiagram
     class `UsedFeature.ActionStrike` {
         <<data object>>
     }
+    class `UsedFeature.HalvesAHit` {
+        <<data object>>
+    }
     class `UsedFeature.Lucky` {
         <<data>>
         +spends: Pool
@@ -1071,6 +1074,7 @@ classDiagram
     `SureDoes` <|.. `SureDoes.Pull`
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
     `UsedFeature` <|.. `UsedFeature.ActionStrike`
+    `UsedFeature` <|.. `UsedFeature.HalvesAHit`
     `UsedFeature` <|.. `UsedFeature.Lucky`
     `UsedFeature` <|.. `UsedFeature.OnTurn`
     `UsedFeature` <|.. `UsedFeature.Rides`

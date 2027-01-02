@@ -4,10 +4,12 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
@@ -53,3 +55,20 @@ fun savageAttackerUsed(actor: ActorId): Occurrence<DndEvent> =
 val SAVAGE_ATTACKER_MARK = Actor.TurnMark.of("savage-attacker")
 
 fun healedBy(actor: ActorId, amount: Int): Occurrence<DndEvent> = Occurrence.Own(DndEvent.Healed(actor, amount))
+
+/** [attacker]'s hit with [action] on [target] rolled and dealt at once, as a hit no one lessens is. */
+internal fun DndState.hit(
+    attacker: ActorId,
+    action: KnownAction.Id,
+    target: ActorId,
+    critical: Boolean,
+    edge: Edge,
+    withoutModifier: Boolean,
+    slot: Spell.Level?,
+    type: DamageType?,
+    rulebook: Rulebook,
+    dice: Dice,
+): Struck {
+    val frame = DndFrame.ApplyHit(attacker, action, target, critical, edge, withoutModifier, slot, type = type)
+    return hitDealt(frame, hitRolled(frame, rulebook, dice), rulebook, dice)
+}

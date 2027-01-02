@@ -56,6 +56,7 @@ fun seen(passive: Passive): Any = when (passive) {
     Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
     Passive.JumpsByDexterity, Passive.ClimbSpeed, Passive.SwimSpeed, Passive.WaterBreathing, Passive.PotentCantrip, Passive.MartialTraining, is Passive.LightSensitive,
     is Passive.RollAgain, is Passive.Lucky, is Passive.StrikeBack, Passive.Evasion, is Passive.MartialArts, is Passive.MagicalAttacks, is Passive.MovesThrough,
+    Passive.HalvesAHit,
     -> passive
 }
 

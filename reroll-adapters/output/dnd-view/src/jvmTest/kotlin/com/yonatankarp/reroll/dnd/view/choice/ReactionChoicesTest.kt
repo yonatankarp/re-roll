@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.view.choice
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -24,7 +25,8 @@ import kotlin.test.assertEquals
 // The player asked whether to use its Reaction on a goblin's hit at the roadside: Shield named with its slot, then
 // taking the hit; and on the goblin's damage: Hellish Rebuke named with the goblin it strikes and its slot, then letting
 // it pass; on the goblin's Magic Missile, Shield named with its slot, then letting it pass; and on a hit, Shield and then
-// a feature making the goblin roll again, then taking the hit. Asked of the hero,
+// a feature making the goblin roll again, then taking the hit; and on its damage rolled, a feature halving it, then
+// taking the damage. Asked of the hero,
 // the options stand under no heading; asked about a hit on anyone else, under that one's name.
 
 private val SHIELD = spellId("shield")
@@ -41,6 +43,12 @@ private val THE_HIT_ON_THE_OTHER_GOBLIN = Trigger.Hit(THE_HIT.hit.copy(target = 
 private val THE_DAMAGE = Trigger.Damaged(ActorId.PLAYER, ROADSIDE_GOBLIN_1, 5)
 
 private val THE_SPELL = Trigger.Targeted(ActorId.PLAYER, ROADSIDE_GOBLIN_1, spellId("magic-missile"))
+
+private val UNCANNY_DODGE = Feature.Id(requireNotNull(ContentId.parse("srd52:feature/uncanny-dodge")))
+
+private val THE_DAMAGE_ROLLED = Trigger.DamageRolled(
+    ActorId.PLAYER, ROADSIDE_GOBLIN_1, listOf(Trigger.DamageRolled.Part(DamageType.Slashing, 6)), THE_HIT.hit,
+)
 
 private fun asked(offer: ReactionOffer) = Pending.OfSystem(
     Decision<DndFrame, DndResume>("dnd5.5e:reaction:player:hit", offer.reactor, "An attack roll of 14 hits you (AC 12). Use your Reaction?", offer.options, offer),
@@ -94,6 +102,19 @@ class ReactionChoicesTest {
             "cast:$SHIELD" to "Cast Shield (level 1 slot)", "feature:$SECOND_CHANCE" to "Use Second Chance: Goblin Warrior 1 rolls again",
             "decline" to "Take the hit",
         )
+
+        // When
+        val actual = THE_VIEW.choices(asked(offer), THE_ROADSIDE).labels()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `uncanny dodge is named for halving the damage, then the damage is taken`() {
+        // Given
+        val offer = ReactionOffer(ActorId.PLAYER, THE_DAMAGE_ROLLED, listOf(Reaction.Feature(UNCANNY_DODGE)))
+        val expected = listOf("feature:$UNCANNY_DODGE" to "Use Uncanny Dodge: take half the damage", "decline" to "Take the damage")
 
         // When
         val actual = THE_VIEW.choices(asked(offer), THE_ROADSIDE).labels()

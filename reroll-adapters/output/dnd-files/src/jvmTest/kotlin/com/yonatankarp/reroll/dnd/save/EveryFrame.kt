@@ -292,6 +292,20 @@ val RIDDEN_HITS: List<DndFrame> = listOf(
     DndFrame.ApplyHit(PLAYER, A_DAGGER, THE_GOBLIN, true, Edge.Advantage, riding = listOf(anAncestry("frost")), settled = true),
 )
 
+/** Uncanny Dodge, as the rogue takes it. */
+val UNCANNY_DODGE: Reaction = Reaction.Feature(Feature.Id(requireNotNull(ContentId.parse("srd52:feature/uncanny-dodge"))))
+
+/** The goblin's scimitar hitting the rogue for 6 Slashing and a mark's 3 Force, rolled before either is dealt, since #310. */
+internal val A_HIT_ROLLED: Trigger.DamageRolled = Trigger.DamageRolled(
+    THE_ROGUE, THE_GOBLIN, listOf(Trigger.DamageRolled.Part(DamageType.Slashing, 6), Trigger.DamageRolled.Part(DamageType.Force, 3)),
+    DndFrame.ApplyHit(THE_GOBLIN, KnownAction.Id.Printed(0), THE_ROGUE, true, Edge.Advantage),
+)
+
+/** A hit's damage rolled offered to be dodged, dodged and let pass. */
+private val DODGING: List<DndFrame> = listOf(
+    DndFrame.OfferReaction(A_HIT_ROLLED), DndFrame.React(THE_ROGUE, UNCANNY_DODGE, A_HIT_ROLLED), DndFrame.LetPass(THE_ROGUE, A_HIT_ROLLED),
+)
+
 /**
  * Every step the rules run, then those added since, and every alternative one holds, every edge among them, every
  * kind of origin pick, and preparing spells for each reason, as one more and in place of another.
@@ -319,4 +333,4 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.GiveCondition(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, Condition.Deafened) +
         DndFrame.BuildStep(PLAYER, listOf(skills(Skill.Insight)), DndFrame.BuildStep.HitPointsPick.Roll) +
         // A move by the shorter way the player chose, since #416.
-        DndFrame.Move(PLAYER, Square(3, 6), shorter = true) + SAVES_AGAINST_AN_ACTION + WARDING + RIDDEN_HITS
+        DndFrame.Move(PLAYER, Square(3, 6), shorter = true) + SAVES_AGAINST_AN_ACTION + WARDING + RIDDEN_HITS + DODGING
