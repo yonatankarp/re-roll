@@ -259,11 +259,14 @@ class DndSystem(private val rulebook: Rulebook) :
     }
 
     override fun applyEvent(state: DndState, event: DndEvent): DndState {
-        // Charges are spent only from an item that holds some, the fold itself reading no rulebook; none is regained by
-        // one that spent none.
-        val charged = (event as? DndEvent.ChargesSpent)?.item
-        if (charged != null && rulebook.item(charged)?.charges == null) throw Refusal("$charged holds no charges")
-        return state.apply(event)
+        // Charges are spent only from an item that holds some, and never past its most, the fold itself reading no
+        // rulebook; none is regained by one that spent none.
+        val spending = event as? DndEvent.ChargesSpent ?: return state.apply(event)
+        val most = rulebook.item(spending.item)?.charges?.most ?: throw Refusal("${spending.item} holds no charges")
+        val after = state.apply(event)
+        val spent = after.actors[spending.actor]?.chargesSpent?.get(spending.item)?.getOrNull(spending.copy) ?: 0
+        if (spent > most) throw Refusal("${spending.item} holds no more than $most charges")
+        return after
     }
 
     override fun stands(frame: DndFrame, state: DndState): Boolean = state.stands(frame)

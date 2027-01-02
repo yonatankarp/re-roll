@@ -18010,7 +18010,8 @@ The validator failed lane IT at e9a01b24. What changed, in `system/Reading.kt`, 
 - **Refused, never an exception:**
   - a `useItem` naming an item with no throw;
   - a `read` naming a copy not carried or in the pack;
-  - a `chargesSpent` from an item that holds no charges. The fold has no rulebook, so `applyEvent` refuses it.
+  - a `chargesSpent` from an item that holds no charges, or past the charges its item holds. The fold has no
+    rulebook, so `applyEvent` refuses it.
   - A `chargesRegained` by such an item already was refused, as regaining more than was spent.
 - Tests:
   - `WandAtHandTest`:
@@ -18022,6 +18023,8 @@ The validator failed lane IT at e9a01b24. What changed, in `system/Reading.kt`, 
     - casting from a full second wand beside one with a charge left rolls no d20 for a last charge;
     - casting from a wand gives the hidden fighter away;
     - a charge spent from a longsword, which holds none, is refused;
+    - a charge spent from a wand with none left is refused;
+    - the last charge spent from a wand is taken;
     - a charge regained by a longsword, which spent none, is refused.
   - `ChargesFollowTheCopyTest`:
     - a wand bought for the pack goes before the one at hand, which keeps its charges;
@@ -18048,6 +18051,8 @@ The validator failed lane IT at e9a01b24. What changed, in `system/Reading.kt`, 
   | A copy bought or found for the pack put last | a wand bought / found for the pack goes before the one at hand |
   | A non-throw `useItem` taken | a mace used as a flask is refused |
   | Charges spent from an item with none | a charge spent from a longsword, which holds none, is refused |
+  | Charges spent past the item's most taken | a charge spent from a wand with none left is refused |
+  | The last charge refused as past the most | the last charge spent from a wand is taken |
   | `lists(spell) &&` dropped from the reading check | a level 3 cleric … checks arcana for a level 2 scroll off its list |
   | A thrown weapon's attunement not read | a magic dagger that needs attunement thrown by a fighter not attuned to it is a nonmagical attack |
   | Sight not read for a throw | a goblin hidden from the fighter is not offered |

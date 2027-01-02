@@ -149,6 +149,32 @@ class WandAtHandTest {
     }
 
     @Test
+    fun `a charge spent from a wand with none left is refused`() {
+        // Given
+        val fight = twoWands(spent = listOf(7, 0))
+        val expected = "$A_HUMMING_WAND holds no more than 7 charges"
+
+        // When
+        val actual = assertFailsWith<Refusal> { WAND_RULES.applyEvent(fight, DndEvent.ChargesSpent(PLAYER, A_HUMMING_WAND, 0, 1)) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the last charge spent from a wand is taken`() {
+        // Given
+        val fight = twoWands(spent = listOf(6, 0))
+        val expected = listOf(7, 0)
+
+        // When
+        val actual = WAND_RULES.applyEvent(fight, DndEvent.ChargesSpent(PLAYER, A_HUMMING_WAND, 0, 1)).actors.getValue(PLAYER).chargesSpent.getValue(A_HUMMING_WAND)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a charge regained by a longsword, which spent none, is refused`() {
         // Given
         val fight = twoWands(spent = listOf(0, 0))
