@@ -84,6 +84,44 @@ class InstanceEdgesTest {
     }
 
     @Test
+    fun `a hit whose first part drops the wizard exactly to 0 fails no death save with its second`() {
+        // Given: 5 Slashing takes the wizard from 5 to 0 with nothing over, then 1 Necrotic
+        val expected = Dealt(listOf(damagedBy(PLAYER, 5, DamageType.Slashing), damagedBy(PLAYER, 1, DamageType.Necrotic), downed(PLAYER)), listOf(2, 1))
+
+        // When
+        val actual = dealtIn(theAvatarAt(thePlayer(SRD_WIZARD, hp = 5)), AVATAR, REAPING_SCYTHE, PLAYER, 2, 1).toldOfThePlayer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hit's second part past the temporary hit points its first part only dented fails the death save of a hero at 0`() {
+        // Given: 4 Slashing on the fighter's 6 Temporary Hit Points, then 4 Necrotic, 2 past the 2 left
+        val fighter = thePlayer(SRD_FIGHTER, hp = 0).copy(tempHp = 6)
+        val expected = Dealt(listOf(damagedBy(PLAYER, 4, DamageType.Slashing), damagedBy(PLAYER, 4, DamageType.Necrotic, failures = 1)), listOf(1, 4))
+
+        // When
+        val actual = dealtIn(theAvatarAt(fighter), AVATAR, REAPING_SCYTHE, PLAYER, 1, 4).toldOfThePlayer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a part that leaves the wizard standing takes nothing off what a later part leaves over to kill it`() {
+        // Given: 4 Fire takes the wizard from 8 to 4, then 12 Radiant leaves 8 over, its maximum
+        val fight = theAvatarAt(thePlayer(SRD_WIZARD, hp = 8))
+        val expected = listOf(damagedBy(PLAYER, 4, DamageType.Fire), damagedBy(PLAYER, 12, DamageType.Radiant, massive = true, failures = 3), defeated(PLAYER))
+
+        // When
+        val actual = fight.dealt(PLAYER, mapOf(DamageType.Fire to 4, DamageType.Radiant to 12), critical = false, ARENA_RULEBOOK, ScriptedDice(emptyList())).toldOfThePlayer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a critical hit in two parts on a hero at 0 fails exactly two death saves`() {
         // Given: 5 Slashing and 2 Necrotic, 7 in all, under the fighter's 12
         val expected = Dealt(

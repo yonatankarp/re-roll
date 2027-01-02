@@ -297,8 +297,8 @@ private fun hurtBy(
 
 /**
  * What the damage to [target] in [events], dealt one after another on this state, left over past its Temporary Hit
- * Points and Hit Points as each part found them, Undead Fortitude's held damage with it: healing between the parts
- * counts, as the creature really stood.
+ * Points and Hit Points as each part found them: healing between the parts counts, as the creature really stood. The
+ * events are the parts as dealt, before Undead Fortitude weighs the instance, so none holds any damage off.
  */
 private fun DndState.leftOver(events: List<Occurrence<DndEvent>>, target: ActorId): Int {
     var state = this
@@ -307,7 +307,7 @@ private fun DndState.leftOver(events: List<Occurrence<DndEvent>>, target: ActorI
         val hurt = ((occurrence as? Occurrence.Own)?.event as? DndEvent.Damaged)?.takeIf { it.actor == target }
         if (hurt != null) {
             val now = state.actors.getValue(target)
-            over += maxOf(0, hurt.amount + hurt.held - now.tempHp - now.hp)
+            over += maxOf(0, hurt.amount - now.tempHp - now.hp)
         }
         state = state.afterOwn(listOf(occurrence))
     }

@@ -105,7 +105,6 @@ private val FREE_CAST: Reads<Pool> = Keys.map {
     pool?.takeIf { allPlayed }
 }
 
-// The one resource of a feature, as its uses: an empty list holds none.
 // The feature another overrides; the labels of its activations it overrides are read, as it has one activation.
 private val OVERRIDDEN: Reads<Feature.Id> = Keys.map {
     val feature = required("feature", Values.contentId)
@@ -113,6 +112,7 @@ private val OVERRIDDEN: Reads<Feature.Id> = Keys.map {
     feature?.let(Feature::Id)
 }
 
+// The one resource of a feature, as its uses: an empty list holds none.
 private val ONE_RESOURCE: Reads<Feature.Uses> = { value, at, found -> Values.list(USES)(value, at, found)?.singleOrNull() }
 
 // One of the options printed in a feature, by its id: the variant, and what picking it asks.

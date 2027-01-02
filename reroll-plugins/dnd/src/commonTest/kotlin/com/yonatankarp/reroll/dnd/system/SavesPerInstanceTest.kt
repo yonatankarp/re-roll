@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
@@ -32,6 +33,12 @@ private fun List<Occurrence<DndEvent>>.saves() = mapNotNull { ((it as? Occurrenc
 private fun DndState.hitOn(target: ActorId, vararg faces: Int, critical: Boolean = false) =
     ARENA_RULES.runFrame(DndFrame.ApplyHit(AVATAR, REAPING_SCYTHE, target, critical, Edge.None), this, ScriptedDice(faces.toList())).next
 
+private val MENDER = ActorId("mender")
+
+// The mender's Bolt, three darts of 1d4 + 1 Force, at [target] in [this] fight, on dice showing [faces].
+private fun DndState.boltedAt(target: ActorId, vararg faces: Int) =
+    ARENA_RULES.runFrame(DndFrame.SureDone(MENDER, KnownAction.Id.Printed(1), target), this, ScriptedDice(faces.toList())).events
+
 class SavesPerInstanceTest {
     @Test
     fun `a goblin laughing under hideous laughter saves against it once for a hit dealt in two parts`() {
@@ -53,6 +60,50 @@ class SavesPerInstanceTest {
 
         // When
         val actual = fight.dealt(GOBLIN, mapOf(DamageType.Fire to 4, DamageType.Cold to 2), critical = false, ARENA_RULEBOOK, ScriptedDice(listOf(5, 3))).saves()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin laughing under hideous laughter saves against none of damage it is immune to`() {
+        // Given: 6 Radiant on a goblin immune to it, as a failed save or a miss deals it
+        val laughing = aGoblin(hp = 30, effects = LAUGHING_FIT, statBlock = testMonster("radiant-immune"))
+        val expected = emptyList<DndEvent.RollReported>()
+
+        // When
+        val actual = theAvatarAt(laughing).dealt(GOBLIN, mapOf(DamageType.Radiant to 6), critical = false, ARENA_RULEBOOK, ScriptedDice(listOf(5, 3))).saves()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin laughing under hideous laughter saves against it once for each dart of a bolt`() {
+        // Given: three darts of 2 Force, each followed by its d20s with Advantage, 5 and 3, failing DC 13
+        val laughing = aGoblin(hp = 30, effects = LAUGHING_FIT)
+        val expected = List(3) { aSave(GOBLIN, Ability.Wisdom, 13, 5, 4, setAside = 3) }
+
+        // When
+        val actual = anArena(aGoblin(MENDER, statBlock = A_MENDER) to Square(5, 1), laughing to Square(5, 5))
+            .boltedAt(GOBLIN, 1, 5, 3, 1, 5, 3, 1, 5, 3).saves()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the zombie holds on against each dart of a bolt that drops it, against that dart's own dc`() {
+        // Given: 3 Force takes the zombie from 5 to 2; 2 more drop it, DC 7, which 10 + 3 reaches; 2 more drop it
+        // again, DC 7 again
+        val zombie = aZombie(hp = 5)
+        val expected = listOf(
+            theZombieHurt(3, DamageType.Force), theZombieHurt(1, DamageType.Force, held = 1), theZombieHoldingOn(10, 13, 7),
+            theZombieHurt(0, DamageType.Force, held = 2), theZombieHoldingOn(10, 13, 7),
+        )
+
+        // When
+        val actual = fortitudeOf(anArena(aGoblin(MENDER, statBlock = A_MENDER) to Square(5, 1), zombie to Square(5, 5)).boltedAt(ZOMBIE, 2, 1, 10, 1, 10))
 
         // Then
         assertEquals(expected, actual)
