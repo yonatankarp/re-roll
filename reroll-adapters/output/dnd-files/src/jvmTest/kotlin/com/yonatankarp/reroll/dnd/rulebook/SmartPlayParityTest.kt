@@ -27,7 +27,7 @@ private val repository: Path = Path.of(requireNotNull(System.getProperty("reroll
 private val goblinAmbush by lazy {
     val read = repository.content(adventure = "goblin-ambush") as Content.Read
     val adventure = requireNotNull(read.adventures[PluginId.of("goblin-ambush")]) { "No goblin ambush" }
-    val rulebook = (assembled(read.entries, adventure) as Assembled.Built).rulebook
+    val rulebook = (assembled(read.entries, adventure, read.derived, read.library::entry) as Assembled.Built).rulebook
     DndSystem(rulebook).let { it to Game(it, adventure) }
 }
 

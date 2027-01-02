@@ -29,9 +29,10 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 /**
  * The entries a run read, each kind by id in the order the content lists them, with what is found wrong as they are
  * put together. Content one entry names is looked up here; what the rules do not play as what it is named for is
- * found, and nothing is made in its place.
+ * found, and nothing is made in its place. An item replaced is shelved under its own id too, as the item replacing it,
+ * after the rest: [standsFor] maps each id named that is replaced onto the id of the entry playing for it.
  */
-internal class Shelf(entries: List<DndEntry>) {
+internal class Shelf(entries: List<DndEntry>, standsFor: Map<ContentId, ContentId>) {
     val classes = LinkedHashMap<ContentId, ClassEntry>()
     val subclasses = LinkedHashMap<ContentId, SubclassEntry>()
     val backgrounds = LinkedHashMap<ContentId, BackgroundEntry>()
@@ -80,6 +81,7 @@ internal class Shelf(entries: List<DndEntry>) {
                 is UnplayedEntry -> unplayed += entry.id
             }
         }
+        for ((replaced, by) in standsFor) equipment[by]?.let { equipment[replaced] = it }
     }
 
     /** Nothing, with [reference], named by [from] (the adventure when null), found not played as what it is named for. */

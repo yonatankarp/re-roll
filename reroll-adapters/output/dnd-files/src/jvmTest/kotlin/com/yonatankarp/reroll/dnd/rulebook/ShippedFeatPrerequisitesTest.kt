@@ -28,7 +28,7 @@ private fun scores(strength: Int = 10): AbilityScores {
 // Which of the SRD's feats a character may take by their prerequisites, as the rules query them by category, General
 // feats and Epic Boons not offered by any choice yet; and the Fighting Style feats a shipped fighter is offered.
 class ShippedFeatPrerequisitesTest {
-    private val feats = Feats(Shelf(srdEntries))
+    private val feats = Feats(Shelf(srdEntries, emptyMap()))
 
     private fun FeatEntry.Category.takenBy(level: Int, scores: AbilityScores, casts: Boolean) =
         feats.ofCategory(this).filter { it.prerequisite.metBy(Level.of(level), scores, casts) }.map { it.id.toString() }
