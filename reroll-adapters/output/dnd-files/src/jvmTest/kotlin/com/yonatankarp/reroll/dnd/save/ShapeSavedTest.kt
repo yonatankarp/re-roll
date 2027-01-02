@@ -21,13 +21,14 @@ private const val THE_EVENT = "save.log.0.events.1"
 
 private const val THE_EFFECT = "$THE_EVENT.effect"
 
-/** A shape on the player written with [modifier] after its kind, lasting [lasts], from [source], taken by [caster]. */
+/** A shape on [actor] written with [modifier] after its kind, lasting [lasts], from [source], taken by [caster]. */
 private fun aShapeOf(
     modifier: String = ""","name":"wolf"""",
     lasts: String = "UntilEnded",
     source: String = "printed@3",
     caster: String = "player",
-) = """{"kind":"dnd5.5e:effectAdded","actor":"player","effect":{"source":"$source","caster":"$caster",""" +
+    actor: String = "player",
+) = """{"kind":"dnd5.5e:effectAdded","actor":"$actor","effect":{"source":"$source","caster":"$caster",""" +
     """"what":{"is":"changes","modifier":{"is":"shape"$modifier}},"lasts":"$lasts","endsOnDamage":false,"shaken":false}}"""
 
 private fun malformed(read: SaveFormat.Read<*, *, *, *, *>): Boolean = (read as? SaveFormat.Read.Unreadable)?.flaw is SaveFlaw.Malformed
@@ -115,6 +116,34 @@ class ShapeSavedTest {
 
         // When
         val actual = malformed(dndJsonSaves.read(dndJsonSaves.write(aSaveHolding(state = given))))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin taking a shape the player gave is malformed where it is added`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_EVENT))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(aShapeOf(caster = "player", actor = THE_GOBLIN.value)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a character in a shape, which no stat block prints, is malformed`() {
+        // Given
+        val shaped = Actor(
+            THE_ROGUE, Actor.Side.Party, 21, 0, Actor.DeathSaves.None, listOf(aShape("wolf", caster = THE_ROGUE)), Actor.Exhaustion.of(0),
+            Actor.Budget.Whole, emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), A_WOOD_ELF_THIEF, false, null,
+        )
+        val expected = true
+
+        // When
+        val actual = malformed(dndJsonSaves.read(dndJsonSaves.write(aSaveHolding(state = DndState(listOf(shaped))))))
 
         // Then
         assertEquals(expected, actual)

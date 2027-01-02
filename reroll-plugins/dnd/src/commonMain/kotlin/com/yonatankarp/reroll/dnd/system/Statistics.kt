@@ -78,7 +78,7 @@ internal fun Actor.statBlock(rulebook: Rulebook): Monster {
 }
 
 /** The stat block [this] creature plays by, as [statBlock] gives it; null for a character. */
-internal fun Actor.playedStatBlock(rulebook: Rulebook): Monster? = if (monster == null) null else statBlock(rulebook)
+fun Actor.playedStatBlock(rulebook: Rulebook): Monster? = if (monster == null) null else statBlock(rulebook)
 
 /** Its own stat block, whatever form it has taken: it has no character, so it is a monster. */
 internal fun Actor.ownStatBlock(rulebook: Rulebook): Monster {

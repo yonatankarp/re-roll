@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.clericPregen
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -76,6 +77,20 @@ class RevertShapeTest {
 
         // When
         val actual = fight.played(castingAt(REVEALING_BEAM.id, GOBLIN), 4, 2).state.actors.getValue(GOBLIN).let { it.effects to it.tempHp }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a prone changer in its bear shape failing its save returns to its true shape and is still prone`() {
+        // Given
+        val prone = given(Condition.Prone, by = ActorId.PLAYER)
+        val fight = theClericFacing(fighter(CHANGER, Actor.Side.Enemy, hp = 30, statBlock = A_CHANGER, effects = listOf(IN_BEAR_SHAPE, prone)))
+        val expected = listOf(prone)
+
+        // When
+        val actual = fight.played(castingAt(REVEALING_BEAM.id, CHANGER), 4, 2).state.actors.getValue(CHANGER).effects
 
         // Then
         assertEquals(expected, actual)

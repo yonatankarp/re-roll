@@ -140,11 +140,12 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
     }
 
     /**
-     * Refuses [actor] in two shapes at once, or in a shape another creature gave it: a creature shifts its own shape,
-     * and a new shift ends the last.
+     * Refuses [actor] in two shapes at once, or in a shape another creature gave it, or in a shape with no stat block to
+     * print it: a monster shifts its own shape, and a new shift ends the last.
      */
     private fun inOneShapeOfItsOwn(actor: Actor) {
         val shapes = actor.effects.filter { (it.what as? ActiveEffect.What.Changes)?.modifier is Modifier.Shape }
+        require(shapes.isEmpty() || actor.monster != null) { "${actor.id.value} is in a shape with no stat block" }
         require(shapes.size <= 1) { "${actor.id.value} is in two shapes" }
         require(shapes.all { it.caster == actor.id }) { "${actor.id.value} is in a shape it didn't take" }
     }

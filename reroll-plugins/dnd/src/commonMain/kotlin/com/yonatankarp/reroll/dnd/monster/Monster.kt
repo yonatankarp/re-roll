@@ -212,15 +212,15 @@ class Monster(
         } else {
             rebuilt(
                 whole.mapIndexed { place, it -> if ((it is SaveAction || it is SureAction) && place in places) Told(it.name, attackWithTheAction = false) else it },
-                ownLegendary?.leavingOut(places), shape?.name,
+                ownLegendary?.leavingOut(places), shape?.name, wholly = false,
             )
         }
 
     /** This stat block in its shape named [name]; null where it prints no shape so named. */
     fun inShape(name: String): Monster? = if (shapes.none { it.name == name }) null else rebuilt(whole, ownLegendary, name)
 
-    // This stat block with [printed] actions and [legendary] actions, in the shape [taken].
-    private fun rebuilt(printed: List<Printed>, legendary: Legendary?, taken: String?) = Monster(
+    // This stat block with [printed] actions and [legendary] actions, in the shape [taken], played [wholly] or not.
+    private fun rebuilt(printed: List<Printed>, legendary: Legendary?, taken: String?, wholly: Boolean = this.wholly) = Monster(
         armorClass, hp, abilities, proficiency, multiattack, printed, text, initiative, ownSpeed, damageResponse, advantageDamage, bonusTactics,
         creatureType, saves, conditionImmunities, lightSensitivity, ownRampage, immuneToExhaustion, ownSpeeds, ownSize, breathesWater,
         holdBreath, waterSusceptible, legendaryResistance, legendary, magicResistance = magicResistance, challenge = challenge,

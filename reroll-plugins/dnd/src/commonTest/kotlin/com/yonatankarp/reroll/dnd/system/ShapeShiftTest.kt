@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -145,6 +146,49 @@ class ShapeShiftTest {
         // When
         val actual = fight.formsSettled(SystemResult(listOf(Occurrence.Own(killed))))
             .events.filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a changer stunned in its bear shape stays in it`() {
+        // Given
+        val fight = theChangerBesideTheFighter(theChanger(inShape("bear")))
+        val stunned: Occurrence<DndEvent> = Occurrence.Own(DndEvent.EffectAdded(CHANGER, given(Condition.Stunned, by = PLAYER)))
+        val expected = listOf(stunned)
+
+        // When
+        val actual = fight.formsSettled(SystemResult(listOf(stunned))).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `in its bear shape the changer grapples and shoves as a large creature`() {
+        // Given
+        val expected = Size.Large
+
+        // When
+        val actual = theChanger(inShape("bear")).size(ARENA_RULEBOOK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin in the changer's form is offered its claw and no shift, the changer's shapes being none of its own`() {
+        // Given
+        val form = ActiveEffect(
+            ActiveEffect.Source.of("test:effect"), PLAYER, ActiveEffect.What.Changes(Modifier.Form(Monster.Id(A_CHANGER), emptySet())),
+            ActiveEffect.Lasts.UntilEnded,
+        )
+        val fight = anArena(aGoblin(effects = listOf(form)) to Square(5, 1), thePlayer(SRD_FIGHTER) to Square(5, 2))
+        val expected = listOf(CLAW.value)
+
+        // When
+        val actual = fight.offered()
 
         // Then
         assertEquals(expected, actual)

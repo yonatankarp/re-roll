@@ -17400,3 +17400,23 @@ Lane SH, after SH2, the save shape approved by the coordinator (#309, 2027-01-02
 - **Mutants, 9 of 9 killed:** the key ignoring the form, the key naming the bearer's stat block, a use looked up, spent,
   checked before a recharge or restored by the pool's bare name, a character in a form never rolling, Rampage spending
   the bare pool, and the key's prefix changed.
+
+## #238 SH1 and SH2, the validator's findings
+
+- Tests for what no test held: a creature in a Polymorph form is offered no Shape-Shift of its form's; a Grapple's and a
+  Shove's size follow the shape; an attack printed only at a creature it can see is aimed as the form prints it; a
+  shape's reversal ends only the form or the shape, never a condition beside it; a shape outlasts Incapacitation; a
+  Rampage is made only in a shape that prints its attack. No test holds a spell's form whose creature types cannot be
+  read: a word that is no creature type, or an empty list, is refused to the plugin's author and the spell does not
+  play, so no test can see the reader's `types` guard (`PolymorphFile`) give a form of any type.
+- A stat block with something left out at assembly (`Monster.leavingOut`) is no longer played whole (`wholly` false),
+  so no spell offers it as a form.
+- The view names a printed action from the stat block the creature plays (`Actor.playedStatBlock`, now public), in its
+  shape or its form: a werewolf's hybrid Bite is a "bite" in the journal, the cues and the reaction prompt, not a
+  "blow" (`Names.nounOf`, `actionOf`, `printedOf`).
+- A save holding a character in a shape, which no stat block prints, is refused.
+- Gaps, recorded:
+  - The vampire's shape conditions (sunlight and running water, and its mist form taking no actions) are not checked.
+    Latent: the policy never shifts a vampire.
+  - The reversal (`revertShape`) does not stop a creature shifting back while it is in Moonbeam. When Z2 plays
+    Moonbeam this must be built, or a shape-changer in it plays stronger than printed: it could shift again at once.
