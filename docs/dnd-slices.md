@@ -18066,6 +18066,24 @@ spell's level or higher per casting).
   which waits for `hitOffer`.
 - Tests: `WoundedFoeTest`, `FoeSlayerTest`, `TirelessTest`, `TirelessVigourTest`, `FightFiguresTest`, `SaveMarksTest`, `SaveProficiencyTest`, `LaterRangerReadTest`.
 
+### CL-a with the books and forms
+
+- **Changed:** the passive kinds CL-a plays (`saveProficiency`, `restExhaustion`, `turnInspiration`,
+  `deathSaveAdvantage`, `deathSaveRoll`, `regeneration`) and the `tempHp` effect refused a shape they do not play, where
+  the kinds were told before they played: the books' gate broke on 7 such entries and what names them. Each now plays
+  only its own shape (`playsAs`: the keys it needs, none but those it reads, and a map where it reads one) and tells any
+  other, the entry loading with that piece unplayed: each key written beside those it plays is told at itself, and a
+  shape with none beside them told whole. So a Death Saving Throw counted at least a `floor`, proficiency in the save of
+  the ability `increased` or another one `orElse`, Death Saving Throws made `worse`, and Temporary Hit Points shared out
+  are told at that key, and Hit Points regained written as a bare number, as a companion's form writes them, whole. A
+  bonus to Speed lost in armour other than Heavy or any is told at its `armor`, as any modifier's is, no longer refused.
+  `PlayedKindsTest`'s probe counts a kind telling its probe key at itself as played, as one refusing it is.
+- **Changed:** a form drops the passives CL-a reads as it drops any feature (`Actor.passives`, SH3): Death Saving
+  Throws' Advantage and 20, a spell's mark dice, a Short Rest easing Exhaustion, Studied Attacks, Fast and Unarmored
+  Movement, Colossus Slayer's dice, and the Hit Points and Heroic Inspiration a turn's start gives. A form keeping its
+  features, as Wild Shape's, keeps its class features' and feats', never its species' traits'.
+- Tests: `UnplayedShapesToldTest`, `FormKeptTurnFeaturesTest`.
+
 ## #238 SH1: a stat block's shapes as state, and Shape-Shift
 
 Lane SH of the burn-down (#238; design comment D38, the save shape approved by the coordinator, 2027-01-02).

@@ -89,6 +89,9 @@ class Keys internal constructor(private val map: Yaml.Mapping, private val at: S
         null, is Yaml.Mapping, is Yaml.Sequence, is Yaml.Text, is Yaml.TrueOrFalse, Yaml.Nothing -> null
     }
 
+    /** The keys written, in the order written. */
+    val writtenKeys: List<String> get() = map.entries.map { it.first }
+
     /** Whether [key] is written at all. */
     fun has(key: String): Boolean = map[key] != null
 

@@ -52,12 +52,20 @@ internal val PASSIVE: Reads<List<Passive>> = kinded(
         "lightSensitive" to { lightSensitivity()?.let { listOf(Passive.LightSensitive(it)) } },
         "saveAdvantage" to { saveAdvantage() },
         "evasion" to { evasion() },
-        "saveProficiency" to { required("abilities", Values.list(Values.oneOf(Words.abilities), atLeastOne = true))?.let { listOf(Passive.SaveProficiency(it.toSet())) } },
-        "restExhaustion" to { listOf(Passive.ShortRestEasesExhaustion) },
+        "saveProficiency" to {
+            shaped("saveProficiency", setOf("abilities")) {
+                required("abilities", Values.list(Values.oneOf(Words.abilities), atLeastOne = true))?.let { listOf(Passive.SaveProficiency(it.toSet())) }
+            }
+        },
+        "restExhaustion" to { shaped("restExhaustion", emptySet()) { listOf(Passive.ShortRestEasesExhaustion) } },
         "missRider" to { studiedAttacks() },
-        "turnInspiration" to { listOf(Passive.TurnInspiration) },
-        "deathSaveAdvantage" to { listOf(Passive.DeathSaveAdvantage) },
-        "deathSaveRoll" to { required("twentyFrom", Values.whole(least = LOWEST_CRITICAL, most = HIGHEST_CRITICAL))?.let { listOf(Passive.DeathSaveTwenty(D20Face.of(it))) } },
+        "turnInspiration" to { shaped("turnInspiration", emptySet()) { listOf(Passive.TurnInspiration) } },
+        "deathSaveAdvantage" to { shaped("deathSaveAdvantage", emptySet()) { listOf(Passive.DeathSaveAdvantage) } },
+        "deathSaveRoll" to {
+            shaped("deathSaveRoll", setOf("twentyFrom")) {
+                required("twentyFrom", Values.whole(least = LOWEST_CRITICAL, most = HIGHEST_CRITICAL))?.let { listOf(Passive.DeathSaveTwenty(D20Face.of(it))) }
+            }
+        },
         "regeneration" to { bloodiedHealing() },
         "aura" to { aura() },
         "weaponRider" to { martialArts() },
@@ -71,6 +79,10 @@ internal val PASSIVE: Reads<List<Passive>> = kinded(
 /** Every passive of a list, in the order written, each written passive's own in its order. */
 internal val PASSIVES: Reads<List<Passive>> = { value, at, found -> Values.list(PASSIVE)(value, at, found)?.flatten() }
 
+// What [read] gives of a [kind] written as it plays ([playsAs]); any other shape of it is told.
+private fun Keys.shaped(kind: String, needs: Set<String>, may: Set<String> = emptySet(), shaped: Boolean = true, read: Keys.() -> List<Passive>?): List<Passive>? =
+    if (playsAs(kind, needs, may, shaped)) read() else null
+
 // The one passive, once the keys [rest] reads tell nothing.
 private fun Keys.played(passive: Passive, rest: Keys.() -> Unit): List<Passive>? {
     rest()
@@ -78,7 +90,8 @@ private fun Keys.played(passive: Passive, rest: Keys.() -> Unit): List<Passive>?
 }
 
 private fun Keys.modifier(): List<Passive>? {
-    if (has("armor") && written("modifier").isBonusToSpeed()) return unburdenedSpeed()
+    // Any other armour a bonus to Speed is lost in is told as any modifier's is.
+    if (writtenText("armor") in LOST_IN && written("modifier").isBonusToSpeed()) return unburdenedSpeed()
     val passives = required("modifier", PASSIVE_MODIFIER)
     notPlayedWhenTrue(*KnownKeys.passiveModifierWhenTrue)
     notPlayed(*KnownKeys.passiveModifier)
@@ -157,8 +170,10 @@ private val STUDIED_OPENING = setOf(
     "once" to Yaml.TrueOrFalse(true), "casterOnly" to Yaml.TrueOrFalse(true),
 )
 
-// Hit Points regained each turn while Bloodied, as Heroic Rally's; those regained whatever its Hit Points are told whole.
+// Hit Points regained each turn while Bloodied, as Heroic Rally's; those regained whatever its Hit Points, or a number of
+// them written bare, as a stat block's Regeneration, are told whole, and any other key beside them at itself.
 private fun Keys.bloodiedHealing(): List<Passive>? {
+    if (!playsAs("regeneration", setOf("hp"), setOf("stoppedBy", "cures", "bloodied"), written("hp") is Yaml.Mapping)) return null
     val hp = required("hp", CHECK_AMOUNT)
     notPlayed("stoppedBy")
     notPlayedWhenTrue("cures")

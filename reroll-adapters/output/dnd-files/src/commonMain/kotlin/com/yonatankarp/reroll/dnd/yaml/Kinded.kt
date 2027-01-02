@@ -34,4 +34,17 @@ internal fun <T> kinded(played: Map<String, Keys.() -> T?>, unplayed: Set<String
     }
 }
 
+/**
+ * Whether a played [kind] is written in the shape its reader plays: every key of [needs] written, no key but those,
+ * [may] and `kind`, and [shaped] as the reader also asks. Any other shape is a piece not played yet, never a flaw, its
+ * keys left unread: each key written beside those told at itself, or where there is none, the whole map told as [kind].
+ */
+internal fun Keys.playsAs(kind: String, needs: Set<String>, may: Set<String> = emptySet(), shaped: Boolean = true): Boolean {
+    val others = writtenKeys.filterNot { it == "kind" || it in needs || it in may }
+    if (shaped && needs.all(::has) && others.isEmpty()) return true
+    leaveTheRest()
+    if (others.isEmpty()) tellWhole(kind) else others.forEach { tellAt(it, it) }
+    return false
+}
+
 private fun placeOf(at: String, key: String) = if (at.isEmpty()) key else "$at.$key"
