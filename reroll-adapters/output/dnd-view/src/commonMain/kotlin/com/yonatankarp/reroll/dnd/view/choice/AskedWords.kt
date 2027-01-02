@@ -224,12 +224,17 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
                         is Trigger.Hit -> "Use $feature: ${names.of(trigger.source, state)} rolls again"
                         is Trigger.Damaged -> "Use $feature on ${names.of(trigger.source, state)}"
                         is Trigger.Targeted -> "Use $feature on ${names.of(trigger.source, state)}"
-                        is Trigger.DamageRolled ->
-                            if (rulebook.feature(reaction.feature)?.passives.orEmpty().contains(Passive.HalvesAHit)) {
-                                "Use $feature: halve the damage"
-                            } else {
-                                "Use $feature: reduce the damage"
+                        is Trigger.DamageRolled -> {
+                            // What the feature does to the damage, by its own kind of dodge; a feature the rules don't
+                            // hold is offered by its name alone.
+                            val passives = rulebook.feature(reaction.feature)?.passives.orEmpty()
+                            val does = when {
+                                Passive.HalvesAHit in passives -> ": halve the damage"
+                                passives.any { it is Passive.CutsAHit } -> ": reduce the damage"
+                                else -> ""
                             }
+                            "Use $feature$does"
+                        }
                     }
                 }
             }

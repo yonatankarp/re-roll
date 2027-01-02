@@ -2,11 +2,13 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.abilityScores
+import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.SOLDIER
 import com.yonatankarp.reroll.dnd.character.buildOf
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.characterClass
 import com.yonatankarp.reroll.dnd.character.levels
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
@@ -15,6 +17,7 @@ import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -51,11 +54,18 @@ private val DEFLECT_ENERGY = Feature(
 
 private val A_MONK = characterClass(MONK.toString(), grants = mapOf(Level.of(3) to listOf(DEFLECTING), Level.of(13) to listOf(DEFLECT_ENERGY)))
 
-/** The monk at [level], struck by the goblin. */
-private fun theMonkAt(level: Int) = theGoblinStriking(
+/** A monk granted Uncanny Dodge beside Deflect Attacks at 3. */
+private val A_DODGING_MONK = characterClass(
+    MONK.toString(),
+    grants = mapOf(Level.of(3) to listOf(Feature(UNCANNY_DODGE, "Uncanny Dodge", listOf(Passive.HalvesAHit), null, emptyList()), DEFLECTING)),
+)
+
+/** The [monk] at [level], struck by [goblin]. */
+private fun theMonkAt(level: Int, goblin: Actor = aGoblin(hp = 30), monk: CharacterClass = A_MONK) = theGoblinStriking(
     thePlayerPlaying(
-        buildOf(abilityScores(10, 14, 12, 10, 14, 10), SOLDIER, mapOf(Ability.Dexterity to 2, Ability.Constitution to 1), levels(A_MONK, level)).built(),
+        buildOf(abilityScores(10, 14, 12, 10, 14, 10), SOLDIER, mapOf(Ability.Dexterity to 2, Ability.Constitution to 1), levels(monk, level)).built(),
     ).copy(hp = 40),
+    goblin,
 )
 
 private fun part(type: DamageType, amount: Int) = Trigger.DamageRolled.Part(type, amount)
@@ -132,6 +142,31 @@ class DeflectEnergyTest {
 
         // When
         val actual = struck(theMonkAt(13), part(DamageType.Fire, 20), faces = listOf(1))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a monk that can't see the goblin is still offered deflect attacks`() {
+        // Given: the goblin Invisible; 6 Slashing cut by 1, 3 and 12: 16, all of it
+        val fight = theMonkAt(12, aGoblin(hp = 30, effects = listOf(given(Condition.Invisible, GOBLIN))))
+        val expected = Outcome(DEFLECT_OR_TAKE, emptyList(), emptyList())
+
+        // When
+        val actual = struck(fight, part(DamageType.Slashing, 6), faces = listOf(1))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a monk with uncanny dodge too who deflects the hit takes the cut, not half`() {
+        // Given: 30 Slashing cut by 1, 3 and 3: 7, where halving would leave 15
+        val expected = listOf(23 to DamageType.Slashing)
+
+        // When
+        val actual = struck(theMonkAt(3, monk = A_DODGING_MONK), part(DamageType.Slashing, 30), faces = listOf(1)).dealt
 
         // Then
         assertEquals(expected, actual)

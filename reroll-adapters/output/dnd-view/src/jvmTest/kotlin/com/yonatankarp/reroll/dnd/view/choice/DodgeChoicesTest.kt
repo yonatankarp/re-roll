@@ -87,4 +87,19 @@ class DodgeChoicesTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a feature the rules hold as neither halving nor cutting a hit is offered by its name alone`() {
+        // Given: Second Wind, which the rules do not hold
+        val secondWind = srdFeature("second-wind")
+        val offer = ReactionOffer(ActorId.PLAYER, THE_DAMAGE_ROLLED, listOf(Reaction.Feature(secondWind)))
+        val asked = Pending.OfSystem(Decision<DndFrame, DndResume>("dnd5.5e:reaction:player:damage", ActorId.PLAYER, "Asked", offer.options, offer))
+        val expected = listOf("feature:$secondWind" to "Use Second Wind", "decline" to "Take the damage")
+
+        // When
+        val actual = DndView(THE_RULES, ShippedWords).choices(asked, THE_ROADSIDE).labels()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

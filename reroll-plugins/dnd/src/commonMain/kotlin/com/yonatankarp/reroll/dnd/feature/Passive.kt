@@ -160,8 +160,8 @@ sealed interface Passive {
     }
 
     /**
-     * When an attacker it can see hits it with an attack roll whose damage includes a type it is taken [against] (any,
-     * where that is empty), it may take its Reaction to cut that attack's total damage against it by [amount], rolled, as
+     * When an attack roll hits it with damage that includes a type it is taken [against] (any, where that is empty),
+     * seen or not, it may take its Reaction to cut that attack's total damage against it by [amount], rolled, as
      * Deflect Attacks: the damage rolled, before its resistances and the like.
      */
     class CutsAHit(val amount: Amount, against: Set<DamageType>) : Passive {

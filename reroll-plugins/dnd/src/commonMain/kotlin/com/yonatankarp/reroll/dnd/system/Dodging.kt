@@ -33,15 +33,17 @@ internal fun DndState.dodgeOffer(frame: DndFrame.ApplyHit, rolled: RolledHit, ru
 
 /**
  * The Reactions [bearer] may take to lessen the [parts] of damage of a hit by [attacker]: each feature that halves a hit
- * ([Passive.HalvesAHit]) or cuts one whose damage includes a type it is taken against ([Passive.CutsAHit], or the cut
- * another feature gives in its place), while it
- * sees the attacker. None while it is down or Incapacitated, or has no Reaction.
+ * ([Passive.HalvesAHit]) while it sees the attacker, or cuts one whose damage includes a type it is taken against
+ * ([Passive.CutsAHit], or the cut another feature gives in its place), seen or not. None while it is down or
+ * Incapacitated, or has no Reaction.
  */
 internal fun DndState.dodgesFor(bearer: Actor, attacker: ActorId, parts: List<Trigger.DamageRolled.Part>, rulebook: Rulebook): List<Reaction.Feature> {
     val hitting = actors[attacker] ?: return emptyList()
-    if (bearer.isDown || bearer.isIncapacitated || !bearer.budget.reaction || !seesCreature(bearer, hitting, rulebook)) return emptyList()
+    if (bearer.isDown || bearer.isIncapacitated || !bearer.budget.reaction) return emptyList()
     val dealt = parts.filter { it.amount > 0 }.map { it.type }.toSet()
-    return bearer.build?.features.orEmpty().filter { feature -> bearer.dodge(feature, dealt) != null }.map { Reaction.Feature(it.id) }
+    return bearer.build?.features.orEmpty().filter { feature ->
+        bearer.dodge(feature, dealt)?.let { it != Passive.HalvesAHit || seesCreature(bearer, hitting, rulebook) } == true
+    }.map { Reaction.Feature(it.id) }
 }
 
 /**

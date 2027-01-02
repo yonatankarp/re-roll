@@ -115,11 +115,11 @@ internal fun DndState.hitDealt(frame: DndFrame.ApplyHit, rolled: RolledHit, rule
     val nonmagical = hitting.attacksNonmagically(action, rulebook)
     val own = parts.size - rolled.riders
     // Every part of the hit's damage is one instance of it, each part judged on the target as the parts before it left
-    // it, with the instance weighed as the hit found it and the damage it took before that part.
-    val found = afterOwn(events).actors.getValue(target)
+    // it, with the instance weighed as the hit found it and what the parts before that one left over.
+    val found = afterOwn(events)
     fun List<Occurrence<DndEvent>>.dealing(index: Int, hits: Map<DamageType, Int>) = this + afterOwn(this).dealt(
         target, hits, critical, rulebook, dice, laughs = false, nonmagicalAttack = nonmagical && index == 0, whole = false,
-        found = found, earlier = drop(events.size).takenBy(target),
+        found = found.actors.getValue(target), over = found.leftOver(drop(events.size), target),
     )
     val struckOwn = parts.take(own).foldIndexed(events.toList()) { index, so, hits -> so.dealing(index, hits) }
     // The features riding the hit are used only once the rest of it has dealt the target damage: each spends its use
@@ -164,8 +164,7 @@ private fun List<Occurrence<DndEvent>>.droppedLast(from: Int, target: ActorId): 
     val last = indexOfLast { (it as? Occurrence.Own)?.event.let { event -> event is DndEvent.Damaged && event.actor == target } }
     val early = (from until maxOf(from, last)).filter { this[it].drops(target) }.toSet()
     if (early.isEmpty()) return this
-    val after = (last + 1 until size).firstOrNull { index -> (this[index] as? Occurrence.Own)?.event.let { it !is DndEvent.EffectRanOut || it.actor != target } } ?: size
-    return (0 until after).filter { it !in early }.map(::get) + early.map(::get) + drop(after)
+    return (0..last).filter { it !in early }.map(::get) + early.map(::get) + drop(last + 1)
 }
 
 /** Whether this tells of [target] downed or defeated. */
@@ -204,7 +203,8 @@ private class Noting(private val dice: Dice, private val faces: MutableList<Int>
 /**
  * [hits] of damage by type dealt to [target] one after another, each on the creature as the last left it: what its
  * defences make of each, from a [nonmagicalAttack] or not, a party member's share of what hurts it, and what that does,
- * all of it one instance of damage with any dealt before it to the creature as the instance [found] it ([earlier]), so
+ * all of it one instance of damage with any dealt before it to the creature as the instance [found] it, which left
+ * [over] past its Hit Points, so
  * told downed or defeated after the last of it; then, once they hurt it, the saves damage gives it again
  * ([savedOnDamage]), and, unless it is a fit of laughter's own, the laughter it sets off ([laughed]). The damage is one
  * instance for Undead Fortitude ([fortified]) and those saves, unless it is a part of a hit ([whole] false), which is
@@ -220,7 +220,7 @@ internal fun DndState.dealt(
     nonmagicalAttack: Boolean = false,
     whole: Boolean = true,
     found: Actor = actors.getValue(target),
-    earlier: Int = 0,
+    over: Int = 0,
 ): List<Occurrence<DndEvent>> {
     var state = this
     val loop = mutableListOf<Occurrence<DndEvent>>()
@@ -228,7 +228,7 @@ internal fun DndState.dealt(
         val now = state.actors.getValue(target)
         val dealt = when (val taken = state.damageResponseOf(now, rulebook).taken(amount, type, nonmagicalAttack)) {
             is DamageTaken.Healed -> healedBy(now, taken.amount, rulebook)
-            is DamageTaken.Hurt -> hurtBy(now, state.partyShare(now, taken.amount), type, critical, rulebook, state.markerOf(now), found, earlier + loop.takenBy(target))
+            is DamageTaken.Hurt -> hurtBy(now, state.partyShare(now, taken.amount), type, critical, rulebook, state.markerOf(now), found, over + leftOver(loop, target))
         }
         loop += dealt
         state = state.afterOwn(dealt)
@@ -254,12 +254,13 @@ private fun DndState.markerOf(target: Actor): ActorId? =
 
 /**
  * [amount] damage of [type] taken, and right after it each effect on [target] that any damage ends runs out, once.
- * The part is one of an instance of damage, with [earlier] dealt before it to the creature as the instance [found] it.
- * What the whole instance leaves over once the Temporary Hit Points and Hit Points it found are gone kills a party
- * member outright when it is at least the maximum; otherwise one dropping to 0 is downed, and an enemy dropping to 0 is
- * defeated. Only an instance that found a party member at 0 fails its Death Saving Throws, and only with its first part
- * that gets past its Temporary Hit Points. A creature dropping while it bears the mark of the creature whose turn it is
- * ([marker]) marks that turn ([Actor.TurnMark.MARK_DROPPED]), so a mark that moves only on a later turn waits for one.
+ * The part is one of an instance of damage, which found the creature as [found] and whose parts before this one left
+ * [over] past its Temporary Hit Points and Hit Points as each found them. What the whole instance leaves over kills a
+ * party member outright when it is at least the maximum, once; otherwise one dropping to 0 is downed, and an enemy
+ * dropping to 0 is defeated. Only an instance that found a party member at 0 fails its Death Saving Throws, and only
+ * with its first part that gets past its Temporary Hit Points. A creature dropping while it bears the mark of the
+ * creature whose turn it is ([marker]) marks that turn ([Actor.TurnMark.MARK_DROPPED]), so a mark that moves only on a
+ * later turn waits for one.
  */
 private fun hurtBy(
     target: Actor,
@@ -269,13 +270,13 @@ private fun hurtBy(
     rulebook: Rulebook,
     marker: ActorId?,
     found: Actor,
-    earlier: Int,
+    over: Int,
 ): List<Occurrence<DndEvent>> {
     if (amount <= 0) return emptyList()
     val remaining = amount - target.tempHp - target.hp
     val party = target.side == Actor.Side.Party
-    val massive = party && !target.isDead && remaining >= 0 && earlier + amount - found.tempHp - found.hp >= target.maxHp(rulebook)
-    val failing = found.hp == 0 && earlier <= found.tempHp
+    val massive = party && !target.isDead && remaining >= 0 && over + remaining >= target.maxHp(rulebook)
+    val failing = found.hp == 0 && over == 0
     val damaged = Occurrence.Own(DndEvent.Damaged(target.id, amount, critical, massive, type, target.deathSavesHurt(if (failing) amount else 0, critical, massive)))
     val dropped = target.hp > 0 && remaining >= 0
     val told = when {
@@ -287,6 +288,25 @@ private fun hurtBy(
     val markDropped = marker?.takeIf { dropped }?.let { Occurrence.Own(DndEvent.OncePerTurnUsed(it, Actor.TurnMark.MARK_DROPPED)) }
     val woken = target.effects.filter { it.endsOnDamage }.distinct().map { Occurrence.Own(DndEvent.EffectRanOut(target.id, it)) }
     return listOf(damaged) + woken + listOfNotNull(told?.let { Occurrence.Told(it) }, markDropped)
+}
+
+/**
+ * What the damage to [target] in [events], dealt one after another on this state, left over past its Temporary Hit
+ * Points and Hit Points as each part found them, Undead Fortitude's held damage with it: healing between the parts
+ * counts, as the creature really stood.
+ */
+private fun DndState.leftOver(events: List<Occurrence<DndEvent>>, target: ActorId): Int {
+    var state = this
+    var over = 0
+    for (occurrence in events) {
+        val hurt = ((occurrence as? Occurrence.Own)?.event as? DndEvent.Damaged)?.takeIf { it.actor == target }
+        if (hurt != null) {
+            val now = state.actors.getValue(target)
+            over += maxOf(0, hurt.amount + hurt.held - now.tempHp - now.hp)
+        }
+        state = state.afterOwn(listOf(occurrence))
+    }
+    return over
 }
 
 /** A party member's share of [amount] damage: the fight's, or the difficulty's. Anyone else takes it all. */
