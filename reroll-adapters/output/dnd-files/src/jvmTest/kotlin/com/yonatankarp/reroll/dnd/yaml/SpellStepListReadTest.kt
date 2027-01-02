@@ -218,13 +218,16 @@ class SpellStepListReadTest {
     }
 
     @Test
-    fun `a mark that grows still moves as it was cast`() {
+    fun `a mark that moves grows for each higher slot as one that does not`() {
         // Given
-        val expected = true to emptyList<NotPlayedYet>()
+        val expected = Triple(true, listOf("1d6", "2d6", "9d6"), emptyList<NotPlayedYet>())
 
         // When
         val actual = aMarkGrowingBy("{ addDice: 1d6 }", ", lasting: { cost: [bonusAction], remark: true, $THE_MARKING }")
-            .let { (it.gives?.gift as? Automatic.Mark)?.moves to it.notPlayed }
+            .let { read ->
+                val mark = read.gives?.gift as? Automatic.Mark
+                Triple(mark?.moves, ABOVE.map { mark?.diceAbove(it).words }, read.notPlayed)
+            }
 
         // Then
         assertEquals(expected, actual)

@@ -228,4 +228,18 @@ class UpcastMarkTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a favor cast without a slot and again with one counts once`() {
+        // Given
+        val free = aFavorOf("1d4").copy(source = ActiveEffect.Source.ofSpell(GROWING_FAVOR.id, free = true))
+        val favored = aWizardOnlyKnowing(GROWING_FAVOR, 3, 24).copy(effects = listOf(free, aFavorOf("2d4")))
+        val expected = listOf("2d4")
+
+        // When
+        val actual = favored.favorsOn(KnownAction.Id.Wielded(srdItem("dagger"))).map { "${it.dice.count}d${it.dice.die.sides}" }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

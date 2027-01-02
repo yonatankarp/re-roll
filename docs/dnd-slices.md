@@ -17692,7 +17692,8 @@ did not take yet. No save changes.
   (`markCarried`), and a favor cast again from another slot while the first lasts deals the stronger dice of the two
   (`favorsOn`), not the first as other effects of one source do. The small print on a choice says nothing of the dice
   a higher slot adds to a mark or a favor, and names the targets alone where a spell grows by both, though the slot is
-  offered: that is the view's. A save that gives a form
+  offered: that is the view's. It says nothing either of an attack that grows only in what its hit leaves. A favor cast
+  without a slot and again with one counts once too; it used to count twice, stronger than printed. A save that gives a form
   strikes more foes by `addTargets`, the caster picking each one's form. The tactics weigh the grown dice.
 - **No `srd52` spell writes any of these shapes** (a list, a part, or a mark, a favor or a form that grows by a step),
   so the tests' spells are invented and the count of pieces not played stays as it was (2218). 58 `srd52` spells still

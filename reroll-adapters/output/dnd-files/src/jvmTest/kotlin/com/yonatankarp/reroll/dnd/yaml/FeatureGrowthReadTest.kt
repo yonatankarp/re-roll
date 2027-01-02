@@ -300,4 +300,29 @@ class FeatureGrowthReadTest {
         // Then
         assertRows(expected, actual)
     }
+
+    @Test
+    fun `a step of a list no dice take is told at its place in it and the others grow the dice`() {
+        // Given
+        val expected = listOf(NotPlayedYet("perTier.1", "addTargets")) to listOf("2d10")
+
+        // When
+        val actual = aFeatureWith("perTier: [{ addDice: 1d10 }, { addTargets: 1 }], activations: [$HEALS]").let { it.notPlayed to it.diceFor(aCharacter(5)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a feature grows by its tier and by its class together`() {
+        // Given
+        val growth = "perTier: { addDice: 1d10 }, classTiers: { class: srd52:class/druid, at: [10], step: { addDice: 1d10 } }"
+        val expected = emptyList<NotPlayedYet>() to listOf("3d10")
+
+        // When
+        val actual = aFeatureWith("$growth, activations: [$HEALS]").let { it.notPlayed to it.diceFor(aCharacter(10)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
