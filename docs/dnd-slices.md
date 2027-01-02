@@ -18041,7 +18041,7 @@ the `UseItem` branches of `Drinking.kt` (offered beside the drinks), `ChoiceKind
 - **Save shape (approved).** The turn choice `useItem` {user, item, name, aim}, its aim one creature alone,
   `{is: at, target, looks}`; another aim is refused as malformed. The golden save `every-dnd-kind.json` holds one new
   `turnOf` resume record, the last before the effects.
-- **Shown (proposed words, waiting on the owner).** The option "Use Alchemist's Fire: Goblin Warrior 1 (unhurt)", among
+- **Shown (the owner approved the words, 2027-01-02).** The option "Use Alchemist's Fire: Goblin Warrior 1 (unhurt)", among
   the Items; its columns "Use {item}", the range, the save's DC where DCs are shown, and the damage; its small print the
   item's own text.
 - Tests: `FlaskThrownTest` (a fighter with a vial at hand is offered to throw it at each goblin it sees; a vial in the
@@ -18249,8 +18249,12 @@ and the two new events' no-line branches in `line/OwnLines.kt`, `roll/Rolls.kt` 
   golden save `every-dnd-kind.json` holds the three new event records.
 - **Shown.** The sheet's row and a stall's ware name the charges left: "Humming Wand (2 of 7 charges)", a count for each
   copy ("×2 (4, 7 of 7 charges)"), the stall the first copy's, which is the one sold. No line or roll is told for a
-  charge spent or regained yet (regaining waits on the owner). The option to cast still reads "Read …": the wand's
-  own "Use" wording waits on the owner.
+  charge spent or regained yet (regaining waits on the owner). The option to cast, as the owner chose it (2027-01-02),
+  reads "Use {item} ({left} of {max} charges)", as "Use Wand of Magic Missiles (2 of 7 charges): Goblin Warrior 1
+  (unhurt)", with the charges of the copy it casts from; its columns are headed the same (`readingWords`, shared by
+  the option's words and its columns). A scroll keeps "Read {scroll}", and the journal keeps "X uses Acid."
+  Tests: `WandCastWordsTest` (the spent first wand, the full second, and the columns' heading); `ScrollReadWordsTest`
+  still holds the scroll's "Read".
 - **Still told, the item playing with no charges.** Charges on an item that heals, holds a `spell`, a bound spell or an
   activation; charges that cast nothing; two pools or two casts; a `max` or `amount` worked out or `all`; a recharge not
   at dawn, or regaining none; `rolled`, `startsWith`, `granted`, `split`, `whileCharged`, `activations`,

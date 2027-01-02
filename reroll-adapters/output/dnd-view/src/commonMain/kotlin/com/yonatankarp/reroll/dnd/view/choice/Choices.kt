@@ -118,7 +118,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
     private fun worded(resume: DndResume, options: List<Option>, state: DndState): Map<Option.Id, String> {
         val asked = AskedWords(rulebook, names, state)
         return when (resume) {
-            is TurnOf -> TurnWords(names, resume.actor, state).let { words ->
+            is TurnOf -> TurnWords(names, resume.actor, state, rulebook).let { words ->
                 resume.choices.associate { it.option.id to words.of(it) }
             }
             is ChooseCharacter -> asked.of(resume)
@@ -161,7 +161,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
         val headings = turn.choices.associate { it.option.id to Heading.of(it, levels::getValue) }
         val print = SmallPrint(rulebook, words, actor, state.combat)
         val figures = FightFigures(rulebook, actor, names, state)
-        val aims = TurnWords(names, turn.actor, state)
+        val aims = TurnWords(names, turn.actor, state, rulebook)
         val columns = turn.choices.associate { it.option.id to figures.of(it) }
         // A row's aim tells it from the others of the turn with the same name, in the words its label gives it.
         val alike = columns.values.filterNotNull().groupingBy { it.name }.eachCount().filterValues { it > 1 }.keys

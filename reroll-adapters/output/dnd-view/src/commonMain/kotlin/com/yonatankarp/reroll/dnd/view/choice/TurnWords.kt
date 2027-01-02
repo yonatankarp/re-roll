@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.view.choice
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.dnd.view.words.words
@@ -16,6 +17,7 @@ internal class TurnWords(
     private val names: Names,
     private val actor: ActorId,
     private val state: DndState,
+    private val rulebook: Rulebook,
 ) {
     fun of(choice: TurnChoice): String = when (choice) {
         TurnChoice.Pass -> "End your turn"
@@ -57,7 +59,7 @@ internal class TurnWords(
         is TurnChoice.Use -> "${action(choice.action)}: ${aimOf(choice)}" +
             choice.slot?.let { " (level ${it.value} slot)" }.orEmpty()
         is TurnChoice.MoveMark -> "${names.nameOf(choice.spell.content)}: ${aimOf(choice)}"
-        is TurnChoice.Read -> "Read ${names.nameOf(choice.scroll)}: ${aimOf(choice)}"
+        is TurnChoice.Read -> "${names.readingWords(choice, state.actors[actor], rulebook)}: ${aimOf(choice)}"
         is TurnChoice.UseItem -> "Use ${names.nameOf(choice.item)}: ${aimOf(choice)}"
         is TurnChoice.Cast -> "${names.nameOf(choice.spell.content)}${if (choice.free) " (free)" else ""}: ${aimOf(choice)}" +
             choice.slot?.let { " (level ${it.value} slot)" }.orEmpty()

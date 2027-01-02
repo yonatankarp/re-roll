@@ -61,7 +61,7 @@ internal class FightFigures(
             val slot = if (choice.free) null else slotOf(spell, choice.slot)
             spell(atSlot(names.nameOf(spell.id.content) + if (choice.free) " (free)" else "", spell, slot), spell, slot)
         }
-        is TurnChoice.Read -> rulebook.item(choice.scroll)?.spell?.let { spell(it, "Read ${names.nameOf(choice.scroll)}") }
+        is TurnChoice.Read -> rulebook.item(choice.scroll)?.spell?.let { spell(it, names.readingWords(choice, actor, rulebook)) }
         is TurnChoice.UseItem -> rulebook.item(choice.item)?.thrown?.let { thrown ->
             val dc = Odds.Save(thrown.dcOf(actor, rulebook).value, thrown.save.brief).takeUnless { hidden }
             Figures("Use ${names.nameOf(choice.item)}", feet(thrown.feet), dc, damage(listOf(thrown.damage), numbers))
