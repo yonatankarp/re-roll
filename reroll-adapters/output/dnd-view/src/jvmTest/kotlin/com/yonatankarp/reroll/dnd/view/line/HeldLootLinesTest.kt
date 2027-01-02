@@ -14,7 +14,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // What the journal tells of the loot the companions win while the hero, Hollis Brand, is set apart, kept for them
-// until they rejoin the party and take it up. The companion beside them is the cleric pregen, Dara Wynn.
+// until no one is left apart and they take it up. The companion beside them is the cleric pregen, Dara Wynn.
 
 private val POTION = srdItem("potion-of-healing")
 private val SCALE_MAIL = srdItem("scale-mail")
