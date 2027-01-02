@@ -69,14 +69,15 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate, out C : Check, ou
     /**
      * The rule system's content this adventure names, as often and in the order it names it: what each encounter
      * names; what the system's own effects name where a clock's threshold, a variant's option or the end of an
-     * encounter sets them off; what says what each NPC can do; then what the system's own effects name in each
-     * choice of each scene. Whoever reads the run's content holds each to what the adventure's plugin may name.
+     * encounter sets them off; what says what each NPC can do; then, in each choice of each scene, what its check
+     * names and what the system's own effects in it name. Whoever reads the run's content holds each to what the
+     * adventure's plugin may name.
      */
     val references: List<ContentId>
         get() = encounters.flatMap { it.encounter.references } +
             offstage().flatMap { (_, effects) -> contentNamedBy(effects) } +
             npcs.mapNotNull { it.statsId } +
-            scenes.flatMap { scene -> scene.choices.flatMap { it.branches }.flatMap(::contentNamedBy) }
+            scenes.flatMap { scene -> scene.choices.flatMap { contentNamedBy(it) + it.branches.flatMap(::contentNamedBy) } }
 
     /** The id of each of its scenes, in the order the adventure lists them. */
     val sceneIds: List<Scene.Id> get() = scenes.map { it.id }

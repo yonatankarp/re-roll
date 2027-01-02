@@ -20,6 +20,7 @@ classDiagram
     }
     class `D6Check` {
         <<data>>
+        +references: List#lt;ContentId#gt;
         +risk: Risk
     }
     class `D6Encounter` {

@@ -598,6 +598,7 @@ flowchart BT
             package_kernel_selection["selection"]
             package_kernel_system["system"]
             package_kernel_version["version"]
+            package_kernel_check --> package_kernel_content
             package_kernel_check --> package_kernel_decision
             package_kernel_check --> package_kernel_event
             package_kernel_check --> package_kernel_frame
@@ -1813,7 +1814,7 @@ json.save -> application.port.input.play, application.port.output, kernel.decisi
              kernel.system, run.log, save.record, save.run, save.system
 json.store -> application.port.input.picture, application.port.input.play, application.port.input.save,
               application.port.output, kernel.plugin
-kernel.check -> kernel.decision, kernel.event, kernel.frame
+kernel.check -> kernel.content, kernel.decision, kernel.event, kernel.frame
 kernel.content -> kernel.plugin
 kernel.decision -> kernel.actor, kernel.frame
 kernel.encounter -> kernel.content
@@ -2165,6 +2166,7 @@ included, so a box can hold more than its members show: what a class holds is it
 classDiagram
     class `Check` {
         <<interface>>
+        +references: List#lt;ContentId#gt;
     }
     class `CheckResult`~out V : SystemEvent, out F : SystemFrame, out R : Resume#lt;F#gt;~ {
         +events: List#lt;Occurrence#lt;V#gt;#gt;

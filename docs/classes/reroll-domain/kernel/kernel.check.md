@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.kernel.check`, in `reroll-domain/kernel`.
 classDiagram
     class `Check` {
         <<interface>>
+        +references: List#lt;ContentId#gt;
     }
     class `CheckResult`~out V : SystemEvent, out F : SystemFrame, out R : Resume#lt;F#gt;~ {
         +events: List#lt;Occurrence#lt;V#gt;#gt;

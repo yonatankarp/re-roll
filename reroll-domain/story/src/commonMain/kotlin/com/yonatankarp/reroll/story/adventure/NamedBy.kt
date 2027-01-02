@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.story.adventure
 
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.story.finding.Reference
+import com.yonatankarp.reroll.story.scene.Choice
 import com.yonatankarp.reroll.story.scene.Condition
 import com.yonatankarp.reroll.story.scene.Effects
 import com.yonatankarp.reroll.story.scene.StoryEffect
@@ -35,6 +36,12 @@ internal fun contentNamedBy(effects: Effects<*>): List<ContentId> = effects.all.
         is StoryEffect.Reveal,
         -> emptyList()
     }
+}
+
+/** The rule system's content the choice's check names, in order: nothing for a direct choice. */
+internal fun contentNamedBy(choice: Choice<*, *, *>): List<ContentId> = when (choice) {
+    is Choice.Direct -> emptyList()
+    is Choice.Check -> choice.check.references
 }
 
 /** Each of the adventure's things the condition asks about, in order. No condition asks about nothing. */

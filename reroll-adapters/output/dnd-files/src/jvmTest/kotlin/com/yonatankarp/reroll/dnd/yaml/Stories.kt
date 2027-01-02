@@ -27,9 +27,12 @@ fun asking(name: String, args: String): Path = aShelf(
     ),
 )
 
-/** The adventure a whose choice L asks D&D for the check [check], as written; either way it goes to the end. */
-fun checking(check: String): Path = aShelf(
-    mapOf(
+/**
+ * The adventure a whose choice L asks D&D for the check [check], as written; either way it goes to the end. It holds
+ * [more] files besides, by their path in its folder.
+ */
+fun checking(check: String, more: Map<String, String> = emptyMap()): Path = aShelf(
+    more + mapOf(
         "scenes.yaml" to startWith(
             "      check: $check\n      results:\n        success: [{ kind: goto, scene: end }]\n" +
                 "        failure: [{ kind: goto, scene: end }]",

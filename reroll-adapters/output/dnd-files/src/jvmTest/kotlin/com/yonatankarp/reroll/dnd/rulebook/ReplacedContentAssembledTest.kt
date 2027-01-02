@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.dnd.rulebook
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -57,6 +59,20 @@ private val OLD_PLAGUE = mapOf(
     "scenes.yaml" to startDoing("{ kind: system, effect: \"dnd5.5e:contagion\", args: { disease: 'srd52:disease/sewer-plague' } }"),
 )
 
+/**
+ * The adventure a's hidden door, found with Perception, and the stuck door replacing it, forced with Athletics, which
+ * its start checks against at DC 12.
+ */
+private val STUCK_DOOR = mapOf(
+    "dungeon-features/f.yaml" to fileOf(
+        "{ id: 'a:dungeon-feature/hidden-door', name: Hidden Door, source: Test, text: T, check: { skill: perception, ability: wis } }",
+        "{ id: 'a:dungeon-feature/stuck-door', replaces: 'a:dungeon-feature/hidden-door', name: Stuck Door, source: Test, " +
+            "text: T, check: { skill: athletics, ability: str } }",
+    ),
+    "scenes.yaml" to "- id: start\n  text: S\n  choices:\n    - label: Try the door\n      check: { feature: 'a:dungeon-feature/hidden-door', dc: 12 }\n" +
+        "      results:\n        success: [{ kind: goto, scene: end }]\n        failure: [{ kind: goto, scene: end }]\n- { id: end, text: E }\n",
+)
+
 /** The run of [rules] once the player has chosen the SRD's fighter. */
 private fun aRunAsTheFighter(rules: DndSystem): DndState {
     val start = rules.createRun(RunSetup(emptyMap(), listOf(RunSetup.Member(ActorId.PLAYER, "You", RunSetup.Member.Role.Player)), noDice()))
@@ -100,6 +116,23 @@ class ReplacedContentAssembledTest {
         val environment = DndEffect.Environment(listOf(id("a:environmental-effect/cold")), hours = 2)
         val events = rules.applyEffect(environment, fighter, SeededDice(RngState.fromSeed("gloom"))).events
         val actual = events.mapNotNull { ((it as? Occurrence.Own)?.event as? DndEvent.RollReported)?.against }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a scenes check against a dungeon feature another replaces is the check the one replacing it asks`() {
+        // Given
+        val rules = DndSystem(rulebookWith(STUCK_DOOR))
+        val fighter = aRunAsTheFighter(rules)
+        val forced = rules.resolveCheck(DndCheck.OfSkill(Skill.Athletics, Dc.of(12)), fighter, SeededDice(RngState.fromSeed("door-3")))
+        val expected = forced.outcome to forced.events
+
+        // When
+        val againstTheDoor = DndCheck.AgainstFeature(id("a:dungeon-feature/hidden-door"), Dc.of(12))
+        val result = rules.resolveCheck(againstTheDoor, fighter, SeededDice(RngState.fromSeed("door-3")))
+        val actual = result.outcome to result.events
 
         // Then
         assertEquals(expected, actual)

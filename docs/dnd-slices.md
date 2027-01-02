@@ -18285,9 +18285,8 @@ them back.
   class's spells, its invocations, a category's feats), so the replacing entry would be listed twice. None throws in
   play: assembly finds a feature or feat not played (a typed refusal), and leaves out a spell a pregen or feature
   names (`shortcut:` in `Shelf`). A replaced stat block the content names is a second form a polymorph offers, the same
-  as the one replacing it (`shortcut:`). A scene's check against a dungeon feature names no reference the story counts,
-  so a replaced feature is not mapped and its check throws in play, as a check against any feature the content lacks
-  already did; closing it needs the story to count its checks' features (`shortcut:`). The same item held under both ids
+  as the one replacing it (`shortcut:`). A scene's check against a dungeon feature was closed later ("Gap fix: a
+  scene's check names its dungeon feature"). The same item held under both ids
   counts as two items.
 - Tests: `ReplacedItemsAssembledTest` (the pregens' replaced gear, an item, armour, a weapon and a shield by the replaced
   id, and a new character's focus by the replacing entry's own id), `ReplacedContentAssembledTest` (a stat block, an
@@ -18590,3 +18589,21 @@ What a feature gains at its bearer's levels. No save changes.
   tiers of `sorcerous-burst` and `produce-flame`, whose other pieces keep the cantrips from playing.
 - Tests: `AmountGrowthTest`, `FeatureGrowthReadTest`, `CantripRiderReadTest`, `FeatureVariantsTest`,
   `CharacterBuildStartsTest`, `ShippedFollowedPickTest`.
+
+## Gap fix: a scene's check names its dungeon feature
+
+- **The crash.** A scene's check against a dungeon feature (`DndCheck.AgainstFeature`) threw `No dungeon feature … with a
+  check in the content` in play when the content held no such feature, and when another entry `replaces` it: the story
+  counted no check among what an adventure names, so assembly never mapped the feature nor refused it.
+- **The story change, approved by the owner.** A check names content as a system's effect does: the kernel's `Check`
+  has `references`, and `Adventure.references` counts, in each choice of each scene, what its check names before what
+  its results' effects name. That is the one story change; it names no rule system. D&D's check against a feature names
+  the feature, its other checks nothing; d6's checks name nothing.
+- **Assembly does the rest, as for every reference.** A feature another entry replaces is mapped onto the one replacing
+  it (`standingFor`) and the shelf holds its check under the replaced id too (`Shelf`), so the check is made as the
+  replacing feature asks. A feature the content lacks is refused before play as an unknown reference (the library's
+  typed `UnknownReference`).
+- **Left as it was.** A feature the content holds that asks no check still throws when a scene checks against it.
+- Tests: `AdventureContentTest` (a check's content before its results'), `ReplacedContentAssembledTest` (a check
+  against a replaced feature), `ChecksTest` (one against a feature the content lacks refused; its feature tests now
+  hold the feature they check against).

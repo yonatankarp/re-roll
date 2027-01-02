@@ -327,6 +327,7 @@ classDiagram
     }
     class `Unchecked` {
         <<data object>>
+        +references: List#lt;ContentId#gt;
     }
     class `VariantDraft` {
         +id: Variant.Id

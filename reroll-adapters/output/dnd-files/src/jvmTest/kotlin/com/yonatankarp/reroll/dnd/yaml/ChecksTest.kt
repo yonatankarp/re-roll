@@ -8,6 +8,12 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+/** The adventure a's own dungeon feature, a hidden door found with Perception. */
+private val HIDDEN_DOOR = mapOf(
+    "dungeon-features/f.yaml" to
+        "- { id: 'a:dungeon-feature/hidden-door', name: Hidden Door, source: Test, text: T, check: { skill: perception, ability: wis } }\n",
+)
+
 // A scene's check is one of four shapes: with a skill, of an ability, of a dungeon feature, or with a tool. The first
 // that reads well is taken; when none does, the one shape whose flaws leave it that shape is told them, and otherwise
 // the check is told it is none.
@@ -116,10 +122,10 @@ class ChecksTest {
     fun `a check against a dungeon feature names the feature and the dc it is made against`() {
         // Given
         val expected: List<DndCheck> =
-            listOf(DndCheck.AgainstFeature(requireNotNull(ContentId.parse("dmg:dungeon-feature/secret-doors")), Dc.of(18)))
+            listOf(DndCheck.AgainstFeature(requireNotNull(ContentId.parse("a:dungeon-feature/hidden-door")), Dc.of(18)))
 
         // When
-        val actual = checking("{ feature: 'dmg:dungeon-feature/secret-doors', dc: 18 }").parts().checks
+        val actual = checking("{ feature: 'a:dungeon-feature/hidden-door', dc: 18 }", HIDDEN_DOOR).parts().checks
 
         // Then
         assertEquals(expected, actual)
@@ -131,7 +137,19 @@ class ChecksTest {
         val expected = listOf("start.check.dc: must be at least 1")
 
         // When
-        val actual = checking("{ feature: 'dmg:dungeon-feature/secret-doors', dc: 0 }").told()
+        val actual = checking("{ feature: 'a:dungeon-feature/hidden-door', dc: 0 }", HIDDEN_DOOR).told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a check against a dungeon feature the content does not hold is refused`() {
+        // Given
+        val expected = listOf("unknown reference \"a:dungeon-feature/hidden-door\"")
+
+        // When
+        val actual = checking("{ feature: 'a:dungeon-feature/hidden-door', dc: 12 }").told()
 
         // Then
         assertEquals(expected, actual)

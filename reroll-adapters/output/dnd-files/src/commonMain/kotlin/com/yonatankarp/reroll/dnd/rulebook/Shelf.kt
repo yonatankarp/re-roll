@@ -29,7 +29,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 /**
  * The entries a run read, each kind by id in the order the content lists them, with what is found wrong as they are
  * put together. Content one entry names is looked up here; what the rules do not play as what it is named for is
- * found, and nothing is made in its place. An item, a stat block, an environmental effect or a disease replaced is
+ * found, and nothing is made in its place. An item, a stat block, a dungeon feature's check, an environmental effect or a disease replaced is
  * shelved under its own id too, as the one replacing it, after the rest, and one replaced by an
  * entry of a kind the rules do not play is not played either: [standsFor] maps each id named that is replaced onto the
  * id of the entry playing for it.
@@ -88,12 +88,10 @@ internal class Shelf(entries: List<DndEntry>, standsFor: Map<ContentId, ContentI
         // upgrade when a book's class or pregen names one another entry replaces.
         // shortcut: a replaced stat block the content names is a second form a polymorph offers, the same as the one
         // replacing it; upgrade when forms are listed by stat block rather than by id.
-        // shortcut: a scene's check against a dungeon feature names no reference, so one replaced is not shelved under
-        // its own id and its check throws in play, as a check against any feature the content lacks does; upgrade when
-        // the story counts its checks' features among what it names.
         for ((replaced, by) in standsFor) {
             equipment[by]?.let { equipment[replaced] = it }
             monsters[by]?.let { monsters[replaced] = it }
+            featureChecks[by]?.let { featureChecks[replaced] = it }
             environments[by]?.let { environments[replaced] = it }
             diseases[by]?.let { diseases[replaced] = it }
             if (by in unplayed) unplayed += replaced

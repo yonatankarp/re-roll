@@ -2,9 +2,11 @@ package com.yonatankarp.reroll.story.adventure
 
 import com.yonatankarp.reroll.fixtures.d6.D6Check
 import com.yonatankarp.reroll.fixtures.d6.D6Encounter
+import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.story.fixtures.D6
 import com.yonatankarp.reroll.story.fixtures.Lure
+import com.yonatankarp.reroll.story.fixtures.Trail
 import com.yonatankarp.reroll.story.fixtures.caravan
 import com.yonatankarp.reroll.story.fixtures.effects
 import com.yonatankarp.reroll.story.fixtures.foe
@@ -42,6 +44,34 @@ class AdventureContentTest {
 
         // When
         val actual = caravan.references
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // At the gate the party follows a wolf's tracks, and catching up lures a hawk: the check's wolf comes before what
+    // its results lure.
+    @Test
+    fun `an adventure names what a scenes check names before what its results name`() {
+        // Given
+        val followed = effects(lure("hawk"), goto("gate"))
+        val lost = effects<Lure>(goto("gate"))
+        val results = mapOf(Outcomes.Name("hit") to followed, Outcomes.Name("mixed") to lost, Outcomes.Name("miss") to lost)
+        val gate = Scene<Lure, Nothing, Trail>(
+            sceneId("gate"), "The gate.", emptyList(),
+            listOf(Choice.Check(null, "Follow the tracks", null, Trail(foe("wolf")), results)),
+        )
+        val expected = listOf("wolf", "hawk").map(::foe)
+
+        // When
+        val result = Adventure.of<Lure, Nothing, Trail, D6Encounter>(
+            D6, sceneId("gate"), emptyMap(), listOf(gate), emptyList(), emptyList(), emptyList(), emptyList(),
+            emptyList<Beat<Nothing>>(), emptyList(), Party(),
+        )
+        val actual = when (result) {
+            is AdventureResult.Refused -> result.references
+            is AdventureResult.Built -> result.adventure.references
+        }
 
         // Then
         assertEquals(expected, actual)

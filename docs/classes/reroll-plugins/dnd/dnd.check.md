@@ -20,6 +20,7 @@ classDiagram
         <<data>>
         +dc: Dc
         +feature: ContentId
+        +references: List#lt;ContentId#gt;
     }
     class `DndCheck.OfAbility` {
         <<data>>
@@ -33,6 +34,7 @@ classDiagram
     }
     class `DndCheck.Rolled` {
         <<sealed interface>>
+        +references: List#lt;ContentId#gt;
     }
     class `FeatureCheck` {
         <<sealed interface>>

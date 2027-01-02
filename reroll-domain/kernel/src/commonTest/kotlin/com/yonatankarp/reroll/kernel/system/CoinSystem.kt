@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.check.CheckResult
 import com.yonatankarp.reroll.kernel.check.Outcomes
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -21,7 +22,9 @@ import com.yonatankarp.reroll.kernel.version.Version
 /** The coin in play and whose coin it is. */
 internal data class Coin(val faces: List<String>, val holders: List<String> = emptyList()) : SystemState
 
-internal object Toss : Check
+internal object Toss : Check {
+    override val references: List<ContentId> get() = emptyList()
+}
 
 /** The face a toss came down on. */
 internal data class Landed(val face: String) : SystemEvent
