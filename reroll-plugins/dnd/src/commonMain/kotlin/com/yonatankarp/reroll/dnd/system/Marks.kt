@@ -15,8 +15,8 @@ internal fun Actor.marksBy(marker: ActorId): List<Modifier.Marked> =
         .distinctBy { (source, _) -> source }.map { (_, mark) -> mark }
 
 /**
- * The favors on [this] creature, one a source, in the order given, that its hit with [action] carries: an attack with a
- * weapon, wielded or thrown; none for its Unarmed Strike, a spell or a stat block's attack.
+ * The favors on [this] creature, one a source, in the order given, that its hit with [action] carries, the strongest of
+ * a source's where one was cast again from a higher slot: an attack with a weapon, wielded or thrown; none for its Unarmed Strike, a spell or a stat block's attack.
  */
 internal fun Actor.favorsOn(action: KnownAction.Id): List<Modifier.Favored> {
     val weapon = when (action) {
@@ -25,7 +25,7 @@ internal fun Actor.favorsOn(action: KnownAction.Id): List<Modifier.Favored> {
     }
     if (!weapon) return emptyList()
     return effects.mapNotNull { effect -> (effect.modifier as? Modifier.Favored)?.let { effect.source to it } }
-        .distinctBy { (source, _) -> source }.map { (_, favor) -> favor }
+        .groupBy({ (source, _) -> source }, { (_, favor) -> favor }).values.map { favors -> favors.maxBy { it.dice.average } }
 }
 
 /** What these dice come to on average, as a mark adds them to a hit before the bearer's defences. */

@@ -60,7 +60,7 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
         "spellsBySlot", "preparedWith", "retype", "redice", "addsTo", "castsOnly", "swapCantrip", "hitType",
         "upcast", "overrides", "variantPicks", "variantSwap", "familiar", "companion",
     )
-    val activations = grownWithLevels(played)
+    val activations = grownWithLevels(played, used.filterIsInstance<UsedFeature.StrikesBack>().map { it.strikes })
     // The character level it starts at, as a goliath's Large Form at 5; anything but a level 1 to 20 is refused, so the
     // feature never plays earlier than written.
     val starts = optional("fromLevel", Values.whole(least = 1, most = 20))?.let(Level::of) ?: Level.of(1)

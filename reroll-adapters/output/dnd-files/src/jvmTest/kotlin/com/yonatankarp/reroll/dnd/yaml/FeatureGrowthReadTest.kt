@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Numbers
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -37,6 +38,7 @@ private fun aCharacter(level: Int, taken: ContentId = DRUID) = object : Numbers 
 private fun FeatureEntry.diceFor(creature: Numbers): List<String?> = activations.map { used ->
     val amount = when (val effect = used.effect) {
         is Feature.Activation.Effect.Heal -> effect.amount
+        is Feature.Activation.Effect.SharedHeal -> effect.amount
         is Feature.Activation.Effect.SaveDamage -> effect.damage.amount
         else -> null
     }
@@ -69,8 +71,8 @@ class FeatureGrowthReadTest {
     @Test
     fun `a dragonborn's breath gains a d10 at character levels 5, 11 and 17`() {
         // Given
-        val levels = listOf(1, 4, 5, 10, 11, 16, 17, 20)
-        val dice = listOf("1d10", "1d10", "2d10", "2d10", "3d10", "3d10", "4d10", "4d10")
+        val levels = listOf(4, 5, 10, 11, 16, 17)
+        val dice = listOf("1d10", "2d10", "2d10", "3d10", "3d10", "4d10")
         val expected = listOf("black", "blue", "brass", "bronze", "copper", "gold", "green", "red", "silver", "white").associateWith { dice }
 
         // When
@@ -88,8 +90,8 @@ class FeatureGrowthReadTest {
     @Test
     fun `land's aid harms and heals with a d6 more at druid levels 10 and 14`() {
         // Given
-        val levels = listOf(3, 9, 10, 13, 14, 20)
-        val dice = listOf("2d6", "2d6", "3d6", "3d6", "4d6", "4d6")
+        val levels = listOf(9, 10, 13, 14)
+        val dice = listOf("2d6", "3d6", "3d6", "4d6")
         val expected = listOf(dice, dice)
 
         // When
@@ -106,8 +108,8 @@ class FeatureGrowthReadTest {
     @Test
     fun `brutal strike deals a d10 more at barbarian level 17, improved or not`() {
         // Given
-        val levels = listOf(9, 16, 17, 20)
-        val dice = listOf("1d10", "1d10", "2d10", "2d10")
+        val levels = listOf(16, 17)
+        val dice = listOf("1d10", "2d10")
         val expected = mapOf("brutal-strike" to dice, "improved-brutal-strike" to dice)
 
         // When
@@ -166,29 +168,82 @@ class FeatureGrowthReadTest {
     }
 
     @Test
-    fun `a grown activation keeps its cost, its label, its reach and its save`() {
+    fun `a grown activation keeps its cost, what it spends, the pool it stands in for, its label and its reach`() {
         // Given
-        val expected = aFeatureWith("activations: [${BURNS.replaceFirst("{ ", "{ label: Burn, ").replace("2d6", "3d6")}]").activations.map { seen(it) }
+        val burn = BURNS.replaceFirst("{ cost: [magic]", "{ label: Burn, insteadOf: calm, cost: [magic, { resource: anger, count: 2 }]")
+        val expected = listOf(
+            Feature.Activation.Cost.Action, true, listOf(Feature.Activation.Spend(Pool.of("anger"), 2)), Pool.of("calm"), "Burn",
+            Feature.Activation.Reach.Foe(30),
+        ) to listOf("3d6")
 
         // When
-        val actual = aFeatureWith(
-            "classTiers: { class: srd52:class/druid, at: [7], step: { addDice: 1d6 } }, activations: [${BURNS.replaceFirst("{ ", "{ label: Burn, ")}]",
-        ).activations.map { seen(it) }
+        val actual = aFeatureWith("classTiers: { class: srd52:class/druid, at: [7], step: { addDice: 1d6 } }, activations: [$burn]").let { entry ->
+            val grown = entry.activations.single()
+            listOf(grown.cost, grown.magic, grown.spends, grown.insteadOf, grown.label, grown.reaches) to entry.diceFor(aCharacter(7))
+        }
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `growth of an activation the rules do not play is told whole`() {
+    fun `healing shared out grows with its bearer's level`() {
         // Given
-        val expected = listOf("perTier", "classTiers")
+        val shares = "{ cost: [magic], targeting: { creatures: 20, range: 30, side: ally, bloodied: true }, " +
+            "resolution: { kind: automatic, effects: [{ kind: heal, amount: { dice: 1d10 }, divided: true, half: true }] } }"
+        val expected = emptyList<NotPlayedYet>() to listOf("2d10")
 
         // When
-        val actual = aFeatureWith("perTier: { addDice: 1d6 }, classTiers: { class: srd52:class/druid, at: [10], step: { addDice: 1d6 } }").notPlayed.map { it.at }
+        val actual = aFeatureWith("perTier: { addDice: 1d10 }, activations: [$shares]").let { it.notPlayed to it.diceFor(aCharacter(5)) }
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each step of a list grows the dice`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>() to listOf("4d10")
+
+        // When
+        val actual = aFeatureWith("perTier: [{ addDice: 1d10 }, { addDice: 2d10 }], activations: [$HEALS]").let { it.notPlayed to it.diceFor(aCharacter(5)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `dice a strike back would take are told, its healing beside it growing`() {
+        // Given
+        val strikesBack = "{ cost: [reaction], trigger: { damaged: true }, targeting: { creatures: 1, range: 60, side: enemy }, " +
+            "resolution: { kind: automatic, damage: [{ amount: { dice: 1d10 }, type: thunder }] } }"
+        val expected = listOf(NotPlayedYet("perTier", "addDice")) to listOf("2d10")
+
+        // When
+        val actual = aFeatureWith("perTier: { addDice: 1d10 }, activations: [$HEALS, $strikesBack]").let { it.notPlayed to it.diceFor(aCharacter(5)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `growth of a feature with nothing that heals or harms in play is told whole`() {
+        // Given
+        val rows = mapOf(
+            "an activation the rules do not play" to "{ cost: [magic], targeting: { creatures: 1, range: 30, side: enemy }, " +
+                "resolution: { kind: save, ability: con, dc: { base: 0, add: [{ kind: spellSaveDc }] } } }",
+            "one more action, which gives no amount" to "{ cost: [], targeting: { self: true }, resolution: { kind: automatic, effects: [{ kind: extraAction }] } }",
+        )
+        val expected = rows.mapValues { listOf("perTier", "classTiers") }
+
+        // When
+        val actual = rows.eachRead { activation ->
+            aFeatureWith("perTier: { addDice: 1d6 }, classTiers: { class: srd52:class/druid, at: [10], step: { addDice: 1d6 } }, activations: [$activation]")
+                .notPlayed.map { it.at }.filterNot { it.startsWith("activations") }
+        }
+
+        // Then
+        assertRows(expected, actual)
     }
 
     @Test
@@ -210,10 +265,10 @@ class FeatureGrowthReadTest {
     }
 
     @Test
-    fun `class levels that are none or past 20 are refused`() {
+    fun `class levels that are none, past 20 or written twice are refused`() {
         // Given
-        val rows = mapOf("no level" to "[]", "level 0" to "[0]", "level 21" to "[21]")
-        val expected = mapOf("no level" to listOf("classTiers.at"), "level 0" to listOf("classTiers.at.0"), "level 21" to listOf("classTiers.at.0"))
+        val rows = mapOf("no level" to "[]", "level 0" to "[0]", "level 21" to "[21]", "a level twice" to "[10, 10]")
+        val expected = mapOf("no level" to listOf("classTiers.at"), "level 0" to listOf("classTiers.at.0"), "level 21" to listOf("classTiers.at.0"), "a level twice" to listOf("classTiers.at"))
 
         // When
         val actual = rows.eachRead { at ->

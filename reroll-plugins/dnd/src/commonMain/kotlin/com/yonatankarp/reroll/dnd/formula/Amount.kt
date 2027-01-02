@@ -44,7 +44,7 @@ class Amount(private val rolled: Rolled?, private val bonus: Formula?, private v
 
     private fun atLeast(total: Int): Int = if (least == null) total else maxOf(total, least)
 
-    /** The dice it rolls for the creature with [numbers]: none when it rolls none, as when its scaling number counts none. */
+    /** The dice it rolls for the creature with [numbers]: none when it rolls none, as when they come to fewer than one. */
     fun diceFor(numbers: Numbers): DiceExpression? = rolled?.diceFor(numbers)
 
     /** The bonus it adds for the creature with [numbers]: 0 when it adds none. */
@@ -56,6 +56,10 @@ class Amount(private val rolled: Rolled?, private val bonus: Formula?, private v
      */
     class Growth(val dice: DiceExpression, at: List<Level>, private val characterClass: ContentId?) {
         private val at: List<Level> = at.toList()
+
+        init {
+            require(this.at.distinct() == this.at) { "An amount grows once at a level" }
+        }
 
         /** How many dice the creature with [numbers] has gained. */
         internal fun gained(numbers: Numbers): Int {

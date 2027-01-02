@@ -46,7 +46,7 @@ private fun DndState.formsGiven(vararg faces: Int): List<Pair<ActorId, String>> 
 
 class PolymorphUpcastTest {
     @Test
-    fun `from its own slot it is aimed at each goblin and from a level 2 slot at up to two`() {
+    fun `from its own slot the spell is aimed at each goblin and from a level 2 slot at up to two`() {
         // Given
         val key = KnownAction.Id.Cast(HERD_SHAPE.id).key
         val expected = listOf("$key|goblin", "$key|goblin-2", "$key|pick|2")

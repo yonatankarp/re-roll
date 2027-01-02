@@ -25,4 +25,21 @@ class SpellMarkTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a mark and a favor grow by dice of their own die alone`() {
+        // Given
+        val d6 = DiceExpression.of("1d6")
+        val d8 = DiceExpression.of("1d8")
+        val expected = List(2) { "A higher slot adds dice of the spell's own die, not $d8 to $d6" }
+
+        // When
+        val actual = listOf(
+            assertFailsWith<IllegalArgumentException> { Automatic.Mark(d6, DamageType.Force, upcast = d8) }.message,
+            assertFailsWith<IllegalArgumentException> { Automatic.Favor(d6, DamageType.Radiant, 1, upcast = d8) }.message,
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

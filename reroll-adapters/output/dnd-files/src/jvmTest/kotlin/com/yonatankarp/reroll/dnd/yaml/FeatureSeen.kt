@@ -63,8 +63,7 @@ private fun seen(uses: Feature.Uses): Any = Triple(uses.pool, uses.most(ACreatur
 /** What an activation costs, spends, is labelled, reaches and does, and whether its action is the Magic action. */
 data class ActivationSeen(val cost: Any, val spends: Any?, val label: String?, val reaches: Any, val effect: Any, val magic: Boolean)
 
-/** What [activation] is, as [ActivationSeen] sees it. */
-fun seen(activation: Feature.Activation): ActivationSeen = ActivationSeen(
+private fun seen(activation: Feature.Activation): ActivationSeen = ActivationSeen(
     activation.cost, seen(activation.spends), activation.label, activation.reaches, seen(activation.effect), activation.magic,
 )
 

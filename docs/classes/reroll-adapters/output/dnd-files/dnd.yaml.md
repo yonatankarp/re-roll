@@ -1113,7 +1113,6 @@ classDiagram
     `SpellResolved.Automatic` --> `Gift` : gives
     `SpellResolved.SaveAffliction` --> `RoughZone` : roughZone
     `SpellResolved.SaveDamage` --> `DiceDamage` : damage
-    `Steps` --> `Step` : taken
-    `Steps` --> `WrittenStep` : cantrip, upcast
+    `Steps` --> `WrittenStep` : cantrip, taken, upcast
     `WrittenStep` --> `Step` : step
 ```

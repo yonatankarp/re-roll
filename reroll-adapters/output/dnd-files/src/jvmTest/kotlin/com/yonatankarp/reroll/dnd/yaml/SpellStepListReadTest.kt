@@ -32,11 +32,11 @@ private fun aHealingWordGrowingBy(step: String) = aSpellWith(
 private fun aMindSpikeGrowingBy(step: String) =
     aSpellWith("$LEVEL_ONE, ${upcastBy(step)}, activation: { cost: [action, slot], $ONE_FOE, resolution: { $A_WISDOM_SAVE, damage: [{ amount: { dice: 2d8 }, type: psychic }] } }")
 
-/** An arrow of 4d4 Acid on a hit and 2d4 more as its target's next turn ends. */
-private fun anAcidArrowGrowingBy(step: String) = aSpellWith(
+/** An arrow of 4d4 Acid on a hit and [later] more, 2d4 unless told, as its target's next turn ends. */
+private fun anAcidArrowGrowingBy(step: String, later: String = "2d4") = aSpellWith(
     "$LEVEL_ONE, ${upcastBy(step)}, activation: { cost: [action, slot], $ONE_FOE, resolution: { kind: attack, attack: { type: spell }, " +
         "damage: [{ amount: { dice: 4d4 }, type: acid }], onHit: [{ kind: modifier, modifier: { kind: lingeringDamage, when: turnEnd, " +
-        "damage: [{ amount: { dice: 2d4 }, type: acid }], once: true }, duration: { until: yourNextTurnEnd } }] } }",
+        "damage: [{ amount: { dice: $later }, type: acid }], once: true }, duration: { until: yourNextTurnEnd } }] } }",
 )
 
 private const val THE_MARKING = "targeting: { creatures: 1, range: 90, side: enemy }, resolution: { kind: automatic, damage: [], effects: [{ kind: modifier, " +
@@ -274,6 +274,59 @@ class SpellStepListReadTest {
 
         // When
         val actual = toldOfASpellWith("$LEVEL_ONE, upcast: { perSlotLevel: { addDice: { dice: 1d4 } } }").map { it.substringBefore(":") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `targets added in two steps add up`() {
+        // Given
+        val expected = listOf(1, 4, 25)
+
+        // When
+        val actual = aMindSpikeGrowingBy("[{ addTargets: 1 }, { addTargets: 2 }]").let { read -> ABOVE.map { read.save?.targetsAbove(it)?.count } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `dice added to a cantrip's first damage grow it at each tier`() {
+        // Given
+        val expected = listOf("1d10", "2d10", "3d10", "4d10")
+
+        // When
+        val actual = aSpellWith(
+            "level: 0, duration: instantaneous, cantrip: { perTier: { addDice: { dice: 1d10, part: 0 } } }, activation: { cost: [action], $ONE_FOE, $A_SPELL_ATTACK }",
+        ).let { read -> CantripTier.entries.map { read.attack?.damageAt(it).words } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell a higher slot adds to only in what its hit leaves is offered from one`() {
+        // Given
+        val expected = listOf(true, listOf("4d4", "4d4", "4d4"), listOf("2d6", "3d6", "10d6"))
+
+        // When
+        val actual = anAcidArrowGrowingBy("{ addDice: 1d6 }", later = "2d6").let { listOf(it.spell?.upcasts, it.hitDice(), it.laterDice()) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a range doubled twice is doubled once and the second doubling told`() {
+        // Given
+        val expected = listOf(30, 60, 120, 240) to listOf(NotPlayedYet("cantrip.perTier.1", "doubleRange"))
+
+        // When
+        val actual = aSpellWith(
+            "level: 0, duration: instantaneous, cantrip: { perTier: [{ doubleRange: true }, { doubleRange: true }] }, " +
+                "activation: { cost: [action], targeting: { creatures: 1, range: 30, side: ally }, resolution: { kind: automatic, effects: [{ kind: stabilize }] } }",
+        ).let { read -> CantripTier.entries.map { read.spell?.rangeAt(it) } to read.notPlayed }
 
         // Then
         assertEquals(expected, actual)

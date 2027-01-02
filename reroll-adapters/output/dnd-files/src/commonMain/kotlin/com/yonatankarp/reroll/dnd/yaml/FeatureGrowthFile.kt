@@ -1,10 +1,11 @@
 package com.yonatankarp.reroll.dnd.yaml
 
-import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
 import com.yonatankarp.reroll.yaml.system.Values
@@ -29,7 +30,11 @@ internal val CLASS_TIERS: Reads<List<LevelStep>> = Keys.map {
     val characterClass = required("class", Values.contentId)
     val at = required("at", Values.list(CLASS_LEVEL, atLeastOne = true))
     val steps = required("step", STEPS)
-    if (characterClass != null && at != null) steps?.map { LevelStep(it, at, characterClass) } else null
+    when {
+        characterClass == null || at == null -> null
+        at.distinct().size < at.size -> refuse("at", Problem.InvalidInput)
+        else -> steps?.map { LevelStep(it, at, characterClass) }
+    }
 }
 
 private val CLASS_LEVEL: Reads<Level> = { value, at, found -> Values.whole(least = 1, most = 20)(value, at, found)?.let(Level::of) }
@@ -38,13 +43,16 @@ private val CLASS_LEVEL: Reads<Level> = { value, at, found -> Values.whole(least
  * The feature's [activations] with their dice grown by its `perTier` and `classTiers`: each step adds its dice to every
  * amount of the same die, the healing and the damage alike. A step no dice take is told at its place. Where none of
  * them heals or deals damage, as when the rules play none of the feature's activations, the two are told whole.
+ * shortcut: the damage of one of its [strikesBack] stays as written, so dice it would take are told too, whatever else
+ * takes them (weaker); upgrade when what strikes back deals an amount, worked out from its bearer.
  */
-internal fun Keys.grownWithLevels(activations: List<Feature.Activation>): List<Feature.Activation> {
+internal fun Keys.grownWithLevels(activations: List<Feature.Activation>, strikesBack: List<Passive.StrikeBack>): List<Feature.Activation> {
     if (activations.none { used -> used.effect.changed { it } != null }) return activations.also { notPlayed("perTier", "classTiers") }
     val steps = optional("perTier", PER_TIER).orEmpty() + optional("classTiers", CLASS_TIERS).orEmpty()
     return steps.fold(activations) { before, step ->
         val grown = before.map { used -> step.growth?.let(used::grownBy) }
-        if (grown.all { it == null }) tellAt(step.written.at, step.written.step.word)
+        val left = step.growth?.let { growth -> strikesBack.any { (it.does as? Passive.StrikeBack.Does.Damage)?.dice?.die == growth.dice.die } } == true
+        if (left || grown.all { it == null }) tellAt(step.written.at, step.written.step.word)
         before.zip(grown) { used, more -> more ?: used }
     }
 }
@@ -58,7 +66,7 @@ private fun Feature.Activation.Effect.changed(change: (Amount) -> Amount?): Feat
     is Feature.Activation.Effect.Heal -> change(amount)?.let(Feature.Activation.Effect::Heal)
     is Feature.Activation.Effect.SharedHeal -> change(amount)?.let(Feature.Activation.Effect::SharedHeal)
     is Feature.Activation.Effect.SaveDamage -> change(damage.amount)?.let {
-        Feature.Activation.Effect.SaveDamage(ability, Damage(it, damage.type, damage.types))
+        Feature.Activation.Effect.SaveDamage(ability, damage.dealing(it))
     }
     Feature.Activation.Effect.UnarmedStrike, is Feature.Activation.Effect.PoolHeal, is Feature.Activation.Effect.EndConditions,
     is Feature.Activation.Effect.Tactics, is Feature.Activation.Effect.Regain, Feature.Activation.Effect.ExtraAction,

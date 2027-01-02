@@ -11,7 +11,7 @@ import com.yonatankarp.reroll.yaml.system.Keys
 
 /** A spell's upcast and cantrip growth, one step or several each, each step marked once something it adds to takes it. */
 internal class Steps(private val upcast: List<WrittenStep>, private val cantrip: List<WrittenStep>) {
-    private val taken = mutableListOf<Step>()
+    private val taken = mutableListOf<WrittenStep>()
 
     /** The dice of [die] each level of a higher slot adds to every amount of that die, taken, for a levelled spell. */
     fun upcastDice(level: Spell.Level, die: Die): DiceExpression? = dice(upcast.takeUnless { level.isCantrip }, die, parts = NO_PART)
@@ -32,21 +32,21 @@ internal class Steps(private val upcast: List<WrittenStep>, private val cantrip:
     fun cantripTargets(level: Spell.Level): Int = taking<Step.AddTargets>(cantrip.takeIf { level.isCantrip }).sumOf { it.count }
 
     /** Whether a cantrip's range doubles each time it grows, taken where it does. */
-    fun cantripDoublesRange(level: Spell.Level): Boolean = taking<Step.DoubleRange>(cantrip.takeIf { level.isCantrip }).isNotEmpty()
+    fun cantripDoublesRange(level: Spell.Level): Boolean = taking<Step.DoubleRange>(cantrip.filter { it.step == Step.DoubleRange }.take(1).takeIf { level.isCantrip }).isNotEmpty()
 
     /** The dice of [die] a cantrip adds to its one damage each time it grows, taken. */
     fun cantripDice(level: Spell.Level, die: Die): DiceExpression? = dice(cantrip.takeIf { level.isCantrip }, die, parts = THE_ONE_DAMAGE)
 
     /** Each step written and taken by nothing, as a spell that does not play takes none, told at its place as what it adds. */
     fun tellUntaken(keys: Keys) =
-        (upcast + cantrip).filter { it.step !in taken }.forEach { keys.tellAt(it.at, it.step.word) }
+        (upcast + cantrip).filter { it !in taken }.forEach { keys.tellAt(it.at, it.step.word) }
 
     private fun dice(steps: List<WrittenStep>?, die: Die, parts: Set<Int?>): DiceExpression? =
         taking<Step.AddDice>(steps) { it.dice.die == die && it.part in parts }
             .map { it.dice }.reduceOrNull { all, more -> DiceExpression(all.count + more.count, die) }
 
     private inline fun <reified S : Step> taking(steps: List<WrittenStep>?, fits: (S) -> Boolean = { true }): List<S> =
-        steps.orEmpty().map { it.step }.filterIsInstance<S>().filter(fits).also { taken += it }
+        steps.orEmpty().mapNotNull { written -> (written.step as? S)?.takeIf(fits)?.also { taken += written } }
 
     private companion object {
         /** A step naming no part, which adds to every amount of its die. */

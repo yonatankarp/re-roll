@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -43,8 +44,8 @@ private val GROWING_FAVOR = Spell(
 
 private val OF_THE_MARK = ActiveEffect.Source.ofSpell(GROWING_MARK.id)
 
-private fun aMarkOf(dice: String) = ActiveEffect(
-    OF_THE_MARK, ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.Marked(DiceExpression.of(dice), DamageType.Force)),
+private fun aMarkOf(dice: String, caster: ActorId = ActorId.PLAYER) = ActiveEffect(
+    OF_THE_MARK, caster, ActiveEffect.What.Changes(Modifier.Marked(DiceExpression.of(dice), DamageType.Force)),
     ActiveEffect.Lasts.WhileConcentrating, ActiveEffect.RunsOut(ActorId.PLAYER, 601),
 )
 
@@ -59,9 +60,9 @@ private fun theWizardKnowing(spell: Spell, goblinHp: Int = 10): DndState = anAre
 )
 
 /** The wizard concentrating on a mark of [dice] left on a goblin that has dropped, another goblin of [hp] standing. */
-private fun theMarkedGoblinDropped(dice: String, hp: Int = 10): DndState = anArena(
+private fun theMarkedGoblinDropped(dice: String, hp: Int = 10, before: List<ActiveEffect> = emptyList()): DndState = anArena(
     aWizardOnlyKnowing(GROWING_MARK, 3, 24).copy(concentratingOn = OF_THE_MARK) to Square(5, 5),
-    aGoblin(hp = 0, effects = listOf(aMarkOf(dice))) to Square(5, 1),
+    aGoblin(hp = 0, effects = before + aMarkOf(dice)) to Square(5, 1),
     aGoblin(GOBLIN_2, hp = hp) to Square(9, 1),
 )
 
@@ -92,7 +93,7 @@ class UpcastMarkTest {
     }
 
     @Test
-    fun `it is offered from the level 2 slot too`() {
+    fun `the mark is offered from its own slot and from a level 2 slot`() {
         // Given
         val fight = theWizardKnowing(GROWING_MARK)
         val key = KnownAction.Id.Cast(GROWING_MARK.id).key
@@ -169,5 +170,34 @@ class UpcastMarkTest {
 
         // Then
         assertEquals(expected, actual, 1e-9)
+    }
+
+    @Test
+    fun `a mark that moves takes the dice of its own caster's, not those of another's of the same spell`() {
+        // Given
+        val fight = theMarkedGoblinDropped("2d6", before = listOf(aMarkOf("3d6", caster = ALLY)))
+        val expected = listOf(DndEvent.EffectAdded(GOBLIN_2, aMarkOf("2d6")))
+
+        // When
+        val actual = fight.laidBy(DndFrame.TakeAction(ActorId.PLAYER, MOVED_TO_THE_SECOND))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a favor cast twice deals the dice of the higher slot, whichever came first`() {
+        // Given
+        val castings = listOf(listOf("1d4", "2d4"), listOf("2d4", "1d4"))
+        val expected = listOf(listOf("2d4"), listOf("2d4"))
+
+        // When
+        val actual = castings.map { dice ->
+            aWizardOnlyKnowing(GROWING_FAVOR, 3, 24).copy(effects = dice.map(::aFavorOf))
+                .favorsOn(KnownAction.Id.Wielded(srdItem("dagger"))).map { "${it.dice.count}d${it.dice.die.sides}" }
+        }
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

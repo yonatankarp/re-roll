@@ -4,6 +4,9 @@ import com.yonatankarp.reroll.dnd.character.longsword
 import com.yonatankarp.reroll.dnd.character.theFighterWithRogueLevels
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.system.PARTY_RULEBOOK
+import com.yonatankarp.reroll.dnd.system.aGoblin
+import com.yonatankarp.reroll.dnd.system.numbers
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -33,7 +36,7 @@ class AmountGrowthTest {
     fun `dice grown by tier are added at character levels 5, 11 and 17`() {
         // Given
         val breath = anAmountOf("1d10").growing(BY_TIER)
-        val expected = mapOf(1 to "1d10", 4 to "1d10", 5 to "2d10", 10 to "2d10", 11 to "3d10", 16 to "3d10", 17 to "4d10", 20 to "4d10")
+        val expected = mapOf(4 to "1d10", 5 to "2d10", 10 to "2d10", 11 to "3d10", 16 to "3d10", 17 to "4d10")
 
         // When
         val actual = expected.keys.associateWith { breath.diceOf(aCharacterOfLevel(it)) }
@@ -46,7 +49,7 @@ class AmountGrowthTest {
     fun `dice grown by a class are added at that class's levels`() {
         // Given
         val aid = anAmountOf("2d6").growing(BY_ROGUE_LEVEL)
-        val expected = mapOf(9 to "2d6", 10 to "3d6", 13 to "3d6", 14 to "4d6", 20 to "4d6")
+        val expected = mapOf(9 to "2d6", 10 to "3d6", 13 to "3d6", 14 to "4d6")
 
         // When
         val actual = expected.keys.associateWith { aid.diceOf(aRogueOfLevel(it)) }
@@ -167,6 +170,44 @@ class AmountGrowthTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> { Amount.Rolled(DiceExpression.of("2d8"), null, listOf(BY_TIER)) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a grown amount never comes to less than its least`() {
+        // Given
+        val healing = Amount(Amount.Rolled(DiceExpression.of("1d10"), null), Formula(-9, emptyList(), null), least = 4)
+        val expected = 4
+
+        // When
+        val actual = healing.growing(BY_TIER)?.withFaces(1, 2, numbers = aCharacterOfLevel(5), times = 1)?.total
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a stat block has no level and grows no dice`() {
+        // Given
+        val breath = anAmountOf("1d10").growing(BY_TIER)
+        val expected = "1d10"
+
+        // When
+        val actual = breath.diceOf(aGoblin().numbers(PARTY_RULEBOOK))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `dice cannot be made to grow twice at a level`() {
+        // Given
+        val expected = "An amount grows once at a level"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Amount.Growth(DiceExpression.of("1d6"), levels(10, 10), SrdFormulas.rogue) }.message
 
         // Then
         assertEquals(expected, actual)
