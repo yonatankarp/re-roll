@@ -17698,8 +17698,11 @@ spell's level or higher per casting).
   event, through the one way Concentration ends (`ConcentrationEnded`), so what it kept up ends with it. The step of a
   fight covers a spell's failed save, a monster's affliction, a hit's rider, a worse condition at a repeated save and
   the rest; the fight's start covers a condition the story left taking hold.
-- **0 Hit Points.** Damage that leaves a concentrating creature at 0 Hit Points ends its Concentration without a roll
-  where the damage asks a Concentration save: an attack's hit, a spell's save and damage struck back. Other damage (a
-  stat block's sure action, an object's burst, a fit of laughter, a scene's damage) asks none; that gap is the
-  Concentration saves lane's, not this fix's.
-- Tests: `IncapacitatedConcentrationTest`.
+- **0 Hit Points.** A creature at 0 Hit Points dies or falls Unconscious, so the same walk ends the Concentration of one
+  its events leave at 0 Hit Points, whatever the damage: a stat block's sure action, a spell's darts, an object's burst
+  or a fit of laughter, which ask no Concentration save, as well as the damage that does. Before this a creature downed
+  by damage that asks no save kept concentrating, which played stronger than printed. A scene's damage outside a fight
+  always leaves a Hit Point, so a story's effects need no walk.
+- Tests: `IncapacitatedConcentrationTest` (each condition that incapacitates, a poison that does not, a condition the
+  story left, and the frames a step runs next kept), `DownedConcentrationTest` (a fighter downed by a bolt's darts, and a
+  goblin killed by Magic Missile letting the wizard out of its hold while the fight goes on).

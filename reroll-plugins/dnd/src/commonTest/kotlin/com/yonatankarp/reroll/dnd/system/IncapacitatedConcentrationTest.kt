@@ -13,7 +13,9 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.SystemResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -35,6 +37,19 @@ private val A_SNARE = Spell(
     concentration = 1,
 )
 
+/** A made-up spell that leaves a foe failing its Wisdom save against DC 13 with [condition] while the wizard concentrates. */
+private fun aSpellLeaving(condition: Condition, name: String) = Spell(
+    spellId(name), Spell.Level.of(1), 90,
+    Spell.Resolution.Save(Ability.Wisdom, Spell.Resolution.Save.OnFail.Afflicts(listOf(condition))),
+    concentration = 1,
+)
+
+private val A_SLUMBER = aSpellLeaving(Condition.Unconscious, "made-up-slumber")
+
+private val A_STONING = aSpellLeaving(Condition.Petrified, "made-up-stoning")
+
+private val A_DAZE = aSpellLeaving(Condition.Incapacitated, "made-up-daze")
+
 private val HOLDING: ActiveEffect.Source = ActiveEffect.Source.of("spell:srd52:spell/made-up-hold")
 
 /** What the goblin was concentrating on before the wizard's spell. */
@@ -48,10 +63,14 @@ private val PARALYZED = ActiveEffect(
 
 /** The wizard knowing the hold and the snare, on its turn, facing two goblins each concentrating on its own effect. */
 private fun theWizardFacingConcentratingGoblins(): DndState = anArena(
-    thePlayer(SRD_WIZARD).copy(build = wizardPregen(1, levelled = listOf(A_HOLD, A_SNARE)).built()) to Square(5, 5),
+    thePlayer(SRD_WIZARD).copy(build = wizardPregen(1, levelled = listOf(A_HOLD, A_SNARE, A_SLUMBER, A_STONING, A_DAZE)).built()) to Square(5, 5),
     aGoblin().copy(concentratingOn = THE_GOBLINS_OWN) to Square(5, 1),
     aGoblin(GOBLIN_2).copy(concentratingOn = THE_GOBLINS_OWN) to Square(9, 1),
 )
+
+/** What the first goblin concentrates on once [spell] is cast at it and it fails its save. */
+private fun theGoblinsConcentrationAfter(spell: Spell): ActiveEffect.Source? =
+    theWizardFacingConcentratingGoblins().played(castingAt(spell.id, GOBLIN), 2).state.actors.getValue(GOBLIN).concentratingOn
 
 /** The hold cast at both goblins. */
 private val HOLDING_BOTH = DndFrame.CastAt(ActorId.PLAYER, A_HOLD.id, null, listOf(GOBLIN, GOBLIN_2))
@@ -94,8 +113,56 @@ class IncapacitatedConcentrationTest {
         val expected = THE_GOBLINS_OWN
 
         // When
-        val held = theWizardFacingConcentratingGoblins().played(castingAt(A_SNARE.id, GOBLIN), 2).state
-        val actual = held.actors.getValue(GOBLIN).concentratingOn
+        val actual = theGoblinsConcentrationAfter(A_SNARE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a concentrating goblin put to sleep by a spell loses its concentration`() {
+        // Given
+        val expected: ActiveEffect.Source? = null
+
+        // When
+        val actual = theGoblinsConcentrationAfter(A_SLUMBER)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a concentrating goblin turned to stone by a spell loses its concentration`() {
+        // Given
+        val expected: ActiveEffect.Source? = null
+
+        // When
+        val actual = theGoblinsConcentrationAfter(A_STONING)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a concentrating goblin left incapacitated by a spell loses its concentration`() {
+        // Given
+        val expected: ActiveEffect.Source? = null
+
+        // When
+        val actual = theGoblinsConcentrationAfter(A_DAZE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a step that breaks a concentration keeps the frames it runs next`() {
+        // Given
+        val expected = listOf<Next<DndFrame, DndResume>>(Next.Run(DndFrame.EndTurn))
+        val step = SystemResult<DndEvent, DndFrame, DndResume>(events = listOf(Occurrence.Own(DndEvent.EffectAdded(GOBLIN, PARALYZED))), next = expected)
+
+        // When
+        val actual = theWizardFacingConcentratingGoblins().concentrationBroken(step).next
 
         // Then
         assertEquals(expected, actual)

@@ -6,17 +6,29 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.system.SystemResult
 
 /**
- * [result] with the Concentration of each creature its own events leave Incapacitated ended right after the event that
- * does, as the condition breaks it: Incapacitated itself, or Paralyzed, Petrified, Stunned or Unconscious.
+ * [result] with the Concentration of each creature its own events leave Incapacitated ended as the condition breaks it:
+ * Incapacitated itself, or Paralyzed, Petrified, Stunned or Unconscious, or at 0 Hit Points, where it dies or falls
+ * Unconscious, whatever the damage that put it there asked. The ending comes after the event and what is told of it, as
+ * a creature downed; the Concentration save that damage asks runs as a later step, which finds it ended. Damage outside
+ * a fight always leaves a Hit Point, so a fight's steps and its start are all that need it.
  */
 internal fun DndState.concentrationBroken(result: Stepped): Stepped {
     var state = this
-    val events = result.events.flatMap { occurrence ->
-        val event = (occurrence as? Occurrence.Own)?.event ?: return@flatMap listOf(occurrence)
+    val events = mutableListOf<Occurrence<DndEvent>>()
+    var owed = emptyList<DndEvent.ConcentrationEnded>()
+    for (occurrence in result.events) {
+        val event = (occurrence as? Occurrence.Own)?.event
+        if (event == null) {
+            events += occurrence
+            continue
+        }
+        events += owed.map { Occurrence.Own(it) }
+        owed = emptyList()
+        events += occurrence
         state = state.apply(event)
-        val ended = state.actors.values.filter { it.concentratingOn != null && it.isIncapacitated }.map { DndEvent.ConcentrationEnded(it.id) }
-        ended.forEach { state = state.apply(it) }
-        listOf(occurrence) + ended.map { Occurrence.Own(it) }
+        owed = state.actors.values.filter { it.concentratingOn != null && (it.isIncapacitated || it.isDown) }.map { DndEvent.ConcentrationEnded(it.id) }
+        owed.forEach { state = state.apply(it) }
     }
-    return if (events.size == result.events.size) result else SystemResult(events, result.next)
+    events += owed.map { Occurrence.Own(it) }
+    return if (events == result.events) result else SystemResult(events, result.next)
 }
