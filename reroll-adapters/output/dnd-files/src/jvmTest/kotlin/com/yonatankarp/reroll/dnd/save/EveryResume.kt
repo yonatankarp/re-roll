@@ -50,6 +50,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseCondition
 import com.yonatankarp.reroll.dnd.system.ChooseForm
+import com.yonatankarp.reroll.dnd.system.ChooseGuidedSkill
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
@@ -315,7 +316,8 @@ val EVERY_RESUME: List<DndResume> =
         // The features a hit offers its attacker, one already riding it, since #310.
         HitOffer(PLAYER, DndFrame.ApplyHit(PLAYER, A_DAGGER, THE_GOBLIN, false, Edge.None, riding = listOf(anAncestry("fire"))), listOf(anAncestry("hill"), anAncestry("frost"))) +
         // A hit's damage rolled offered to be dodged, since #310.
-        ReactionOffer(THE_ROGUE, A_HIT_ROLLED, listOf(UNCANNY_DODGE))
+        ReactionOffer(THE_ROGUE, A_HIT_ROLLED, listOf(UNCANNY_DODGE)) +
+        ChooseGuidedSkill(PLAYER, MAGIC_MISSILE.id, THE_ROGUE, listOf(Skill.Stealth, Skill.Perception))
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

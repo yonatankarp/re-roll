@@ -143,6 +143,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.GiveCondition -> SystemResult(events = state.conditionGiven(frame, rulebook))
         is DndFrame.TakeForm -> SystemResult(events = state.formTaken(frame, rulebook))
         is DndFrame.Hinder -> SystemResult(events = state.hindered(frame))
+        is DndFrame.Guide -> SystemResult(events = state.guided(frame, rulebook))
         is DndFrame.FleeFrom -> state.fledFrom(frame, rulebook)
         DndFrame.ChooseSomethingElse -> SystemResult()
         is DndFrame.ConcentrationSave -> state.concentrationSaved(frame, rulebook, dice)
@@ -301,6 +302,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is ChooseCondition -> state.conditionPolicy(asked, rulebook)
             is ChooseForm -> asked.offered.first().option.id
             is ChooseHindrance -> asked.offered.first().option.id
+            is ChooseGuidedSkill -> asked.offered.first().option.id
             is ChooseOrbType -> orbTypePolicy(asked, state, rulebook)
             is ChooseLeap -> asked.offered.first().option.id
             is ChooseRetarget -> asked.offered.first().option.id
@@ -319,15 +321,15 @@ class DndSystem(private val rulebook: Rulebook) :
      * offered), the condition a spell gives ([conditionPolicy]), the form it gives (the first offered), an orb's type and
      * where it leaps, a missed attack, swapping Initiative, a Reaction (the first offered), the hero's sheet,
      * going up a level, the gear after a find and a Short Rest. None for the choice of character, which the policy
-     * never makes, nor a shop, where it would only ever leave, nor the ability a mark hinders, which it would only ever
-     * pick first: those stay the player's.
+     * never makes, nor a shop, where it would only ever leave, nor the ability a mark hinders or the skill a spell
+     * guides, which it would only ever pick first: those stay the player's.
      */
     override fun tactical(decision: Decision<DndFrame, DndResume>, state: DndState, dice: Dice): Option.Id? =
         if (isTactical(decision)) policy(decision, state, dice) else null
 
     /** Whether [decision] is one the policy answers when asked for its tactics. */
     internal fun isTactical(decision: Decision<DndFrame, DndResume>): Boolean = when (decision.resume) {
-        is ChooseCharacter, is ShopChoice, is ChooseHindrance -> false
+        is ChooseCharacter, is ShopChoice, is ChooseHindrance, is ChooseGuidedSkill -> false
         is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is CastOn, is PickTargets, is AimArea, is ChooseCommand, is ChooseCondition, is ChooseForm,
         is GearChoice,
         is ShortRestChoice, is LevelChoice, is HitPointsChoice, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is HitOffer, is LuckOffer, is PrepareChoice,

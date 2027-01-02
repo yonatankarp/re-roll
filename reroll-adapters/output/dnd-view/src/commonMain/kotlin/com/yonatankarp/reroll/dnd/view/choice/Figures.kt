@@ -156,7 +156,7 @@ internal class FightFigures(
     private fun gift(gift: Spell.Resolution.Automatic.Gift, above: Int, slot: Spell.Level?): String? = when (gift) {
         is Spell.Resolution.Automatic.Healing ->
             "${amount(gift.diceAbove(above), actor.spellModifier(rulebook) + actor.slotHealing(slot, rulebook))} healing"
-        is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Ward, is Spell.Resolution.Automatic.Toughness,
+        is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Guidance, is Spell.Resolution.Automatic.Ward, is Spell.Resolution.Automatic.Toughness,
         is Spell.Resolution.Automatic.Cure, is Spell.Resolution.Automatic.Mark, is Spell.Resolution.Automatic.Favor,
         is Spell.Resolution.Automatic.Revival, is Spell.Resolution.Automatic.Glows, Spell.Resolution.Automatic.Stabilize,
         -> null

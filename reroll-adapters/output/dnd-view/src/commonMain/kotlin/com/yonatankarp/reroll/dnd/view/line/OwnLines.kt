@@ -142,10 +142,10 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
      * A roll names who rolled and against whom by name, seen or not, since the party saw the roll made, and what was
      * rolled: the check's skill or ability, and the attack's weapon, spell or action, never the DC or Armor Class it had to
      * reach, which stays behind the DM's screen. A save from before rolls kept that tells a plain check, and an attack
-     * without its weapon.
+     * without its weapon. A die a feature made count as more tells both: "rolled 4 (counts as 10), total 17".
      */
     private fun rolled(event: DndEvent.RollReported): String? {
-        val rolled = "rolled ${event.natural}, total ${event.total}"
+        val rolled = "rolled ${event.natural}${event.counted?.let { " (counts as $it)" }.orEmpty()}, total ${event.total}"
         return when (val against = event.against) {
             is DndEvent.RollReported.Against.Check -> "${against.made?.let { checked(it, event.success) } ?: "Check"}: " +
                 "$rolled, ${if (event.success) "success" else "failure"}."

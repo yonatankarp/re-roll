@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.yaml.system.Keys
@@ -12,7 +13,7 @@ import com.yonatankarp.reroll.yaml.system.Values
  * Advantage on checks with some skills (one passive for each), a Climb Speed, a base Armor Class without armour (as
  * Unarmored Defense's), breathing underwater, and a bonus to Armor Class in armour, to
  * Initiative by the Proficiency Bonus, to Speed, to the Hit Point maximum by the character level, or to checks with a
- * skill, Darkvision, and attacks made magical. A modifier with any piece the rules do not play is left out whole, and each piece told.
+ * skill, Darkvision, attacks made magical, and the least the d20 of a check made with proficiency counts as. A modifier with any piece the rules do not play is left out whole, and each piece told.
  */
 internal val PASSIVE_MODIFIER: Reads<List<Passive>> = kinded(
     mapOf(
@@ -24,6 +25,7 @@ internal val PASSIVE_MODIFIER: Reads<List<Passive>> = kinded(
         "sense" to { sense() },
         "acFormula" to { unarmoredDefense() },
         "magicalAttacks" to { magicalAttacks() },
+        "checkFloor" to { checkFloor() },
     ),
     KnownKinds.modifiers,
 )
@@ -131,6 +133,19 @@ private fun Keys.unarmoredDefense(): List<Passive>? {
     if (formula != null && !unarmored) tellWhole("acFormula")
     return formula?.let { (base, added) -> listOf(Passive.UnarmoredDefense(base, added, withShield = !noShield)) }
 }
+
+// The least the d20 of a check made with proficiency counts as, as Reliable Talent's. One on every check, or on an
+// ability's, is told.
+private fun Keys.checkFloor(): List<Passive>? {
+    val least = required("value", Values.whole(least = LEAST_CHECK_FLOOR, most = D20Face.TWENTY.value))?.let(D20Face::of)
+    val proficient = optional("proficient", Values.trueOrFalse) == true
+    notPlayed("ability")
+    if (!proficient) tellWhole("checkFloor")
+    return least?.let { listOf(Passive.CheckFloor(it)) }?.takeIf { allPlayed }
+}
+
+// A d20 always shows 1 at the least, so a floor is above it.
+private const val LEAST_CHECK_FLOOR = 2
 
 private val MAGICAL_WITH = mapOf(
     "weapons" to Passive.MagicalAttacks.Scope.Weapons,

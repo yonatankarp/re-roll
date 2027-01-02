@@ -1,17 +1,26 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.abilityScores
+import com.yonatankarp.reroll.dnd.character.built
+import com.yonatankarp.reroll.dnd.character.fighterPregen
+import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.dnd.state.Retreat
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -33,6 +42,15 @@ private fun initiativeOn(
 }
 
 private fun theFighter(change: (Actor) -> Actor = { it }) = aRunAs(SRD_FIGHTER).withPlayer(change)
+
+/** A curse that gives Disadvantage on checks with [ability], lasting until ended. */
+private fun cursedOnChecksWith(ability: Ability) = ActiveEffect(
+    ActiveEffect.Source.of("test:curse"), PLAYER, ActiveEffect.What.Changes(Modifier.DisadvantageOnChecksWith(ability)),
+    ActiveEffect.Lasts.UntilEnded,
+)
+
+/** A goblin the party ran from, unhurt, with [exhaustion] levels of Exhaustion. */
+private fun aGoblinLeft(exhaustion: Int) = Retreat.Foe(10, 0, Actor.Spent.Nothing, emptyList(), Actor.Exhaustion.of(exhaustion))
 
 private fun theWizardExhausted(levels: Int) =
     aRunAs(SRD_WIZARD).withPlayer { it.copy(exhaustion = Actor.Exhaustion.of(levels)) }
@@ -121,13 +139,100 @@ class InitiativeTest {
     }
 
     @Test
-    fun `a poisoned character rolls initiative as usual`() {
-        // Given
+    fun `a poisoned fighter rolls initiative with disadvantage`() {
+        // Given: the poisoned fighter keeps 4 of 15 and 4
         val poisoned = theFighter { it.copy(effects = listOf(conditioned(Condition.Poisoned))) }
-        val expected = listOf(PLAYER, ROADSIDE_GOBLIN_2, ROADSIDE_GOBLIN_1) to listOf(d20(15), d20(4), d20(12))
+        val expected =
+            listOf(ROADSIDE_GOBLIN_1, ROADSIDE_GOBLIN_2, PLAYER) to listOf(d20(15), d20(4), d20(12), d20(9))
 
         // When
         val actual = initiativeOn(poisoned, ROADSIDE_FIGHT, 15, 4, 12, 9)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `invisible and poisoned cancel on initiative`() {
+        // Given
+        val both = theFighter {
+            it.copy(effects = listOf(conditioned(Condition.Invisible), conditioned(Condition.Poisoned)))
+        }
+        val expected = listOf(PLAYER, ROADSIDE_GOBLIN_2, ROADSIDE_GOBLIN_1) to listOf(d20(15), d20(4), d20(12))
+
+        // When
+        val actual = initiativeOn(both, ROADSIDE_FIGHT, 15, 4, 12, 9)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `untrained armour gives initiative disadvantage`() {
+        // Given: the wizard in chain mail keeps 4 of 15 and 4
+        val armoured = aRunAs(SRD_WIZARD).withPlayer {
+            it.copy(inventory = Actor.Inventory(listOf(srdItem("chain-mail")), emptyList()))
+        }
+        val expected =
+            listOf(ROADSIDE_GOBLIN_1, ROADSIDE_GOBLIN_2, PLAYER) to listOf(d20(15), d20(4), d20(12), d20(9))
+
+        // When
+        val actual = initiativeOn(armoured, ROADSIDE_FIGHT, 15, 4, 12, 9)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a curse on dexterity checks gives initiative disadvantage`() {
+        // Given: the cursed fighter keeps 4 of 15 and 4
+        val cursed = theFighter { it.copy(effects = listOf(cursedOnChecksWith(Ability.Dexterity))) }
+        val expected =
+            listOf(ROADSIDE_GOBLIN_1, ROADSIDE_GOBLIN_2, PLAYER) to listOf(d20(15), d20(4), d20(12), d20(9))
+
+        // When
+        val actual = initiativeOn(cursed, ROADSIDE_FIGHT, 15, 4, 12, 9)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a curse on strength checks leaves initiative alone`() {
+        // Given
+        val cursed = theFighter { it.copy(effects = listOf(cursedOnChecksWith(Ability.Strength))) }
+        val expected = listOf(PLAYER, ROADSIDE_GOBLIN_2, ROADSIDE_GOBLIN_1) to listOf(d20(15), d20(4), d20(12))
+
+        // When
+        val actual = initiativeOn(cursed, ROADSIDE_FIGHT, 15, 4, 12, 9)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a halfling's initiative of 1 is rolled again`() {
+        // Given: the 15 in the place of the 1
+        val halfling = theFighter { it.copy(build = fighterPregen(1, HALFLING).built()) }
+        val expected =
+            listOf(PLAYER, ROADSIDE_GOBLIN_2, ROADSIDE_GOBLIN_1) to listOf(d20(1), d20(15), d20(4), d20(12))
+
+        // When
+        val actual = initiativeOn(halfling, ROADSIDE_FIGHT, 1, 15, 4, 12, 9)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin the party ran from while it was exhausted takes 2 off its initiative`() {
+        // Given: the first goblin's 12 with 2, less 2, falls behind the second's 11 with 2
+        val left = Retreat(mapOf(ROADSIDE_GOBLIN_1 to aGoblinLeft(exhaustion = 1), ROADSIDE_GOBLIN_2 to aGoblinLeft(exhaustion = 0)), emptySet())
+        val ranFrom = aRunAs(SRD_FIGHTER).after(listOf(Occurrence.Own(DndEvent.Retreated(ROADSIDE_FIGHT.id, left))))
+        val expected = listOf(PLAYER, ROADSIDE_GOBLIN_2, ROADSIDE_GOBLIN_1) to listOf(d20(15), d20(12), d20(11))
+
+        // When
+        val actual = initiativeOn(ranFrom, ROADSIDE_FIGHT, 15, 12, 11)
 
         // Then
         assertEquals(expected, actual)

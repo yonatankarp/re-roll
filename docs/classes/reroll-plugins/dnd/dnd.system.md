@@ -163,6 +163,15 @@ classDiagram
         +source: ActiveEffect.Source
         +target: ActorId
     }
+    class `ChooseGuidedSkill` {
+        +answered(answer: Option.Id) DndFrame
+        +caster: ActorId
+        +offered: List#lt;Offering#lt;Skill#gt;#gt;
+        +options: List#lt;Option#gt;
+        +skills: List#lt;Skill#gt;
+        +spell: Spell.Id
+        +target: ActorId
+    }
     class `ChooseHindrance` {
         +abilities: List#lt;Ability#gt;
         +answered(answer: Option.Id) DndFrame
@@ -601,6 +610,13 @@ classDiagram
         <<data>>
         +caster: ActorId
         +condition: Condition
+        +spell: Spell.Id
+        +target: ActorId
+    }
+    class `DndFrame.Guide` {
+        <<data>>
+        +caster: ActorId
+        +skill: Skill
         +spell: Spell.Id
         +target: ActorId
     }
@@ -2140,6 +2156,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.GearWhileResting`
     `DndFrame` <|.. `DndFrame.GiveCommand`
     `DndFrame` <|.. `DndFrame.GiveCondition`
+    `DndFrame` <|.. `DndFrame.Guide`
     `DndFrame` <|.. `DndFrame.Hinder`
     `DndFrame` <|.. `DndFrame.KeepPlace`
     `DndFrame` <|.. `DndFrame.KeepTheMiss`
@@ -2181,6 +2198,7 @@ classDiagram
     `DndResume` <|.. `ChooseCommand`
     `DndResume` <|.. `ChooseCondition`
     `DndResume` <|.. `ChooseForm`
+    `DndResume` <|.. `ChooseGuidedSkill`
     `DndResume` <|.. `ChooseHindrance`
     `DndResume` <|.. `ChooseLeap`
     `DndResume` <|.. `ChooseOrbType`
@@ -2345,6 +2363,7 @@ classDiagram
     `ChooseCommand` --> `Offering` : offered
     `ChooseCondition` --> `Offering` : offered
     `ChooseForm` --> `Offering` : offered
+    `ChooseGuidedSkill` --> `Offering` : offered
     `ChooseHindrance` --> `Offering` : offered
     `ChooseLeap` --> `Offering` : offered
     `ChooseOrbType` --> `Offering` : offered

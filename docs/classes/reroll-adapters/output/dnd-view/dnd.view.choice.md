@@ -13,6 +13,7 @@ classDiagram
         +of(resume: ChooseCommand) Map#lt;Option.Id, String#gt;
         +of(resume: ChooseCondition) Map#lt;Option.Id, String#gt;
         +of(resume: ChooseForm) Map#lt;Option.Id, String#gt;
+        +of(resume: ChooseGuidedSkill) Map#lt;Option.Id, String#gt;
         +of(resume: ChooseHindrance) Map#lt;Option.Id, String#gt;
         +of(resume: ChooseLeap) Map#lt;Option.Id, String#gt;
         +of(resume: ChooseOrbType) Map#lt;Option.Id, String#gt;

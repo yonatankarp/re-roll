@@ -622,6 +622,7 @@ classDiagram
         <<data>>
         +actor: ActorId
         +against: DndEvent.RollReported.Against
+        +counted: D20Face?
         +natural: D20Face
         +setAside: D20Face?
         +success: Boolean

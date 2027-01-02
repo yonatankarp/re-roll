@@ -243,4 +243,17 @@ class RolledLinesTest {
         // Then
         assertNull(actual)
     }
+
+    @Test
+    fun `a die that counts as more tells what it shows and what it counts as`() {
+        // Given
+        val expected = "Stealth check: rolled 4 (counts as 10), total 17, success."
+
+        // When
+        val check = aCheck(DndEvent.RollReported.Against.Check.Made.WithSkill(Skill.Stealth), natural = 4, total = 17, dc = 15)
+        val actual = told(check.copy(counted = D20Face.of(10)), CORIN_AT_THE_ROADSIDE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

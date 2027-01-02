@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.view.choice
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseCondition
+import com.yonatankarp.reroll.dnd.system.ChooseGuidedSkill
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
@@ -25,6 +26,7 @@ internal class Prompts(private val names: Names) {
     private fun ofSystem(resume: DndResume, state: DndState): String? {
         (resume as? TurnOf)?.let { return turn(it, state) }
         val target = (resume as? ChooseCommand)?.target ?: (resume as? ChooseCondition)?.target ?: (resume as? ChooseHindrance)?.target
+            ?: (resume as? ChooseGuidedSkill)?.target
         return target?.let { "Which effect on ${names.of(it, state)}?" }
     }
 

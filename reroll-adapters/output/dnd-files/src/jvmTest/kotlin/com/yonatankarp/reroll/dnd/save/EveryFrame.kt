@@ -333,4 +333,5 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.GiveCondition(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, Condition.Deafened) +
         DndFrame.BuildStep(PLAYER, listOf(skills(Skill.Insight)), DndFrame.BuildStep.HitPointsPick.Roll) +
         // A move by the shorter way the player chose, since #416.
-        DndFrame.Move(PLAYER, Square(3, 6), shorter = true) + SAVES_AGAINST_AN_ACTION + WARDING + RIDDEN_HITS + DODGING
+        DndFrame.Move(PLAYER, Square(3, 6), shorter = true) + SAVES_AGAINST_AN_ACTION + WARDING + RIDDEN_HITS + DODGING +
+        DndFrame.Guide(PLAYER, MAGIC_MISSILE.id, THE_ROGUE, Skill.SleightOfHand)

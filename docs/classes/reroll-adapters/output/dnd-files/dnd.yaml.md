@@ -299,6 +299,9 @@ classDiagram
     class `Gift.Glows` {
         +glows: Spell.Resolution.Automatic.Glows
     }
+    class `Gift.Guides` {
+        +guidance: Spell.Resolution.Automatic.Guidance
+    }
     class `Gift.Heals` {
         +dice: DiceExpression
     }
@@ -595,6 +598,11 @@ classDiagram
     }
     class `Part.Glows` {
         +glows: Spell.Resolution.Automatic.Glows
+    }
+    class `Part.Guides` {
+        +dice: DiceExpression
+        +lasts: Lasts
+        +skills: List#lt;Skill#gt;
     }
     class `Part.Heal` {
         +dice: DiceExpression
@@ -1001,6 +1009,7 @@ classDiagram
     `Gift` <|.. `Gift.Darts`
     `Gift` <|.. `Gift.Favors`
     `Gift` <|.. `Gift.Glows`
+    `Gift` <|.. `Gift.Guides`
     `Gift` <|.. `Gift.Heals`
     `Gift` <|.. `Gift.Marks`
     `Gift` <|.. `Gift.Revives`
@@ -1058,6 +1067,7 @@ classDiagram
     `Part` <|.. `Part.Cure`
     `Part` <|.. `Part.FlatHeal`
     `Part` <|.. `Part.Glows`
+    `Part` <|.. `Part.Guides`
     `Part` <|.. `Part.Heal`
     `Part` <|.. `Part.Lasting`
     `Part` <|.. `Part.Stabilize`
@@ -1115,6 +1125,7 @@ classDiagram
     `FeatureEntry` --> `VariantChoice` : variantAsks
     `LevelStep` --> `WrittenStep` : written
     `MapRows` *-- `MapRows.Finding` : findings
+    `Part.Guides` --> `Lasts` : lasts
     `Part.Lasting` --> `Given` : modifier
     `Part.Lasting` --> `Lasts` : lasts
     `PregenEntry.Level` --> `PregenEntry.Answer` : answers

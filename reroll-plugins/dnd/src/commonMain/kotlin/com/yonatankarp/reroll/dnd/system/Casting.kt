@@ -378,12 +378,19 @@ internal fun DndState.cast(
                 is Automatic.Mark -> marked(casting, source, gift.copy(dice = gift.diceAbove(levels)), known, chosenTargets())
                 is Automatic.Favor -> favored(casting, source, gift.copy(dice = gift.diceAbove(levels)), chosenTargets())
                 is Automatic.Bonuses -> blessed(casting, known, gift, chosenTargets())
+                // What it adds lands once the skill is picked ([guided]).
+                is Automatic.Guidance -> concentrationBegun(casting, source)
                 is Automatic.Revival -> chosenTargets().flatMap { revivedBy(gift, it) }
                 is Automatic.Glows -> glowed(casting, known, source, gift, slot ?: known.level)
                 Automatic.Stabilize -> chosenTargets().filter { actors.getValue(it).canBeStabilized }.map(DndEvent::Stabilized)
             }
             val hindering = (resolves.gift as? Automatic.Mark)?.hinders.orEmpty()
-            val asked = if (hindering.isEmpty()) emptyList() else chosenTargets().map { hindranceToChoose(caster, source, it, hindering) }
+            val guiding = (resolves.gift as? Automatic.Guidance)?.skills.orEmpty()
+            val asked = when {
+                hindering.isNotEmpty() -> chosenTargets().map { hindranceToChoose(caster, source, it, hindering) }
+                guiding.isNotEmpty() -> chosenTargets().map { guidedSkillToChoose(caster, spell, it, guiding) }
+                else -> emptyList()
+            }
             spellCast(paid + struck.map { Occurrence.Own(it) }, asked = asked)
         }
     }

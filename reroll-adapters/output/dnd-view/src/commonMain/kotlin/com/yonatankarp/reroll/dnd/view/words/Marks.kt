@@ -43,7 +43,13 @@ internal val ActiveEffect.mark: String?
         }
     }
 
-/** What an effect leaves its creature: its mark, or affected by where it came from. */
-internal fun ActiveEffect.reads(names: Names): String = mark ?: "affected by ${names.sourceOf(source)}"
+/** What an effect is called: by where it came from, with the skill it adds to checks with, if any: "Guidance (Stealth)". */
+internal fun ActiveEffect.calledBy(names: Names): String {
+    val skill = ((what as? ActiveEffect.What.Changes)?.modifier as? Modifier.Adds)?.bonus?.skill
+    return names.sourceOf(source) + skill?.let { " (${it.words})" }.orEmpty()
+}
+
+/** What an effect leaves its creature: its mark, or affected by what it is called. */
+internal fun ActiveEffect.reads(names: Names): String = mark ?: "affected by ${calledBy(names)}"
 
 private const val HIDDEN = "hidden"

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.CharacterClass
@@ -439,6 +440,9 @@ sealed interface DndFrame : SystemFrame {
 
     /** [caster]'s mark from [source] on [target] hinders its checks with the [ability] picked. */
     data class Hinder(val caster: ActorId, val source: ActiveEffect.Source, val target: ActorId, val ability: Ability) : DndFrame
+
+    /** [caster]'s [spell] adds its dice to [target]'s checks with the [skill] picked. */
+    data class Guide(val caster: ActorId, val spell: Spell.Id, val target: ActorId, val skill: Skill) : DndFrame
 
     /** One dart of [caster]'s [spell] strikes where it is [aimed], dealing the spell's damage. */
     data class Dart(val caster: ActorId, val spell: Spell.Id, val aimed: Aimed) : DndFrame {

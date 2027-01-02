@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseCondition
 import com.yonatankarp.reroll.dnd.system.ChooseForm
+import com.yonatankarp.reroll.dnd.system.ChooseGuidedSkill
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
@@ -118,6 +119,13 @@ internal class ResumeRecords(
             "source" to resume.source.toString().stored,
             "target" to resume.target.stored,
             "abilities" to texts(resume.abilities.map { it.name }),
+        )
+        is ChooseGuidedSkill -> kinded(
+            "chooseGuidedSkill",
+            "caster" to resume.caster.stored,
+            "spell" to resume.spell.toString().stored,
+            "target" to resume.target.stored,
+            "skills" to texts(resume.skills.map { it.name }),
         )
         is TurnOf -> kinded("turnOf", "actor" to resume.actor.stored, "choices" to objects(resume.choices, turnChoices::write))
         is MakeHero -> kinded("makeHero", "sheet" to sheets.write(resume.sheet), "changes" to objects(resume.changes, sheets::write))
@@ -287,6 +295,14 @@ internal class ResumeRecords(
                 fields.value("source", ::storedSource),
                 fields.actor("target"),
                 fields.list("abilities", Item.value(::ability)),
+            )
+        },
+        "chooseGuidedSkill" to { fields ->
+            ChooseGuidedSkill(
+                fields.actor("caster"),
+                fields.value("spell", ::spellId),
+                fields.actor("target"),
+                fields.list("skills", Item.value(::skill)),
             )
         },
         "aimArea" to { fields ->

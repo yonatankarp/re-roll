@@ -162,8 +162,14 @@ val HALFLING_NIMBLENESS = Feature(
     featureId("halfling-halfling-nimbleness"), "Halfling Nimbleness", listOf(Passive.MovesThrough(Passage(Passage.Creatures.Larger))), null, emptyList(),
 )
 
-/** A halfling, as far as the rules read it: it walks 30 feet, is Small, and passes larger creatures by Halfling Nimbleness. */
-val HALFLING = Species(srdSpecies("halfling"), 30, listOf(HALFLING_NIMBLENESS), size = Size.Small)
+/** A halfling's Luck: the first d20 of its D20 Test to show a 1 is rolled again. */
+val HALFLING_LUCK = Feature(featureId("halfling-luck"), "Luck", listOf(Passive.RerollsAOne), null, emptyList())
+
+/**
+ * A halfling, as far as the rules read it: it walks 30 feet, is Small, passes larger creatures by Halfling Nimbleness,
+ * and rolls a 1 again by its Luck.
+ */
+val HALFLING = Species(srdSpecies("halfling"), 30, listOf(HALFLING_NIMBLENESS, HALFLING_LUCK), size = Size.Small)
 
 /** An orc, as far as the rules read it: it walks 30 feet and sees 120 feet in the dark. */
 val ORC = Species(

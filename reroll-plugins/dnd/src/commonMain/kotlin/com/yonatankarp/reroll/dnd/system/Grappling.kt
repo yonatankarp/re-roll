@@ -247,6 +247,8 @@ private const val SHOVE = 5
 
 /** The skill [this] creature escapes a grapple with: Athletics or Acrobatics, whichever it adds more to, Athletics on a tie. */
 internal fun Actor.escapeSkill(rulebook: Rulebook): Skill {
+    // shortcut: it weighs the bonuses alone, not the face a skill's d20 counts as at the least, as Reliable Talent's
+    // (weaker than printed); upgrade when the creature picks the skill itself.
     val athletics = checkBonus(Ability.Strength, Skill.Athletics, rulebook) >= checkBonus(Ability.Dexterity, Skill.Acrobatics, rulebook)
     return if (athletics) Skill.Athletics else Skill.Acrobatics
 }

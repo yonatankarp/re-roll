@@ -47,10 +47,6 @@ internal fun takingHold(state: DndState, party: List<Actor>, monsters: List<Acto
         Occurrence.Own(DndEvent.EffectAdded(bearer.id, pending.effect(caster)))
     }
 
-/** Whether the story left [actor] a condition that incapacitates it in its next fight. */
-internal fun DndState.incapacitatedByStory(actor: ActorId): Boolean =
-    pending.any { it.actor == actor && it.condition.incapacitates }
-
 private fun PendingCondition.effect(caster: ActorId) = ActiveEffect(
     ActiveEffect.Source.ofStory(condition), caster, ActiveEffect.What.Has(condition), ActiveEffect.Lasts.UntilEnded,
     runsOut = rounds?.let { ActiveEffect.RunsOut(actor, 1 + it) },

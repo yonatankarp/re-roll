@@ -118,6 +118,9 @@ fun DndState.alreadyWardedBy(caster: ActorId, spell: Spell, rulebook: Rulebook):
     return unarmoured.isNotEmpty() && unarmoured.all { member -> member.effects.any { it.source == ActiveEffect.Source.ofSpell(spell.id) } }
 }
 
+// shortcut: Guidance is not cast between fights, so it helps no check of a scene; offer it once spells are cast before a
+// scene's checks (D43).
+
 // shortcut: a spell that gives light (Light, #363) is not cast between fights, though its light lasts past one; offer it once a
 // scene between fights reads light.
 
@@ -133,7 +136,7 @@ val Spell.castsBetweenFights: Boolean
         return given.side != Spell.Side.Foes && when (val gift = given.gift) {
             is Automatic.Healing -> true
             is Automatic.Ward.BaseArmorClass -> gift.minutes >= MINUTES_AN_HOUR
-            is Automatic.Ward.RaisedArmorClass, is Automatic.Ward.HeldArmorClass, is Automatic.Bonuses, is Automatic.Toughness,
+            is Automatic.Ward.RaisedArmorClass, is Automatic.Ward.HeldArmorClass, is Automatic.Bonuses, is Automatic.Guidance, is Automatic.Toughness,
             is Automatic.Cure, is Automatic.Mark, is Automatic.Favor, is Automatic.Revival, is Automatic.Glows, Automatic.Stabilize,
             -> false
         }
@@ -147,7 +150,7 @@ private fun helps(target: Actor, spell: Spell, gift: Automatic.Gift, rulebook: R
     is Automatic.Healing -> !target.cannotHeal && target.hp < target.maxHp(rulebook)
     is Automatic.Ward.BaseArmorClass -> target.armourWorn(rulebook).isEmpty() &&
         target.effects.none { it.source == ActiveEffect.Source.ofSpell(spell.id) }
-    is Automatic.Ward.RaisedArmorClass, is Automatic.Ward.HeldArmorClass, is Automatic.Bonuses, is Automatic.Toughness,
+    is Automatic.Ward.RaisedArmorClass, is Automatic.Ward.HeldArmorClass, is Automatic.Bonuses, is Automatic.Guidance, is Automatic.Toughness,
     is Automatic.Cure, is Automatic.Mark, is Automatic.Favor, is Automatic.Revival, is Automatic.Glows, Automatic.Stabilize,
     -> false
 }

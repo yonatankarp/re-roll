@@ -139,7 +139,10 @@ private val Modifier.stored: Stored.Record
         is Modifier.Lit ->
             tagged("lit", "glow" to glow.stored, "at" to at?.stored, "level" to level?.stored, "fuelLeft" to fuelLeft?.stored)
         is Modifier.Adds ->
-            tagged("adds", "to" to bonus.to.name.stored, "dice" to bonus.dice.stored, "subtracts" to bonus.subtracts.takeIf { it }?.stored)
+            tagged(
+                "adds", "to" to bonus.to.name.stored, "dice" to bonus.dice.stored, "subtracts" to bonus.subtracts.takeIf { it }?.stored,
+                "skill" to bonus.skill?.name?.stored,
+            )
         is Modifier.ArmorClassBase -> tagged("armorClassBase", "base" to base.stored)
         is Modifier.ArmorClassBonus -> tagged("armorClassBonus", "bonus" to bonus.stored)
         is Modifier.MaxHpBonus -> tagged("maxHpBonus", "bonus" to bonus.stored)
@@ -192,6 +195,7 @@ private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
                 fields.value("to") { named(RollBonus.Roll.entries, it) },
                 fields.value("dice", DiceExpression::parse),
                 fields.truthOrNull("subtracts") ?: false,
+                fields.valueOrNull("skill", ::skill),
             ),
         )
     },

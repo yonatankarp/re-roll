@@ -76,7 +76,7 @@ internal fun raisedBy(spell: Spell): Ward.RaisedArmorClass? {
     return when (val resolves = spell.resolves) {
         is Spell.Resolution.Automatic.Gives -> when (val gift = resolves.gift) {
             is Ward.RaisedArmorClass -> gift
-            is Ward.BaseArmorClass, is Ward.HeldArmorClass, is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Healing,
+            is Ward.BaseArmorClass, is Ward.HeldArmorClass, is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Guidance, is Spell.Resolution.Automatic.Healing,
             is Spell.Resolution.Automatic.Toughness, is Spell.Resolution.Automatic.Cure, is Spell.Resolution.Automatic.Mark,
             is Spell.Resolution.Automatic.Favor, is Spell.Resolution.Automatic.Revival, is Spell.Resolution.Automatic.Glows,
             Spell.Resolution.Automatic.Stabilize,

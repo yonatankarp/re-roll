@@ -250,7 +250,7 @@ private fun Keys.automaticOf(gift: Gift, cast: Cast, oneFoe: Boolean, level: Spe
         } else {
             tellAt("activation.targeting", "targeting")
         }
-        is Gift.Bonuses, is Gift.Heals, is Gift.Wards, is Gift.Toughens, is Gift.Cures, is Gift.Marks, is Gift.Favors -> if ((cast.aim as? Aim.Creatures)?.diedWithinRounds != null) {
+        is Gift.Bonuses, is Gift.Guides, is Gift.Heals, is Gift.Wards, is Gift.Toughens, is Gift.Cures, is Gift.Marks, is Gift.Favors -> if ((cast.aim as? Aim.Creatures)?.diedWithinRounds != null) {
             tellAt("activation.targeting.dead", "dead")
         } else if (reaches != null && darts == null) {
             given(gift, reaches.first, Spell.Targets.Creatures(reaches.second), level, steps)
@@ -278,6 +278,7 @@ private fun Keys.given(gift: Gift, side: Spell.Side, targets: Spell.Targets.Crea
             more?.let { Automatic.Healing(gift.dice, it) } ?: return tellAt("upcast", "upcast")
         }
         is Gift.Bonuses -> Automatic.Bonuses(gift.bonuses)
+        is Gift.Guides -> gift.guidance
         is Gift.Wards -> gift.ward
         is Gift.Toughens -> gift.toughness.copy(upcast = steps.upcastBonus(level))
         is Gift.Cures -> gift.cure

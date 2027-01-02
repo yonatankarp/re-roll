@@ -4613,6 +4613,16 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:guide",
+                        "caster": "player",
+                        "spell": "srd52:spell/magic-missile",
+                        "target": "ally",
+                        "skill": "SleightOfHand"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",
@@ -9019,6 +9029,33 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-78",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:chooseGuidedSkill",
+                                "caster": "player",
+                                "spell": "srd52:spell/magic-missile",
+                                "target": "ally",
+                                "skills": [
+                                    "Stealth",
+                                    "Perception"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -11577,6 +11614,26 @@
                                 "is": "adds",
                                 "to": "SavingThrows",
                                 "dice": "1d4"
+                            }
+                        },
+                        "lasts": "UntilEnded",
+                        "endsOnDamage": false,
+                        "shaken": false
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:effectAdded",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "effect": {
+                        "source": "named",
+                        "caster": "ally",
+                        "what": {
+                            "is": "changes",
+                            "modifier": {
+                                "is": "adds",
+                                "to": "Checks",
+                                "dice": "1d4",
+                                "skill": "Stealth"
                             }
                         },
                         "lasts": "UntilEnded",
