@@ -29,12 +29,19 @@ import kotlin.test.assertEquals
 
 private val ACID_LATER = OnFail.Damages.Rider.DamageAtItsTurnEnd(DiceExpression.of("5d4"), DamageType.Acid)
 
-/** A level 1 spell called [name] dealing 1d6 [type], half on a success, its failure leaving [rider]. */
-private fun aHurting(name: String, type: DamageType, rider: OnFail.Damages.Rider? = null, edges: List<SaveEdge> = emptyList()) = aSpellSavedAgainst(
+/** A level 1 spell called [name] dealing 1d6 [type], half on a success, its failure leaving [rider], on one foe or in an [area]. */
+private fun aHurting(
+    name: String,
+    type: DamageType,
+    rider: OnFail.Damages.Rider? = null,
+    edges: List<SaveEdge> = emptyList(),
+    area: Spell.Resolution.Save.Area? = null,
+) = aSpellSavedAgainst(
     name,
     Spell.Resolution.Save(
         Ability.Constitution,
         OnFail.Damages(DiceExpression.of("1d6"), type, upgrade = null, rider = rider, halved = true),
+        area = area,
         edges = edges,
     ),
 )
@@ -67,14 +74,32 @@ private fun hurt(amount: Int, type: DamageType) = DndEvent.Damaged(THE_RUIN, amo
 
 class FailedSaveSpellTest {
     @Test
-    fun `a failure leaves its later damage until the end of the casters next turn`() {
+    fun `a failure leaves its later damage until the end of the targets next turn`() {
         // Given
         val sphere = aHurting("made-up-sphere", DamageType.Acid, ACID_LATER)
-        val later = leftBy(sphere, ActiveEffect.What.Changes(Modifier.DamageAtTurnEnd(DiceExpression.of("5d4"), DamageType.Acid)), ActiveEffect.Lasts.UntilCastersNextTurnEnds)
+        val later = leftBy(sphere, ActiveEffect.What.Changes(Modifier.DamageAtTurnEnd(DiceExpression.of("5d4"), DamageType.Acid)))
+            .copy(runsOut = ActiveEffect.RunsOut(THE_RUIN, 1, atItsTurnEnd = true))
         val expected = listOf(saving(Ability.Constitution, 5), hurt(4, DamageType.Acid), DndEvent.EffectAdded(THE_RUIN, later))
 
         // When
         val actual = theWizardFacing(sphere).cast(sphere, 4, 5)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a caster that fails its own spell takes the later damage as its next turn ends, not as this one does`() {
+        // Given: a 5-foot Sphere on the caster itself; later the 5d4 show 1 each
+        val sphere = aHurting("made-up-sphere", DamageType.Acid, ACID_LATER, area = Spell.Resolution.Save.Sphere(5, chosen = false))
+        val fight = theWizardFacing(sphere)
+        val caught = fight.after(fight.played(DndFrame.CastInArea(ActorId.PLAYER, sphere.id, null, Square(5, 5)), 1, 5).events)
+        val expected = listOf(emptyList(), listOf(5))
+
+        // When
+        val thisTurn = caught.endingTheTurn(1, 1, 1, 1, 1)
+        val nextTurn = caught.afterAll(thisTurn).atTurnOf(ActorId.PLAYER, round = 2).endingTheTurn(1, 1, 1, 1, 1)
+        val actual = listOf(thisTurn, nextTurn).map { events -> events.filterIsInstance<DndEvent.Damaged>().map { it.amount } }
 
         // Then
         assertEquals(expected, actual)

@@ -129,9 +129,9 @@ private fun Keys.save(): SpellResolved? {
     val forms = damage?.isEmpty() == true && givesAForm(written("onFail"))
     // A willing creature may fail its save on purpose; a form plays only on foes, who never do.
     if (forms) optional("willing", Values.trueOrFalse)
-    // A creature its caster is fighting saves with Advantage: it plays where the failure gives a condition alone, as
-    // every foe a fight's spell strikes is fought.
-    val fought = damage?.isEmpty() == true && givesAConditionAlone(written("onFail"))
+    // A creature its caster is fighting saves with Advantage: it plays where the failure gives a condition alone, none
+    // picked, as every foe a fight's spell strikes is fought.
+    val fought = damage?.isEmpty() == true && givesAConditionAlone(written("onFail")) && !givesConditions(written("onFail"))
     val advantage = if (fought) optional("advantage", Values.trueOrFalse) == true else false
     val other = tells {
         // What a success does besides, when it does anything.

@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.damage.damageResponse
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -50,6 +51,9 @@ val A_SHRUB: ContentId = requireNotNull(ContentId.parse("test:monster/shrub"))
 /** A creature immune to the Charmed condition. */
 val THE_UNCHARMED: ContentId = requireNotNull(ContentId.parse("test:monster/uncharmed"))
 
+/** A creature with Resistance to Necrotic damage. */
+val THE_HARDY: ContentId = requireNotNull(ContentId.parse("test:monster/hardy"))
+
 /** The stat blocks made up for what a failed save does, and those made up to fail one, by their ids. */
 val FAILURE_MAKERS: Map<Monster.Id, Monster> = mapOf(
     Monster.Id(A_BREATHER_OF_STONE) to aFailureMaker(
@@ -87,6 +91,7 @@ val FAILURE_MAKERS: Map<Monster.Id, Monster> = mapOf(
     Monster.Id(A_LARGE_CONSTRUCT) to aFailureMaker(type = CreatureType.Construct, size = Size.Large),
     Monster.Id(A_SHRUB) to aFailureMaker(type = CreatureType.Plant),
     Monster.Id(THE_UNCHARMED) to aFailureMaker(immuneTo = setOf(Condition.Charmed)),
+    Monster.Id(THE_HARDY) to aFailureMaker(damageResponse = damageResponse(resistances = setOf(DamageType.Necrotic))),
 )
 
 private fun aWorsening(condition: Condition, lasts: Monster.Lasting, worse: Monster.Afflict.Worse, shaken: Boolean = false) =
@@ -122,9 +127,10 @@ private fun aFailureMaker(
     type: CreatureType = CreatureType.Dragon,
     size: Size = Size.Medium,
     immuneTo: Set<Condition> = emptySet(),
+    damageResponse: DamageResponse = DamageResponse.None,
 ) = Monster(
     12, 30, abilityScores(10, 10, 10, 10, 10, 10), 2, 1, actions.toList(), null, initiative = 1, speed = 30,
-    damageResponse = DamageResponse.None, advantageDamage = null, bonusTactics = emptySet(), creatureType = type, size = size,
+    damageResponse = damageResponse, advantageDamage = null, bonusTactics = emptySet(), creatureType = type, size = size,
     conditionImmunities = immuneTo,
 )
 

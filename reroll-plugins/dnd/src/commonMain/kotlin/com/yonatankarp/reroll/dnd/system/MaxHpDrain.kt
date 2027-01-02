@@ -20,8 +20,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
  * shortcut: the maximum falls to 1 at the least, as Harm prints, where a stat block's drain that brings it to 0 kills
  * (weaker), upgrade when a Hit Point maximum can reach 0 and its creature dies of it.
  *
- * shortcut: the drain runs down by the hours rested, so eight Short Rests end it as a Long Rest does (weaker), upgrade
- * when an effect can be kept until a Long Rest.
+ * shortcut: the drain runs down by the hours that pass, so eight Short Rests, or eight scenes entered, end it as a
+ * Long Rest does (weaker), upgrade when an effect can be kept until a Long Rest.
  */
 internal fun DndState.maxHpLowered(target: ActorId, by: Int, source: ActiveEffect.Source, caster: ActorId, rulebook: Rulebook): List<DndEvent> {
     val drained = actors.getValue(target)

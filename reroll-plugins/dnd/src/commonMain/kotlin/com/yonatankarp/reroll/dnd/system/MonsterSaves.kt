@@ -201,7 +201,7 @@ internal fun DndState.leftBy(giver: Actor, place: Int, save: Monster.Save, targe
     // A condition tied to another is not given to a creature immune to that other, which it would end with at once.
     val afflicts = save.afflicts.filter { saving.takes(it, rulebook) }.filterNot { saving.worseAlready(it, source, giver) }
     val conditions = afflicts.groupBy({ it.failedBy }, { DndEvent.EffectAdded(target, afflictionOf(giver, source, save, it, target)) })
-    val riders = save.riders.mapNotNull { riderOf(giver, source, it) }.map { DndEvent.EffectAdded(target, it) }
+    val riders = save.riders.mapNotNull { riderOf(giver, source, it, target) }.map { DndEvent.EffectAdded(target, it) }
     val given = if (riders.isEmpty()) conditions else conditions + (null to conditions[null].orEmpty() + riders)
     val spared = listOfNotNull(save.immunity?.let { DndEvent.EffectAdded(target, immunityOf(giver, place, it)) })
     return given to spared
@@ -227,11 +227,11 @@ private fun Actor.worseAlready(given: Monster.Afflict, source: ActiveEffect.Sour
 internal fun Monster.Save.drainFrom(place: Int): ActiveEffect.Source? =
     ActiveEffect.Source.ofPrinted(place).takeIf { Monster.Save.Rider.LowersItsMaxHp in riders }
 
-// What [rider] of [giver]'s save, [source], leaves on a target that failed it: damage at the end of the target's turn
-// until the end of the giver's next one. A maximum lowered is the damage's own ([maxHpLowered]).
-private fun riderOf(giver: Actor, source: ActiveEffect.Source, rider: Monster.Save.Rider): ActiveEffect? = when (rider) {
+// What [rider] of [giver]'s save, [source], leaves on [target], which failed it: damage at the end of its next turn. A maximum lowered is the damage's own ([maxHpLowered]).
+private fun DndState.riderOf(giver: Actor, source: ActiveEffect.Source, rider: Monster.Save.Rider, target: ActorId): ActiveEffect? = when (rider) {
     is Monster.Save.Rider.DamageAtItsTurnEnd -> ActiveEffect(
-        source, giver.id, ActiveEffect.What.Changes(Modifier.DamageAtTurnEnd(rider.dice, rider.type)), ActiveEffect.Lasts.UntilCastersNextTurnEnds,
+        source, giver.id, ActiveEffect.What.Changes(Modifier.DamageAtTurnEnd(rider.dice, rider.type)), ActiveEffect.Lasts.UntilEnded,
+        nextTurnOf(target)?.copy(atItsTurnEnd = true),
     )
     Monster.Save.Rider.LowersItsMaxHp -> null
 }
