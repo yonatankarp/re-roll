@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.character.buildOf
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.characterClass
 import com.yonatankarp.reroll.dnd.character.levels
+import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.formula.Amount
@@ -33,10 +34,11 @@ private val GROWING = Feature(
 
 private val GROWER = characterClass("test:class/grower", grants = mapOf(Level.of(1) to listOf(GROWING)))
 
-/** How often the player of [level] levels is offered Growing on its turn. */
-private fun offeredAt(level: Int): Int {
+/** How often the player of [level] levels, in a wolf's form keeping [keeps] where given, is offered Growing on its turn. */
+private fun offeredAt(level: Int, keeps: Set<Kept>? = null): Int {
+    val player = thePlayer(SRD_CLERIC).copy(build = buildOf(levels = levels(GROWER, level)).built())
     val fight = anArena(
-        thePlayer(SRD_CLERIC).copy(build = buildOf(levels = levels(GROWER, level)).built()) to Square(5, 5),
+        (keeps?.let { player.inAWolfsForm(it) } ?: player) to Square(5, 5),
         aGoblin() to Square(5, 3),
     )
     return fight.actors.getValue(ActorId.PLAYER).featureUses(fight, ARENA_RULEBOOK)
@@ -50,7 +52,19 @@ class LaterFeatureOfferedTest {
         val expected = listOf(0, 1)
 
         // When
-        val actual = listOf(4, 5).map(::offeredAt)
+        val actual = listOf(4, 5).map { offeredAt(it) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `at level 5 in a wolf's form the feature is offered keeping the features and not keeping none`() {
+        // Given
+        val expected = listOf(1, 0)
+
+        // When
+        val actual = listOf(setOf(Kept.Features), emptySet()).map { offeredAt(5, it) }
 
         // Then
         assertEquals(expected, actual)

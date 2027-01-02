@@ -329,6 +329,26 @@ class RampageTest {
     }
 
     @Test
+    fun `the gnoll's own rampage use and a gnoll's form's are both told as its rampage`() {
+        // Given
+        val form = ActiveEffect(
+            ActiveEffect.Source.of("test:effect"), GNOLL,
+            ActiveEffect.What.Changes(Modifier.Form(Monster.Id(RAMPAGING_GNOLL), emptySet())), ActiveEffect.Lasts.UntilEnded,
+        )
+        val inForm = fighter(GNOLL, Actor.Side.Enemy, hp = 27, effects = listOf(form), statBlock = RAMPAGING_GNOLL)
+        val expected = listOf("Rampage", "Rampage")
+
+        // When
+        val actual = listOf(
+            aGnoll().actionSpending(Actor.Resource.of(RAMPAGES.name), RAMPAGE_RULEBOOK),
+            inForm.actionSpending(Actor.Resource.of("form:test:monster/rampaging-gnoll:day:rampage"), RAMPAGE_RULEBOOK),
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a hit that dealt no damage to a Bloodied fighter sets off nothing`() {
         // Given
         val expected = emptyList<Occurrence<DndEvent>>() to emptyList<Next<DndFrame, DndResume>>()

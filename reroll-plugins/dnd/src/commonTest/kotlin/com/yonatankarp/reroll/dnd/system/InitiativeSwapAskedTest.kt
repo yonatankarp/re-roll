@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.character.lineage
 import com.yonatankarp.reroll.dnd.character.skills
 import com.yonatankarp.reroll.dnd.character.weaponMastery
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -287,6 +288,20 @@ class InitiativeSwapAskedTest {
 
         // When
         val actual = THE_RULES.startEncounter(ROADSIDE_APART, NO_WAY_OUT, party, seeded("start-0")).next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hero with alert in a wolf's form keeping its features is asked to swap, and keeping none is not`() {
+        // Given
+        val expected = listOf(true, false)
+
+        // When
+        val actual = listOf(setOf(Kept.Features), emptySet()).map { keeps ->
+            aParty(player = thePlayer(SRD_FIGHTER).inAWolfsForm(keeps)).initiativeSwap(apart = false) != null
+        }
 
         // Then
         assertEquals(expected, actual)

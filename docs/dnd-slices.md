@@ -17475,7 +17475,10 @@ Three paths played stronger than printed, and are fixed:
   of Initiative), its uses on a turn, its extensions and the threat it weighs went on in a form that keeps no features.
   Each now reads `Actor.features`, as `Actor.passives` reads their passives: every feature out of a form; in a form,
   the class features and feats where the form keeps its features, and none where it keeps none. Species traits never
-  play in a form, kept features or not (`CharacterBuild.classAndFeatFeatures`).
+  play in a form, kept features or not (`CharacterBuild.classAndFeatFeatures`). This is as printed: srd52's Wild
+  Shape keeps the creature type, Hit Points, the mental scores, "class features; languages; and feats", and no
+  species traits, and Polymorph keeps none at all; srd52's Wild Shape data keeps `mind` and `features`, which
+  `Kept.Features` reads as class features and feats alone.
 - **Initiative in a form:** it read the character's own Dexterity. In a form it is the form's Dexterity modifier and
   the proficiency bonus of each kept feature that adds it, as Alert (`initiativeBonus`, now handed the rulebook).
 
@@ -17491,3 +17494,10 @@ Rampage's pool "Rampage"; the log's line for it waits on the view.
   printed Resistance and Swim Speed, and the features a form leaves usable; `RollAgainTest`, the wizard's feat in a
   form keeping its features and keeping none; `FormPoolsTest`, a goblin warrior in an ape's form rolling for the
   form's rock, a Long Rest, and the rock named; `ShapedNamesTest`, a goblin in the werewolf's form naming its Bite.
+  Each other place that reads a character's features has a test in a wolf's form keeping its features and keeping
+  none: `FeatureStrikeBackTest` (a feat striking back), `InitiativeSwapAskedTest` (Alert's swap),
+  `LaterFeatureOfferedTest` (a feature's use on a turn), `RageExtendedTest` (Rage extended) and `ThreatSparkTest`
+  (Divine Spark's threat, or the wolf's Bite's without the features); `RampageTest`, a gnoll's own Rampage use and a
+  gnoll form's both named "Rampage". Each of those places planted back to the character's whole list of features, a
+  Long Rest keeping a form's uses spent or giving back the creature's own, the pool named from the creature's own
+  stat block alone, by the pool's own name, or with no Rampage: each is caught.

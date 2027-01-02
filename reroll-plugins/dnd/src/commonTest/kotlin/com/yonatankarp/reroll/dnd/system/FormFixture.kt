@@ -87,6 +87,13 @@ val THE_DRUID = aDruid()
 /** What Wild Shape keeps: the druid's mind, its features and its proficiencies. */
 val WILD_SHAPED = setOf(Kept.Mind, Kept.Features, Kept.Proficiencies)
 
+/** [this] creature, its other effects kept, in the SRD wolf's form, keeping [keeps]. */
+fun Actor.inAWolfsForm(keeps: Set<Kept>): Actor = copy(
+    effects = effects + ActiveEffect(
+        ActiveEffect.Source.of("test:effect"), id, ActiveEffect.What.Changes(Modifier.Form(WOLF_FORM, keeps)), ActiveEffect.Lasts.UntilEnded,
+    ),
+)
+
 /** [build] (the druid) at [hp] in the fighter's gear, in [form], keeping [keeps]. */
 fun theDruidIn(form: Monster.Id, keeps: Set<Kept> = WILD_SHAPED, hp: Int = THE_DRUID.maxHp, build: CharacterBuild = THE_DRUID): Actor {
     val effect = ActiveEffect(

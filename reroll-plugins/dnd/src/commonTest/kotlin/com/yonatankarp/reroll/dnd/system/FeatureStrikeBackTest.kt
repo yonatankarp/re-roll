@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.character.wizardIncrease
 import com.yonatankarp.reroll.dnd.character.wizardScores
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.Die
@@ -358,5 +359,20 @@ class FeatureStrikeBackTest {
 
         // Then
         assertEquals(emptyList(), actual)
+    }
+
+    @Test
+    fun `the wizard in a wolf's form keeping its features may strike back with its feat, and keeping none may not`() {
+        // Given
+        val expected = listOf(listOf(STRIKING_BACK), emptyList())
+
+        // When
+        val actual = listOf(setOf(Kept.Features), emptySet()).map { keeps ->
+            val wizard = aWizardStriking().inAWolfsForm(keeps)
+            theGoblinAt(wizard = wizard).strikeBacksFor(wizard, GOBLIN, ARENA_RULEBOOK)
+        }
+
+        // Then
+        assertEquals(expected, actual)
     }
 }
