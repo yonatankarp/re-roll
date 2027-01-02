@@ -488,11 +488,11 @@ class DndState(
     )
 
     // An effect that lingers for hours outlasts the fight when a creature of the other side left it, and one that
-    // lingers until cured, or lasts for hours whoever left it, always does; a light burning fuel burns on past it.
+    // lingers until cured or until a Long Rest, or lasts for hours whoever left it, always does; a light burning fuel burns on past it.
     internal fun outlasts(effect: ActiveEffect, bearer: Actor): Boolean = when (effect.lingers) {
         null -> effect.burning != null
         is ActiveEffect.Lingers.Hours -> actors[effect.caster]?.let { it.side != bearer.side } ?: false
-        ActiveEffect.Lingers.UntilCured, is ActiveEffect.Lingers.Lasting -> true
+        ActiveEffect.Lingers.UntilCured, ActiveEffect.Lingers.UntilALongRest, is ActiveEffect.Lingers.Lasting -> true
     }
 
     // Every effect that lingers for hours has [hours] fewer, and every light burning fuel as much less fuel, each ending
@@ -647,7 +647,7 @@ class DndState(
 // once it has none left: a light goes out as its fuel runs out.
 private fun List<ActiveEffect>.lingeredLess(hours: Int): List<ActiveEffect> = mapNotNull { effect ->
     when (val lingers = effect.lingers) {
-        null, ActiveEffect.Lingers.UntilCured -> when (val lit = effect.burning) {
+        null, ActiveEffect.Lingers.UntilCured, ActiveEffect.Lingers.UntilALongRest -> when (val lit = effect.burning) {
             null -> effect
             else -> effect.burnedFor(lit, hours)
         }
@@ -694,6 +694,7 @@ private fun Actor.rested(event: DndEvent.Rested): Actor = when (event.rest) {
         hp = if (event.keepHp) hp else event.maxHp,
         tempHp = 0,
         deathSaves = Actor.DeathSaves.None,
+        effects = effects.filterNot { it.lingers == ActiveEffect.Lingers.UntilALongRest },
         exhaustion = if (event.keepExhaustion) exhaustion else exhaustion + -1,
     )
 }

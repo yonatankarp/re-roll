@@ -28,7 +28,7 @@ import kotlin.test.assertEquals
 /** [hits] dealt to the zombie on d20s showing [faces]: the events and the faces left. */
 private fun DndState.zombieTakes(hits: Map<DamageType, Int>, vararg faces: Int, critical: Boolean = false): Pair<List<Occurrence<DndEvent>>, List<Int>> {
     val dice = ScriptedDice(faces.toList())
-    return dealt(ZOMBIE, hits, critical, ARENA_RULEBOOK, dice) to dice.left
+    return dealt(ZOMBIE, null, hits, critical, ARENA_RULEBOOK, dice) to dice.left
 }
 
 class UndeadFortitudeTest {
@@ -124,7 +124,7 @@ class UndeadFortitudeTest {
         val expected = listOf(Occurrence.Own(DndEvent.Damaged(GOBLIN, 6, false, false, DamageType.Slashing)), Occurrence.Told(NarrativeEvent.ActorDefeated(GOBLIN))) to listOf(20)
 
         // When
-        val events = fight.dealt(GOBLIN, mapOf(DamageType.Slashing to 6), false, ARENA_RULEBOOK, dice)
+        val events = fight.dealt(GOBLIN, null, mapOf(DamageType.Slashing to 6), false, ARENA_RULEBOOK, dice)
         val actual = events to dice.left
 
         // Then
@@ -239,7 +239,7 @@ class UndeadFortitudeTest {
         ) to emptyList<Int>()
 
         // When
-        val actual = fight.dealt(GOBLIN, mapOf(DamageType.Slashing to 6), false, ARENA_RULEBOOK, dice) to dice.left
+        val actual = fight.dealt(GOBLIN, null, mapOf(DamageType.Slashing to 6), false, ARENA_RULEBOOK, dice) to dice.left
 
         // Then
         assertEquals(expected, actual)

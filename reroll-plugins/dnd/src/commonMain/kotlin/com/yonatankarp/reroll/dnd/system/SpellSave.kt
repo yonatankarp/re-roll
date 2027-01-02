@@ -85,7 +85,7 @@ internal fun DndState.savedAgainst(
     val reported = (thrown.events + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
     // The damage is dealt with the use spent, so a save it gives again counts it.
     val resisted = thrown.spent?.let { afterOwn(listOf(Occurrence.Own(it))) } ?: this
-    val damaged = reported + resisted.dealt(target, takenOn(thrown.saved), critical = false, rulebook, dice)
+    val damaged = reported + resisted.dealt(target, caster.id, takenOn(thrown.saved), critical = false, rulebook, dice)
     val ridden = spell?.takeIf { !thrown.saved }?.let { riderOnAFailure(caster, it, rider, target, ActiveEffect.RepeatedSave(ability, dc), rulebook) } ?: SystemResult()
     // A failure with no roll (a helpless creature's) fails by no margin, so it gives nothing a margin does (weaker).
     val margin = thrown.rolled?.takeUnless { thrown.saved }?.let { dc.value - it.total }

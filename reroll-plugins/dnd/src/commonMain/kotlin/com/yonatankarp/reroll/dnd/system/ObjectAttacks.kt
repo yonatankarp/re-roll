@@ -92,7 +92,7 @@ internal fun DndState.smashed(attacker: ActorId, choice: TurnChoice.Smash, ruleb
     }
     val done = (listOf(rolled) + spent + struck).map { Occurrence.Own(it) }
     val destroyed = struck.any { it is DndEvent.ObjectDestroyed }
-    return if (destroyed) done + afterOwn(done).burstOf(thing.of, rulebook, dice) else done
+    return if (destroyed) done + afterOwn(done).burstOf(thing.of, attacker, rulebook, dice) else done
 }
 
 /**

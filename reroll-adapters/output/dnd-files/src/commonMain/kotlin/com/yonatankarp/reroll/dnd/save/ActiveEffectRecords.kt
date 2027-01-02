@@ -23,7 +23,8 @@ import com.yonatankarp.reroll.save.record.Stored
 // whether its caster extends it turn by turn, or damage gives its creature its save again, only when it does, as a save
 // from before those were kept reads neither; a repeated save's worse condition only where it has one; and the check
 // that breaks free of it only where there is one, how long it outlasts its fight only where it does, and the condition it
-// ends with only where it ends with one, and the deeds of its creature's that end it only where any do. Dice a modifier
+// ends with only where it ends with one, and the deeds of its creature's that end it only where any do, and that its
+// caster's side's damage alone ends it only where it does. Dice a modifier
 // adds are marked as subtracting only where they do, so a save from before Bane reads as it was.
 
 internal val ActiveEffect.stored: Stored.Record
@@ -44,6 +45,7 @@ internal val ActiveEffect.stored: Stored.Record
         "lingers" to lingers?.stored,
         "endsWith" to endsWith?.name?.stored,
         "endedBy" to names(endedBy).takeIf { endedBy.isNotEmpty() },
+        "endsOnCasterSideDamage" to endsOnCasterSideDamage.takeIf { it }?.stored,
     )
 
 internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
@@ -63,6 +65,7 @@ internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
     recordOrNull("lingers") { it.oneOf(LINGERS) },
     valueOrNull("endsWith", ::condition),
     listOrNull("endedBy", Fields.Item.value { named(Deed.entries, it) })?.toSet().orEmpty(),
+    truthOrNull("endsOnCasterSideDamage") ?: false,
 ).also(::heldWhole)
 
 /**
@@ -91,12 +94,14 @@ private val ActiveEffect.Lingers.stored: Stored.Record
     get() = when (this) {
         is ActiveEffect.Lingers.Hours -> tagged("hours", "hours" to hours.stored)
         ActiveEffect.Lingers.UntilCured -> tagged("untilCured")
+        ActiveEffect.Lingers.UntilALongRest -> tagged("untilALongRest")
         is ActiveEffect.Lingers.Lasting -> tagged("lasting", "hours" to hours.stored)
     }
 
 private val LINGERS: Map<String, (Fields) -> ActiveEffect.Lingers> = mapOf(
     "hours" to { fields -> ActiveEffect.Lingers.Hours(fields.whole("hours")) },
     "untilCured" to { _ -> ActiveEffect.Lingers.UntilCured },
+    "untilALongRest" to { _ -> ActiveEffect.Lingers.UntilALongRest },
     "lasting" to { fields -> ActiveEffect.Lingers.Lasting(fields.whole("hours")) },
 )
 

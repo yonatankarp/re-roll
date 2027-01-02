@@ -35,6 +35,7 @@ internal class Afflicted(
     val endsWith: Condition?,
     val minutes: Int? = null,
     val savesAgain: Boolean = true,
+    val endsOnCasterSideDamage: Boolean = false,
 ) : Failure
 
 internal fun Keys.afflicted(picked: Boolean = false): Afflicted? {
@@ -70,16 +71,20 @@ internal fun Keys.afflicted(picked: Boolean = false): Afflicted? {
     val heldTillFree = has("escape") && asEntangle
     // A charm: nothing but damage, a shake or its time ends it. One its caster picks among others, as Eyebite's sleep,
     // is told, as the rest of such a spell doesn't play.
-    // shortcut: any damage ends it, where the charms print damage from the caster's own side alone (weaker), upgrade when
-    // an effect keeps whose damage ends it.
+    // The SRD prints each such Charmed as ended by damage from the caster's own side alone, which the file writes as it
+    // writes any damage's end; any other condition ends with any damage.
     val tillHurt = !picked && !repeated && endsOnDamage && !has("escape") && !has("saveOnDamage") && !has("secondFailure") && !cantStand
+    val bySide = tillHurt && condition == Condition.Charmed
     if (!savedAgain && !heldTillFree && !tillHurt) tellWhole("applyCondition")
     if (cantStand && condition != Condition.Prone) tellAt("cantStand", "cantStand")
     val keptTillSaved = savedAgain && ((asSleep && worse != null) || asLaughter || asHold) &&
         (!cantStand || condition == Condition.Prone)
     val fits = keptTillSaved || (heldTillFree && breaksFree != null) || tillHurt
     return if (condition != null && held != null && fits && !other) {
-        Afflicted(condition, worse, endsOnDamage, shaken, savesOnDamage, cantStand, breaksFree, immuneWith, endsWith, minutes, savesAgain = !tillHurt)
+        Afflicted(
+            condition, worse, endsOnDamage && !bySide, shaken, savesOnDamage, cantStand, breaksFree, immuneWith, endsWith, minutes,
+            savesAgain = !tillHurt, endsOnCasterSideDamage = bySide,
+        )
     } else {
         null
     }
@@ -110,7 +115,7 @@ internal fun Keys.afflictionOf(pieces: List<Afflicted>, spared: List<Spared> = e
     val alike = pieces.all {
         it.worse == first.worse && it.endsOnDamage == first.endsOnDamage && it.shaken == first.shaken &&
             it.savesOnDamage == first.savesOnDamage && it.breaksFree == first.breaksFree && it.minutes == first.minutes &&
-            it.savesAgain == first.savesAgain
+            it.savesAgain == first.savesAgain && it.endsOnCasterSideDamage == first.endsOnCasterSideDamage
     }
     val conditions = pieces.map { it.condition }
     val distinct = conditions.distinct() == conditions
@@ -123,7 +128,7 @@ internal fun Keys.afflictionOf(pieces: List<Afflicted>, spared: List<Spared> = e
     return Afflicts(
         conditions, first.worse, first.endsOnDamage, first.shaken, first.savesOnDamage, first.breaksFree, immuneWith,
         spared.flatMap { it.types }.toSet(), spared.flatMap { it.peoples }.toSet(), spared.any { it.exhaustionImmune },
-        endsWith, first.minutes, first.savesAgain,
+        endsWith, first.minutes, first.savesAgain, first.endsOnCasterSideDamage,
     )
 }
 

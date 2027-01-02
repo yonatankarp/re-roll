@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.dnd.system
 
-import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -19,9 +18,6 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
  *
  * shortcut: the maximum falls to 1 at the least, as Harm prints, where a stat block's drain that brings it to 0 kills
  * (weaker), upgrade when a Hit Point maximum can reach 0 and its creature dies of it.
- *
- * shortcut: the drain runs down by the hours rested, so eight Short Rests end it as a Long Rest does (weaker), upgrade
- * when an effect can be kept until a Long Rest.
  */
 internal fun DndState.maxHpLowered(target: ActorId, by: Int, source: ActiveEffect.Source, caster: ActorId, rulebook: Rulebook): List<DndEvent> {
     val drained = actors.getValue(target)
@@ -31,7 +27,7 @@ internal fun DndState.maxHpLowered(target: ActorId, by: Int, source: ActiveEffec
     val before = drained.effects.firstOrNull { it.source == source && it.drainOfMaxHp != null }
     val lowered = ActiveEffect(
         source, caster, ActiveEffect.What.Changes(Modifier.MaxHpBonus((before?.drainOfMaxHp ?: 0) - more)),
-        ActiveEffect.Lasts.UntilEnded, lingers = ActiveEffect.Lingers.Lasting(Rest.Long.hours),
+        ActiveEffect.Lasts.UntilEnded, lingers = ActiveEffect.Lingers.UntilALongRest,
     )
     return listOfNotNull(
         before?.let { DndEvent.EffectRanOut(target, it) },

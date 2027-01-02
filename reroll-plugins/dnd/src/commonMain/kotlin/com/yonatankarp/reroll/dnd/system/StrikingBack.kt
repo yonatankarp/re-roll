@@ -152,7 +152,7 @@ internal fun DndState.featureStruckBack(reactor: Actor, strike: Reaction.Feature
     return when (val does = strikes.does) {
         is Passive.StrikeBack.Does.Damage -> {
             val spent = (pool + DndEvent.BudgetSpent(reactor.id, Actor.Budget.Part.Reaction)).map { Occurrence.Own(it) }
-            val dealt = afterOwn(spent).dealt(source, mapOf(does.type to does.dice.roll(dice, 1)), critical = false, rulebook, dice)
+            val dealt = afterOwn(spent).dealt(source, reactor.id, mapOf(does.type to does.dice.roll(dice, 1)), critical = false, rulebook, dice)
             val damage = dealt.takenBy(source)
             val after = afterOwn(spent + dealt)
             val next = listOfNotNull(after.strikeBackOffer(source, reactor.id, damage, rulebook), after.concentrationTested(source, damage)) +

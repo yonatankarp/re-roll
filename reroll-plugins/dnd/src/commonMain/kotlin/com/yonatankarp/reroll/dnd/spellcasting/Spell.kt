@@ -411,7 +411,8 @@ class Spell(
                 /**
                  * The creature has each of [conditions] while the caster keeps Concentration. It saves again at the end
                  * of each of its turns: a success ends them all, and a failure leaves them, or with a [worse] condition
-                 * leaves it that instead, with no more saves. Any damage ends them when they [endsOnDamage]; another
+                 * leaves it that instead, with no more saves. Any damage ends them when they [endsOnDamage], and
+                 * only damage from the caster or its side when they [endsOnCasterSideDamage], as Charm Person's; another
                  * creature can shake it out of them when they are [shaken]; and damage that hurts it gives it the save
                  * again, with Advantage, when it [savesOnDamage]. One it [breaksFree] of makes no saves again: it can
                  * take its action to make a check with that skill against the caster's spell save DC instead, a success
@@ -438,6 +439,7 @@ class Spell(
                     endsWith: Map<Condition, Condition> = emptyMap(),
                     val minutes: Int? = null,
                     val savesAgain: Boolean = true,
+                    val endsOnCasterSideDamage: Boolean = false,
                 ) : OnFail {
                     val conditions: List<Condition> = conditions.toList()
 
@@ -459,7 +461,8 @@ class Spell(
                         require(this.endsWith.all { (tied, root) -> tied in this.conditions && root in this.conditions && tied != root }) {
                             "A condition the save gives ends only with another it gives"
                         }
-                        require(savesAgain || (endsOnDamage && worse == null && !savesOnDamage)) { "A condition never saved against again ends on damage" }
+                        require(!endsOnDamage || !endsOnCasterSideDamage) { "A condition any damage ends is ended by its caster's side's too" }
+                        require(savesAgain || ((endsOnDamage || endsOnCasterSideDamage) && worse == null && !savesOnDamage)) { "A condition never saved against again ends on damage" }
                         require(minutes == null || minutes >= 1) { "A condition held without Concentration lasts a minute or more, not $minutes" }
                     }
 
@@ -468,12 +471,12 @@ class Spell(
                         other.savesOnDamage == savesOnDamage && other.breaksFree == breaksFree && other.immuneWith == immuneWith &&
                         other.sparedTypes == sparedTypes && other.sparedPeoples == sparedPeoples &&
                         other.sparesExhaustionImmune == sparesExhaustionImmune && other.endsWith == endsWith && other.minutes == minutes &&
-                        other.savesAgain == savesAgain
+                        other.savesAgain == savesAgain && other.endsOnCasterSideDamage == endsOnCasterSideDamage
 
                     override fun hashCode(): Int =
                         listOf(
                             conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree, immuneWith, sparedTypes, sparedPeoples,
-                            sparesExhaustionImmune, endsWith, minutes, savesAgain,
+                            sparesExhaustionImmune, endsWith, minutes, savesAgain, endsOnCasterSideDamage,
                         ).hashCode()
                 }
 

@@ -38,7 +38,7 @@ class SpellFailureReadTest {
     @Test
     fun `each charm the srd ships lasts its time until damage ends it, a humanoid or a monster saving with advantage`() {
         // Given
-        fun charmed(minutes: Int) = OnFail.Afflicts(listOf(Condition.Charmed), endsOnDamage = true, minutes = minutes, savesAgain = false)
+        fun charmed(minutes: Int) = OnFail.Afflicts(listOf(Condition.Charmed), endsOnCasterSideDamage = true, minutes = minutes, savesAgain = false)
         val expected = listOf(
             listOf(Ability.Wisdom, charmed(1440), false, setOf(CreatureType.Beast), 1),
             listOf(Ability.Wisdom, charmed(60), true, setOf(CreatureType.Humanoid), 1),

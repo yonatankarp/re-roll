@@ -45,7 +45,7 @@ private fun aSpellSavedAgainst(name: String, save: Spell.Resolution.Save) = Spel
 private val A_CHARM = aSpellSavedAgainst(
     "made-up-charm",
     Spell.Resolution.Save(
-        Ability.Wisdom, OnFail.Afflicts(listOf(Condition.Charmed), endsOnDamage = true, minutes = 60, savesAgain = false), advantage = true,
+        Ability.Wisdom, OnFail.Afflicts(listOf(Condition.Charmed), endsOnCasterSideDamage = true, minutes = 60, savesAgain = false), advantage = true,
     ),
 )
 
@@ -84,7 +84,7 @@ class FailedSaveSpellTest {
     fun `a failure lowers the maximum by the damage taken until a long rest`() {
         // Given
         val harm = aHurting("made-up-harm", DamageType.Necrotic, OnFail.Damages.Rider.LowersItsMaxHp)
-        val lowered = leftBy(harm, ActiveEffect.What.Changes(Modifier.MaxHpBonus(-4))).copy(lingers = ActiveEffect.Lingers.Lasting(8))
+        val lowered = leftBy(harm, ActiveEffect.What.Changes(Modifier.MaxHpBonus(-4))).copy(lingers = ActiveEffect.Lingers.UntilALongRest)
         val expected = listOf(saving(Ability.Constitution, 5), hurt(4, DamageType.Necrotic), DndEvent.EffectAdded(THE_RUIN, lowered))
 
         // When
@@ -155,7 +155,7 @@ class FailedSaveSpellTest {
     fun `a charm saved against with advantage lasts its hour with no save made again, ended by damage`() {
         // Given
         val charmed = leftBy(A_CHARM, ActiveEffect.What.Has(Condition.Charmed))
-            .copy(runsOut = ActiveEffect.RunsOut(ActorId.PLAYER, 601), endsOnDamage = true)
+            .copy(runsOut = ActiveEffect.RunsOut(ActorId.PLAYER, 601), endsOnCasterSideDamage = true)
         val expected = listOf(saving(Ability.Wisdom, 9, setAside = 5), DndEvent.EffectAdded(THE_RUIN, charmed))
 
         // When

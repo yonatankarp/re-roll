@@ -641,7 +641,7 @@ internal fun DndState.dartStruck(frame: DndFrame.Dart, rulebook: Rulebook, dice:
     val spell = caster.castingSpell(frame.spell, rulebook)
     val damage = checkNotNull(spell?.resolves as? Automatic.Darts) { "${frame.spell} makes no darts" }.damage
     val rolled = damage.amount.roll(caster.numbers(rulebook), dice, times = 1)
-    return dealt(target.id, mapOf(damage.type to rolled), critical = false, rulebook, dice)
+    return dealt(target.id, caster.id, mapOf(damage.type to rolled), critical = false, rulebook, dice)
 }
 
 /**
@@ -790,6 +790,7 @@ private fun given(
             source, caster.id, ActiveEffect.What.Has(condition), lasts, runsOut,
             endsOnDamage = afflicts.endsOnDamage, shaken = afflicts.shaken, repeats = repeated,
             savesOnDamage = afflicts.savesOnDamage, escape = escape, endsWith = afflicts.endsWith[condition],
+            endsOnCasterSideDamage = afflicts.endsOnCasterSideDamage,
         )
         Occurrence.Own(DndEvent.EffectAdded(target.id, effect))
     }

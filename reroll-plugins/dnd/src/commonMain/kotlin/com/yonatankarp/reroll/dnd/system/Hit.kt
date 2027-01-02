@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageTaken
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -87,7 +88,7 @@ internal fun DndState.hit(
     // Favors and marks are a spell's, so only the attack's own damage can be a nonmagical attack's.
     val nonmagical = hitting.attacksNonmagically(action, rulebook)
     val parted = parts.foldIndexed(events.toList()) { index, so, hits ->
-        so + afterOwn(so).dealt(target, hits, critical, rulebook, dice, laughs = false, nonmagicalAttack = nonmagical && index == 0, whole = false)
+        so + afterOwn(so).dealt(target, attacker, hits, critical, rulebook, dice, laughs = false, nonmagicalAttack = nonmagical && index == 0, whole = false)
     }
     // The hit's damage, all its parts, is one instance of damage: Undead Fortitude weighs it once, and then, once it
     // hurt the target, the saves damage gives it again are made once. It hurt the target however little of it Undead
@@ -140,7 +141,7 @@ private class Noting(private val dice: Dice, private val faces: MutableList<Int>
 }
 
 /**
- * [hits] of damage by type dealt to [target] one after another, each on the creature as the last left it: what its
+ * [hits] of damage by type dealt to [target], by the creature it is dealt [by] where one deals it, one after another, each on the creature as the last left it: what its
  * defences make of each, from a [nonmagicalAttack] or not, a party member's share of what hurts it, and what that does; then, once they hurt it, the
  * saves damage gives it again ([savedOnDamage]), and, unless it is a fit of laughter's own, the laughter it sets off
  * ([laughed]). The damage is one instance for Undead Fortitude ([fortified]) and those saves, unless it is a part of a
@@ -148,6 +149,7 @@ private class Noting(private val dice: Dice, private val faces: MutableList<Int>
  */
 internal fun DndState.dealt(
     target: ActorId,
+    by: ActorId?,
     hits: Map<DamageType, Int>,
     critical: Boolean,
     rulebook: Rulebook,
@@ -162,7 +164,7 @@ internal fun DndState.dealt(
         val now = state.actors.getValue(target)
         val dealt = when (val taken = state.damageResponseOf(now, rulebook).taken(amount, type, nonmagicalAttack)) {
             is DamageTaken.Healed -> healedBy(now, taken.amount, rulebook)
-            is DamageTaken.Hurt -> hurtBy(now, state.partyShare(now, taken.amount), type, critical, rulebook, state.markerOf(now))
+            is DamageTaken.Hurt -> hurtBy(now, state.partyShare(now, taken.amount), type, critical, rulebook, state.markerOf(now)) { state.ends(it, by) }
         }
         loop += dealt
         state = state.afterOwn(dealt)
@@ -187,7 +189,19 @@ private fun DndState.markerOf(target: Actor): ActorId? =
     combat?.current?.takeIf { current -> target.effects.any { it.caster == current && it.modifier is Modifier.Marked } }
 
 /**
- * [amount] damage of [type] taken, and right after it each effect on [target] that any damage ends runs out, once.
+ * Whether damage dealt [by] that creature, or by none, ends [effect]: any does where any damage ends it, and where its
+ * caster's side's alone does, that of its caster or one on its side. Once its caster is gone from the run no side is
+ * known, and any creature's ends it (weaker).
+ */
+private fun DndState.ends(effect: ActiveEffect, by: ActorId?): Boolean {
+    if (effect.endsOnDamage) return true
+    if (!effect.endsOnCasterSideDamage || by == null) return false
+    val caster = actors[effect.caster] ?: return true
+    return actors[by]?.side == caster.side
+}
+
+/**
+ * [amount] damage of [type] taken, and right after it each effect on [target] that this damage [ends] runs out, once.
  * What is left over once Temporary Hit Points and Hit Points are gone kills a party member outright when it is at least
  * the maximum; otherwise one dropping to 0 is downed, and an enemy dropping to 0 is defeated. A creature dropping while it bears the mark of the creature whose turn it is ([marker]) marks that turn
  * ([Actor.TurnMark.MARK_DROPPED]), so a mark that moves only on a later turn waits for one.
@@ -199,6 +213,7 @@ private fun hurtBy(
     critical: Boolean,
     rulebook: Rulebook,
     marker: ActorId?,
+    ends: (ActiveEffect) -> Boolean,
 ): List<Occurrence<DndEvent>> {
     if (amount <= 0) return emptyList()
     val remaining = amount - target.tempHp - target.hp
@@ -213,7 +228,7 @@ private fun hurtBy(
         else -> null
     }
     val markDropped = marker?.takeIf { dropped }?.let { Occurrence.Own(DndEvent.OncePerTurnUsed(it, Actor.TurnMark.MARK_DROPPED)) }
-    val woken = target.effects.filter { it.endsOnDamage }.distinct().map { Occurrence.Own(DndEvent.EffectRanOut(target.id, it)) }
+    val woken = target.effects.filter(ends).distinct().map { Occurrence.Own(DndEvent.EffectRanOut(target.id, it)) }
     return listOf(damaged) + woken + listOfNotNull(told?.let { Occurrence.Told(it) }, markDropped)
 }
 

@@ -246,7 +246,7 @@ private fun Judge.areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Do
  */
 private fun Judge.afflictedWorth(foe: Actor, afflicts: Spell.Resolution.Save.OnFail.Afflicts, saved: Double): Double {
     val rounds = when {
-        afflicts.endsOnDamage -> 1.0
+        afflicts.endsOnDamage || afflicts.endsOnCasterSideDamage -> 1.0
         afflicts.breaksFree != null -> horizon
         else -> minOf(horizon, 1 / maxOf(QUARTER, saved))
     }

@@ -130,7 +130,7 @@ private fun DndState.sureDone(actor: Actor, place: Int, action: Monster.SureActi
             repeat(does.projectiles) {
                 if (state.actors.getValue(target).isDown) return events
                 val rolled = does.damage.groupBy { it.type }.mapValues { (_, parts) -> parts.sumOf { it.amount.roll(numbers, dice, times = 1) } }
-                val dealt = state.dealt(target, rolled, critical = false, rulebook, dice)
+                val dealt = state.dealt(target, actor.id, rolled, critical = false, rulebook, dice)
                 events += dealt
                 state = state.afterOwn(dealt)
             }

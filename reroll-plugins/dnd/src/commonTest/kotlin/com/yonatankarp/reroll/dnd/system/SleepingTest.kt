@@ -209,7 +209,7 @@ class SleepingTest {
         val expected = emptyList<ActiveEffect>()
 
         // When
-        val actual = fight.after(fight.dealt(GOBLIN, mapOf(DamageType.Piercing to 1), false, SRD_RULEBOOK, noDice()))
+        val actual = fight.after(fight.dealt(GOBLIN, null, mapOf(DamageType.Piercing to 1), false, SRD_RULEBOOK, noDice()))
             .actors.getValue(GOBLIN).effects
 
         // Then

@@ -26,7 +26,7 @@ private fun necrotic(amount: Int) = DndEvent.Damaged(ALLY, amount, critical = fa
 /** The maximum lowered by [by] until a Long Rest by the drain printed at [place]. */
 private fun loweredBy(by: Int, place: Int = LIFE_DRAIN) = ActiveEffect(
     ActiveEffect.Source.ofPrinted(place), THE_RUIN, ActiveEffect.What.Changes(Modifier.MaxHpBonus(-by)), ActiveEffect.Lasts.UntilEnded,
-    lingers = ActiveEffect.Lingers.Lasting(8),
+    lingers = ActiveEffect.Lingers.UntilALongRest,
 )
 
 private val SPENT = DndEvent.BudgetSpent(THE_RUIN, Actor.Budget.Part.Action)
