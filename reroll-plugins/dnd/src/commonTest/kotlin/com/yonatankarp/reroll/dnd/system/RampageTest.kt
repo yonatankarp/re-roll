@@ -323,10 +323,11 @@ class RampageTest {
         // Given: 1 + 2 on the Rend, DC 8, which 10 + 3 reaches; none of it leaves the Bloodied zombie's 1 Hit Point, yet it
         // took it
         val fight = anArena(aGnoll() to Square(5, 4), aZombie(hp = 1, side = Actor.Side.Party) to Square(5, 5))
-        val expected = listOf(Next.Run(DndFrame.AttackRoll(GNOLL, REND, ZOMBIE)), LOOK)
+        val dice = ScriptedDice(listOf(1, 10))
+        val expected = listOf(Next.Run(DndFrame.AttackRoll(GNOLL, REND, ZOMBIE)), LOOK) to emptyList<Int>()
 
         // When
-        val actual = RAMPAGE_RULES.runFrame(DndFrame.ApplyHit(GNOLL, REND, ZOMBIE, false, Edge.None), fight, ScriptedDice(listOf(1, 10))).next
+        val actual = RAMPAGE_RULES.runFrame(DndFrame.ApplyHit(GNOLL, REND, ZOMBIE, false, Edge.None), fight, dice).next to dice.left
 
         // Then
         assertEquals(expected, actual)

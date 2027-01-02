@@ -17028,7 +17028,8 @@ damage is Radiant or from a Critical Hit; on a success it drops to 1 Hit Point i
 
   Three survive as equivalent mutants, each the damage a strike-back offer is made on read as told: on a hit
   (`AttackSteps.kt`'s `strikeBackOffer`), a monster's save (`MonsterSaves.kt:178`, D4) and the saves in a turn
-  (`SavesInTurn.kt:72`, D16), each run over every test of the rules and surviving. `strikeBackOffer` offers nothing
+  (`SavesInTurn.kt:72`, D16), each run over every test of the rules and surviving; the fourth such site, a spell
+  attack's burst (`SpellBursts.kt:153`), is equivalent for the same reason. `strikeBackOffer` offers nothing
   unless the creature knows a damage-triggered spell or has a feature that strikes back, and both are a character's
   (`Actor.spells` reads the character; `strikeBacks` its build's features), while Undead Fortitude plays only with no
   character (`build == null`). So no creature is held off damage and offered a strike-back, and the told and taken
