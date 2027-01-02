@@ -17761,3 +17761,9 @@ each shape is written only where the new piece is held.
   and the nalfeshnee's Horror Nimbus cost a Bonus Action, and differ from the SRD's text or leave more than a turn.
 - **Seen in the log.** Each modifier is an effect of its own, so a line such as "is affected by Slowing Breath" comes
   once for each, as it did for Steady Aim. No new word is shown.
+- **Measured.** srd52's spells: 51 play whole (50 before), 10 with a piece told and 278 not at all (279); 222 stat blocks
+  play every action (219). 2207 pieces not played (2205): fewer things are left, but a limit told before as one piece is
+  now told at each of its keys that does not play.
+- **Tests.** `EndsOnCasterSideDamageTest`, `ApprovedEffectShapesTest`, `HamperedTurnTest`, `HamperingSaveTest`,
+  `MonsterHamperReadTest`, `FaerieFireCastTest`, `OutlinedTest`, `FaerieFireWorthTest`, `OutlineReadTest`, and one beside
+  each Reaction's own tests.
