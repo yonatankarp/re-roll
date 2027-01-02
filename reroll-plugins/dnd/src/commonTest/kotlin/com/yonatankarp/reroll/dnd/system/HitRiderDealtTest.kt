@@ -104,6 +104,19 @@ class HitRiderDealtTest {
     }
 
     @Test
+    fun `two features of one pool riding the hit spend a use of it each`() {
+        // Given: Fire's Burn and Hill's Tumble both spend a giant-ancestry use
+        val fight = theGoliathBeside(aGoliath(FIRE, HILL))
+        val expected = listOf(anAncestryUseSpentBy(), anAncestryUseSpentBy())
+
+        // When
+        val actual = fight.dealing(aLongswordHit(riding = listOf(FIRES_BURN, HILLS_TUMBLE)), 3, 4, 6).spent()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `hill's tumble leaves a foe the hit did not hurt standing`() {
         // Given: immune to the longsword's Slashing damage
         val fight = theGoliathBeside(aGoliath(HILL), aSteelSkinnedFoe())

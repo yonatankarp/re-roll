@@ -90,6 +90,18 @@ class DeflectEnergyTest {
     }
 
     @Test
+    fun `at monk 12 a fire and slashing hit is deflected for its slashing, the cut taken off the fire first`() {
+        // Given: 20 Fire and 6 Slashing, cut by 1, 3 and 12: 16, all of it off the Fire
+        val expected = Outcome(DEFLECT_OR_TAKE, listOf(4 to DamageType.Fire, 6 to DamageType.Slashing), emptyList())
+
+        // When
+        val actual = struck(theMonkAt(12), part(DamageType.Fire, 20), part(DamageType.Slashing, 6), faces = listOf(1))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `at monk 13 a slashing and fire hit is offered deflect attacks once, its cut taken once`() {
         // Given: cut by 1, 3 and 13: 17, all the Slashing and 11 of the Fire
         val expected = Outcome(DEFLECT_OR_TAKE, listOf(9 to DamageType.Fire), emptyList())

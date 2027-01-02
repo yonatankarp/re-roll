@@ -114,14 +114,18 @@ internal fun DndState.hitDealt(frame: DndFrame.ApplyHit, rolled: RolledHit, rule
     // Favors and marks are a spell's, so only the attack's own damage can be a nonmagical attack's.
     val nonmagical = hitting.attacksNonmagically(action, rulebook)
     val own = parts.size - rolled.riders
+    // Every part of the hit's damage is one instance of it, dealt to the target as the hit found it.
+    val found = afterOwn(events).actors.getValue(target)
     val struckOwn = parts.take(own).foldIndexed(events.toList()) { index, so, hits ->
-        so + afterOwn(so).dealt(target, hits, critical, rulebook, dice, laughs = false, nonmagicalAttack = nonmagical && index == 0)
+        so + afterOwn(so).dealt(target, hits, critical, rulebook, dice, laughs = false, nonmagicalAttack = nonmagical && index == 0, found = found, earlier = so.drop(events.size).damageTo(target))
     }
     // The features riding the hit are used only once the rest of it has dealt the target damage: each spends its use
     // and deals its own after it.
     val hurt = struckOwn.drop(events.size).damageTo(target) > 0
     val parted = if (hurt) {
-        parts.drop(own).fold(struckOwn + ridersSpent(hitting, riding)) { so, hits -> so + afterOwn(so).dealt(target, hits, critical, rulebook, dice, laughs = false) }
+        parts.drop(own).fold(struckOwn + ridersSpent(hitting, riding)) { so, hits ->
+            so + afterOwn(so).dealt(target, hits, critical, rulebook, dice, laughs = false, found = found, earlier = so.drop(events.size).damageTo(target))
+        }
     } else {
         struckOwn
     }
@@ -140,15 +144,17 @@ internal fun DndState.hitDealt(frame: DndFrame.ApplyHit, rolled: RolledHit, rule
 }
 
 /**
- * These events of a hit, from [from] on, with [target] told downed or defeated after the last of the hit's damage to it:
- * a hit's damage is one instance however many parts it is dealt in, so a part that drops the target is not told before
- * the rest. Only what is told moves, so the creatures stand as the hit left them either way.
+ * These events of one instance of damage, from [from] on, with [target] told downed or defeated right after the last of
+ * its damage to it and the effects that damage ends: an instance is one however many parts it is dealt in, so a part
+ * that drops the target is not told before the rest. Only what is told moves, so the creatures stand as the instance
+ * left them either way.
  */
 private fun List<Occurrence<DndEvent>>.droppedLast(from: Int, target: ActorId): List<Occurrence<DndEvent>> {
     val last = indexOfLast { (it as? Occurrence.Own)?.event.let { event -> event is DndEvent.Damaged && event.actor == target } }
-    val early = withIndex().filter { (index, occurrence) -> index in from until last && occurrence.drops(target) }.map { it.index }.toSet()
+    val early = (from until maxOf(from, last)).filter { this[it].drops(target) }.toSet()
     if (early.isEmpty()) return this
-    return filterIndexed { index, _ -> index !in early } + early.map { this[it] }
+    val after = (last + 1 until size).firstOrNull { index -> (this[index] as? Occurrence.Own)?.event.let { it !is DndEvent.EffectRanOut || it.actor != target } } ?: size
+    return (0 until after).filter { it !in early }.map(::get) + early.map(::get) + drop(after)
 }
 
 /** Whether this tells of [target] downed or defeated. */
@@ -186,9 +192,10 @@ private class Noting(private val dice: Dice, private val faces: MutableList<Int>
 
 /**
  * [hits] of damage by type dealt to [target] one after another, each on the creature as the last left it: what its
- * defences make of each, from a [nonmagicalAttack] or not, a party member's share of what hurts it, and what that does; then, once they hurt it, the
- * saves damage gives it again ([savedOnDamage]), and, unless it is a fit of laughter's own, the laughter it sets off
- * ([laughed]).
+ * defences make of each, from a [nonmagicalAttack] or not, a party member's share of what hurts it, and what that does,
+ * all of it one instance of damage with any dealt before it to the creature as the instance [found] it ([earlier]), so
+ * told downed or defeated after the last of it; then, once they hurt it, the saves damage gives it again
+ * ([savedOnDamage]), and, unless it is a fit of laughter's own, the laughter it sets off ([laughed]).
  */
 internal fun DndState.dealt(
     target: ActorId,
@@ -198,18 +205,21 @@ internal fun DndState.dealt(
     dice: Dice,
     laughs: Boolean = true,
     nonmagicalAttack: Boolean = false,
+    found: Actor = actors.getValue(target),
+    earlier: Int = 0,
 ): List<Occurrence<DndEvent>> {
     var state = this
-    val events = mutableListOf<Occurrence<DndEvent>>()
+    val dealtSoFar = mutableListOf<Occurrence<DndEvent>>()
     for ((type, amount) in hits) {
         val now = state.actors.getValue(target)
         val dealt = when (val taken = state.damageResponseOf(now, rulebook).taken(amount, type, nonmagicalAttack)) {
             is DamageTaken.Healed -> healedBy(now, taken.amount, rulebook)
-            is DamageTaken.Hurt -> hurtBy(now, state.partyShare(now, taken.amount), type, critical, rulebook, state.markerOf(now))
+            is DamageTaken.Hurt -> hurtBy(now, state.partyShare(now, taken.amount), type, critical, rulebook, state.markerOf(now), found, earlier + dealtSoFar.damageTo(target))
         }
-        events += dealt
+        dealtSoFar += dealt
         state = state.afterOwn(dealt)
     }
+    val events = dealtSoFar.droppedLast(0, target)
     if (events.damageTo(target) <= 0) return events
     val saved = events + state.savedOnDamage(state.actors.getValue(target), rulebook, dice).map { Occurrence.Own(it) }
     return if (laughs) saved + state.laughed(target, hits.filterValues { it > 0 }.keys, rulebook, dice) else saved
@@ -227,9 +237,12 @@ private fun DndState.markerOf(target: Actor): ActorId? =
 
 /**
  * [amount] damage of [type] taken, and right after it each effect on [target] that any damage ends runs out, once.
- * What is left over once Temporary Hit Points and Hit Points are gone kills a party member outright when it is at least
- * the maximum; otherwise one dropping to 0 is downed, and an enemy dropping to 0 is defeated. A creature dropping while it bears the mark of the creature whose turn it is ([marker]) marks that turn
- * ([Actor.TurnMark.MARK_DROPPED]), so a mark that moves only on a later turn waits for one.
+ * The part is one of an instance of damage, with [earlier] dealt before it to the creature as the instance [found] it.
+ * What the whole instance leaves over once the Temporary Hit Points and Hit Points it found are gone kills a party
+ * member outright when it is at least the maximum; otherwise one dropping to 0 is downed, and an enemy dropping to 0 is
+ * defeated. Only an instance that found a party member at 0 fails its Death Saving Throws, and only with its first part
+ * that gets past its Temporary Hit Points. A creature dropping while it bears the mark of the creature whose turn it is
+ * ([marker]) marks that turn ([Actor.TurnMark.MARK_DROPPED]), so a mark that moves only on a later turn waits for one.
  */
 private fun hurtBy(
     target: Actor,
@@ -238,12 +251,15 @@ private fun hurtBy(
     critical: Boolean,
     rulebook: Rulebook,
     marker: ActorId?,
+    found: Actor,
+    earlier: Int,
 ): List<Occurrence<DndEvent>> {
     if (amount <= 0) return emptyList()
     val remaining = amount - target.tempHp - target.hp
     val party = target.side == Actor.Side.Party
-    val massive = party && remaining >= target.maxHp(rulebook)
-    val damaged = Occurrence.Own(DndEvent.Damaged(target.id, amount, critical, massive, type, target.deathSavesHurt(amount, critical, massive)))
+    val massive = party && !target.isDead && remaining >= 0 && earlier + amount - found.tempHp - found.hp >= target.maxHp(rulebook)
+    val failing = found.hp == 0 && earlier <= found.tempHp
+    val damaged = Occurrence.Own(DndEvent.Damaged(target.id, amount, critical, massive, type, target.deathSavesHurt(if (failing) amount else 0, critical, massive)))
     val dropped = target.hp > 0 && remaining >= 0
     val told = when {
         !party && dropped -> NarrativeEvent.ActorDefeated(target.id)

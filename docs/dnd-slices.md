@@ -16678,8 +16678,9 @@ as its first user; Deflect Attacks comes next on the same offer.
 - **View.** A dodge is offered by what it does, the feature found in the rulebook (`Rulebook.feature`), never on its
   bearer: "Use Uncanny Dodge: halve the damage", "Use Deflect Attacks: reduce the damage", then "Take the damage". These
   words wait on the owner's approval.
-- **Tests.** `DeflectAttacksTest` (7); `DeflectEnergyTest` (4: a Slashing and Fire hit at Monk 12 and 13, a Fire hit at
-  12, not offered, and at 13, each asserting the offers, the damage dealt and the dice left); `DodgeReadTest` 12 (the
+- **Tests.** `DeflectAttacksTest` (7); `DeflectEnergyTest` (5: a Slashing and Fire hit at Monk 12 and 13, a Fire and
+  Slashing hit at 12, the cut off the Fire first, a Fire hit at 12, not offered, and at 13, each asserting the offers,
+  the damage dealt and the dice left); `DodgeReadTest` 12 (the
   shipped Deflect Attacks and Deflect Energy, a cut against any type, one against ranged attacks alone, one for an ally,
   an override of a feature used on a turn; a dodge's label now plays, and a dodge that heals is told where the one
   cutting by dice was); `DodgeChoicesTest` for both dodges' words, over a rulebook whose rogue and monk classes grant
@@ -16688,6 +16689,42 @@ as its first user; Deflect Attacks comes next on the same offer.
   the last part first, played as a halving; read with the throw back refused, against any type, a ranged-only cut
   played; Deflect Energy offered as a second dodge at 13, both cuts stacked, the cut taken only off the Bludgeoning,
   Piercing or Slashing parts, an override read as a cut of its own, the halving and reducing words swapped).
+
+### RX5 and RX6: one instance of damage, the validator's findings
+
+- **A change of behaviour, to the rules as printed.** Damage dealt in several parts at once is one instance of damage:
+  a hit's own types, its favors', marks' and riding features' parts, a save's or a miss's types, whatever deals them
+  (`dealt` in `Hit.kt`, which every caller goes through, with the hit handing it the target as the hit found it and the
+  damage it took before). Until now each part was judged on its own, against the creature as the last part left it:
+  - **Massive damage** was judged on each part, so a two-part hit whose parts were each short of a hero's maximum left
+    over never killed it outright, though their total did. Now what the whole instance leaves over past the Hit Points
+    and Temporary Hit Points it found kills a party member outright at its maximum: the rules' "damage remains" is the
+    instance's, not a part's. This plays stronger than before for the foes, as printed.
+  - **Death Saving Throws** failed once for each part dealt at 0, so a hit that dropped a hero failed one with its
+    later part, and a two-part hit on a hero at 0 failed two. Now only an instance that found the hero at 0 fails one
+    (two on a Critical Hit), with its first part that gets past its Temporary Hit Points. This plays weaker than before
+    for the foes, as printed.
+  - **The log** tells the creature downed or defeated right after the instance's last damage to it and what that
+    damage ended, for every caller, a part that dropped it first told with the rest. A hero the first part downs and
+    the second kills is told downed, then defeated, after both.
+- **Tests.** `OneInstanceTest` (7: a two-part hit whose total, and no part, reaches the wizard's maximum; one short of
+  it failing no death save; downed by the first part and killed by the second, told in that order after both; on the
+  fighter at 0, killed by the total, and failing one death save short of it; a failed save against two types; two
+  types dealt at once, as a miss deals its half); `HitShareTest`'s share on Story fails no death save with the part
+  after the drop. Two tests of `HitDroppingTest` that pinned the parts judged one by one are replaced by these. The
+  dodges' edges (`DodgeEdgesTest`, 5: a leaping attack and one of no damage not offered, a hero at 0 dealt the hit at
+  once, the point over to the first odd part past an even one, a favor dealt whole beside the halved longsword);
+  `HitRiderDealtTest`, two features of one pool spending a use each; `DeflectEnergyTest`, a Fire and Slashing hit cut
+  off the Fire first.
+- **Deflect Energy read from the shipped file** is held in two links: `DodgeReadTest` pins what the shipped
+  `srd52:feature/deflect-energy` plays as (the cut of Deflect Attacks against any type, in its place), and
+  `DeflectEnergyTest` plays that very passive at Monk 13 on a Fire hit alone. The files' tests can't make a Monk 13 of
+  the shipped class, whose levels ask for answers, in a fight the rules' fixtures set up.
+- **Mutants**: 13 planted, 13 killed (the drops told at the very end, none moved inside `dealt`, massive damage judged
+  on each part, a death save failed by every part at 0; a leaping attack offered, a hit of no damage offered, a hero at
+  0 offered; a favor halved with the attack, the point over given to an even part; one use spent for two features of
+  one pool; Deflect Energy ignored at Monk 13, offered as a dodge of its own; the shipped override read as a plain cut).
+  Black-box cases and bands: none moved.
 
 ## #285: a stat block's Invisibility, ended by its bearer's own deeds
 

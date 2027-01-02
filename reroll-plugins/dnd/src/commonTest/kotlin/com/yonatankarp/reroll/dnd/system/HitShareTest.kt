@@ -110,8 +110,9 @@ class HitShareTest {
 
     @Test
     fun `on story what is left over is reckoned from the share`() {
-        // Given: the wizard at 1 takes 3 of 9 Slashing, then 2 of 6 Necrotic
-        val expected = listOf(damagedBy(PLAYER, 3, DamageType.Slashing), damagedBy(PLAYER, 2, DamageType.Necrotic, failures = 1), downed(PLAYER))
+        // Given: the wizard at 1 takes 3 of 9 Slashing, then 2 of 6 Necrotic, 4 left over in all, under its 8, and the
+        // part after the one that drops it fails no death save
+        val expected = listOf(damagedBy(PLAYER, 3, DamageType.Slashing), damagedBy(PLAYER, 2, DamageType.Necrotic), downed(PLAYER))
 
         // When
         val actual = dealtIn(theAvatarOn(thePlayer(SRD_WIZARD, hp = 1), Difficulty.Story), AVATAR, REAPING_SCYTHE, PLAYER, 6, 6).events
