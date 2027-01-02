@@ -17670,11 +17670,35 @@ spell's level or higher per casting).
 - Tests: `GeneralFeatOffersTest`, `LevelFeatAskedTest`, `CompanionFeatPolicyTest`, `LevelIncreasePromptTest`, `LevelIncreaseCardsTest`,
   `ShippedImprovementTest`, `AbilityScoreImprovementSavedTest`, `LevelAnswersTakenUpTest`; the golden save of every kind holds both new choices.
 
-## Z1 (#238 lane Z1): a monster's area aimed to spare its own, and its emanations
+## Z1 (#238 lane Z1): a hero's cones and lines, a monster's area aimed to spare its own, and its emanations
 
 Lane Z1 is areas of effect that go off at once. A cone, a line with its `width`, a sphere and a cube already play for a
 stat block's save action (#285 above), and the geometry of every shape is built and tested by hand-drawn grids
-(`grid/area/Area.kt`, #310). What the lane adds is where a monster aims one, and the emanation.
+(`grid/area/Area.kt`, #310). What the lane adds is a hero's cone and line, where a monster aims an
+area, and a monster's emanation.
+
+### Slice 1: a hero's cone and line
+
+- **Read** (`AimFile`, `SpellMaking`). A spell's area with `range: self` and `shape: cone` or `line` is
+  `Spell.Resolution.Save.Cone` or `Line`: its length the `radius`, a line's width its `width` or else 5 feet, each in
+  whole squares. Told: one of the caster's choice, one for those the caster sees, a cone with a width, a size of no
+  whole squares. A cube from the caster with `seen: true` is told now too: it used to be read and do nothing, which
+  would have caught more than printed.
+- **Played** (`Areas.kt`). It is aimed toward any square but the caster's own within its length, as the picker names it,
+  the best for the caster first, and spreads from the caster's one square that way. It catches every living creature
+  with at least half its square in it, the caster's own side too, none behind Total Cover from where it leaves the
+  caster's square. The damage is rolled once and each creature saves in the Initiative order, as for a Fireball. It is
+  offered while a foe stands within its length. The board draws the squares `FightReads.areaSquares` gives.
+- **Words** (`Figures.reach` in dnd-view, allowed by the coordinator on #238): "Self, 15-ft cone" and "Self, 100-ft line,
+  5 ft wide".
+- **Unlocked, srd52:** `srd52:spell/burning-hands`, `srd52:spell/cone-of-cold` and `srd52:spell/lightning-bolt`, with their
+  higher slots. 46 shipped spells play as written, 43 before.
+- **Not in the data, and not played:** objects set alight by Burning Hands, as by Fireball, and a creature killed by Cone
+  of Cold standing frozen. Neither changes a number in a fight.
+- **Still told for another piece:** `srd52:spell/color-spray` (its duration), `srd52:spell/fear`, `srd52:spell/sunbeam`,
+  `srd52:spell/gust-of-wind`, `srd52:spell/prismatic-spray` and `srd52:spell/dragon-s-breath`.
+- **Recorded afresh.** Three random runs of the black box change, as a wizard made in them is offered the spells that now
+  play: `random-normal-bot-2` and `random-normal-bot-21` of the goblin ambush, `random-hard-bot-2` of the haunted house.
 
 ### Slice 2: an area aimed at another foe
 
@@ -17718,10 +17742,8 @@ stat block's save action (#285 above), and the geometry of every shape is built 
 
 ### What stays told
 
-- **Slice 1, a hero's cones and lines** (`srd52:spell/burning-hands`, `srd52:spell/cone-of-cold`,
-  `srd52:spell/lightning-bolt`). `Spell.Resolution.Save.Area` is sealed and dnd-view's `Figures.kt` goes through it with an
-  exhaustive `when`, so a new shape does not compile without a branch there, which is not this lane's to add. Asked on
-  #238.
+- **A hero's emanations.** Each srd52 spell with one also carries a piece of another lane (a zone, or a modifier that does
+  not play), so no spell needs the shape yet, and none was added.
 - **Slice 4, rings and walls.** `srd52:monster/efreeti` (Wall of Fire) and `srd52:monster/ice-devil` (Wall of Ice) leave a
   wall standing, as the spells `srd52:spell/wall-of-fire`, `srd52:spell/wall-of-ice`, `srd52:spell/wind-wall`,
   `srd52:spell/wall-of-thorns`, `srd52:spell/blade-barrier` and `srd52:spell/tsunami` do. The wall is a zone, so playing
@@ -17733,10 +17755,18 @@ stat block's save action (#285 above), and the geometry of every shape is built 
 
 ### Tests and mutants
 
+- `ConeAndLineCastTest` (8), `ConeAndLineSpellReadTest` (2), `ShippedSpellsTest` (a row for each of the three spells),
+  `SpellCensusTest`, `FightFiguresTest` (a cone's, a line's and a cube's reach in words). Three read tests that used
+  Burning Hands as a spell not played use Wall of Ice.
 - `MonsterAreaAimTest` (10), `MonsterEmanationSaveTest` (9), `MonsterAreaSaveReadTest` (the emanation's row, and its
   range, a ring and a wall told), `MonstersTest` (the five srd52 emanations, the areas by shape and the stat blocks that
   play all). `MonsterAreaSaveTest`'s two scenarios with another foe to aim at were laid out again, so that each still
   asks only what it names.
+- **Mutants, slice 1** (13, every one killed, one after a stronger test): the caster's own square offered; aimed only at
+  its neighbours; a wall ignored; the caster's own side spared; walls reckoned from the square aimed toward (it lived
+  until the wall test aimed at the wall itself); a cone twice as long; a line two squares wider; the board looking too few
+  squares round the one aimed toward; read: every line 5 feet wide, an area for those seen or of the caster's choice
+  played on everyone, a range of a touch, a cone with a width played.
 - **Mutants, slice 2** (10, every one killed): an aim that misses the foe picked kept; the monster's own side not spared;
   the most foes not weighed; the most foes weighed before its own side; aimed at a foe it does not see, past the
   action's feet, or behind Total Cover; the foe picked weighed last on a tie; the burst kept at the foe picked when
@@ -17747,6 +17777,6 @@ stat block's save action (#285 above), and the geometry of every shape is built 
   where its cover differs); Unsettling Visage without its sight; every emanation asking for sight; an emanation at a
   range read; a ring read as an emanation.
 - **checkPack**, the shipped plugins (`RE_ROLL_ROOTS=plugins`): 0 issues; 2218 not played yet before the lane and after
-  slice 2, which reads nothing new, and 2209 after slice 3. Five of the nine are the save actions above. The other four
-  (the dretch's, the cloaker's, the nalfeshnee's and the vrock's Spores) lose one finding each and are still told for
-  their other piece.
+  slice 2, which reads nothing new, 2209 after slice 3 and 2198 after slice 1, built last. Five of slice 3's nine are the
+  save actions above. The other four (the dretch's, the cloaker's, the nalfeshnee's and the vrock's Spores) lose one
+  finding each and are still told for their other piece.

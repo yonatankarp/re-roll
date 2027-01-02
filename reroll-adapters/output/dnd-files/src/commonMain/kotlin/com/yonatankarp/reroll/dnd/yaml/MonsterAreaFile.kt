@@ -92,7 +92,7 @@ private val FILLED: Reads<Filled> = Keys.map {
 }
 
 // A size on the grid: whole squares of 5 feet, at least one; any other number is told.
-private val WHOLE_SQUARES: Reads<Int> = { value, at, found ->
+internal val WHOLE_SQUARES: Reads<Int> = { value, at, found ->
     NUMBER(value, at, found)?.let { number ->
         number.takeIf { it % TOUCH == 0.0 && it >= TOUCH && it <= Int.MAX_VALUE }?.toInt()
             ?: null.also { found.notPlayed += NotPlayedYet(at, at.substringAfterLast('.')) }

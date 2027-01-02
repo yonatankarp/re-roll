@@ -146,6 +146,48 @@ class ShippedSpellsTest {
                     )
                     )
                 ),
+            "burning hands is a dexterity save in a 15 foot cone from its caster against 3d6 fire, halved on a success, a d6 more a slot" to (
+                "srd52:spell/burning-hands" to (
+                    seen(
+                        Spell(
+                            spellId("burning-hands"), Spell.Level.of(1), 15,
+                            Spell.Resolution.Save(
+                                Ability.Dexterity,
+                                Spell.Resolution.Save.OnFail.Damages(DiceExpression.of("3d6"), DamageType.Fire, null, upcast = DiceExpression.of("1d6"), halved = true),
+                                Spell.Resolution.Save.Cone(15),
+                            ),
+                        ),
+                    )
+                    )
+                ),
+            "cone of cold is a constitution save in a 60 foot cone from its caster against 8d8 cold, halved on a success, a d8 more a slot" to (
+                "srd52:spell/cone-of-cold" to (
+                    seen(
+                        Spell(
+                            spellId("cone-of-cold"), Spell.Level.of(5), 60,
+                            Spell.Resolution.Save(
+                                Ability.Constitution,
+                                Spell.Resolution.Save.OnFail.Damages(DiceExpression.of("8d8"), DamageType.Cold, null, upcast = DiceExpression.of("1d8"), halved = true),
+                                Spell.Resolution.Save.Cone(60),
+                            ),
+                        ),
+                    )
+                    )
+                ),
+            "lightning bolt is a dexterity save in a line 100 feet long and 5 wide from its caster against 8d6 lightning, halved on a success, a d6 more a slot" to (
+                "srd52:spell/lightning-bolt" to (
+                    seen(
+                        Spell(
+                            spellId("lightning-bolt"), Spell.Level.of(3), 100,
+                            Spell.Resolution.Save(
+                                Ability.Dexterity,
+                                Spell.Resolution.Save.OnFail.Damages(DiceExpression.of("8d6"), DamageType.Lightning, null, upcast = DiceExpression.of("1d6"), halved = true),
+                                Spell.Resolution.Save.Line(100, 5),
+                            ),
+                        ),
+                    )
+                    )
+                ),
             "dissonant whispers is a wisdom save against 3d6 psychic, halved on a success, fleeing on a failure, a d6 more a slot" to (
                 "srd52:spell/dissonant-whispers" to (
                     seen(

@@ -734,7 +734,7 @@ private fun roughGround(
         )
         listOf(DndEvent.EffectAdded(caster.id, ground))
     }
-    is Spell.Resolution.Save.Sphere, is Spell.Resolution.Save.Cube -> emptyList()
+    is Spell.Resolution.Save.Sphere, is Spell.Resolution.Save.Cube, is Spell.Resolution.Save.Cone, is Spell.Resolution.Save.Line -> emptyList()
 }
 
 /**

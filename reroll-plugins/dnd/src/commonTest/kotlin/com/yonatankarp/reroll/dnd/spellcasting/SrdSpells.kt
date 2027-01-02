@@ -302,6 +302,45 @@ val ENTANGLE = Spell(
 )
 
 /**
+ * Level 1, from the caster: every creature in a cone of 15 feet, the caster's own side too, makes a Dexterity save,
+ * taking 3d6 Fire on a failure, half on a success; 1d6 more for each level of a higher slot.
+ */
+val BURNING_HANDS = Spell(
+    spellId("burning-hands"), Spell.Level.of(1), 15,
+    Spell.Resolution.Save(
+        Ability.Dexterity,
+        Spell.Resolution.Save.OnFail.Damages(DiceExpression.of("3d6"), DamageType.Fire, null, null, DiceExpression.of("1d6"), halved = true),
+        Spell.Resolution.Save.Cone(15),
+    ),
+)
+
+/**
+ * Level 5, from the caster: every creature in a cone of 60 feet, the caster's own side too, makes a Constitution save,
+ * taking 8d8 Cold on a failure, half on a success; 1d8 more for each level of a higher slot.
+ */
+val CONE_OF_COLD = Spell(
+    spellId("cone-of-cold"), Spell.Level.of(5), 60,
+    Spell.Resolution.Save(
+        Ability.Constitution,
+        Spell.Resolution.Save.OnFail.Damages(DiceExpression.of("8d8"), DamageType.Cold, null, null, DiceExpression.of("1d8"), halved = true),
+        Spell.Resolution.Save.Cone(60),
+    ),
+)
+
+/**
+ * Level 3, from the caster: every creature in a line 100 feet long and 5 wide, the caster's own side too, makes a
+ * Dexterity save, taking 8d6 Lightning on a failure, half on a success; 1d6 more for each level of a higher slot.
+ */
+val LIGHTNING_BOLT = Spell(
+    spellId("lightning-bolt"), Spell.Level.of(3), 100,
+    Spell.Resolution.Save(
+        Ability.Dexterity,
+        Spell.Resolution.Save.OnFail.Damages(DiceExpression.of("8d6"), DamageType.Lightning, null, null, DiceExpression.of("1d6"), halved = true),
+        Spell.Resolution.Save.Line(100, 5),
+    ),
+)
+
+/**
  * Level 3, 150 feet: every creature in a sphere of 20 feet, its caster and the caster's own side too, makes a Dexterity
  * save, taking 8d6 Fire on a failure, half on a success; 1d6 more for each level of a higher slot.
  */
