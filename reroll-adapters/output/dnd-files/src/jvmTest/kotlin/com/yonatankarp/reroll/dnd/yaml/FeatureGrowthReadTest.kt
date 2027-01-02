@@ -338,4 +338,29 @@ class FeatureGrowthReadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `dice the second of two strikes back would take are told`() {
+        // Given
+        val expected = listOf(NotPlayedYet("perTier", "addDice"))
+
+        // When
+        val actual = aFeatureWith("perTier: { addDice: 1d10 }, activations: [$HEALS, ${aStrikeBackOf("1d8")}, ${aStrikeBackOf("1d10")}]").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `dice are gained at class level 20, the last there is`() {
+        // Given
+        val feature = aFeatureWith("classTiers: { class: srd52:class/druid, at: [20], step: { addDice: 1d10 } }, activations: [$HEALS]")
+        val expected = mapOf(19 to listOf("1d10"), 20 to listOf("2d10"))
+
+        // When
+        val actual = expected.mapValues { (level, _) -> feature.diceFor(aCharacter(level)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

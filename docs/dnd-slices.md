@@ -17684,7 +17684,8 @@ did not take yet. No save changes.
   so what a hit leaves for later stays as written (`Attack.laterUpcast`); `addDice: 1d4` still adds to every amount of
   its die. A spell the rules play deals one damage, so any other part is told.
   shortcut (weaker, told): what a cantrip's hit leaves for later stays as written at every tier, so a plain `addDice`
-  whose die it deals grows the hit and is told.
+  whose die it deals grows the hit and is told. Such a cantrip, cast at no slot, used to stop the game as its hit landed
+  or as the tactics weighed it; now what it leaves is as written (`riderOf`, `riderWorth`).
 - **Dice of another die are told.** A step whose die is not the amount's own grew nothing and was told nowhere, except
   on healing; it is now told, on healing beside the `upcast` already told.
 - **New shapes that grow.** A mark's and a favor's dice grow by `addDice` (`Mark.upcast`, `Favor.upcast`), stored as
@@ -17693,7 +17694,10 @@ did not take yet. No save changes.
   (`favorsOn`), not the first as other effects of one source do. The small print on a choice says nothing of the dice
   a higher slot adds to a mark or a favor, and names the targets alone where a spell grows by both, though the slot is
   offered: that is the view's. It says nothing either of an attack that grows only in what its hit leaves. A favor cast
-  without a slot and again with one counts once too; it used to count twice, stronger than printed. A save that gives a form
+  without a slot and again with one counts once too; it used to count twice, stronger than printed.
+  shortcut (weaker): once the creature bearing a mark has left the fight, fled or surrendered, its mark moves with the
+  spell's own dice, as nothing else tells the slot it was cast with.
+  A save that gives a form
   strikes more foes by `addTargets`, the caster picking each one's form. The tactics weigh the grown dice.
 - **No `srd52` spell writes any of these shapes** (a list, a part, or a mark, a favor or a form that grows by a step),
   so the tests' spells are invented and the count of pieces not played stays as it was (2218). 58 `srd52` spells still

@@ -40,7 +40,7 @@ internal fun Judge.riderWorth(actor: Actor, action: KnownAction, target: Actor, 
     val worth = when (onHit) {
         Spell.Resolution.Attack.OnHit.OpenToTheNextAttack -> OPENED * maxOf(threat(target), meanFoeThreat) / horizon
         is Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd -> {
-            val later = checkNotNull(attack.laterDamageWith(spell.levelsAbove(checkNotNull(level) { "${action.id} is cast with a slot" })))
+            val later = checkNotNull(attack.laterDamageWith(level?.let(spell::levelsAbove) ?: 0))
             val average = later.dice.count * (later.dice.die.sides + 1) / 2.0
             hurtWorth(target, LINGERING * state.damageResponseOf(target, rulebook).takenOnAverage(average, later.type))
         }

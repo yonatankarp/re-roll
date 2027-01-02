@@ -34,7 +34,8 @@ internal fun Actor.markMoves(spell: Spell, state: DndState, rulebook: Rulebook):
 
 /**
  * [mover] moves its mark to [move]'s target: the mark lands there from the Concentration it keeps, for the spell's
- * minutes from now, its dice those a higher slot gave it ([markCarried]); a mark that hinders an ability asks which, as casting it does.
+ * minutes from now, its dice those a higher slot gave it while the
+ * creature that bore it is still in the fight ([markCarried]); a mark that hinders an ability asks which, as casting it does.
  */
 internal fun DndState.markMoved(mover: Actor, move: TurnChoice.MoveMark, rulebook: Rulebook): SystemResult<DndEvent, DndFrame, DndResume> {
     val spell = mover.spells(rulebook).find { it.id == move.spell } ?: throw Refusal("${mover.id.value} knows no spell ${move.spell}")
@@ -45,7 +46,11 @@ internal fun DndState.markMoved(mover: Actor, move: TurnChoice.MoveMark, ruleboo
     return SystemResult(events = listOf(Occurrence.Own(moved)), next = asked)
 }
 
-/** [mark] as [mover] holds it up now: with the dice it was laid with, which a higher slot may have added to. */
+/**
+ * [mark] as [mover] holds it up now: with the dice it was laid with, which a higher slot may have added to, read off the
+ * creature that bears it. shortcut: once that creature has left the fight, fled or surrendered, nothing tells the slot, so
+ * the mark moves with the spell's own dice (weaker); upgrade when what a caster concentrates on holds its slot.
+ */
 internal fun DndState.markCarried(mover: Actor, mark: Automatic.Mark): Automatic.Mark =
     actors.values.flatMap { it.effects }.filter { it.source == mover.concentratingOn && it.caster == mover.id }
         .firstNotNullOfOrNull { it.modifier as? Modifier.Marked }?.let { mark.copy(dice = it.dice) } ?: mark

@@ -242,4 +242,19 @@ class UpcastMarkTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a mark whose bearer has left the fight moves with the spell's own dice`() {
+        // Given
+        val fight = anArena(
+            aWizardOnlyKnowing(GROWING_MARK, 3, 24).copy(concentratingOn = OF_THE_MARK) to Square(5, 5), aGoblin(GOBLIN_2) to Square(9, 1),
+        )
+        val expected = listOf(DndEvent.EffectAdded(GOBLIN_2, aMarkOf("1d6")))
+
+        // When
+        val actual = fight.laidBy(DndFrame.TakeAction(ActorId.PLAYER, MOVED_TO_THE_SECOND))
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

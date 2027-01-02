@@ -52,6 +52,12 @@ private const val THE_MARKING = "targeting: { creatures: 1, range: 90, side: ene
 private fun aMarkGrowingBy(step: String, more: String = "") =
     aSpellWith("level: 1, duration: $A_MINUTE_HELD, ${upcastBy(step)}, activation: { cost: [bonusAction, slot], $THE_MARKING }$more")
 
+private fun aFavorGrowingBy(step: String) = aSpellWith(
+    "level: 1, duration: { minutes: 1 }, ${upcastBy(step)}, activation: { cost: [bonusAction, slot], targeting: { self: true }, " +
+        "resolution: { kind: automatic, damage: [], effects: [{ kind: modifier, duration: { minutes: 1 }, modifier: { kind: hitDamage, " +
+        "dealtBy: bearer, weaponOnly: true, damage: { amount: { dice: 1d4 }, type: radiant } } }] } }",
+)
+
 private val SpellEntry.attack get() = spell?.resolves as? Spell.Resolution.Attack
 
 private val SpellEntry.save get() = spell?.resolves as? Spell.Resolution.Save
@@ -67,6 +73,9 @@ private fun SpellEntry.hitDice() = ABOVE.map { attack?.damageWith(it).words }
 
 /** The dice what its hit leaves deals later with each slot. */
 private fun SpellEntry.laterDice() = ABOVE.map { attack?.laterDamageWith(it)?.dice.words }
+
+/** The dice its favor adds to a hit with each slot. */
+private fun SpellEntry.favorDice() = ABOVE.map { (gives?.gift as? Automatic.Favor)?.diceAbove(it).words }
 
 /** The dice a failed save takes with each slot. */
 private fun SpellEntry.failedDice() = ABOVE.map { (save?.onFail as? Spell.Resolution.Save.OnFail.Damages)?.damageWith(it).words }
@@ -234,16 +243,24 @@ class SpellStepListReadTest {
     }
 
     @Test
+    fun `dice added to one damage of a list are told on a favor, which lists none`() {
+        // Given
+        val expected = listOf(NotPlayedYet("upcast.perSlotLevel", "addDice")) to listOf("1d4", "1d4", "1d4")
+
+        // When
+        val actual = aFavorGrowingBy("{ addDice: { dice: 1d4, part: 0 } }").let { it.notPlayed to it.favorDice() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a favor's dice grow for each higher slot`() {
         // Given
         val expected = listOf("1d4", "2d4", "9d4") to emptyList<NotPlayedYet>()
 
         // When
-        val actual = aSpellWith(
-            "level: 1, duration: { minutes: 1 }, ${upcastBy("{ addDice: 1d4 }")}, activation: { cost: [bonusAction, slot], targeting: { self: true }, " +
-                "resolution: { kind: automatic, damage: [], effects: [{ kind: modifier, duration: { minutes: 1 }, modifier: { kind: hitDamage, " +
-                "dealtBy: bearer, weaponOnly: true, damage: { amount: { dice: 1d4 }, type: radiant } } }] } }",
-        ).let { read -> ABOVE.map { (read.gives?.gift as? Automatic.Favor)?.diceAbove(it).words } to read.notPlayed }
+        val actual = aFavorGrowingBy("{ addDice: 1d4 }").let { it.favorDice() to it.notPlayed }
 
         // Then
         assertEquals(expected, actual)

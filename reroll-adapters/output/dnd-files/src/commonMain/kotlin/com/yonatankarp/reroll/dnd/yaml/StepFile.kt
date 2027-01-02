@@ -52,7 +52,7 @@ private val ADDED_DICE: Reads<Step.AddDice> = { value, at, found ->
  * A step: dice added, targets added, a flat bonus added alone, or the range doubled. Dice or a bonus added only every so many levels, up
  * to a most, or with anything else, and every other step (a wider area, a slot alone, longer durations), are told.
  */
-internal val STEP: Reads<Step> = Keys.map {
+private val STEP: Reads<Step> = Keys.map {
     when {
         has("addTargets") -> required("addTargets", Values.whole(least = 0))?.let(Step::AddTargets)
         has("addDice") -> {
