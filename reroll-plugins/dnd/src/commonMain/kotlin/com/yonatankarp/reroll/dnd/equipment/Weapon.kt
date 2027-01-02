@@ -30,6 +30,9 @@ class Weapon(
         require(reachesFar == (range != null)) { "A weapon has a range exactly when it fires ammunition or is thrown" }
     }
 
+    /** The same weapon wielded without the attunement its magic needs: a plain one, with no [plus] and not [magical]. */
+    fun unattuned(): Weapon = Weapon(category, baseDamage, properties, range, mastery)
+
     /** What a magic weapon adds: [attack] to its attack rolls and [damage] to its damage rolls, as a +1 Weapon's. */
     data class Plus(val attack: Int, val damage: Int) {
         init {

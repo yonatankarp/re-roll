@@ -18,9 +18,13 @@ internal fun KnownAction.Id.isNonmagicalAttack(rulebook: Rulebook): Boolean = wh
     is KnownAction.Id.Cast -> false
 }
 
-/** Whether [this] creature's [action] is a nonmagical attack ([isNonmagicalAttack]) that no passive of its makes magical. */
+/**
+ * Whether [this] creature's [action] is a nonmagical attack ([isNonmagicalAttack]), or one with a magic weapon that needs
+ * attunement it has not made, that no passive of its makes magical.
+ */
 internal fun Actor.attacksNonmagically(action: KnownAction.Id, rulebook: Rulebook): Boolean {
-    if (!action.isNonmagicalAttack(rulebook)) return false
+    val unattuned = weaponOf(action)?.let { unattunedTo(it, rulebook) } == true
+    if (!unattuned && !action.isNonmagicalAttack(rulebook)) return false
     val scopes = build?.passives.orEmpty().filterIsInstance<Passive.MagicalAttacks>().map { it.with }.toSet()
     val firing = (action as? KnownAction.Id.Wielded)?.let { rulebook.weapon(it.weapon) }?.takeIf { Weapon.Property.Ammunition in it.properties }
     val magical = when (action) {

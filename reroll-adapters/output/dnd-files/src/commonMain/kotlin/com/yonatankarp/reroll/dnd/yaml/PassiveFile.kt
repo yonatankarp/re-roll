@@ -56,6 +56,7 @@ internal val PASSIVE: Reads<List<Passive>> = kinded(
         "weaponRider" to { martialArts() },
         // Use Magic Device's Scrolls: the spell's darts need no spellcasting ability, so the one written is only held to its shape.
         "anyScroll" to { required("ability", Values.oneOf(Words.abilities))?.let { listOf(Passive.AnyScroll) }?.takeIf { allPlayed } },
+        "attunementSlots" to { required("count", Values.whole(least = 1))?.let { listOf(Passive.AttunementSlots(it)) } },
         "toolProficiency" to {
             required("tools", Values.list(Values.contentId, atLeastOne = true))?.let { listOf(Passive.ToolProficiency(it.toSet())) }?.takeIf { allPlayed }
         },

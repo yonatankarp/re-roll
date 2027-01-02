@@ -5,7 +5,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 /**
  * Armour worn on the body: its type, the Armor Class it gives, how much of the wearer's Dexterity it lets in, whether
  * it [hampersStealth] (Disadvantage on Dexterity (Stealth) checks), and the Strength score below which it slows its
- * wearer, if any.
+ * wearer, if any. Magic armour's [plus] to Armor Class, as +1 Armor's, is part of its [base].
  */
 class Armor(
     val type: Type,
@@ -13,10 +13,15 @@ class Armor(
     val dexterity: Dexterity,
     val hampersStealth: Boolean,
     private val strength: Ability.Score?,
+    private val plus: Int = 0,
 ) {
     init {
         require(base >= 1) { "Armour gives an Armor Class of at least 1, not $base" }
+        require(plus in 0..<base) { "Armour's bonus of $plus is part of its Armor Class of $base" }
     }
+
+    /** The same armour worn without the attunement its magic needs: its plain Armor Class, with no [plus]. */
+    fun unattuned(): Armor = Armor(type, base - plus, dexterity, hampersStealth, strength)
 
     /** The Armor Class it gives a wearer with this Dexterity modifier. */
     fun armorClass(dexterityModifier: Int): Int = base + dexterity.allowed(dexterityModifier)

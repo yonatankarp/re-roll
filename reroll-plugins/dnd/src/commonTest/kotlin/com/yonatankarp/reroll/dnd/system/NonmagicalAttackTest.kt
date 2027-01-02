@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
+import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -50,6 +51,20 @@ private val MAGIC_RULEBOOK: Rulebook =
 
 private val MAGIC_RULES = DndSystem(MAGIC_RULEBOOK)
 
+// The same rules, the magic longsword needing attunement.
+private val ATTUNED_RULES = DndSystem(
+    when (
+        val result = Rulebook.of(
+            listOf(SRD_FIGHTER), SRD_ARMOUR, SRD_WEAPONS + (MAGIC_LONGSWORD_ID to magical(SrdEquipment.longsword)),
+            SRD_SHIELDS, SRD_MONSTERS + MADE_UP_GOBLINS,
+            items = mapOf(MAGIC_LONGSWORD_ID to Item("Humming Longsword", null, null, attunement = true)),
+        )
+    ) {
+        is Rulebook.Result.Built -> result.rulebook
+        is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
+    },
+)
+
 // The rules holding the SRD weapons of these [names], as the fixture copies them from the content.
 private fun rulebookWithWeapons(names: List<String>): Rulebook =
     when (
@@ -67,8 +82,14 @@ private fun magical(weapon: Weapon) = Weapon(weapon.category, weapon.baseDamage,
 private fun aGoblinResistingNonmagicalSlashing() = aGoblin(hp = 10, statBlock = testMonster("slash-resistant-to-nonmagical"))
 
 // The fighter carrying [item] beside that goblin, with [effects] on it.
-private fun theFighterWith(item: ContentId, effects: List<ActiveEffect> = emptyList(), magicalWith: Scope? = null) = anArena(
-    thePlayer(SRD_FIGHTER, effects).copy(usedThisTurn = listOf(SAVAGE_ATTACKER_MARK), inventory = Actor.Inventory(listOf(item), emptyList()))
+private fun theFighterWith(
+    item: ContentId,
+    effects: List<ActiveEffect> = emptyList(),
+    magicalWith: Scope? = null,
+    attuned: List<ContentId> = emptyList(),
+) = anArena(
+    thePlayer(SRD_FIGHTER, effects)
+        .copy(usedThisTurn = listOf(SAVAGE_ATTACKER_MARK), inventory = Actor.Inventory(listOf(item), emptyList()), attuned = attuned)
         .let { fighter -> magicalWith?.let(fighter::magicalWith) ?: fighter } to Square(5, 5),
     aGoblinResistingNonmagicalSlashing() to Square(5, 4),
 )
@@ -79,8 +100,12 @@ private fun swingWith(
     vararg faces: Int,
     effects: List<ActiveEffect> = emptyList(),
     magicalWith: Scope? = null,
-) = MAGIC_RULES.runFrame(
-    DndFrame.ApplyHit(PLAYER, action, GOBLIN, critical = false, Edge.None), theFighterWith(item, effects, magicalWith), ScriptedDice(faces.toList()),
+    attuned: List<ContentId> = emptyList(),
+    rules: DndSystem = MAGIC_RULES,
+) = rules.runFrame(
+    DndFrame.ApplyHit(PLAYER, action, GOBLIN, critical = false, Edge.None),
+    theFighterWith(item, effects, magicalWith, attuned),
+    ScriptedDice(faces.toList()),
 ).events
 
 // The same creature, its species granting a trait that makes its attacks [with] that magical.
@@ -131,6 +156,30 @@ class NonmagicalAttackTest {
 
         // When
         val actual = swingWith(MAGIC_LONGSWORD_ID, MAGIC_LONGSWORD, 4)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a magic longsword that needs attunement is dealt whole past the resistance by a fighter attuned to it`() {
+        // Given
+        val expected = listOf(damagedBy(GOBLIN, 7, DamageType.Slashing))
+
+        // When
+        val actual = swingWith(MAGIC_LONGSWORD_ID, MAGIC_LONGSWORD, 4, attuned = listOf(MAGIC_LONGSWORD_ID), rules = ATTUNED_RULES)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a magic longsword that needs attunement is halved by the resistance in a fighter's hands not attuned to it`() {
+        // Given
+        val expected = listOf(damagedBy(GOBLIN, 3, DamageType.Slashing))
+
+        // When
+        val actual = swingWith(MAGIC_LONGSWORD_ID, MAGIC_LONGSWORD, 4, rules = ATTUNED_RULES)
 
         // Then
         assertEquals(expected, actual)

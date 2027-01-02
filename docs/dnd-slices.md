@@ -17786,15 +17786,71 @@ line); no engine, kernel, story, port, save or view change.
   | A bonus to damage read as one to the attack roll | a plus two weapons bonuses to attack and damage play |
   | A swung attack's damage takes the bonus to the attack roll | a bonus to the attack roll alone leaves the damage a plain longswords |
 
-#### Lane IT slices 5 and 6: attunement, curses, and worn passives (#238, skipped 2027-01-02)
+#### Lane IT slice 5: attunement slots, and attunement to magic weapons, armour and shields (#238, as built 2027-01-02)
 
-- **Attunement slots** (Use Magic Device's `attunementSlots`, four items in place of three). The limit is one
-  constant, `ATTUNEMENT_LIMIT`, read by the rest (`ChangingGear.kt`) and by dnd-view's `EquipmentRows.kt`, which
-  words the sheet's "attuned" row by it. An actor's own limit needs that view file changed. It stays told.
-- **Attunement to a weapon, armour or a shield** (slice 4's bound items). The rest attunes only items of the
-  `magicItem` type. Attuning gear means the rest's choice lists gear too. It stays told with its bonuses.
-- **Curses.** srd52 prints no cursed item, and removing one (Remove Curse, Greater Restoration) is lane SP's spell
-  work. Stays told.
-- **A worn or attuned item's `passives`.** They would join the wearer's passives where the build's are read, in
-  `character/` (lane CL-c). Stays told. Question: may lane IT add the items' passives beside the build's in
-  `Character`, or does CL-c take that seam?
+`feature/Passive.kt` (`Passive.AttunementSlots`), dnd-files' `PassiveFile.kt` and `EquipmentFile.kt`,
+`system/ChangingGear.kt` (`Actor.attunementLimit`), `system/Statistics.kt` (`Actor.unattunedTo`, gear built plain
+for a bearer not attuned to it), `system/NonmagicalAttack.kt`, `equipment/Weapon.kt`, `Armor.kt` and `Shield.kt`
+(`unattuned()`), dnd-view's `sheet/EquipmentRows.kt` (the "attuned" row counts the actor's own limit; cleared by the
+UI track). No save shape changes: attunement is the actor's `attuned` list it always was.
+
+- **Attunement slots.** Use Magic Device's `attunementSlots: { count }` raises a character's attunement limit from
+  three (`0561-attunement.md`) to its count; two such passives give the larger. The rest's attune choice and the
+  sheet's "attuned" row read the actor's own limit. A count below 1 is refused.
+- **Attunement to gear.** A magic weapon, armour or shield that needs attunement (`attunement: true`) is attuned to
+  at rest as a magic item is. Until its bearer is attuned to it, it plays as its plain one: armour's and a shield's
+  bonus to Armor Class is left off, and a weapon's `plus` is left off and its attacks are not magical, so it does not
+  overcome a resistance to nonmagical attacks. This replaces slice 4's "told and left off" for attunement.
+- **A change of behaviour: main's leak fixed.** Before this slice a weapon made from a plain one (`baseWeapon`) or giving bonuses
+  was magical whatever its attunement: one that needs attunement overcame a resistance to nonmagical attacks in the
+  hands of anyone, stronger than printed. It is magical now only to a wielder attuned to it.
+- **Still told.** A `curse` (srd52 prints none; removing one is lane SP's) and `attuneBy` (only some may attune)
+  bind the item: its bonuses stay told and it plays plain, and it needs no attunement, since no one may make it yet.
+  shortcut: a weapon only some may attune to is plain to everyone, weaker than printed for those who may; upgrade when
+  `attuneBy` plays.
+- Tests: `AttunementSlotsTest` (a character with four attunement slots attuned to three is offered the ring as a
+  fourth and told of four; a character with four attunement slots attuned to four is offered no fifth; two passives
+  raising the limit give the larger), `AttunementSlotsRowsTest` (attuned to three of four the row counts four and
+  the ring is offered to attune; attuned to four of four the ring is told the hero is already attuned to four),
+  `AttunedArmourTest` (unattuned the humming mail and shield give the armor class of plain chain mail and a plain
+  shield; attuned to the humming mail alone the fighter gains its one; attuned to the humming shield alone the
+  fighter gains its two; the humming blade hits at one better than a plain longsword only once attuned to; at rest
+  the humming mail is offered to attune to), `NonmagicalAttackTest` (a magic longsword that needs attunement is dealt
+  whole past the resistance by a fighter attuned to it; a magic longsword that needs attunement is halved by the
+  resistance in a fighter's hands not attuned to it), `UseMagicDeviceReadTest` (its attunement to four items and its
+  scrolls play, and its charges are told; attunement to no items is refused), `MagicGearBonusReadTest` (a weapon that
+  needs attunement swings plus one attuned and plain unattuned, and tells nothing; a weapon only some may attune to is
+  plain, needs no attunement, and keeps its bonuses told; chain mail that needs attunement gives 17 attuned and 16
+  unattuned, and tells nothing; chain mail only some may attune to gives its plain 16, needs no attunement, and keeps
+  its bonus told; a plus two shield that needs attunement adds 4 attuned and 2 unattuned). `PlayedKindsTest` counts
+  30 played passive kinds.
+- srd52's `attunementSlots` is read now, so the not-played count drops by one.
+- Defects planted, each killed:
+
+  | Defect | Killed by |
+  |---|---|
+  | Two passives raising the limit give the smaller | two passives raising the limit give the larger |
+  | The sheet's row counts three whatever the limit | attuned to three of four the row counts four |
+  | A weapon's magic holds unattuned (built whole for anyone) | the humming blade hits at one better only once attuned to |
+  | Armour's magic holds unattuned | unattuned the humming mail and shield give plain chain mail's and a plain shield's |
+  | Attunement never counts (the actor's `attuned` list ignored) | attuned to it, the magic longsword is dealt whole past the resistance; the humming blade |
+  | An unattuned weapon still overcomes a resistance to nonmagical attacks | in a fighter's hands not attuned to it, the magic longsword is halved |
+  | A weapon needing attunement is not marked so, never attunable | a weapon that needs attunement swings plus one attuned and plain unattuned |
+  | A weapon only some may attune to is magical to everyone | a weapon only some may attune to is plain |
+  | Attunement to no items is read | attunement to no items is refused |
+
+#### Lane IT slice 6: a worn or attuned item's passives (#238, skipped 2027-01-02, scheduled after the cloud lanes)
+
+An item's `passives` stay told. A seam in `character/Character.kt` alone would play none of them: it reads five
+passive kinds, none an item gives, while the kinds items give (senses, speed, resistances, save and check edges) are
+read in some thirty places across the CK, MV, RX, SP, SH and M1 lanes, each straight from `build?.passives`. Played
+through one seam and missed by another, an item's passive would quietly hold weaker than printed. The plan, lane IT's
+seam:
+
+1. `Actor.passives(rulebook)` in `system/Statistics.kt`: the build's passives, then those of the items the actor has at
+   hand, an item that needs attunement only once attuned to.
+2. The item reader plays an item's passive only where its kind is on a list of kinds whose every reader goes through
+   that seam; any other kind stays told.
+3. Each lane moves its own reads of `build?.passives` onto the seam and adds its kind to the list.
+
+Nothing shipped carries an item's passives, so nothing plays and everything is told until then.

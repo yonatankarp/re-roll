@@ -13,6 +13,7 @@ classDiagram
         +hampersStealth: Boolean
         +slows(strength: Ability.Score) Boolean
         +type: Armor.Type
+        +unattuned() Armor
     }
     class `Armor.Dexterity` {
         <<sealed interface>>
@@ -129,6 +130,7 @@ classDiagram
     }
     class `Shield` {
         +bonus: Int
+        +unattuned() Shield
     }
     class `Weapon` {
         +abilityFor(abilities: AbilityScores, dexterous: Boolean) Ability
@@ -143,6 +145,7 @@ classDiagram
         +thrown(abilities: AbilityScores, proficient: Boolean, martialArts: Die?) Weapon.Attack?
         +tooHeavyFor(abilities: AbilityScores) Boolean
         +unarmedStrike(abilities: AbilityScores, martialArts: Die?)$ Weapon.Attack
+        +unattuned() Weapon
     }
     class `Weapon.Attack` {
         +ability: Ability

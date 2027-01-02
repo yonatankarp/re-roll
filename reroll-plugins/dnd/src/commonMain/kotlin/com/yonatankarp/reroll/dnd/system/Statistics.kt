@@ -42,14 +42,17 @@ private fun Actor.character(rulebook: Rulebook): Character? = build?.let { build
     Character(
         build,
         atHand().mapNotNull { item ->
-            rulebook.weapon(item)?.let { Character.Equipped.Wielded(item, it) }
-                ?: rulebook.armor(item)?.let { Character.Equipped.Worn(it) }
-                ?: rulebook.shield(item)?.let { Character.Equipped.Held(it) }
+            rulebook.weapon(item)?.let { Character.Equipped.Wielded(item, if (unattunedTo(item, rulebook)) it.unattuned() else it) }
+                ?: rulebook.armor(item)?.let { Character.Equipped.Worn(if (unattunedTo(item, rulebook)) it.unattuned() else it) }
+                ?: rulebook.shield(item)?.let { Character.Equipped.Held(if (unattunedTo(item, rulebook)) it.unattuned() else it) }
         },
         prepared,
         aHandHeld = holdsALight,
     )
 }
+
+// Whether [item] needs attunement that [this] creature has not made, so its magic gives it nothing.
+internal fun Actor.unattunedTo(item: ContentId, rulebook: Rulebook): Boolean = rulebook.item(item)?.attunement == true && item !in attuned
 
 /**
  * Whether [this] creature is a character in no armour, with no Shield, wielding only Monk weapons or none, as Martial

@@ -50,13 +50,31 @@ class MagicGearBonusReadTest {
     }
 
     @Test
-    fun `a weapon that needs attunement keeps its bonuses told and left off`() {
+    fun `a weapon that needs attunement swings plus one attuned and plain unattuned, and tells nothing`() {
         // Given
-        val expected = Pair(0 to 0, listOf(NotPlayedYet("bonuses", "bonuses"), NotPlayedYet("attunement", "attunement")))
+        val expected = listOf((1 to 1) to true, (0 to 0) to false, true to emptyList<NotPlayedYet>())
 
         // When
-        val actual = aWeapon(", attunement: true, bonuses: [{ to: attack, amount: 1 }, { to: damage, amount: 1 }]")
-            .let { it.gear.plusSwung() to it.notPlayed }
+        val read = aWeapon(", attunement: true, bonuses: [{ to: attack, amount: 1 }, { to: damage, amount: 1 }]")
+        val weapon = read.gear.wielded()
+        val actual = listOf(
+            read.gear.plusSwung() to weapon?.magical,
+            EquipmentEntry.Gear.Wielded(checkNotNull(weapon).unattuned()).plusSwung() to weapon.unattuned().magical,
+            read.item.attunement to read.notPlayed,
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a weapon only some may attune to is plain, needs no attunement, and keeps its bonuses told`() {
+        // Given
+        val expected = Triple(0 to 0, false to false, listOf(NotPlayedYet("bonuses", "bonuses"), NotPlayedYet("attuneBy", "attuneBy")))
+
+        // When
+        val read = aWeapon(", attunement: true, attuneBy: { classes: [Cleric] }, bonuses: [{ to: attack, amount: 1 }]")
+        val actual = Triple(read.gear.plusSwung(), read.gear.wielded()?.magical to read.item.attunement, read.notPlayed)
 
         // Then
         assertEquals(expected, actual)
@@ -87,12 +105,39 @@ class MagicGearBonusReadTest {
     }
 
     @Test
-    fun `chain mail that needs attunement gives its plain 16 and keeps its bonus told`() {
+    fun `chain mail that needs attunement gives 17 attuned and 16 unattuned, and tells nothing`() {
         // Given
-        val expected = Pair(16, listOf(NotPlayedYet("bonuses", "bonuses"), NotPlayedYet("attunement", "attunement")))
+        val expected = Triple(17 to 16, true, emptyList<NotPlayedYet>())
 
         // When
-        val actual = anArmour(", attunement: true, bonuses: [{ to: ac, amount: 1 }]").let { it.gear.worn()?.armorClass(0) to it.notPlayed }
+        val actual = anArmour(", attunement: true, bonuses: [{ to: ac, amount: 1 }]")
+            .let { Triple(it.gear.worn()?.let { armor -> armor.armorClass(0) to armor.unattuned().armorClass(0) }, it.item.attunement, it.notPlayed) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `chain mail only some may attune to gives its plain 16, needs no attunement, and keeps its bonus told`() {
+        // Given
+        val expected = Triple(16, false, listOf(NotPlayedYet("bonuses", "bonuses"), NotPlayedYet("attuneBy", "attuneBy")))
+
+        // When
+        val actual = anArmour(", attunement: true, attuneBy: { classes: [Cleric] }, bonuses: [{ to: ac, amount: 1 }]")
+            .let { Triple(it.gear.worn()?.armorClass(0), it.item.attunement, it.notPlayed) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a plus two shield that needs attunement adds 4 attuned and 2 unattuned`() {
+        // Given
+        val expected = Pair(4 to 2, true)
+
+        // When
+        val actual = aShield(", attunement: true, bonuses: [{ to: ac, amount: 2 }]")
+            .let { it.gear.held()?.let { shield -> shield.bonus to shield.unattuned().bonus } to it.item.attunement }
 
         // Then
         assertEquals(expected, actual)

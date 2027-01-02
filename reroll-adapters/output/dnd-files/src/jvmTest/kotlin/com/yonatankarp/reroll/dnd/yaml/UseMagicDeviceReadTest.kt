@@ -8,9 +8,9 @@ import kotlin.test.assertEquals
 // The SRD's Use Magic Device (srd52:feature/use-magic-device) as read: which of its three passives play.
 class UseMagicDeviceReadTest {
     @Test
-    fun `its scrolls play, and its charges are told`() {
+    fun `its attunement to four items and its scrolls play, and its charges are told`() {
         // Given
-        val expected = listOf<Passive>(Passive.AnyScroll) to listOf(NotPlayedYet("passives.0", "attunementSlots"), NotPlayedYet("passives.1", "chargeSaver"))
+        val expected = listOf(Passive.AttunementSlots(4), Passive.AnyScroll) to listOf(NotPlayedYet("passives.1", "chargeSaver"))
 
         // When
         val feature = shipped<FeatureEntry>("srd52:feature/use-magic-device")
@@ -27,6 +27,18 @@ class UseMagicDeviceReadTest {
 
         // When
         val actual = toldOf("features/f.yaml", "{ id: 'a:feature/x', name: X, text: T, automation: full, passives: [{ kind: anyScroll, ability: luck }] }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `attunement to no items is refused`() {
+        // Given
+        val expected = listOf("0.passives.0.count: must be at least 1")
+
+        // When
+        val actual = toldOf("features/f.yaml", "{ id: 'a:feature/x', name: X, text: T, automation: full, passives: [{ kind: attunementSlots, count: 0 }] }")
 
         // Then
         assertEquals(expected, actual)

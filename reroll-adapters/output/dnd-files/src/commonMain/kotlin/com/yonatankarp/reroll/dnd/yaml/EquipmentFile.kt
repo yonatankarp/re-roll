@@ -56,7 +56,9 @@ internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(ite
         Type.MagicItem -> GearAndWords(null, magicItem())
         null -> GearAndWords(null, Described.NOTHING)
     }
-    val magic = if (type == Type.MagicItem) magic() else Magic(attunement = false, bonuses = emptyList())
+    // A magic weapon, armour or shield that needs attunement is attuned to as a magic item is, at rest.
+    val attunedGear = (type == Type.Weapon || type == Type.Armor || type == Type.Shield) && attunes() && !bound()
+    val magic = if (type == Type.MagicItem) magic() else Magic(attunement = attunedGear, bonuses = emptyList())
     val spell = if (type == Type.MagicItem) scrollSpell() else null
     val attunementBy = if (type == Type.MagicItem) optional("attunementBy", Values.words) else null
     val artisan = type == Type.Tool && optional("artisan", Values.trueOrFalse) == true
@@ -118,10 +120,12 @@ private fun Keys.weapon(): Weapon? {
         .orEmpty().toSet()
     val mastery = required("mastery", Values.oneOf(Words.masteries))
     val range = optional("range", RANGE)
-    // A magic weapon is made from a plain one (`baseWeapon`), or gives bonuses; its attacks are magical.
-    val magical = optional("baseWeapon", Values.contentId) != null || has("bonuses")
+    // A magic weapon is made from a plain one (`baseWeapon`), or gives bonuses; its attacks are magical. One that needs
+    // attunement is magical only to a wielder attuned to it. shortcut: one only some may attune to (`attuneBy`), or
+    // cursed, is attuned to by no one yet, so it is played as a plain weapon; upgrade when either plays.
+    val magical = (optional("baseWeapon", Values.contentId) != null || has("bonuses")) && !(attunes() && bound())
     val plus = if (bound()) Weapon.Plus.NONE.also { notPlayed("bonuses") } else optional("bonuses", WEAPON_PLUS) ?: Weapon.Plus.NONE
-    notPlayed("attunement", "curse", "attuneBy", "returning", "forms", "altTypes", "passives")
+    notPlayed("curse", "attuneBy", "returning", "forms", "altTypes", "passives")
     notPlayed("hitDamage", "abilities", *CHARGED, *WEAPON_RIDERS)
     val reachesFar = Weapon.Property.Ammunition in properties || Weapon.Property.Thrown in properties
     val unprinted = !has("range") && Weapon.Property.Ammunition in properties && Weapon.Property.Thrown !in properties
@@ -193,32 +197,34 @@ private fun Keys.armor(): Armor? {
     val strength = optional("strength", Values.whole(least = 1, most = HIGHEST_SCORE))?.let(Ability.Score::of)
     val stealth = optional("stealthDisadvantage", Values.trueOrFalse) ?: false
     val plus = armorPlus()
-    notPlayed("anyTraining", "attunement", "passives", "curse", "attuneBy", *CHARGED)
+    notPlayed("anyTraining", "passives", "curse", "attuneBy", *CHARGED)
     val dexterity = when (addDex) {
         null -> null
         false -> Armor.Dexterity.Ignored
         true -> maxDex?.let(Armor.Dexterity::AddedUpTo) ?: Armor.Dexterity.Added
     }
     val wrongStrength = has("strength") && strength == null
-    return if (type != null && base != null && dexterity != null && !wrongStrength) Armor(type, base + plus, dexterity, stealth, strength) else null
+    return if (type != null && base != null && dexterity != null && !wrongStrength) Armor(type, base + plus, dexterity, stealth, strength, plus) else null
 }
 
 private fun Keys.shield(): Shield? {
     val bonus = required("bonus", PLUS_N)
     val plus = armorPlus()
-    notPlayed("attunement", "curse", "attuneBy", "passives", *CHARGED)
-    return bonus?.let { Shield(it + plus) }
+    notPlayed("curse", "attuneBy", "passives", *CHARGED)
+    return bonus?.let { Shield(it + plus, plus) }
 }
 
-// Magic armour's or a magic shield's bonus to Armor Class, as +1 Armor's, is part of the Armor Class it gives. Where it
-// needs attunement or carries a curse, neither of which plays on armour yet, the bonus is told and left off, so it is
-// never worn stronger than printed.
+// Magic armour's or a magic shield's bonus to Armor Class, as +1 Armor's, is part of the Armor Class it gives; one that
+// needs attunement gives it only to a wearer attuned to it. Where it carries a curse, or only some may attune to it
+// (`attuneBy`), neither of which plays yet, the bonus is told and left off, so it is never worn stronger than printed.
 private fun Keys.armorPlus(): Int =
     if (bound()) 0.also { notPlayed("bonuses") } else optional("bonuses", Values.list(AC_BONUS, atLeastOne = true)).orEmpty().sum()
 
-// Whether a magic weapon, armour or shield is bound to its wearer by attunement or a curse, which play on none of them
-// yet.
-private fun Keys.bound(): Boolean = optional("attunement", Values.trueOrFalse) == true || has("curse")
+// Whether magic gear is bound to its bearer by a curse, or by attunement only some may make, neither of which plays yet.
+private fun Keys.bound(): Boolean = has("curse") || has("attuneBy")
+
+// Whether an item says it needs attunement.
+private fun Keys.attunes(): Boolean = optional("attunement", Values.trueOrFalse) == true
 
 // A magic weapon's bonuses: to its attack rolls and to its damage rolls play, added up; one to anything else is told.
 private val WEAPON_PLUS: Reads<Weapon.Plus> = Values.list(

@@ -231,6 +231,11 @@ classDiagram
         +summary: PassiveSummary
         +types: Set#lt;Armor.Type#gt;
     }
+    class `Passive.AttunementSlots` {
+        <<data>>
+        +count: Int
+        +summary: PassiveSummary
+    }
     class `Passive.BonusTactics` {
         +summary: PassiveSummary
         +tactics: Set#lt;Tactic#gt;
@@ -499,6 +504,7 @@ classDiagram
     `Passive` <|.. `Passive.AnyScroll`
     `Passive` <|.. `Passive.ArmorClassInArmor`
     `Passive` <|.. `Passive.ArmorTraining`
+    `Passive` <|.. `Passive.AttunementSlots`
     `Passive` <|.. `Passive.BonusTactics`
     `Passive` <|.. `Passive.CantripRider`
     `Passive` <|.. `Passive.CheckBonus`
@@ -564,6 +570,7 @@ classDiagram
     `Passive.AnyScroll` --> `PassiveSummary` : summary
     `Passive.ArmorClassInArmor` --> `PassiveSummary` : summary
     `Passive.ArmorTraining` --> `PassiveSummary` : summary
+    `Passive.AttunementSlots` --> `PassiveSummary` : summary
     `Passive.BonusTactics` --> `PassiveSummary` : summary
     `Passive.CantripRider` --> `PassiveSummary` : summary
     `Passive.CheckBonus` --> `PassiveSummary` : summary

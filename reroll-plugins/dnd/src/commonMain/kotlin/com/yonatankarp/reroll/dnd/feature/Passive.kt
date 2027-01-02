@@ -275,6 +275,15 @@ sealed interface Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 
+    /** Attunement to as many as [count] magic items at once, in place of three, as Use Magic Device's Attunement. */
+    data class AttunementSlots(val count: Int) : Passive {
+        init {
+            require(count >= 1) { "A creature attunes to at least one item, not $count" }
+        }
+
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
     /** A healing spell cast with a slot heals [bonus] more and the slot's level, as Disciple of Life's 2. */
     class SlotHealing(val bonus: Formula) : Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
