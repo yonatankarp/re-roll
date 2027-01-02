@@ -129,7 +129,7 @@
         {
           "option": "item:srd52:item/spell-scroll-magic-missile|rearguard:chief-1",
           "label": "Read Spell Scroll (Magic Missile): Goblin Chief (bloodied)",
-          "detail": "Reading it casts Magic Missile without a spell slot, and the scroll crumbles to dust.",
+          "detail": "If Magic Missile is on your spell list, reading it casts the spell without a spell slot, and the scroll crumbles to dust.",
           "figures": {
             "name": "Read Spell Scroll (Magic Missile)",
             "reach": "120 ft",
@@ -140,7 +140,7 @@
         {
           "option": "item:srd52:item/spell-scroll-magic-missile|pick",
           "label": "Read Spell Scroll (Magic Missile): choose where 3 go",
-          "detail": "Reading it casts Magic Missile without a spell slot, and the scroll crumbles to dust.",
+          "detail": "If Magic Missile is on your spell list, reading it casts the spell without a spell slot, and the scroll crumbles to dust.",
           "figures": {
             "name": "Read Spell Scroll (Magic Missile)",
             "reach": "120 ft",
@@ -151,7 +151,7 @@
         {
           "option": "item:srd52:item/spell-scroll-magic-missile|all",
           "label": "Read Spell Scroll (Magic Missile): lowest HP first",
-          "detail": "Reading it casts Magic Missile without a spell slot, and the scroll crumbles to dust.",
+          "detail": "If Magic Missile is on your spell list, reading it casts the spell without a spell slot, and the scroll crumbles to dust.",
           "figures": {
             "name": "Read Spell Scroll (Magic Missile)",
             "reach": "120 ft",

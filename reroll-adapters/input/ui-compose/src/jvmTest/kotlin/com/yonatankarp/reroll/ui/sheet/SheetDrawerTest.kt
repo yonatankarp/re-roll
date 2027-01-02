@@ -359,7 +359,7 @@ class SheetDrawerTest {
     fun `what more a row has is folded away until the row is pressed`() = inADesktopWindow {
         // Given
         setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT)) }
-        val more = "Reading it casts Magic Missile without a spell slot, and the scroll crumbles to dust."
+        val more = "If Magic Missile is on your spell list, reading it casts the spell without a spell slot, and the scroll crumbles to dust."
         val expected = listOf(0 to HIDDEN, 1 to SHOWN)
 
         // When

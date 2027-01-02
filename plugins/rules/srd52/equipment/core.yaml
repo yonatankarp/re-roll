@@ -136,7 +136,7 @@
   category: scroll
   rarity: common
   attunement: false
-  text: Reading it casts Magic Missile without a spell slot, and the scroll crumbles to dust.
+  text: If Magic Missile is on your spell list, reading it casts the spell without a spell slot, and the scroll crumbles to dust.
   automation: full
   spell: "srd52:spell/magic-missile"
 - id: "srd52:item/spell-scroll-disintegrate"
@@ -145,7 +145,7 @@
   category: scroll
   rarity: veryRare
   attunement: false
-  text: Reading it casts Disintegrate without a spell slot, and the scroll crumbles to dust.
+  text: If Disintegrate is on your spell list, reading it casts the spell without a spell slot, and the scroll crumbles to dust. If you can't yet cast level 6 spells, you first need a DC 16 check of your spellcasting ability.
   automation: full
   spell: "srd52:spell/disintegrate"
 - id: "srd52:item/spell-scroll-teleport"
@@ -154,7 +154,7 @@
   category: scroll
   rarity: veryRare
   attunement: false
-  text: Reading it casts Teleport without a spell slot, and the scroll crumbles to dust.
+  text: If Teleport is on your spell list, reading it casts the spell without a spell slot, and the scroll crumbles to dust. If you can't yet cast level 7 spells, you first need a DC 17 check of your spellcasting ability.
   automation: full
   spell: "srd52:spell/teleport"
 - id: "srd52:item/spell-scroll-detect-magic"
@@ -163,7 +163,7 @@
   category: scroll
   rarity: common
   attunement: false
-  text: Reading it casts Detect Magic without a spell slot, and the scroll crumbles to dust.
+  text: If Detect Magic is on your spell list, reading it casts the spell without a spell slot, and the scroll crumbles to dust.
   automation: full
   spell: "srd52:spell/detect-magic"
 - id: "srd52:item/spell-scroll-magic-circle"
@@ -172,7 +172,7 @@
   category: scroll
   rarity: uncommon
   attunement: false
-  text: Reading it casts Magic Circle without a spell slot, and the scroll crumbles to dust.
+  text: If Magic Circle is on your spell list, reading it casts the spell without a spell slot, and the scroll crumbles to dust. If you can't yet cast level 3 spells, you first need a DC 13 check of your spellcasting ability.
   automation: full
   spell: "srd52:spell/magic-circle"
 - id: "srd52:item/thieves-tools"

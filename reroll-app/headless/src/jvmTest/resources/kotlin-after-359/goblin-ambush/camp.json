@@ -179,7 +179,7 @@
                         {
                             "label": "Spell Scroll (Magic Missile)",
                             "value": "",
-                            "detail": "Reading it casts Magic Missile without a spell slot, and the scroll crumbles to dust.",
+                            "detail": "If Magic Missile is on your spell list, reading it casts the spell without a spell slot, and the scroll crumbles to dust.",
                             "note": null,
                             "marked": false,
                             "answer": null
