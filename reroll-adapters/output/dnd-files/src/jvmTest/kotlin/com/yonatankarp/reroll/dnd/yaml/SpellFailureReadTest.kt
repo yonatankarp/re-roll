@@ -23,9 +23,11 @@ private fun saveOf(name: String): Spell.Resolution.Save = entry(name).spell?.res
 
 private fun damagesOf(name: String): OnFail.Damages = saveOf(name).onFail as OnFail.Damages
 
-private fun aBlast(onFail: String) = aSpellCast(
-    "cost: [action, slot], targeting: { creatures: 1, range: 60, side: enemy }, resolution: { kind: save, ability: con, " +
-        "dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d6 }, type: radiant }], onSuccessDamage: half, onFail: [$onFail] }",
+/** A level 1 spell dealing 1d6 Radiant, half on a success, a failure leaving [onFail] besides, with [higher] written of a higher slot. */
+private fun aBlast(onFail: String, higher: String = "") = aSpellWith(
+    "level: 1, duration: instantaneous, ${higher}activation: { cost: [action, slot], targeting: { creatures: 1, range: 60, side: enemy }, " +
+        "resolution: { kind: save, ability: con, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d6 }, type: radiant }], " +
+        "onSuccessDamage: half, onFail: [$onFail] } }",
 )
 
 /** A level 1 spell lasting an hour, whose failed Wisdom save charms, [more] written of the charm, [save] of the save and [target] its targets. */
@@ -118,6 +120,7 @@ class SpellFailureReadTest {
                 "condition: blinded, duration: { concentration: true, minutes: 1 }, repeatSave: true" to
                     listOf(NotPlayedYet("$onFail.duration", "duration"))
                 ),
+            "grappled, which an escape ends" to ("condition: grappled, duration: { minutes: 1 }, repeatSave: true" to listOf(NotPlayedYet(onFail, "applyCondition"))),
             "prone, which standing ends" to ("condition: prone, duration: { minutes: 1 }, repeatSave: true" to listOf(NotPlayedYet(onFail, "applyCondition"))),
         )
         val expected = rows.mapValues { (_, row) -> Triple(row.second, true, null) }
@@ -147,19 +150,39 @@ class SpellFailureReadTest {
     }
 
     @Test
-    fun `a charm nothing ends, or an area's save with advantage, does not play`() {
+    fun `dice a higher slot adds to all the damage, some of it later, are told and the spell plays without them`() {
         // Given
-        val rows = mapOf(
-            "nothing ends it" to (aCharm() to listOf(NotPlayedYet("activation.resolution.onFail.0", "applyCondition"))),
-            "an area with advantage" to (
-                aCharm(", endsOnDamage: true", ", advantage: true", "area: { shape: sphere, radius: 20 }, range: 30") to
-                    listOf(NotPlayedYet("activation.resolution.advantage", "advantage"))
-                ),
-        )
-        val expected = rows.mapValues { (_, row) -> row.second to null }
+        val later = "{ kind: modifier, modifier: { kind: lingeringDamage, when: turnEnd, damage: [{ amount: { dice: 5d4 }, type: acid }], once: true }, " +
+            "duration: { until: yourNextTurnEnd } }"
+        val expected = Triple(listOf(NotPlayedYet("upcast.perSlotLevel", "addDice")), true, null)
 
         // When
-        val actual = rows.mapValues { (_, row) -> row.first.notPlayed to row.first.spell }
+        val actual = aBlast(later, "upcast: { perSlotLevel: { addDice: 2d4 } }, ")
+            .let { Triple(it.notPlayed, it.spell != null, ((it.spell?.resolves as? Spell.Resolution.Save)?.onFail as? OnFail.Damages)?.upcast) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a charm nothing ends does not play`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activation.resolution.onFail.0", "applyCondition")) to null
+
+        // When
+        val actual = aCharm().let { it.notPlayed to it.spell }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an area's save with advantage does not play`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activation.resolution.advantage", "advantage")) to null
+
+        // When
+        val actual = aCharm(", endsOnDamage: true", ", advantage: true", "area: { shape: sphere, radius: 20 }, range: 30").let { it.notPlayed to it.spell }
 
         // Then
         assertEquals(expected, actual)

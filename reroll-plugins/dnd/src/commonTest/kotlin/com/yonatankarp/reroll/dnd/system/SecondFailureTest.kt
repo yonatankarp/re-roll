@@ -21,6 +21,7 @@ import kotlin.test.assertEquals
 private const val STONE_BREATH = 0
 private const val SLEEP_BREATH = 1
 private const val NUMBING_BREATH = 2
+private const val BINDING_BREATH = 4
 
 private fun theBreathing(): DndState = theRuinFacing(A_BREATHER_OF_STONE, aCompanionOf(A_SHRUB))
 
@@ -181,6 +182,20 @@ class SecondFailureTest {
 
         // When
         val actual = alone.savedAgain(alone.actors.getValue(ALLY), ARENA_RULEBOOK, ScriptedDice(listOf(5)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a worse condition of two hours lingers past the fight for both, one of a minute ends with it`() {
+        // Given
+        val expected = listOf(ActiveEffect.Lingers.Hours(2), null)
+
+        // When
+        val actual = listOf(BINDING_BREATH, STONE_BREATH).map { place ->
+            worseOffFrom(place).actors.getValue(ALLY).effects.single { it.what == ActiveEffect.What.Has(Condition.Petrified) }.lingers
+        }
 
         // Then
         assertEquals(expected, actual)

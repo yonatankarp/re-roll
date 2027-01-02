@@ -27,7 +27,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 // then Petrified for 1 minute, as the SRD gorgon's), a Sleep Breath (Constitution, Incapacitated until the end of its
 // next turn, which a shake ends, saved against again, then Unconscious for 1 minute, ended by damage, as the SRD brass
 // dragons'), a Numbing Breath (the same, then Paralyzed until the end of its next turn, as the SRD silver dragons') and a
-// Bash (Strength, 1d4 Bludgeoning, Prone if Medium or smaller, as the SRD gladiator's).
+// Bash (Strength, 1d4 Bludgeoning, Prone if Medium or smaller, as the SRD gladiator's), and a Binding Breath (Constitution,
+// Restrained for 1 minute, saved against again, then Petrified for 2 hours).
 
 /** The id of the stat block whose second failures leave something worse. */
 val A_BREATHER_OF_STONE: ContentId = requireNotNull(ContentId.parse("test:monster/breather-of-stone"))
@@ -71,6 +72,7 @@ val FAILURE_MAKERS: Map<Monster.Id, Monster> = mapOf(
             "Bash", Ability.Strength, Monster.Afflict(Condition.Prone, Monster.Lasting.Minutes(1), largest = Size.Medium),
             damage = listOf(printed("1d4", null, DamageType.Bludgeoning)),
         ),
+        aSaveAt("Binding Breath", Ability.Constitution, aWorsening(Condition.Restrained, Monster.Lasting.Minutes(1), turnedTo(Condition.Petrified, Monster.Lasting.Minutes(120)))),
     ),
     Monster.Id(A_RUINER) to aFailureMaker(
         aBlast(area = null),

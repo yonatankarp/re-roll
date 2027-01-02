@@ -113,7 +113,7 @@ internal fun Judge.castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
  * a form.
  */
 private fun Judge.saveWorthOn(actor: Actor, target: Actor, spell: Spell, resolves: Spell.Resolution.Save, levels: Int): Double {
-    val saved = target.saveChance(resolves.ability, actor.spellSaveDc(spell.id, rulebook), rulebook)
+    val saved = target.spellSaveChance(resolves, actor.spellSaveDc(spell.id, rulebook), rulebook)
     return when (val failed = resolves.onFail) {
         is Spell.Resolution.Save.OnFail.Damages -> hurtWorth(
             target,
