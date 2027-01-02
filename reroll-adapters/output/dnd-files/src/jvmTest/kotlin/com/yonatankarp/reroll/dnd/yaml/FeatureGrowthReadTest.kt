@@ -325,4 +325,17 @@ class FeatureGrowthReadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `each step of a list taken at class levels grows the dice`() {
+        // Given
+        val growth = "classTiers: { class: srd52:class/druid, at: [5], step: [{ addDice: 1d10 }, { addDice: 2d10 }] }"
+        val expected = emptyList<NotPlayedYet>() to listOf("4d10")
+
+        // When
+        val actual = aFeatureWith("$growth, activations: [$HEALS]").let { it.notPlayed to it.diceFor(aCharacter(5)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
