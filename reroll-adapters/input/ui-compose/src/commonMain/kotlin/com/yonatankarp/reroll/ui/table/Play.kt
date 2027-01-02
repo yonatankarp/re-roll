@@ -582,7 +582,7 @@ private fun StoryAndChoices(
             return stacked(linesNeed(lines, width), refused, offered, width)
         }
 
-        // The least it can do with: the lines' [leastLines] without their initial's rise, which they give up first.
+        // The least it can do with: the lines' least room without their initial's rise, which they give up first.
         override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<List<IntrinsicMeasurable>>, width: Int): Int {
             val (lines, refused, offered) = measurables
             return stacked(minOf(leastLines.roundToPx(), ownLines(lines, width)), refused, offered, width)
@@ -615,7 +615,7 @@ private fun OnePage(banner: Dp, painting: @Composable () -> Unit, page: @Composa
         // A page whose least leaves the painting its least band keeps it, giving up below that band only what it needs
         // beyond its least (the room its lines' initial rises by), the rest scrolling.
         val keepsItsBand = banner.roundToPx() >= least && constraints.maxHeight - must >= least
-        val band = if (fits >= least || !keepsItsBand) fits else maxOf(fits, least - (needed - must))
+        val band = if (fits >= least || !keepsItsBand) fits else maxOf(fits, least - (needed - must)).coerceAtLeast(0)
         val shown = if (band >= least || keepsItsBand) subcompose(OnePart.Painting, painting).map { it.measure(Constraints.fixed(width, band + inset)) } else emptyList()
         val below = (constraints.maxHeight - shown.sumOf { it.height }).coerceAtLeast(0)
         val read = paged.map { it.measure(Constraints.fixed(width, below)) }

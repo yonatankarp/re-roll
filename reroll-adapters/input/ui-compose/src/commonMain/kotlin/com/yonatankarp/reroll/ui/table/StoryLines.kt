@@ -73,12 +73,6 @@ private fun Opening(text: String, body: TextStyle) {
             override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int = opening(width).height
 
             override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int = opening(width).height
-
-            override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
-                measurer.measure(text, body).size.width
-
-            override fun IntrinsicMeasureScope.minIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
-                measurer.measure(capOf(text), cap).size.width
         },
     )
 }
