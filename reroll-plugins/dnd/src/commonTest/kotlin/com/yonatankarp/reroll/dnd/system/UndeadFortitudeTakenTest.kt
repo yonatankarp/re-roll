@@ -27,8 +27,8 @@ import kotlin.test.assertEquals
 // What Undead Fortitude holds off is still damage the creature took: its Concentration is tested against all of it, and
 // a disease's fit of laughter is set off by it, however little of it the journal tells. A made-up undead at 10 Hit
 // Points, with Undead Fortitude and a Constitution save of +15 (Constitution 30 and proficiency 5), so it can hold on
-// against a large hit; and the SRD zombie, a level of Exhaustion on it and the howls in it, whose fits of laughter are
-// a DC 13 Constitution save set off by damage while Exhausted (its +3 less 2 for the Exhaustion).
+// against a large hit, and, a level of Exhaustion on it and the howls in it, has fits of laughter, a DC 13
+// Constitution save set off by damage while Exhausted (its +15 less 2 for the Exhaustion); and the SRD zombie.
 
 private val HARDY = ActorId("hardy")
 private val HARDY_UNDEAD = testMonster("hardy-undead")
@@ -99,19 +99,19 @@ class UndeadFortitudeTakenTest {
     }
 
     @Test
-    fun `the exhausted zombie with the howls held at the 1 hit point it had by the longsword's hit has a fit of laughter to save against`() {
-        // Given: Savage Attacker keeps the 5 of its two d8s, 8 damage, so DC 13, which 12 + 3 - 2 reaches; none of it
-        // leaves its 1 Hit Point; then the howls' save, 15 + 3 - 2, reaches 13
-        val howling = aZombie(hp = 1).copy(exhaustion = Actor.Exhaustion.of(1), diseases = listOf(infected(HOWLS)))
+    fun `the exhausted undead with the howls held at the 1 hit point it had by the longsword's hit has a fit of laughter to save against`() {
+        // Given: Savage Attacker keeps the 5 of its two d8s, 8 damage, so DC 13, which 3 + 15 - 2 reaches; none of it
+        // leaves its 1 Hit Point; then the howls' save, 2 + 15 - 2, reaches 13
+        val howling = aStatBlockCreature(HARDY, HARDY_UNDEAD, hp = 1).copy(exhaustion = Actor.Exhaustion.of(1), diseases = listOf(infected(HOWLS)))
         val expected = listOf(
-            theZombieHurt(0, DamageType.Slashing, held = 8),
-            theZombieHoldingOn(12, 13, 13),
-            Occurrence.Own(DndEvent.RollReported(ZOMBIE, face(15), 16, DndEvent.RollReported.Against.Save(Ability.Constitution, Dc.of(13)))),
+            Occurrence.Own(DndEvent.Damaged(HARDY, 0, false, false, DamageType.Slashing, held = 8)),
+            Occurrence.Own(DndEvent.RollReported(HARDY, face(3), 16, DndEvent.RollReported.Against.Save(Ability.Constitution, Dc.of(13)))),
+            Occurrence.Own(DndEvent.RollReported(HARDY, face(2), 15, DndEvent.RollReported.Against.Save(Ability.Constitution, Dc.of(13)))),
         ) to emptyList<Int>()
-        val dice = ScriptedDice(listOf(5, 1, 12, 15))
+        val dice = ScriptedDice(listOf(5, 1, 3, 2))
 
         // When
-        val events = theFighterBeside(howling).hit(ActorId.PLAYER, LONGSWORD, ZOMBIE, false, Edge.None, false, null, null, RULEBOOK, dice).events
+        val events = theFighterBeside(howling).hit(ActorId.PLAYER, LONGSWORD, HARDY, false, Edge.None, false, null, null, RULEBOOK, dice).events
         val actual = fortitudeOf(events) to dice.left
 
         // Then

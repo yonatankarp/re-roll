@@ -16883,7 +16883,9 @@ damage is Radiant or from a Critical Hit; on a success it drops to 1 Hit Point i
   and the passive gives nothing. `Monster.leavingOut` keeps it. Two srd52 stat blocks print it: the zombie and the ogre
   zombie.
 - **Played** (`system/UndeadFortitude.kt`, `fortified`, called from `dealt` in `Hit.kt`). Damage that drops a creature
-  with no character whose stat block (its form's, if it has taken one) prints it from 1 or more Hit Points to 0 has it
+  with no character whose stat block (its form's, if it has taken one: as printed, the form's statistics replace its
+  own while it lasts, so a zombie in a beast's form has none and a creature in a zombie's form has it) prints it from 1
+  or more Hit Points to 0 has it
   roll a Constitution save (`rollSave`, so Exhaustion, effects, auras and Legendary Resistance count as for any save)
   against DC 5 plus the damage it took after its defences (a poison-immune zombie's Poison adds nothing), rolled after
   all the damage's dice. None of it may be Radiant (any Radiant part, with another type beside it, gives no save: the
@@ -16905,25 +16907,25 @@ damage is Radiant or from a Critical Hit; on a success it drops to 1 Hit Point i
   any hurt; the view's words are unchanged for now). Any other part cut to nothing is not told. It is
   neither defeated nor downed, nor does it mark a turn as one a mark's bearer dropped on. The journal tells the save in
   the words of any monster's save; its DC is never shown.
-- **The damage taken (third validation, F1).** `Damaged.amount` is the Hit Points lost (Temporary ones first) and
-  `Damaged.held` (0 unless Undead Fortitude held the creature at 1) the part it kept off; the damage taken is the two
+- **The damage taken (third validation, F1).** `Damaged.amount` is the damage told, after Undead Fortitude's cut, what
+  went past 0 included, and `Damaged.held` (0 unless Undead Fortitude held the creature at 1) the part it kept off; the damage taken is the two
   together, read only by `takenBy` (`system/Hit.kt`). Before this, Concentration, strike-back, a mastery and Rampage read
   the cut amount, so a concentrating creature held at 1 by 30 tested DC 10, not 15, and one held at the 1 it had made no
   Concentration save at all: stronger than printed. Every reader of `Damaged`'s amount, by group:
   - The damage taken (`takenBy`): `system/Hit.kt:95` (a hit hurt its target, for the saves damage gives again and a
-    disease's laughter), `system/Hit.kt:174` (the same in `dealt`), `system/UndeadFortitude.kt:35` (the Fortitude DC is
+    disease's laughter), `system/Hit.kt:174` (the same in `dealt`), `system/UndeadFortitude.kt:36` (the Fortitude DC is
     5 plus the damage taken), `system/AttackSteps.kt:285` (a hit's Concentration DC, strike-back offer and
     `MasteryHit.dealt`), `system/SpellSave.kt:86` (a save's damage tests Concentration), `system/StrikingBack.kt:154`
     (damage struck back with tests Concentration and may be struck back at), `system/SpellBursts.kt:153`,
     `system/MonsterSaves.kt:178`, `system/SavesInTurn.kt:72` (a save's damage may be struck back at), and
     `system/Rampaging.kt:42` (a hit that hurt a Bloodied foe sets off Rampage). Each weighs the damage a creature took,
     as the rules word it.
-  - The Hit Points lost (`amount` alone): `state/DndState.kt:332` (the fight's calm breaks once damage gets past
+  - The damage told (`amount` alone): `state/DndState.kt:332` (the fight's calm breaks once damage gets past
     Temporary Hit Points; a hurt told as 0 does not break it, as no Hit Point was lost: F2's side effect, weaker than
     reading the damage taken, and kept since a creature held at the 1 it had lost nothing), `state/DndState.kt:680` and
-    `:683` (the fold takes the Hit Points off), `system/Hit.kt:233` and `:242` (`damageTo`, the Hit Points lost, read only by
-    Undead Fortitude's cut), `system/UndeadFortitude.kt:55`, `:60`, `:62`, `:65` and `:71` (the cut works on Hit
-    Points lost), and the view, which tells what the creature lost: `view/line/OwnLines.kt:31`, `view/roll/Rolls.kt:36`
+    `:683` (the fold takes it off Temporary Hit Points, then Hit Points, no lower than 0), `system/Hit.kt:233` and
+    `:242` (`damageTo`, the damage told, read only by Undead Fortitude's cut), `system/UndeadFortitude.kt:56`, `:61`,
+    `:63`, `:66` and `:72` (the cut works on the damage told), and the view, which tells it: `view/line/OwnLines.kt:31`, `view/roll/Rolls.kt:36`
     and `view/cue/Cues.kt:74`.
 - **Stored.** `Damaged.held` (approved by the coordinator) is written as `held` only when it is above 0 and read as 0
   where absent; below 0 it is refused as malformed. No kernel, port or view change.
@@ -16948,6 +16950,13 @@ damage is Radiant or from a Critical Hit; on a success it drops to 1 Hit Point i
   not the 10 its 9 lost gives (the SRD zombie's +3 can never make the DC 45 that 40 damage sets, so the coordinator's
   40-and-DC-20 case is drawn at 30 and 15); the concentrating zombie held at the 1 it had still saves; and the exhausted
   zombie with the howls held at the 1 it had by the longsword's hit has its fit of laughter to save against.
+  After the fourth validation: `UndeadFortitudeTest` gains two types both still dealing some leaving what was held off
+  on the last (1 Slashing and 5 Fire on 4), a party-side zombie held at the 1 it had keeping no death save its damage at
+  0 failed, and a zombie in a giant fly's form having no Undead Fortitude (19); `UndeadFortitudeHitTest` the zombie held
+  at the 1 it had vexed by the fighter's shortbow and slowed by its club (12); `UndeadFortitudeTakenTest`'s laughter is
+  now the made-up undead's, as the zombie is immune to Exhaustion; `RampageTest` a hit holding a party-side zombie at the
+  1 it had setting off the Rampage; `FeatureStrikeBackTest` thunder back holding a concentrating zombie at the 1 it had
+  testing its Concentration; `RegenerationTest` the oni in a giant fly's form regaining nothing (12).
   `HeldDamageSavedTest` (dnd-files, 3): held damage reads back, is written after the rest, and below none is malformed;
   the golden save holds a goblin's 8 held off (`EVERY_EVENT_ADDED_SINCE`), the first golden unchanged.
   `MonsterLeavingOutTest` keeps `undeadFortitude` and `regeneration`. `MonsterRecoveryReadTest` (3: read
@@ -17001,9 +17010,30 @@ damage is Radiant or from a Critical Hit; on a success it drops to 1 Hit Point i
   | #6: a hit's laughter read after the cut | `the exhausted zombie with the howls held at the 1 hit point it had by the longsword's hit has a fit of laughter to save against` |
   | #7: the first hurt told as 0 where all are cut | `the hexed zombie held at the 1 hit point it had by the dagger and its curse is told 0 of the curse's damage, the last` |
   | #13: Fortitude read off the creature's own stat block, not its form's | `a goblin warrior in the zombie's form holds on as the zombie does` |
-  | F1: a hit's Concentration read off the Hit Points lost | `the concentrating zombie held at the 1 hit point it had by the longsword saves to keep concentration` |
-  | F1: a save's Concentration read off the Hit Points lost | `the concentrating undead held at 1 by 30 fire damage keeps concentration against DC 15, not the 9 it lost` and one more |
+  | F1: a hit's Concentration read off the damage told | `the concentrating zombie held at the 1 hit point it had by the longsword saves to keep concentration` |
+  | F1: a save's Concentration read off the damage told | `the concentrating undead held at 1 by 30 fire damage keeps concentration against DC 15, not the 9 it lost` and one more |
   | F1: `takenBy` leaving out what was held | the three Concentration tests |
+
+  After the fourth validation (planted again):
+
+  | defect | killed by |
+  |---|---|
+  | D2: damage struck back read as told, for the source's Concentration (`StrikingBack.kt:154`) | `thunder back holding a concentrating zombie at the 1 hit point it had tests its concentration` |
+  | D3: Rampage read off the damage told | `a hit holding a party-side zombie at the 1 hit point it had sets off the Rampage` |
+  | D18: `MasteryHit.dealt` read off the damage told, Concentration still on `takenBy` | `the zombie held at the 1 hit point it had by the fighter's shortbow is vexed`, `... club is slowed` |
+  | D6: what was held kept on the first hurt still dealing some | `two types of damage both still dealing some leave what was held off on the last` |
+  | D7: a cut hurt keeping the death save it failed | `a party-side zombie held at the 1 hit point it had keeps no death save its damage at 0 failed` |
+  | D13: Fortitude read off the creature's own stat block | `a zombie in a giant fly's form has no undead fortitude`, `a goblin warrior in the zombie's form holds on as the zombie does` |
+  | D14: Regeneration read off the creature's own stat block | `the oni in a giant fly's form regains nothing`, `a goblin warrior in the oni's form regenerates up to its own maximum` |
+
+  Three survive as equivalent mutants, each the damage a strike-back offer is made on read as told: on a hit
+  (`AttackSteps.kt`'s `strikeBackOffer`), a monster's save (`MonsterSaves.kt:178`, D4) and the saves in a turn
+  (`SavesInTurn.kt:72`, D16), each run over every test of the rules and surviving. `strikeBackOffer` offers nothing
+  unless the creature knows a damage-triggered spell or has a feature that strikes back, and both are a character's
+  (`Actor.spells` reads the character; `strikeBacks` its build's features), while Undead Fortitude plays only with no
+  character (`build == null`). So no creature is held off damage and offered a strike-back, and the told and taken
+  amounts cannot differ there; a test would need a creature the rules cannot make. They stay on `takenBy`, so a
+  creature that one day has both counts all it took.
 
 ## #314 Regeneration plays where nothing stops it
 
@@ -17017,7 +17047,8 @@ next turn; it dies only if it starts its turn with 0 Hit Points and doesn't rege
   told. A `stoppedBy` listing any type is told (`passives.N.stoppedBy`), and so are `cures: true` and `bloodied: true`,
   which the importer writes; each leaves the passive out whole. `Monster.leavingOut` keeps it.
 - **Played** (`system/Regeneration.kt`, `regenerated`, called in `TurnSteps`' `passing` as the next creature's turn
-  starts, before its recharges). A creature with no character whose stat block (its form's, if it has taken one) prints
+  starts, before its recharges). A creature with no character whose stat block (its form's, if it has taken one: as
+  printed, the form's statistics replace its own while it lasts, so an oni in a beast's form does not regenerate) prints
   it, at 1 Hit Point or more and under nothing that keeps it from regaining Hit Points (`cannotHeal`), regains the
   printed number up to its maximum, told as a `Healed`. A creature at 0 never regenerates: an enemy there is dead and
   its turn passed over, and a party-side one dying takes its turn without it. It rolls no dice.

@@ -244,4 +244,53 @@ class UndeadFortitudeTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `two types of damage both still dealing some leave what was held off on the last`() {
+        // Given: 1 Slashing and 5 Fire, DC 11, which 8 + 3 reaches; 3 of the Fire is cut to leave the zombie at 1
+        val expected = listOf(
+            theZombieHurt(1, DamageType.Slashing),
+            theZombieHurt(2, DamageType.Fire, held = 3),
+            theZombieHoldingOn(8, 11, 11),
+        ) to emptyList<Int>()
+
+        // When
+        val actual = theFighterBesideTheZombie().zombieTakes(mapOf(DamageType.Slashing to 1, DamageType.Fire to 5), 8)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a party-side zombie held at the 1 hit point it had keeps no death save its damage at 0 failed`() {
+        // Given: 2 Slashing drops it to 0 and 3 Fire lands there, failing a death save; 5, DC 10, which 7 + 3 reaches,
+        // and all of it is cut, the Fire told as 0 with no death save failed
+        val expected = listOf(
+            Occurrence.Own(DndEvent.Damaged(ZOMBIE, 0, false, false, DamageType.Fire, held = 5)),
+            theZombieHoldingOn(7, 10, 10),
+        ) to emptyList<Int>()
+
+        // When
+        val actual = theFighterBesideTheZombie(aZombie(hp = 1, side = Actor.Side.Party))
+            .zombieTakes(mapOf(DamageType.Slashing to 2, DamageType.Fire to 3), 7)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a zombie in a giant fly's form has no undead fortitude`() {
+        // Given: the form's statistics replace the zombie's own, and the fly's stat block prints none
+        val inForm = ActiveEffect(
+            ActiveEffect.Source.of("test:form"), ActorId.PLAYER,
+            ActiveEffect.What.Changes(Modifier.Form(Monster.Id(GIANT_FLY), emptySet())), ActiveEffect.Lasts.UntilEnded,
+        )
+        val expected = listOf(theZombieHurt(6, DamageType.Slashing), THE_ZOMBIE_DEFEATED) to listOf(20)
+
+        // When
+        val actual = theFighterBesideTheZombie(aZombie(effects = listOf(inForm))).zombieTakes(mapOf(DamageType.Slashing to 6), 20)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

@@ -55,6 +55,19 @@ private fun theWarlockHexingTheZombie(hp: Int = 4): DndState = anArena(
     aWarlockHexing() to Square(6, 4), aZombie(hp = hp, effects = listOf(hexedInRound())) to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5),
 )
 
+/** The player's [action] hit on the zombie under [rules], every frame it queues run in turn, on dice showing [faces]: the zombie's effects after, and the faces left. */
+private fun DndState.zombieHitBy(rules: DndSystem, action: KnownAction.Id, vararg faces: Int): Pair<List<ActiveEffect>, List<Int>> {
+    val dice = ScriptedDice(faces.toList())
+    val frames = ArrayDeque(listOf<DndFrame>(DndFrame.ApplyHit(PLAYER, action, ZOMBIE, critical = false, edge = Edge.None)))
+    var now = this
+    while (frames.isNotEmpty()) {
+        val result = rules.runFrame(frames.removeFirst(), now, dice)
+        now = now.after(result.events)
+        result.next.reversed().forEach { next -> (next as? Next.Run)?.let { frames.addFirst(it.frame) } }
+    }
+    return now.actors.getValue(ZOMBIE).effects to dice.left
+}
+
 private fun Pair<List<Occurrence<DndEvent>>, List<Int>>.read() = fortitudeOf(first) to second
 
 private fun Pair<List<Occurrence<DndEvent>>, List<Int>>.marksDropped() =
@@ -208,6 +221,33 @@ class UndeadFortitudeHitTest {
 
         // When
         val actual = theFighterBesideTheZombie(concentrating).swungAt(10, 5, 1, 10, 12).read()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the zombie held at the 1 hit point it had by the fighter's shortbow is vexed`() {
+        // Given: Savage Attacker keeps the 4 of its two d6s; its save, 15 + 3, reaches the DC whatever Dexterity adds;
+        // none of the damage leaves its 1 Hit Point, yet it took it, so Vex marks it
+        val expected = listOf(vexing(PLAYER)) to emptyList<Int>()
+
+        // When
+        val actual = theFighterBesideTheZombie(aZombie(hp = 1)).zombieHitBy(ARENA_RULES, SHORTBOW, 4, 1, 15)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the zombie held at the 1 hit point it had by the fighter's club is slowed`() {
+        // Given: Savage Attacker keeps the 3 of its two d4s; its save, 15 + 3, reaches the DC; none of the damage leaves
+        // its 1 Hit Point, yet it took it, so Slow slows it
+        val clubbing = anArena(theFighterMastering("club") to Square(5, 5), aZombie(hp = 1) to Square(5, 4))
+        val expected = listOf(slowedBy(PLAYER)) to emptyList<Int>()
+
+        // When
+        val actual = clubbing.zombieHitBy(MASTERY_RULES, swinging("club"), 3, 1, 15)
 
         // Then
         assertEquals(expected, actual)

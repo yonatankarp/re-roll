@@ -317,4 +317,18 @@ class RampageTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a hit holding a party-side zombie at the 1 hit point it had sets off the Rampage`() {
+        // Given: 1 + 2 on the Rend, DC 8, which 10 + 3 reaches; none of it leaves the Bloodied zombie's 1 Hit Point, yet it
+        // took it
+        val fight = anArena(aGnoll() to Square(5, 4), aZombie(hp = 1, side = Actor.Side.Party) to Square(5, 5))
+        val expected = listOf(Next.Run(DndFrame.AttackRoll(GNOLL, REND, ZOMBIE)), LOOK)
+
+        // When
+        val actual = RAMPAGE_RULES.runFrame(DndFrame.ApplyHit(GNOLL, REND, ZOMBIE, false, Edge.None), fight, ScriptedDice(listOf(1, 10))).next
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

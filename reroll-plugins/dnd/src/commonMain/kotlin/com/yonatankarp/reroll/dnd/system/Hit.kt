@@ -222,14 +222,14 @@ internal fun DndState.partyShare(target: Actor, amount: Int): Int =
     if (target.side == Actor.Side.Party) (combat?.partyShare ?: difficulty.share).of(amount) else amount
 
 /**
- * The damage taken by [target] in these events, all told: the Hit Points it lost and what Undead Fortitude held off.
+ * The damage taken by [target] in these events, all told: the damage told and what Undead Fortitude held off.
  * Every rule that weighs the damage a creature took reads it here.
  */
 internal fun List<Occurrence<DndEvent>>.takenBy(target: ActorId): Int = sumOf { occurrence ->
     ((occurrence as? Occurrence.Own)?.event as? DndEvent.Damaged)?.takeIf { it.actor == target }?.let { it.amount + it.held } ?: 0
 }
 
-/** The Hit Points these events take off [target], all told. */
+/** The damage these events tell [target] took, after Undead Fortitude's cut, all told. */
 internal fun List<Occurrence<DndEvent>>.damageTo(target: ActorId): Int = sumOf { occurrence ->
     when (occurrence) {
         is Occurrence.Own -> occurrence.event.damageTo(target)

@@ -175,4 +175,19 @@ class RegenerationTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `the oni in a giant fly's form regains nothing`() {
+        // Given: the form's statistics replace the oni's own, and the fly's stat block prints no Regeneration
+        val inForm = ActiveEffect(
+            ActiveEffect.Source.of("test:form"), PLAYER, ActiveEffect.What.Changes(Modifier.Form(Monster.Id(GIANT_FLY), emptySet())), ActiveEffect.Lasts.UntilEnded,
+        )
+        val expected = listOf(THE_TURN_PASSES)
+
+        // When
+        val actual = theFighterFacing(anOni(hp = 100, effects = listOf(inForm))).theTurnOfEnds(PLAYER)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

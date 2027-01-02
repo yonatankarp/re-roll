@@ -29,6 +29,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.HELLISH_REBUKE
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -358,5 +359,19 @@ class FeatureStrikeBackTest {
 
         // Then
         assertEquals(emptyList(), actual)
+    }
+
+    @Test
+    fun `thunder back holding a concentrating zombie at the 1 hit point it had tests its concentration`() {
+        // Given: a 5 on the d8, DC 10, which 8 + 3 reaches; none of it leaves the zombie's 1 Hit Point, yet it took it
+        val zombie = aZombie(hp = 1).copy(concentratingOn = ActiveEffect.Source.of("test:kept-up"))
+        val fight = anArena(aWizardStriking() to Square(5, 9), zombie to Square(5, 8))
+        val expected = listOf(Next.Run(DndFrame.ConcentrationSave(ZOMBIE, Dc.of(10))), Next.Run(DndFrame.CheckCombatEnd))
+
+        // When
+        val actual = fight.struckBack(5, 8, trigger = Trigger.Damaged(PLAYER, ZOMBIE, 6)).next
+
+        // Then
+        assertEquals(expected, actual)
     }
 }
