@@ -152,17 +152,28 @@ class MaxHpDrainTest {
     }
 
     @Test
-    fun `a long rest gives the maximum back and every hit point with it, a short rest neither`() {
+    fun `a long rest gives the maximum back and every hit point with it`() {
         // Given
-        val drained = aRunAs(SRD_FIGHTER).withPlayer {
-            it.copy(hp = 4, effects = listOf(loweredBy(6)))
-        }
-        val expected = listOf(12 to 12, 6 to 4)
+        val drained = aRunAs(SRD_FIGHTER).withPlayer { it.copy(hp = 4, effects = listOf(loweredBy(6))) }
+        val expected = 12 to 12
 
         // When
-        val actual = listOf(Rest.Long, Rest.Short).map { rest ->
-            drained.after(drained.running(DndFrame.FinishRest(rest, drained.restStart())).events).player
-        }.map { it.maxHp(SRD_RULEBOOK) to it.hp }
+        val actual = drained.after(drained.running(DndFrame.FinishRest(Rest.Long, drained.restStart())).events).player
+            .let { it.maxHp(SRD_RULEBOOK) to it.hp }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a short rest gives neither the maximum nor any hit point back`() {
+        // Given
+        val drained = aRunAs(SRD_FIGHTER).withPlayer { it.copy(hp = 4, effects = listOf(loweredBy(6))) }
+        val expected = 6 to 4
+
+        // When
+        val actual = drained.after(drained.running(DndFrame.FinishRest(Rest.Short, drained.restStart())).events).player
+            .let { it.maxHp(SRD_RULEBOOK) to it.hp }
 
         // Then
         assertEquals(expected, actual)

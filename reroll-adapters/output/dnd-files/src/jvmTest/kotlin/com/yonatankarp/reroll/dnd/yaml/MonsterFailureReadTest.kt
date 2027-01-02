@@ -24,6 +24,8 @@ private fun aBreath(onFail: String, damage: String = "[]", edges: String = "") =
 
 private const val SOME_DAMAGE = "[{ amount: { dice: 2d6 }, type: necrotic }]"
 private const val CHARMED = "{ kind: applyCondition, condition: charmed, duration: { minutes: 1 } }"
+private const val BLINDED_WHILE_RESTRAINED =
+    "{ kind: applyCondition, condition: blinded, duration: { minutes: 1 }, endsWith: restrained }"
 private const val ACID_LATER =
     "{ kind: modifier, modifier: { kind: lingeringDamage, when: turnEnd, damage: [{ amount: { dice: 5d4 }, type: acid }], once: true }, " +
         "duration: { until: yourNextTurnEnd } }"
@@ -173,7 +175,20 @@ class MonsterFailureReadTest {
                 aBreath(restrained("secondFailure: { $petrified }").replace("repeatSave: true", "repeatSave: false")) to
                     listOf(NotPlayedYet(at("onFail.0"), "secondFailure"))
                 ),
-            "a maximum lowered by no damage" to (aBreath("$CHARMED, { kind: drainMaxHp }") to listOf(NotPlayedYet(at("onFail"), "onFail"))),
+            "a grapple for a worse condition" to (
+                aBreath(restrained("secondFailure: { condition: grappled, duration: { minutes: 1 } }")) to
+                    listOf(NotPlayedYet(at("onFail.0.secondFailure.condition"), "grappled"))
+                ),
+            "a worse condition beside another condition" to (
+                aBreath("$CHARMED, ${restrained("secondFailure: { $petrified }")}") to listOf(NotPlayedYet(at("onFail"), "onFail"))
+                ),
+            "a condition tied to one only small creatures take" to (
+                aBreath("${restrained("maxSize: medium")}, $BLINDED_WHILE_RESTRAINED") to listOf(NotPlayedYet(at("onFail"), "onFail"))
+                ),
+            "a maximum lowered beside a condition" to (
+                aBreath("$CHARMED, { kind: drainMaxHp }", SOME_DAMAGE) to listOf(NotPlayedYet(at("onFail"), "onFail"))
+                ),
+            "a maximum lowered by no damage" to (aBreath("{ kind: drainMaxHp }") to listOf(NotPlayedYet(at("damage"), "damage"))),
             "later damage beside a condition" to (aBreath("$CHARMED, $ACID_LATER", SOME_DAMAGE) to listOf(NotPlayedYet(at("onFail"), "onFail"))),
             "later damage for another time" to (
                 aBreath(ACID_LATER.replace("yourNextTurnEnd", "yourNextTurnStart"), SOME_DAMAGE) to

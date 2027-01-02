@@ -2,10 +2,12 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 // A piece of a failed save written in a shape the rules do not know, with an unknown key, a key missing, a value of
 // another type or a number where a map belongs, is told whole as a piece not played yet, never refused: content may write
-// more than the rules play. A stat block's save action is then left out, and a spell plays without what is told.
+// more than the rules play. A stat block's save action is then left out, and a spell plays without what is told. A key
+// misspelt in the save itself, or in a condition a stat block gives, is refused.
 
 private const val LATER = "{ until: yourNextTurnEnd }"
 private const val DICE = "[{ amount: { dice: 2d4 }, type: acid }]"
@@ -16,17 +18,19 @@ private fun laterDamage(modifier: String, duration: String = LATER) =
 private fun worsening(secondFailure: String) =
     "{ kind: applyCondition, condition: restrained, duration: { minutes: 1 }, repeatSave: true, secondFailure: $secondFailure }"
 
-private fun aBreath(onFail: String = "", edges: String = "[]") = aMonsterWith(
+private fun theBreath(onFail: String = "", edges: String = "[]", rest: String = "") =
     "actions: [$A_CLAW, { name: Breath, activation: { cost: [action], targeting: { creatures: 1, range: 60, side: enemy }, " +
         "resolution: { kind: save, ability: con, dc: { base: 13, add: [] }, damage: [{ amount: { dice: 2d6 }, type: necrotic }], " +
-        "onSuccessDamage: none, onFail: [$onFail], onSuccess: [], edges: $edges } } }]",
-)
+        "onSuccessDamage: none, onFail: [$onFail], onSuccess: [], edges: $edges$rest } } }]"
 
-private fun aBlast(onFail: String, higher: String = "") = aSpellWith(
+private fun aBreath(onFail: String = "", edges: String = "[]") = aMonsterWith(theBreath(onFail, edges))
+
+private fun theBlast(onFail: String = "", higher: String = "", rest: String = "") =
     "level: 1, duration: instantaneous, ${higher}activation: { cost: [action, slot], targeting: { creatures: 1, range: 60, side: enemy }, " +
         "resolution: { kind: save, ability: con, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d6 }, type: radiant }], " +
-        "onSuccessDamage: half, onFail: [$onFail] } }",
-)
+        "onSuccessDamage: half, onFail: [$onFail]$rest } }"
+
+private fun aBlast(onFail: String, higher: String = "") = aSpellWith(theBlast(onFail, higher))
 
 private fun told(place: String, piece: String) = listOf(NotPlayedYet(place, piece))
 
@@ -140,5 +144,35 @@ class FailedSaveMisreadTest {
 
         // Then
         assertRows(expected, actual)
+    }
+
+    @Test
+    fun `a misspelt key of a stat block's save, or of a condition it gives, is refused`() {
+        // Given
+        val rows = mapOf(
+            "edgs for edges" to (theBreath(rest = ", edgs: []") to "0.$BREATH: unknown key \"edgs\""),
+            "maxSiz for maxSize" to (
+                theBreath("{ kind: applyCondition, condition: prone, duration: { minutes: 1 }, maxSiz: medium }") to "0.$BREATH.onFail.0: unknown key \"maxSiz\""
+                ),
+        )
+        val expected = rows.mapValues { (_, row) -> listOf(row.second) }
+
+        // When
+        val actual = rows.eachRead { (written, _) -> toldOfAMonsterWith(written) }
+
+        // Then
+        assertRows(expected, actual)
+    }
+
+    @Test
+    fun `a misspelt key of a spell's save is refused`() {
+        // Given
+        val expected = listOf("0.activation.resolution: unknown key \"edgs\"")
+
+        // When
+        val actual = toldOfASpellWith(theBlast(rest = ", edgs: []"))
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

@@ -237,6 +237,23 @@ class FailedSaveSpellTest {
     }
 
     @Test
+    fun `the tactics weigh a charm saved against with advantage below one saved against on one d20`() {
+        // Given
+        val plain = aSpellSavedAgainst("made-up-plain-charm", Spell.Resolution.Save(Ability.Wisdom, A_CHARM_LEFT))
+        val expected = listOf(A_CHARM, plain)
+
+        // When
+        val actual = listOf(plain, A_CHARM).sortedBy { spell ->
+            val fight = theWizardFacing(spell)
+            val cast = TurnChoice.Cast(spell.id, TurnChoice.Cast.Aim.At(THE_RUIN, TurnChoice.Use.Looks.HitPoints(30)))
+            checkNotNull(Judge(fight, fight.player, ARENA_RULEBOOK).worth(fight.player, cast))
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a type of creature a spell's save goes worse for is likely to fail it, rolled twice or not at all`() {
         // Given: DC 13 is missed by 12 faces in 20, even odds on one d20; on the lower of two, 336 in 400
         val spells = SaveEdge.Roll.entries.map { aHurting("made-up-blight", DamageType.Necrotic, edges = listOf(SaveEdge(setOf(CreatureType.Plant), it))) }

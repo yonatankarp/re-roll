@@ -86,8 +86,10 @@ internal val MONSTER_SAVE: Reads<Monster.Save> = kinded(
             // A save that deals no damage, gives no condition and does nothing else told is told by its damage, so it is
             // never left out unsaid.
             if (damage.isEmpty() && afflicts.isEmpty() && allPlayed) tellAt("damage", "damage")
-            if (afflicts.map { it.condition }.distinct().size != afflicts.size || !tiedWithin(afflicts)) tellAt("onFail", "onFail")
-            if (!leftWith(riders, afflicts, damage)) tellAt("onFail", "onFail")
+            if (afflicts.map { it.condition }.distinct().size != afflicts.size || !tiedWithin(afflicts) || !worsenedAlone(afflicts)) {
+                tellAt("onFail", "onFail")
+            }
+            if (!leftWith(riders, afflicts)) tellAt("onFail", "onFail")
             val plays = ability != null && dc != null && (damage.isNotEmpty() || afflicts.isNotEmpty()) && allPlayed
             if (plays) Monster.Save(ability, dc, damage, halved, afflicts, immunities.singleOrNull(), riders, edges) else null
         },
@@ -96,21 +98,19 @@ internal val MONSTER_SAVE: Reads<Monster.Save> = kinded(
 )
 
 // Whether each condition tied to another ends with one the same save gives, not itself, and given on every failure
-// the tied one is given on, so it is never given without the condition it ends with.
+// the tied one is given on, to a creature of any size, so it is never given without the condition it ends with.
 private fun tiedWithin(afflicts: List<Monster.Afflict>): Boolean = afflicts.all { tied ->
     val root = tied.endsWith?.let { root -> afflicts.find { it.condition == root } }
-    tied.endsWith == null || (root != null && root !== tied && (root.failedBy ?: 0) <= (tied.failedBy ?: 0))
+    tied.endsWith == null || (root != null && root !== tied && root.largest == null && (root.failedBy ?: 0) <= (tied.failedBy ?: 0))
 }
 
-// Whether what a failure leaves besides its conditions fits with the rest: each thing once, a maximum lowered by damage
-// the save deals, and damage dealt later alone, as one never dealt, its turn passed over, ends with all that its source left.
-private fun leftWith(riders: List<Rider>, afflicts: List<Monster.Afflict>, damage: List<Damage>): Boolean =
-    riders.distinct().size == riders.size && riders.all { rider ->
-        when (rider) {
-            is Rider.DamageAtItsTurnEnd -> riders.size == 1 && afflicts.isEmpty()
-            Rider.LowersItsMaxHp -> damage.isNotEmpty()
-        }
-    }
+// Whether a condition a second failure worsens is all the save gives, as that failure ends whatever the save left.
+private fun worsenedAlone(afflicts: List<Monster.Afflict>): Boolean = afflicts.size <= 1 || afflicts.none { it.worse != null }
+
+// Whether what a failure leaves besides its conditions is all it leaves: a maximum lowered would come back as a
+// condition beside it ends, and later damage never dealt, its turn passed over, ends with all that its source left.
+private fun leftWith(riders: List<Rider>, afflicts: List<Monster.Afflict>): Boolean =
+    riders.isEmpty() || (riders.size == 1 && afflicts.isEmpty())
 
 // The DC a stat block prints: a whole number, at least 1, with nothing added to it, which is told.
 private val PRINTED_DC: Reads<Dc> = Keys.map {
@@ -236,9 +236,10 @@ private fun lastingOf(lasts: Lasts): Monster.Lasting? = when (lasts) {
 }
 
 // The worse condition a second failure leaves, kept for its own time and ended by damage where it says so; one counted
-// over several failures is told.
+// over several failures is told, as is Grappled, which needs its escape DC.
 private val WORSE_LEFT: Reads<Monster.Afflict.Worse> = Keys.map {
     val condition = required("condition", Values.oneOf(Words.conditions))
+    if (condition == Condition.Grappled) tellAt("condition", "grappled")
     val lasting = optional("duration", LASTS)?.let(::lastingOf)
     val endsOnDamage = optional("endsOnDamage", Values.trueOrFalse) == true
     notPlayed("count")
