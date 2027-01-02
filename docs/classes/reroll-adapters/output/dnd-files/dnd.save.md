@@ -51,6 +51,8 @@ classDiagram
         +write(event: DndEvent) Kinded
     }
     class `FrameRecords` {
+        ~applyHit() DndFrame.ApplyHit
+        ~applyHitFields(hit: DndFrame.ApplyHit) Array#lt;Pair#lt;String, Stored?#gt;#gt;
         +choosingGear() DndFrame.ChoosingGear
         +choosingGear(step: DndFrame.ChoosingGear) Stored.Record
         +lucked() DndFrame.Lucked

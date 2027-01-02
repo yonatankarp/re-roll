@@ -16533,6 +16533,48 @@ Riposte prints it.
   `advantage` and `approach` untold, an attack back beside a lasting bonus, a targeting writing more or of two, any
   action taken as an attack, the attack's place off by one.
 
+## RX4 (#238 lane 8, #310): a feature used on one's own hit, a goliath's Giant Ancestry
+
+The first of lane RX's party-side triggers: a feature its user may use once its attack roll hits, before the damage is
+rolled (`afterHit: attack`), offered through a new question, `hitOffer`, in the option list (no new screen). Only the
+SRD goliath's Fire's Burn, Frost's Chill and Hill's Tumble play through it here; the class features written
+`afterHit` (Brutal, Stunning, Cunning and Devious Strikes, Open Hand Technique, Quivering Palm, Hurl Through Hell) are
+the class lanes', built on the same offer.
+
+- **Saved** (approved on #310). The `applyHit` frame keeps `riding`, the features used on the hit in the order picked,
+  written only when there are any, and `settled`, written only when true, once the attacker went on with the hit. The
+  question is `hitOffer {attacker, hit, features}`, the features still offered. A save from before reads as it was.
+  Refused as malformed: an offer of no feature, of one twice, of one already riding the hit, to another than the hit's
+  attacker, and a hit ridden by one feature twice or by a feature written as no id.
+- **Read** (`HitRiderFile`). For a use of one pool and nothing else, at the foe hit (`creatures: 1`, `side: enemy`)
+  within the targeting's `range` and no larger than its `maxSize` where written, an automatic resolution's dice of
+  damage, each of one type, Speed 10 feet less until the user's next turn starts, and Prone: a `Passive.HitRider`. Any
+  other cost, reach, resolution kind or effect, or one doing nothing, is told.
+- **Played** (`HitRiders.kt`, `Hit.kt`). Before a hit's damage is rolled, and until the attacker has settled, the
+  features it may still use are worked out: each it has that is not riding the hit already, whose pool has a use left
+  once those riding it have taken theirs (two sharing a pool never spend more than it holds), at a target within its
+  reach and no larger than it says. The player is asked (the prompt names no Armor Class); a companion takes the first
+  at once, and the tactics answer the first offered. Each answer is the hit again, the feature riding it or the hit
+  settled, so the rest are offered again after each. Once nothing is left to offer, the riding features' dice are rolled
+  after the hit's own, favors' and marks', in the order picked, twice over on a Critical Hit as the SRD's Critical Hits
+  say of other damage dice; once the rest has hurt the target, each spends its use and its damage is dealt with the hit
+  as one instance; then Frost's Chill's
+  `Modifier.Slowed` until the attacker's next turn starts and Hill's Tumble's Prone (none on a creature Prone already or
+  immune) are left, but only on a target the hit damaged and did not drop. No die is drawn for a hit nothing rides.
+- **Weaker than printed, recorded here.** Giant Ancestry's "hit a target with an attack roll and deal damage to it" is
+  read as the hit's own damage, favors and marks included, hurting the target: where it deals none, the riding features
+  spend nothing and do nothing, though their dice are rolled. A feature a saved hit names that its attacker no longer
+  has is passed over in play, not refused by the save, which reads no build. The shipped ancestries' data gives them a
+  range of 120 feet that the printed trait does not have, so a hit from farther off (a longbow's long range) is offered
+  none; the data is kept as it is.
+- **View** (`AskedWords`, and the draws-nothing lists of `Aims`, `Spots`, `TurnHead`, `Cards`, `Choices`, `Creations`
+  and `Stalls`): each feature offered as "Use Fire’s Burn on Goblin Warrior", then "Go on with the hit".
+- **Tests.** `HitRiderOfferTest` (14), `HitRiderDealtTest` (11), `HitOfferTest` (3); `FeatureOnAHitReadTest` (11, the
+  three shipped ancestries among them); `HitOfferSavedTest` (8); the golden save gains two ridden hits and an offer.
+- **Mutants**: 12 planted, 12 killed (a riding feature offered again, a shared pool overspent, the size limit and the
+  reach dropped, no doubling on a Critical Hit, riders dealt or spent where the hit hurt nothing, effects on a dropped
+  target, a companion asked, Prone given to one immune, `settled` read as true, `riding` not read back).
+
 ## #285: a stat block's Invisibility, ended by its bearer's own deeds
 
 Option A of the Coordinator question on #285, approved with its policy.

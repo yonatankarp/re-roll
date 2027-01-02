@@ -283,9 +283,11 @@ internal fun missKept(frame: DndFrame.KeepTheMiss, state: DndState, rulebook: Ru
  * then a look at the fight.
  */
 internal fun hitApplied(frame: DndFrame.ApplyHit, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
+    // The attacker settles on the features it uses on the hit before any of its damage is rolled.
+    state.riderOffer(frame, rulebook)?.let { return it }
     val struck = state.hit(
         frame.attacker, frame.action, frame.target, frame.critical, frame.edge, frame.withoutModifier, frame.slot, frame.type,
-        rulebook, dice,
+        rulebook, dice, frame.riding,
     )
     val dealt = struck.events
     val damage = dealt.damageTo(frame.target)

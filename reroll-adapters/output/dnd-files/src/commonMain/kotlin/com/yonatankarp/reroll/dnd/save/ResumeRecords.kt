@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseOrbType
 import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
+import com.yonatankarp.reroll.dnd.system.HitOffer
 import com.yonatankarp.reroll.dnd.system.HitPointsChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
@@ -199,6 +200,12 @@ internal class ResumeRecords(
             "trigger" to frames.trigger(resume.trigger),
             "reactions" to objects(resume.reactions, frames::reaction),
         )
+        is HitOffer -> kinded(
+            "hitOffer",
+            "attacker" to resume.attacker.stored,
+            "hit" to fieldsOf(*frames.applyHitFields(resume.hit)),
+            "features" to texts(resume.features.map { it.toString() }),
+        )
         is ChooseRetarget -> kinded(
             "chooseRetarget",
             "attacker" to resume.attacker.stored,
@@ -363,6 +370,11 @@ internal class ResumeRecords(
                     fields.record("trigger") { it.trigger() },
                     fields.list("reactions", Item.record { it.reaction() }),
                 )
+            }
+        },
+        "hitOffer" to { fields ->
+            with(frames) {
+                HitOffer(fields.actor("attacker"), fields.record("hit") { it.applyHit() }, fields.list("features", Item.value(::featureId)))
             }
         },
         "luckOffer" to { fields ->

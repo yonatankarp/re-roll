@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Yaml
@@ -65,6 +66,15 @@ internal val ATTACK_REACH: Reads<AttackReach> = { value, at, found ->
 
 /** Whom a stat block's attack reaches, and whether it spares a creature its user grapples. */
 internal class AttackReach(val reach: Feature.Activation.Reach, val sparesItsGrappled: Boolean)
+
+/** Whom a feature used on a hit reaches, as [REACH] reads creatures, and the largest it may be (`maxSize`), if written. */
+internal val SIZED_REACH: Reads<SizedReach> = Keys.map {
+    val largest = optional("maxSize", Values.oneOf(Words.sizeOf))
+    creatures(read = arrayOf("maxSize"))?.let { SizedReach(it.reach, largest) }
+}
+
+/** Whom a feature used on a hit reaches, and the largest it may be. */
+internal class SizedReach(val reach: Feature.Activation.Reach, val largest: Size?)
 
 private val SELF: Reads<Feature.Activation.Reach> = Keys.map {
     val itself = required("self", Values.trueOrFalse)

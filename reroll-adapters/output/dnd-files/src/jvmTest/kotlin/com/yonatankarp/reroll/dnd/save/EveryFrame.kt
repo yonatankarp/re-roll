@@ -283,6 +283,15 @@ private val REROLLS_KEEPING: List<DndFrame> = listOf(
     DndFrame.Reroll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, kept = D20Face.of(14), added = 3),
 )
 
+/** A goliath ancestry's feature of the SRD, by the part of its id after `goliath-`. */
+fun anAncestry(giant: String): Feature.Id = Feature.Id(requireNotNull(ContentId.parse("srd52:feature/goliath-$giant-giant-ancestry")))
+
+/** A hit with features riding it, the attacker still choosing, and one it has settled on, since #310's hit offer. */
+val RIDDEN_HITS: List<DndFrame> = listOf(
+    DndFrame.ApplyHit(PLAYER, A_DAGGER, THE_GOBLIN, false, Edge.None, riding = listOf(anAncestry("fire"), anAncestry("hill"))),
+    DndFrame.ApplyHit(PLAYER, A_DAGGER, THE_GOBLIN, true, Edge.Advantage, riding = listOf(anAncestry("frost")), settled = true),
+)
+
 /**
  * Every step the rules run, then those added since, and every alternative one holds, every edge among them, every
  * kind of origin pick, and preparing spells for each reason, as one more and in place of another.
@@ -310,4 +319,4 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.GiveCondition(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, Condition.Deafened) +
         DndFrame.BuildStep(PLAYER, listOf(skills(Skill.Insight)), DndFrame.BuildStep.HitPointsPick.Roll) +
         // A move by the shorter way the player chose, since #416.
-        DndFrame.Move(PLAYER, Square(3, 6), shorter = true) + SAVES_AGAINST_AN_ACTION + WARDING
+        DndFrame.Move(PLAYER, Square(3, 6), shorter = true) + SAVES_AGAINST_AN_ACTION + WARDING + RIDDEN_HITS

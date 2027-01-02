@@ -731,6 +731,10 @@ classDiagram
     class `Shapes.StartingIn` {
         +reach(printedFor: List#lt;String#gt;) Boolean
     }
+    class `SizedReach` {
+        +largest: Size?
+        +reach: Feature.Activation.Reach
+    }
     class `Spared` {
         +exhaustionImmune: Boolean
         +peoples: Set#lt;String#gt;
@@ -896,6 +900,10 @@ classDiagram
     }
     class `UsedFeature.OnTurn` {
         +activation: Feature.Activation
+    }
+    class `UsedFeature.Rides` {
+        <<data>>
+        +rider: Passive.HitRider
     }
     class `UsedFeature.RollsAgain` {
         <<data>>
@@ -1065,6 +1073,7 @@ classDiagram
     `UsedFeature` <|.. `UsedFeature.ActionStrike`
     `UsedFeature` <|.. `UsedFeature.Lucky`
     `UsedFeature` <|.. `UsedFeature.OnTurn`
+    `UsedFeature` <|.. `UsedFeature.Rides`
     `UsedFeature` <|.. `UsedFeature.RollsAgain`
     `UsedFeature` <|.. `UsedFeature.StrikesBack`
     `UsedFeature` <|.. `UsedFeature.SwapsInitiative`

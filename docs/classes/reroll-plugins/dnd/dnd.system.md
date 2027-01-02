@@ -398,6 +398,8 @@ classDiagram
         +critical: Boolean
         +edge: Edge
         +leapt: List#lt;ActorId#gt;
+        +riding: List#lt;Feature.Id#gt;
+        +settled: Boolean
         +slot: Spell.Level?
         +target: ActorId
         +type: DamageType?
@@ -1035,6 +1037,26 @@ classDiagram
         +name: String
         +option: Option
         +takesARest: Boolean
+    }
+    class `HitOffer` {
+        <<data>>
+        +DECLINE: Option.Id$
+        +answered(answer: Option.Id) DndFrame
+        +attacker: ActorId
+        +features: List#lt;Feature.Id#gt;
+        +hit: DndFrame.ApplyHit
+        +offered: List#lt;Offering#lt;HitOffer.Answer#gt;#gt;
+        +options: List#lt;Option#gt;
+    }
+    class `HitOffer.Answer` {
+        <<sealed interface>>
+    }
+    class `HitOffer.Answer.Decline` {
+        <<data object>>
+    }
+    class `HitOffer.Answer.Use` {
+        <<data>>
+        +feature: Feature.Id
     }
     class `HitPointsChoice` {
         +AVERAGE: Option.Id$
@@ -2122,6 +2144,7 @@ classDiagram
     `DndResume` <|.. `ChooseOrbType`
     `DndResume` <|.. `ChooseRetarget`
     `DndResume` <|.. `GearChoice`
+    `DndResume` <|.. `HitOffer`
     `DndResume` <|.. `HitPointsChoice`
     `DndResume` <|.. `InitiativeSwap`
     `DndResume` <|.. `LevelChoice`
@@ -2164,6 +2187,8 @@ classDiagram
     `GearChoice.Change` <|.. `GearChoice.Change.Equip`
     `GearChoice.Change` <|.. `GearChoice.Change.Stow`
     `GearChoice.Change` <|.. `GearChoice.Change.Unattune`
+    `HitOffer.Answer` <|.. `HitOffer.Answer.Decline`
+    `HitOffer.Answer` <|.. `HitOffer.Answer.Use`
     `InitiativeSwap.Place` <|.. `InitiativeSwap.Place.Keep`
     `InitiativeSwap.Place` <|.. `InitiativeSwap.Place.SwapWith`
     `MoveTo.Step` <|.. `MoveTo.Step.Stay`
@@ -2320,6 +2345,9 @@ classDiagram
     `EdgeRule.Roll` --> `Rulebook` : rulebook
     `GearChoice` *-- `GearChoice.Change` : changes
     `GearChoice` --> `DndFrame.ChoosingGear` : step
+    `HitOffer` *-- `HitOffer.Answer` : offered
+    `HitOffer` --> `DndFrame.ApplyHit` : hit
+    `HitOffer` --> `Offering` : offered
     `InitiativeSwap` *-- `InitiativeSwap.Place` : offered
     `InitiativeSwap` --> `Offering` : offered
     `Judge` --> `Rulebook` : rulebook

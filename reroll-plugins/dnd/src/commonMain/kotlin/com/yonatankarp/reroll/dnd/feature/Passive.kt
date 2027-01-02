@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.feature
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -147,6 +148,33 @@ sealed interface Passive {
 
             /** One melee attack with a weapon or an Unarmed Strike, as Retaliation's. */
             data object Attack : Does
+        }
+    }
+
+    /**
+     * Once its attack roll hits a target within [feet], before the damage is rolled, it may spend a use of [spends] to do
+     * each of [does] to the target, one no larger than [largest] where it says, as Fire's Burn's 1d10 Fire damage and
+     * Hill's Tumble's Prone; what it does besides damage only once the hit deals the target some.
+     */
+    class HitRider(val spends: Pool, does: List<Does>, val largest: Size?, val feet: Int) : Passive {
+        val does: List<Does> = does.toList()
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+
+        init {
+            require(this.does.isNotEmpty()) { "A feature used on a hit does something" }
+            require(feet >= 1) { "A feature used on a hit reaches at least 1 foot, not $feet" }
+        }
+
+        /** What it does to the target. */
+        sealed interface Does {
+            /** [dice] of [type] damage, dealt with the hit's own and rolled twice over on a Critical Hit. */
+            data class Damage(val dice: DiceExpression, val type: DamageType) : Does
+
+            /** Its Speed is 10 feet less until the user's next turn starts, as Frost's Chill's. */
+            data object Slowed : Does
+
+            /** It has the Prone condition. */
+            data object Prone : Does
         }
     }
 

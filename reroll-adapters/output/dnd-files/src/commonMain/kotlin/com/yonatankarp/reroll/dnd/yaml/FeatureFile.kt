@@ -36,15 +36,18 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
     val activations = used.mapNotNull {
         when (it) {
             is UsedFeature.OnTurn -> it.activation
-            UsedFeature.SwapsInitiative, is UsedFeature.RollsAgain, is UsedFeature.StrikesBack, is UsedFeature.Lucky, UsedFeature.ActionStrike -> null
+            UsedFeature.SwapsInitiative, is UsedFeature.RollsAgain, is UsedFeature.StrikesBack, is UsedFeature.Lucky, UsedFeature.ActionStrike,
+            is UsedFeature.Rides,
+            -> null
         }
     }
     // Swapping Initiative is something the feature lets its bearer do whenever a fight starts, making a foe roll again
-    // whenever one hits it, and spending a Luck Point before its own saves and checks.
+    // whenever one hits it, spending a Luck Point before its own saves and checks, and using it on its own hit.
     val passives = written + listOfNotNull(Passive.InitiativeSwap.takeIf { UsedFeature.SwapsInitiative in used }) +
         used.filterIsInstance<UsedFeature.RollsAgain>().map { Passive.RollAgain(it.spends, it.seen) } +
         used.filterIsInstance<UsedFeature.Lucky>().map { Passive.Lucky(it.spends, it.tests) } +
-        used.filterIsInstance<UsedFeature.StrikesBack>().map { it.strikes }
+        used.filterIsInstance<UsedFeature.StrikesBack>().map { it.strikes } +
+        used.filterIsInstance<UsedFeature.Rides>().map { it.rider }
     val uses = when (val resources = written("resources")) {
         is Yaml.Sequence -> if (resources.items.size > 1) null.also { notPlayed("resources") } else optional("resources", ONE_RESOURCE)
         null, is Yaml.Mapping, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> optional("resources", ONE_RESOURCE)

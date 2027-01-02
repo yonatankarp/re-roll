@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.FightReads
 import com.yonatankarp.reroll.dnd.system.GearChoice
+import com.yonatankarp.reroll.dnd.system.HitOffer
 import com.yonatankarp.reroll.dnd.system.HitPointsChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
@@ -94,7 +95,7 @@ internal object Spots {
                 }
             }
             is PickTargets, is InitiativeSwap, is CastOn, is MissedAttack, is ChooseCommand, is ChooseCondition, is ChooseForm, is ChooseHindrance,
-            is ChooseOrbType, is ChooseLeap, is ReactionOffer, is LuckOffer, is ChooseCharacter, is GearChoice, is LevelChoice, is HitPointsChoice, is MakeHero, is ShopChoice,
+            is ChooseOrbType, is ChooseLeap, is ReactionOffer, is LuckOffer, is HitOffer, is ChooseCharacter, is GearChoice, is LevelChoice, is HitPointsChoice, is MakeHero, is ShopChoice,
             is ShortRestChoice, is PrepareChoice,
             -> emptyList()
         }
@@ -146,7 +147,7 @@ internal object Spots {
             resume.offered.first { it.what == PickTargets.Offered.Back }.option.id,
         )
         is AimArea -> Combat.Picking("Choose where it lands", null, resume.offered.first { it.what == AimArea.Aimed.Back }.option.id)
-        is TurnOf, is MoveTo, is InitiativeSwap, is CastOn, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseCondition, is ChooseForm, is ChooseHindrance,
+        is TurnOf, is MoveTo, is InitiativeSwap, is CastOn, is MissedAttack, is ReactionOffer, is LuckOffer, is HitOffer, is ChooseCommand, is ChooseCondition, is ChooseForm, is ChooseHindrance,
         is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is HitPointsChoice, is MakeHero, is ShopChoice,
         is ShortRestChoice, is PrepareChoice,
         -> null
@@ -155,7 +156,7 @@ internal object Spots {
     /** How many times [fighter] is chosen so far while [resume] picks targets, 0 where none are picked. */
     fun chosen(resume: DndResume, fighter: ActorId): Int = when (resume) {
         is PickTargets -> resume.picked.count { it == fighter }
-        is TurnOf, is MoveTo, is AimArea, is InitiativeSwap, is CastOn, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseCondition, is ChooseForm, is ChooseHindrance,
+        is TurnOf, is MoveTo, is AimArea, is InitiativeSwap, is CastOn, is MissedAttack, is ReactionOffer, is LuckOffer, is HitOffer, is ChooseCommand, is ChooseCondition, is ChooseForm, is ChooseHindrance,
         is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is HitPointsChoice, is MakeHero, is ShopChoice,
         is ShortRestChoice, is PrepareChoice,
         -> 0
@@ -175,7 +176,7 @@ internal object Spots {
             is Trigger.Damaged -> null
             is Trigger.Targeted -> null
         }
-        is TurnOf, is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is CastOn, is MissedAttack, is LuckOffer, is ChooseCommand, is ChooseCondition, is ChooseForm, is ChooseHindrance,
+        is TurnOf, is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is CastOn, is MissedAttack, is LuckOffer, is HitOffer, is ChooseCommand, is ChooseCondition, is ChooseForm, is ChooseHindrance,
         is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is HitPointsChoice, is MakeHero, is ShopChoice,
         is ShortRestChoice, is PrepareChoice,
         -> null

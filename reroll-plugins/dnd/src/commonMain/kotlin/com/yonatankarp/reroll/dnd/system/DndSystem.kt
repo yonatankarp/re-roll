@@ -268,7 +268,7 @@ class DndSystem(private val rulebook: Rulebook) :
      * party's ([partyTurn], [partyMove]). A miss is rerolled, the first command offered given, the condition worth most
      * on its target given ([conditionPolicy]), the first form offered given (the lowest challenge rating, then the
      * fewest Hit Points, [formsFor]), the first ability offered hindered, Initiative kept rather than swapped, the first
-     * Reaction offered taken, and a Luck Point spent on a save
+     * Reaction offered taken, the first feature offered used on its hit, and a Luck Point spent on a save
      * and never on a check or its own attack roll, and on a foe's attack roll against it only once that is worth it
      * ([worthImposing]). An orb is cast of the type its target takes the most from
      * ([orbTypePolicy]) and leaps to the first creature offered, the nearest, then the fewest Hit Points. An attack whose
@@ -290,6 +290,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is InitiativeSwap -> InitiativeSwap.KEEP.id
             is CastOn -> asked.options.first().id
             is ReactionOffer -> asked.offered.first().option.id
+            is HitOffer -> asked.options.first().id
             is LuckOffer -> luckPolicy(asked, state, rulebook)
             is PickTargets -> state.pickPolicy(asked, rulebook)
             is AimArea -> state.aimPolicy(asked, rulebook)
@@ -326,7 +327,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is ChooseCharacter, is ShopChoice, is ChooseHindrance -> false
         is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is CastOn, is PickTargets, is AimArea, is ChooseCommand, is ChooseCondition, is ChooseForm,
         is GearChoice,
-        is ShortRestChoice, is LevelChoice, is HitPointsChoice, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer, is PrepareChoice,
+        is ShortRestChoice, is LevelChoice, is HitPointsChoice, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is HitOffer, is LuckOffer, is PrepareChoice,
         -> true
     }
 

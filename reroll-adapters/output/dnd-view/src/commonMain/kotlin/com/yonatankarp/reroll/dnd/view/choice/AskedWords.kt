@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.FightReads
 import com.yonatankarp.reroll.dnd.system.GearChoice
+import com.yonatankarp.reroll.dnd.system.HitOffer
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.LuckOffer
@@ -230,6 +231,14 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
                 is Trigger.Hit -> "Take the hit"
                 is Trigger.Damaged, is Trigger.Targeted -> "Let it pass"
             }
+        }
+    }
+
+    /** Each feature the attacker may use on its hit by name and the creature hit ("Use Fire’s Burn on Goblin"), then going on. */
+    fun of(resume: HitOffer): Map<Option.Id, String> = worded(resume.offered) { answer ->
+        when (answer) {
+            is HitOffer.Answer.Use -> "Use ${names.nameOf(answer.feature.content)} on ${names.of(resume.hit.target, state)}"
+            HitOffer.Answer.Decline -> "Go on with the hit"
         }
     }
 

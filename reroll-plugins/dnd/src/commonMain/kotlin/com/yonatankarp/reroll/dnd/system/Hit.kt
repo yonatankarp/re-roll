@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.damage.DamageTaken
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -24,7 +25,10 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * at least 0, is then dealt type by type in the order the attack lists them, as [dealt] does. A levelled spell deals
  * the damage of the [slot] it was cast with. Each favor on the attacker its weapon hit carries ([favorsOn]), then each
  * mark the attacker left on the target ([marksBy]), rolls its dice, twice over on a Critical Hit, after the attack's own
- * and deals them after it, in that order. A target with a stat block's damage cut, as Deflect Missile, rolls it after
+ * and deals them after it, in that order. Each feature [riding] the hit rolls its damage after them, in the order picked
+ * and twice over on a Critical Hit; once the rest has dealt the target damage, it spends its use, deals its own and
+ * leaves the rest of what it does once all is dealt ([ridersLeft]), and otherwise does nothing.
+ * A target with a stat block's damage cut, as Deflect Missile, rolls it after
  * them all and takes it off them before any is dealt ([cut]). A stat block action printed to grapple then grapples the
  * target, as [grappledOnAHit] says, a stat block action leaves the other effects its hit prints, as [leftOnAHit] says,
  * and the spell leaves its rider on it, as [riderOf] says. A spell
@@ -43,6 +47,7 @@ internal fun DndState.hit(
     type: DamageType?,
     rulebook: Rulebook,
     dice: Dice,
+    riding: List<Feature.Id> = emptyList(),
 ): Struck {
     val hitting = actors.getValue(attacker)
     val attack = hitting.knownActions(rulebook).single { it.id == action }.attack
@@ -79,15 +84,26 @@ internal fun DndState.hit(
     // dealt after it.
     val favors = hitting.favorsOn(action).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val marks = actors.getValue(target).marksBy(attacker).map { mapOf(it.type to it.dice.roll(dice, times)) }
+    // The features riding the hit add their damage after the rest, rolled twice over on a Critical Hit as its own is.
+    val ridden = ridersDamage(hitting, riding, times, dice)
     val rider = riderOf(hitting, action, target, slot, rulebook).map { Occurrence.Own(it) }
     // A stat block's Reaction may cut the damage once it is all rolled, before any of it is dealt.
-    val cut = cut(listOf(byType) + favors + marks, attack, actors.getValue(target), rulebook, dice)
-    val parts = cut?.parts ?: (listOf(byType) + favors + marks)
+    val cut = cut(listOf(byType) + favors + marks + ridden, attack, actors.getValue(target), rulebook, dice)
+    val parts = cut?.parts ?: (listOf(byType) + favors + marks + ridden)
     events += cut?.spent.orEmpty().map { Occurrence.Own(it) }
     // Favors and marks are a spell's, so only the attack's own damage can be a nonmagical attack's.
     val nonmagical = hitting.attacksNonmagically(action, rulebook)
-    val struck = parts.foldIndexed(events.toList()) { index, so, hits ->
+    val own = parts.size - ridden.size
+    val struckOwn = parts.take(own).foldIndexed(events.toList()) { index, so, hits ->
         so + afterOwn(so).dealt(target, hits, critical, rulebook, dice, laughs = false, nonmagicalAttack = nonmagical && index == 0)
+    }
+    // The features riding the hit are used only once the rest of it has dealt the target damage: each spends its use
+    // and deals its own after it.
+    val hurt = struckOwn.drop(events.size).damageTo(target) > 0
+    val struck = if (hurt) {
+        parts.drop(own).fold(struckOwn + ridersSpent(hitting, riding)) { so, hits -> so + afterOwn(so).dealt(target, hits, critical, rulebook, dice, laughs = false) }
+    } else {
+        struckOwn
     }
     // One hit sets off one fit of laughter at most, however many parts its damage is dealt in.
     val laughed = if (struck.drop(events.size).damageTo(target) > 0) {
@@ -98,7 +114,8 @@ internal fun DndState.hit(
     val dealt = struck + laughed
     val grappled = grappledOnAHit(hitting, action, target, dealt, rulebook)
     val left = leftOnAHit(hitting, action, target, dealt, rulebook)
-    return Struck(dealt + stabilized(hitting, action, target, dealt, rulebook) + grappled + left + rider, faces.distinct().size < faces.size)
+    val rode = afterOwn(dealt + grappled + left + rider).ridersLeft(hitting, riding, target, hurt, rulebook)
+    return Struck(dealt + stabilized(hitting, action, target, dealt, rulebook) + grappled + left + rider + rode, faces.distinct().size < faces.size)
 }
 
 /**

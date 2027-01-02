@@ -18,6 +18,7 @@ classDiagram
         +of(resume: ChooseOrbType) Map#lt;Option.Id, String#gt;
         +of(resume: ChooseRetarget) Map#lt;Option.Id, String#gt;
         +of(resume: GearChoice) Map#lt;Option.Id, String#gt;
+        +of(resume: HitOffer) Map#lt;Option.Id, String#gt;
         +of(resume: InitiativeSwap) Map#lt;Option.Id, String#gt;
         +of(resume: LevelChoice) Map#lt;Option.Id, String#gt;
         +of(resume: LuckOffer) Map#lt;Option.Id, String#gt;

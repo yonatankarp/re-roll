@@ -4473,6 +4473,44 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:applyHit",
+                        "attacker": "player",
+                        "action": {
+                            "is": "wielded",
+                            "weapon": "srd52:item/dagger"
+                        },
+                        "target": "rearguard:goblin-warrior-1",
+                        "critical": false,
+                        "edge": "None",
+                        "withoutModifier": false,
+                        "riding": [
+                            "srd52:feature/goliath-fire-giant-ancestry",
+                            "srd52:feature/goliath-hill-giant-ancestry"
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:applyHit",
+                        "attacker": "player",
+                        "action": {
+                            "is": "wielded",
+                            "weapon": "srd52:item/dagger"
+                        },
+                        "target": "rearguard:goblin-warrior-1",
+                        "critical": true,
+                        "edge": "Advantage",
+                        "withoutModifier": false,
+                        "riding": [
+                            "srd52:feature/goliath-frost-giant-ancestry"
+                        ],
+                        "settled": true
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",
@@ -8780,6 +8818,45 @@
                                     }
                                 ],
                                 "nth": 1
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-76",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:hitOffer",
+                                "attacker": "player",
+                                "hit": {
+                                    "attacker": "player",
+                                    "action": {
+                                        "is": "wielded",
+                                        "weapon": "srd52:item/dagger"
+                                    },
+                                    "target": "rearguard:goblin-warrior-1",
+                                    "critical": false,
+                                    "edge": "None",
+                                    "withoutModifier": false,
+                                    "riding": [
+                                        "srd52:feature/goliath-fire-giant-ancestry"
+                                    ]
+                                },
+                                "features": [
+                                    "srd52:feature/goliath-hill-giant-ancestry",
+                                    "srd52:feature/goliath-frost-giant-ancestry"
+                                ]
                             }
                         }
                     }

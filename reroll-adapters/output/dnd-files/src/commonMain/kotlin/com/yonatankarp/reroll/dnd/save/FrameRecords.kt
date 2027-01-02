@@ -381,7 +381,7 @@ internal class FrameRecords(
         is DndFrame.GearAtRest -> tagged("gearAtRest", "step" to step.step.stored)
     }
 
-    fun Fields.choosingGear(): DndFrame.ChoosingGear = oneOf(CHOOSING_GEAR)
+    fun Fields.choosingGear(): DndFrame.ChoosingGear = oneOf(choosingGears)
 
     fun shopStep(step: DndFrame.ShopStep): Stored.Record = fieldsOf(*shopStepFields(step))
 
@@ -493,17 +493,20 @@ internal class FrameRecords(
         "feature" to { fields -> Reaction.Feature(fields.value("feature", ::featureId)) },
     )
 
-    private fun applyHitFields(hit: DndFrame.ApplyHit) = arrayOf(
+    internal fun applyHitFields(hit: DndFrame.ApplyHit) = arrayOf(
         "attacker" to hit.attacker.stored, "action" to hit.action.stored, "target" to hit.target.stored,
         "critical" to hit.critical.stored, "edge" to hit.edge.name.stored,
         "withoutModifier" to hit.withoutModifier.stored, "slot" to hit.slot?.stored, "leapt" to leapt(hit.leapt),
         "type" to hit.type?.name?.stored,
+        // Written only once the attacker has used a feature on the hit, or settled on those it used.
+        "riding" to hit.riding.takeIf { it.isNotEmpty() }?.let { riding -> texts(riding.map { it.toString() }) },
+        "settled" to hit.settled.takeIf { it }?.stored,
     )
 
-    private fun Fields.applyHit() = DndFrame.ApplyHit(
+    internal fun Fields.applyHit() = DndFrame.ApplyHit(
         actor("attacker"), record("action") { it.knownAction() }, actor("target"),
         truth("critical"), value("edge") { named(Edge.entries, it) }, truth("withoutModifier"),
-        slot(), leapt(), damageType(),
+        slot(), leapt(), damageType(), listOrNull("riding", Item.value(::featureId)).orEmpty(), truthOrNull("settled") ?: false,
     )
 
     private fun spellPicked(actor: ActorId, spell: Spell.Id, slot: Spell.Level?, picked: List<ActorId>) = arrayOf(
@@ -526,7 +529,7 @@ internal class FrameRecords(
 
     private fun Fields.gearStep() = DndFrame.GearStep(whole("step"), coins("gold"), list("items", Item.value(item)))
 
-    private val CHOOSING_GEAR: Map<String, (Fields) -> DndFrame.ChoosingGear> = mapOf(
+    private val choosingGears: Map<String, (Fields) -> DndFrame.ChoosingGear> = mapOf(
         "gearStep" to { fields -> fields.gearStep() },
         "gearAtRest" to { fields -> DndFrame.GearAtRest(fields.whole("step")) },
     )

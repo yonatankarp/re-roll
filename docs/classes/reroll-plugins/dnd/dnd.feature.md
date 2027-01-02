@@ -269,6 +269,27 @@ classDiagram
         <<data object>>
         +summary: PassiveSummary
     }
+    class `Passive.HitRider` {
+        +does: List#lt;Passive.HitRider.Does#gt;
+        +feet: Int
+        +largest: Size?
+        +spends: Pool
+        +summary: PassiveSummary
+    }
+    class `Passive.HitRider.Does` {
+        <<sealed interface>>
+    }
+    class `Passive.HitRider.Does.Damage` {
+        <<data>>
+        +dice: DiceExpression
+        +type: DamageType
+    }
+    class `Passive.HitRider.Does.Prone` {
+        <<data object>>
+    }
+    class `Passive.HitRider.Does.Slowed` {
+        <<data object>>
+    }
     class `Passive.InitiativeAdvantage` {
         <<data object>>
         +summary: PassiveSummary
@@ -489,6 +510,9 @@ classDiagram
     `OriginChoice` <|.. `OriginChoice.Lineage`
     `OriginChoice` <|.. `OriginChoice.Skills`
     `OriginChoice` <|.. `OriginChoice.SpellAbility`
+    `Passive.HitRider.Does` <|.. `Passive.HitRider.Does.Damage`
+    `Passive.HitRider.Does` <|.. `Passive.HitRider.Does.Prone`
+    `Passive.HitRider.Does` <|.. `Passive.HitRider.Does.Slowed`
     `Passive.StrikeBack.Does` <|.. `Passive.StrikeBack.Does.Attack`
     `Passive.StrikeBack.Does` <|.. `Passive.StrikeBack.Does.Damage`
     `Passive` <|.. `Passive.AdvantageOnChecks`
@@ -503,6 +527,7 @@ classDiagram
     `Passive` <|.. `Passive.Evasion`
     `Passive` <|.. `Passive.FreeCasts`
     `Passive` <|.. `Passive.HitPointPerLevel`
+    `Passive` <|.. `Passive.HitRider`
     `Passive` <|.. `Passive.InitiativeAdvantage`
     `Passive` <|.. `Passive.InitiativeSwap`
     `Passive` <|.. `Passive.InspirationAfterRest`
@@ -568,6 +593,9 @@ classDiagram
     `Passive.FreeCasts` --> `PassiveSummary` : summary
     `Passive.FreeCasts` --> `Pool` : pool
     `Passive.HitPointPerLevel` --> `PassiveSummary` : summary
+    `Passive.HitRider` *-- `Passive.HitRider.Does` : does
+    `Passive.HitRider` --> `PassiveSummary` : summary
+    `Passive.HitRider` --> `Pool` : spends
     `Passive.InitiativeAdvantage` --> `PassiveSummary` : summary
     `Passive.InitiativeSwap` --> `PassiveSummary` : summary
     `Passive.InspirationAfterRest` --> `PassiveSummary` : summary
