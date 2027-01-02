@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,6 +31,11 @@ private fun own(event: DndEvent): Occurrence<DndEvent> = Occurrence.Own(event)
 private fun endsConcentrationOrHurts(occurrence: Occurrence<DndEvent>): Boolean =
     (occurrence as? Occurrence.Own)?.event.let { it is DndEvent.ConcentrationEnded || it is DndEvent.Damaged }
 
+private fun fallsOrSavesOrEnds(occurrence: Occurrence<DndEvent>): Boolean = when (occurrence) {
+    is Occurrence.Told -> occurrence.event is NarrativeEvent.ActorDowned
+    is Occurrence.Own -> endsConcentrationOrHurts(occurrence) || occurrence.event is DndEvent.RollReported
+}
+
 class DownedConcentrationTest {
     @Test
     fun `a concentrating fighter dropped to 0 by a bolt's darts loses its concentration as it drops`() {
@@ -47,6 +53,27 @@ class DownedConcentrationTest {
         // When
         val decision = requireNotNull(ARENA_RULES.nextDecision(fight))
         val actual = fight.played(decision.answered(Option.Id("monster:1|player")), 2, 3, 4).events.filter(::endsConcentrationOrHurts)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a concentrating fighter dropped to 0 by a bolt that asks a save loses its concentration once after its fall is told and rolls no save`() {
+        // Given: the first dart deals 2 of the fighter's 2 Hit Points, the others are lost, and no die is left for a save
+        val fight = anArena(
+            fighter(MENDER, Actor.Side.Enemy, hp = 30, statBlock = A_MENDER) to Square(5, 1),
+            thePlayer(SRD_FIGHTER, hp = 2).copy(concentratingOn = KEPT_UP) to Square(5, 5),
+        )
+        val expected = listOf(
+            own(DndEvent.Damaged(PLAYER, 2, false, false, DamageType.Force)),
+            Occurrence.Told(NarrativeEvent.ActorDowned(PLAYER)),
+            own(DndEvent.ConcentrationEnded(PLAYER)),
+        )
+
+        // When
+        val decision = requireNotNull(ARENA_RULES.nextDecision(fight))
+        val actual = fight.played(decision.answered(Option.Id("monster:1|player")), 1).events.filter(::fallsOrSavesOrEnds)
 
         // Then
         assertEquals(expected, actual)
