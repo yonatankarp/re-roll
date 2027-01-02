@@ -97,10 +97,11 @@ private fun Keys.heal(): Leaf? {
 }
 
 // Temporary Hit Points gained, rolled. A flat number of them is told whole: the features that give one cast a spell, which
-// what stops a spell would stop, or give them with something else. Any other key written, as shared out, is told at
-// itself, and an amount that is not a map told whole.
+// what stops a spell would stop, or give them with something else. Those shared out, or an amount written bare, are
+// told at what says so.
 private fun Keys.tempHp(): Leaf? {
-    if (!playsAs("tempHp", setOf("amount"), shaped = written("amount") is Yaml.Mapping)) return null
+    notPlayedWhenTrue("divided")
+    if (has("amount") && written("amount") !is Yaml.Mapping) return null.also { notPlayed("amount") }
     val amount = required("amount", AMOUNT)
     if ((written("amount") as? Yaml.Mapping)?.get("dice") == null) tellWhole("tempHp")
     return amount?.let(Leaf::TempHp)?.takeIf { allPlayed }

@@ -18068,21 +18068,21 @@ spell's level or higher per casting).
 
 ### CL-a with the books and forms
 
-- **Changed:** the passive kinds CL-a plays (`saveProficiency`, `restExhaustion`, `turnInspiration`,
-  `deathSaveAdvantage`, `deathSaveRoll`, `regeneration`) and the `tempHp` effect refused a shape they do not play, where
-  the kinds were told before they played: the books' gate broke on 7 such entries and what names them. Each now plays
-  only its own shape (`playsAs`: the keys it needs, none but those it reads, and a map where it reads one) and tells any
-  other, the entry loading with that piece unplayed: each key written beside those it plays is told at itself, and a
-  shape with none beside them told whole. So a Death Saving Throw counted at least a `floor`, proficiency in the save of
-  the ability `increased` or another one `orElse`, Death Saving Throws made `worse`, and Temporary Hit Points shared out
-  are told at that key, and Hit Points regained written as a bare number, as a companion's form writes them, whole. A
-  bonus to Speed lost in armour other than Heavy or any is told at its `armor`, as any modifier's is, no longer refused.
-  `PlayedKindsTest`'s probe counts a kind telling its probe key at itself as played, as one refusing it is.
+- **Changed:** the passive kinds CL-a plays (`saveProficiency`, `deathSaveAdvantage`, `deathSaveRoll`, `regeneration`)
+  and the `tempHp` effect refused keys of the content format they do not play, where the kinds were told before they
+  played: the books' gate broke on 7 such entries and what names them. Each such key is now read by name and told at
+  itself, the entry loading with that piece unplayed: a Death Saving Throw counted at least a `floor` (then needing no
+  `twentyFrom`), proficiency in the save of the ability `increased` (then needing no `abilities`) or another one
+  `orElse`, Death Saving Throws made `worse` (`worse: false` plays), Hit Points regained as a turn ends (`turnEnd`) or
+  while an effect lasts (`whileEffect`), and Temporary Hit Points shared out (`divided`). Hit Points regained, or
+  Temporary Hit Points, written as a bare number are told at that number. A key nobody knows of, as a misspelt one, is
+  still refused. A bonus to Speed lost in armour other than Heavy or any is told at its `armor`, as any modifier's is,
+  no longer refused.
 - **Changed:** a form drops the passives CL-a reads as it drops any feature (`Actor.passives`, SH3): Death Saving
   Throws' Advantage and 20, a spell's mark dice, a Short Rest easing Exhaustion, Studied Attacks, Fast and Unarmored
   Movement, Colossus Slayer's dice, and the Hit Points and Heroic Inspiration a turn's start gives. A form keeping its
   features, as Wild Shape's, keeps its class features' and feats', never its species' traits'.
-- Tests: `UnplayedShapesToldTest`, `FormKeptTurnFeaturesTest`.
+- Tests: `UnplayedShapesToldTest`, `FormKeptFighterFeaturesTest`, `FormKeptRangerAndSurvivorFeaturesTest`.
 
 ## #238 SH1: a stat block's shapes as state, and Shape-Shift
 

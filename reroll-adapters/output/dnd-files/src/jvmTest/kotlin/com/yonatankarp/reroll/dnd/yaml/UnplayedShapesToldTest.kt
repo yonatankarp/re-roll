@@ -1,19 +1,17 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Passives and effects the rules play in one shape, written in another: each is told as not played yet and left out,
-// never refused, so the feature still loads with that piece unplayed; a key written beside those the kind plays is told
-// at itself, and a shape with none beside them told whole. Made-up features of the adventure a.
+// Passives and effects the rules play in one shape, written in another the content knows: each is told at what the rules
+// do not play and left out, never refused, so the feature still loads with that piece unplayed; a key nobody knows of is
+// still refused. Made-up features of the adventure a.
 
 private val UNREAD = emptyList<Any>()
 
 private fun passivesAndTold(read: FeatureEntry) = read.passives.map(::seen) to read.notPlayed
-
-/** The first passive written left out, told whole as [kind]. */
-private fun toldWhole(kind: String) = UNREAD to listOf(NotPlayedYet("passives.0", kind))
 
 /** The first passive written left out, told at its [key]. */
 private fun toldAt(key: String) = UNREAD to listOf(NotPlayedYet("passives.0.$key", key))
@@ -73,12 +71,12 @@ class UnplayedShapesToldTest {
     }
 
     @Test
-    fun `proficiency in the saves of no ability named is told whole`() {
+    fun `proficiency in saves with the abilities misspelt is refused`() {
         // Given
-        val expected = toldWhole("saveProficiency")
+        val expected = listOf("0.passives.0.abilities: missing, expected a list", "0.passives.0: unknown key \"abilites\"")
 
         // When
-        val actual = passivesAndTold(aFeatureWithPassives("{ kind: saveProficiency }"))
+        val actual = toldOfAFeatureWith("passives: [{ kind: saveProficiency, abilites: [wis] }]")
 
         // Then
         assertEquals(expected, actual)
@@ -97,12 +95,24 @@ class UnplayedShapesToldTest {
     }
 
     @Test
-    fun `hit points regained written as a bare number are told whole`() {
+    fun `death saving throws made no worse play with advantage`() {
         // Given
-        val expected = toldWhole("regeneration")
+        val expected = listOf<Any>(Passive.DeathSaveAdvantage) to emptyList<NotPlayedYet>()
 
         // When
-        val actual = passivesAndTold(aFeatureWithPassives("{ kind: regeneration, hp: 10 }"))
+        val actual = passivesAndTold(aFeatureWithPassives("{ kind: deathSaveAdvantage, worse: false }"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `hit points regained written as a bare number are told at them`() {
+        // Given
+        val expected = toldAt("hp")
+
+        // When
+        val actual = passivesAndTold(aFeatureWithPassives("{ kind: regeneration, hp: 10, bloodied: true }"))
 
         // Then
         assertEquals(expected, actual)
@@ -115,19 +125,6 @@ class UnplayedShapesToldTest {
 
         // When
         val actual = passivesAndTold(aFeatureWithPassives("{ kind: regeneration, hp: { bonus: { base: 5 } }, bloodied: true, turnEnd: true }"))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a kind that plays with no key is told at one written beside it`() {
-        // Given: each kind, written with a key it does not read
-        val cases = listOf("restExhaustion", "turnInspiration")
-        val expected = cases.map { toldAt("levels") }
-
-        // When
-        val actual = cases.map { passivesAndTold(aFeatureWithPassives("{ kind: $it, levels: 2 }")) }
 
         // Then
         assertEquals(expected, actual)
@@ -147,9 +144,9 @@ class UnplayedShapesToldTest {
     }
 
     @Test
-    fun `temporary hit points of a bare number are told whole and the activation left out`() {
+    fun `temporary hit points of a bare number are told at the amount and the activation left out`() {
         // Given
-        val expected = UNREAD to listOf(NotPlayedYet("activations.0.resolution.effects.0", "tempHp"))
+        val expected = UNREAD to listOf(NotPlayedYet("activations.0.resolution.effects.0.amount", "amount"))
 
         // When
         val read = aFeatureGranting("{ kind: tempHp, amount: 5 }")

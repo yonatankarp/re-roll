@@ -52,20 +52,12 @@ internal val PASSIVE: Reads<List<Passive>> = kinded(
         "lightSensitive" to { lightSensitivity()?.let { listOf(Passive.LightSensitive(it)) } },
         "saveAdvantage" to { saveAdvantage() },
         "evasion" to { evasion() },
-        "saveProficiency" to {
-            shaped("saveProficiency", setOf("abilities")) {
-                required("abilities", Values.list(Values.oneOf(Words.abilities), atLeastOne = true))?.let { listOf(Passive.SaveProficiency(it.toSet())) }
-            }
-        },
-        "restExhaustion" to { shaped("restExhaustion", emptySet()) { listOf(Passive.ShortRestEasesExhaustion) } },
+        "saveProficiency" to { saveProficiency() },
+        "restExhaustion" to { listOf(Passive.ShortRestEasesExhaustion) },
         "missRider" to { studiedAttacks() },
-        "turnInspiration" to { shaped("turnInspiration", emptySet()) { listOf(Passive.TurnInspiration) } },
-        "deathSaveAdvantage" to { shaped("deathSaveAdvantage", emptySet()) { listOf(Passive.DeathSaveAdvantage) } },
-        "deathSaveRoll" to {
-            shaped("deathSaveRoll", setOf("twentyFrom")) {
-                required("twentyFrom", Values.whole(least = LOWEST_CRITICAL, most = HIGHEST_CRITICAL))?.let { listOf(Passive.DeathSaveTwenty(D20Face.of(it))) }
-            }
-        },
+        "turnInspiration" to { listOf(Passive.TurnInspiration) },
+        "deathSaveAdvantage" to { played(Passive.DeathSaveAdvantage) { notPlayedWhenTrue("worse") } },
+        "deathSaveRoll" to { deathSaveRoll() },
         "regeneration" to { bloodiedHealing() },
         "aura" to { aura() },
         "weaponRider" to { martialArts() },
@@ -79,9 +71,20 @@ internal val PASSIVE: Reads<List<Passive>> = kinded(
 /** Every passive of a list, in the order written, each written passive's own in its order. */
 internal val PASSIVES: Reads<List<Passive>> = { value, at, found -> Values.list(PASSIVE)(value, at, found)?.flatten() }
 
-// What [read] gives of a [kind] written as it plays ([playsAs]); any other shape of it is told.
-private fun Keys.shaped(kind: String, needs: Set<String>, may: Set<String> = emptySet(), shaped: Boolean = true, read: Keys.() -> List<Passive>?): List<Passive>? =
-    if (playsAs(kind, needs, may, shaped)) read() else null
+// Proficiency in the saves of the abilities named; in that of the ability a feature increases, or in another where it is
+// had already, told, and then no ability need be named.
+private fun Keys.saveProficiency(): List<Passive>? {
+    notPlayed("increased", "orElse")
+    val abilities = if (has("increased") && !has("abilities")) null else required("abilities", Values.list(Values.oneOf(Words.abilities), atLeastOne = true))
+    return abilities?.let { listOf(Passive.SaveProficiency(it.toSet())) }?.takeIf { allPlayed }
+}
+
+// A Death Saving Throw that counts as a 20 from a face; one counted as at least a floor is told, and then needs no face.
+private fun Keys.deathSaveRoll(): List<Passive>? {
+    notPlayed("floor")
+    val from = if (has("floor") && !has("twentyFrom")) null else required("twentyFrom", Values.whole(least = LOWEST_CRITICAL, most = HIGHEST_CRITICAL))
+    return from?.let { listOf(Passive.DeathSaveTwenty(D20Face.of(it))) }?.takeIf { allPlayed }
+}
 
 // The one passive, once the keys [rest] reads tell nothing.
 private fun Keys.played(passive: Passive, rest: Keys.() -> Unit): List<Passive>? {
@@ -170,12 +173,12 @@ private val STUDIED_OPENING = setOf(
     "once" to Yaml.TrueOrFalse(true), "casterOnly" to Yaml.TrueOrFalse(true),
 )
 
-// Hit Points regained each turn while Bloodied, as Heroic Rally's; those regained whatever its Hit Points, or a number of
-// them written bare, as a stat block's Regeneration, are told whole, and any other key beside them at itself.
+// Hit Points regained each turn while Bloodied, as Heroic Rally's; those regained whatever its Hit Points are told whole,
+// and a number of them written bare, as a stat block's Regeneration, or regained as a turn ends or while an effect lasts,
+// at what says so.
 private fun Keys.bloodiedHealing(): List<Passive>? {
-    if (!playsAs("regeneration", setOf("hp"), setOf("stoppedBy", "cures", "bloodied"), written("hp") is Yaml.Mapping)) return null
-    val hp = required("hp", CHECK_AMOUNT)
-    notPlayed("stoppedBy")
+    val hp = if (has("hp") && written("hp") !is Yaml.Mapping) null.also { notPlayed("hp") } else required("hp", CHECK_AMOUNT)
+    notPlayed("stoppedBy", "turnEnd", "whileEffect")
     notPlayedWhenTrue("cures")
     if (optional("bloodied", Values.trueOrFalse) != true) tellWhole("regeneration")
     return hp?.takeIf { allPlayed }?.let { listOf(Passive.BloodiedHealing(it)) }
