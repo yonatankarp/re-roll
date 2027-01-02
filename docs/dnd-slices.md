@@ -17700,27 +17700,25 @@ and fled only if it declined: stronger than printed, since the spell has it spen
 
 ### 2. Every damage asks for the Concentration save (#310)
 
-These seven paths hurt a concentrating creature and asked nothing: a burst object, Magic Missile's dart, half the
-damage of a missed cantrip, a Graze, damage at the end of a turn, the fit of laughter damage sets off, and a stat
-block's sure damage, with no roll and no save (its own Magic Missile, say). Weaker than printed,
-with no shortcut saying so (library `0970-concentration.md`).
+These seven paths hurt a concentrating creature and asked nothing: a burst object, Magic Missile's dart, half the damage
+of a missed cantrip, a Graze, damage at the end of a turn, the fit of laughter damage sets off, and a stat block's sure
+damage, with no roll and no save (its own Magic Missile, say). Weaker than printed, with no shortcut saying so (library
+`0970-concentration.md`).
 
 - **Rule as built.** `DndState.concentrationSaves(events)` (`Concentration.kt`) reads what an answer's events hurt and
   gives each concentrating creature a save for each instance of damage, in the order they were hurt. All seven paths use
   it, and so do a spell's save and a feature's strike-back, which asked by themselves. The damage types of one instance
-  ask one save together. A
-  fit of laughter is an instance of its own, so it asks a save of its own beside the one for what set it off. Each dart
-  is a frame of its own, so each asks its own save before the next strikes. A sure action deals all its projectiles in
-  one step, so the target's saves, one for each that hurt it, come after the last, before the monster's turn goes on;
-  saving between them would need a new frame in the save, and the spell prints its darts as striking at once. A burst hurts everyone it catches at the
-  same time, so their saves come after it, before the smasher's turn goes on. At 0 Hit Points Concentration ends with
-  no roll, as it did.
+  ask one save together. A fit of laughter is an instance of its own, so it asks a save of its own beside the one for
+  what set it off. Each dart is a frame of its own, so each asks its own save before the next strikes. A sure action
+  deals all its projectiles in one step, so the target's saves, one for each that hurt it, come after the last, before
+  the monster's turn goes on; saving between them would need a new frame in the save, and the spell prints its darts as
+  striking at once. A burst hurts everyone it catches at the same time, so their saves come after it, before the
+  smasher's turn goes on. At 0 Hit Points Concentration ends with no roll, as it did.
 - **Tests.** `EveryDamageTestsConcentrationTest` (16), one at least for each path.
 - **Shortcuts.** A hit that sets off laughter still asks one save for both instances, against the DC of their total, as
   it did before (`hitApplied`, in a file another lane is changing; noted in `Concentration.kt`). That is weaker than
   the two printed saves until the total nears 30, from where the one save's DC is the harder; the upgrade is the one
   line of `hitApplied` calling `concentrationSaves`, which lane RX makes once this lane is on main (#238).
-
 - **Who calls `dealt`.** Every caller's damage asks the save but one: a feature's save-or-damage use on a creature
   (`FeatureUse.kt`) drops what runs next of its save, as its own `shortcut:` says since before this lane. A hit's parts
   ask theirs in `hitApplied`. A trap's or a hazard's damage (`SceneDamage.kt`) does not go through `dealt` and asks
