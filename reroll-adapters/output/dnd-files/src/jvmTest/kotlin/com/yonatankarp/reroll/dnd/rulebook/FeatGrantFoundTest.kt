@@ -1,7 +1,6 @@
-package com.yonatankarp.reroll.dnd.save
+package com.yonatankarp.reroll.dnd.rulebook
 
 import com.yonatankarp.reroll.dnd.feature.Feature
-import com.yonatankarp.reroll.dnd.rulebook.goblinAmbushRulebook
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.test.Test
 import kotlin.test.assertEquals
