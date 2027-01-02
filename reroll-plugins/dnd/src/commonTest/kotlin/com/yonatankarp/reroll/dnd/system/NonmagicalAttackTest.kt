@@ -50,6 +50,18 @@ private val MAGIC_RULEBOOK: Rulebook =
 
 private val MAGIC_RULES = DndSystem(MAGIC_RULEBOOK)
 
+// The rules holding the SRD weapons of these [names], as the fixture copies them from the content.
+private fun rulebookWithWeapons(names: List<String>): Rulebook =
+    when (
+        val result = Rulebook.of(
+            listOf(SRD_FIGHTER), SRD_ARMOUR, SRD_WEAPONS + names.associate { srdItem(it) to SrdEquipment.weapons.getValue(it) },
+            SRD_SHIELDS, SRD_MONSTERS, items = emptyMap(),
+        )
+    ) {
+        is Rulebook.Result.Built -> result.rulebook
+        is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
+    }
+
 private fun magical(weapon: Weapon) = Weapon(weapon.category, weapon.baseDamage, weapon.properties, null, weapon.mastery, magical = true)
 
 private fun aGoblinResistingNonmagicalSlashing() = aGoblin(hp = 10, statBlock = testMonster("slash-resistant-to-nonmagical"))
@@ -193,6 +205,21 @@ class NonmagicalAttackTest {
             val bearer = fighter.magicalWith(scope)
             attacks.filterValues { bearer.attacksNonmagically(it, MAGIC_RULEBOOK) }.keys
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a passive making a bows arrows magical covers the longbow and shortbow and no loading weapon held in two hands`() {
+        // Given: which of the SRD's ammunition weapons fire magical arrows, a bow being neither Loading nor one-handed
+        val fired = listOf("shortbow", "longbow", "light-crossbow", "heavy-crossbow", "musket", "hand-crossbow", "pistol", "blowgun", "sling")
+        val expected = setOf("shortbow", "longbow")
+        val rulebook = rulebookWithWeapons(fired)
+        val archer = theFighterWith(srdItem("longsword"), magicalWith = Scope.BowArrows).actors.getValue(PLAYER)
+
+        // When
+        val actual = fired.filterNot { archer.attacksNonmagically(KnownAction.Id.Wielded(srdItem(it)), rulebook) }.toSet()
 
         // Then
         assertEquals(expected, actual)

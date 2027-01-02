@@ -34,7 +34,6 @@ internal fun Actor.attacksNonmagically(action: KnownAction.Id, rulebook: Ruleboo
     return !magical
 }
 
-// shortcut: a bow is told from the other ammunition weapons by being Two-Handed, as no weapon names its ammunition and
-// Loading is not read, so a two-handed crossbow's bolts count as a bow's arrows too (the defence plays less, weaker);
-// upgrade when a weapon names its ammunition.
-private fun Weapon.isBow() = Weapon.Property.TwoHanded in properties
+// A bow is the ammunition weapon held in two hands that is not Loading: a crossbow and a musket are Loading, and a sling
+// and a blowgun are held in one hand. No weapon names its ammunition, so this is how its arrows are told.
+private fun Weapon.isBow() = Weapon.Property.TwoHanded in properties && Weapon.Property.Loading !in properties

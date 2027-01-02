@@ -104,8 +104,12 @@ class Weapon(
      */
     enum class Mastery { Cleave, Graze, Nick, Push, Sap, Slow, Topple, Vex }
 
-    /** The properties the rules read so far; the others arrive with the rules that read them. */
-    enum class Property { Ammunition, Finesse, Heavy, Light, Reach, Thrown, TwoHanded, Versatile }
+    /**
+     * The properties the rules read so far; the others arrive with the rules that read them. Loading fires one piece
+     * of ammunition an action, Bonus Action or Reaction, which every attack played already is; it tells a crossbow
+     * from a bow.
+     */
+    enum class Property { Ammunition, Finesse, Heavy, Light, Loading, Reach, Thrown, TwoHanded, Versatile }
 
     /** What a hit with the weapon deals before any modifier: dice, or a flat number as a Blowgun's 1. */
     sealed interface BaseDamage {

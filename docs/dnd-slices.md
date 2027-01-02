@@ -17666,3 +17666,36 @@ spell's level or higher per casting).
   refuses a pick its choice can't offer), is a malformed save.
 - Tests: `GeneralFeatOffersTest`, `LevelFeatAskedTest`, `CompanionFeatPolicyTest`, `LevelIncreasePromptTest`, `LevelIncreaseCardsTest`,
   `ShippedImprovementTest`, `AbilityScoreImprovementSavedTest`, `LevelAnswersTakenUpTest`; the golden save of every kind holds both new choices.
+
+#### Lane IT slice 1: the Loading property (#238, as built 2027-01-02)
+
+`equipment/Weapon.kt`, `system/NonmagicalAttack.kt`, dnd-files' `Words.kt`; no engine, kernel, story, port, save or
+view change.
+
+- **Plays.** `loading` is a weapon property the rules read (`Weapon.Property.Loading`), no longer told. The SRD's six
+  Loading weapons (item/blowgun, hand-crossbow, heavy-crossbow, light-crossbow, musket, pistol) keep it
+  (`plugins/rules/srd52/library/0509-loading.md`).
+- **One piece of ammunition an action.** The rule holds already. No action, Bonus Action or Reaction a hero takes makes
+  more than one attack with a weapon: Extra Attack is not played, Cleave and opportunity attacks are melee, and the
+  Light weapon's extra attack is its own Bonus Action. When Extra Attack plays, it must hold a Loading weapon to one
+  attack per action (the lane that plays it owns that check).
+- **What reading it changes.** A passive making a bow's arrows magical (`bowArrows`) covered every two-handed
+  ammunition weapon, crossbows and the musket too, which played stronger against a resistance to nonmagical damage.
+  A bow is now the two-handed ammunition weapon that is not Loading: the longbow and shortbow only. That ends the
+  `shortcut:` in `NonmagicalAttack.kt`.
+- **Left told.** Crossbow Expert's "ignore Loading" is a feat (lane CL-c).
+- Not-played count (`RE_ROLL_ROOTS=plugins` checkPack): 2218 before, 2212 after (the six `loading` findings).
+- Tests: `NonmagicalAttackTest` (a passive making a bow's arrows magical covers the longbow and shortbow and no
+  Loading weapon held in two hands), `EquipmentNotPlayedTest` (a weapon's loading property plays and is told no
+  longer; a Loading weapon keeps every property it prints), `EquipmentFlawsTest`, `ClassesNotPlayedTest` (the unplayed
+  property is now `range`).
+- Defects planted, each killed:
+
+  | Defect | Killed by |
+  |---|---|
+  | A bow is any two-handed ammunition weapon again (Loading not read) | `NonmagicalAttackTest`, bows' arrows covers the longbow and shortbow |
+  | A bow is any ammunition weapon that is not Loading (two hands not asked) | the same (the sling) |
+  | A bow is told by Heavy | the same, and each scope covers its own attacks |
+  | `loading` dropped from the words the reader knows | `EquipmentNotPlayedTest`, both tests |
+  | The reader drops Loading from a weapon's properties | `EquipmentNotPlayedTest`, a Loading weapon keeps every property |
+  | Ammunition magic skips Loading weapons | `NonmagicalAttackTest`, each scope covers its own attacks (the blowgun) |

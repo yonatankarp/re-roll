@@ -190,6 +190,7 @@ classDiagram
         Finesse
         Heavy
         Light
+        Loading
         Reach
         Thrown
         TwoHanded

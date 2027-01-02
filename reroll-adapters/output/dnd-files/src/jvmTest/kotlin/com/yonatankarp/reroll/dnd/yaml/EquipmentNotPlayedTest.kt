@@ -10,9 +10,9 @@ class EquipmentNotPlayedTest {
     private val file = "equipment/e.yaml"
 
     @Test
-    fun `a weapons loading property is not played yet`() {
+    fun `a weapons loading property plays and is told no longer`() {
         // Given
-        val expected = listOf(NotPlayedYet("properties.2", "loading"))
+        val expected = emptyList<NotPlayedYet>()
 
         // When
         val actual = shipped<EquipmentEntry>("srd52:item/heavy-crossbow").notPlayed
@@ -22,11 +22,12 @@ class EquipmentNotPlayedTest {
     }
 
     @Test
-    fun `a weapon with a property not played yet keeps the properties it plays, heavy among them`() {
+    fun `a loading weapon keeps every property it prints, loading and heavy among them`() {
         // Given
         val expected = setOf(
             com.yonatankarp.reroll.dnd.equipment.Weapon.Property.Ammunition,
             com.yonatankarp.reroll.dnd.equipment.Weapon.Property.Heavy,
+            com.yonatankarp.reroll.dnd.equipment.Weapon.Property.Loading,
             com.yonatankarp.reroll.dnd.equipment.Weapon.Property.TwoHanded,
         )
 
