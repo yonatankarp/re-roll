@@ -17700,15 +17700,65 @@ view change.
   | The reader drops Loading from a weapon's properties | `EquipmentNotPlayedTest`, a Loading weapon keeps every property |
   | Ammunition magic skips Loading weapons | `NonmagicalAttackTest`, each scope covers its own attacks (the blowgun) |
 
-#### Lane IT slice 2: thrown and used gear (#238, skipped 2027-01-02)
+#### Lane IT slice 2: thrown gear (#238, as built 2027-01-02)
 
-Acid, Alchemist's Fire and Holy Water stay told (`activation`), and so does the Healer's Kit (`uses`).
-- **Why skipped.** Throwing a flask is a use of an item on a turn. No turn choice names one today, so it would need a
-  new `TurnChoice` and its record in `TurnChoiceRecords.kt`, which is a save change. The other way is to have
-  `FeatureUse.kt` (lane CL-a) read the activations of items carried.
-- **Question.** Add a `useItem {item, aim}` turn choice for an item's activation, spent with the item? Or let a
-  feature's use reach the items carried?
-- **The Healer's Kit** counts down ten uses. That is the charges save shape (below), so it waits for it.
+`equipment/Item.kt` (`Item.Thrown`), `system/TurnChoice.kt` (`UseItem`), `system/Throwing.kt`, `system/ThrowWorth.kt`,
+the `UseItem` branches of `Drinking.kt` (offered beside the drinks), `ChoiceKind.kt`, `FinishedTurn.kt`,
+`MonsterPolicy.kt`, `ObjectiveSmash.kt`, `Odds.kt`, `PartyPolicy.kt`, `TurnCost.kt`, `TurnChoiceTaken.kt` and
+`Judge.kt`; dnd-files' `yaml/ThrownFile.kt`, `yaml/EquipmentFile.kt` and `save/TurnChoiceRecords.kt`; dnd-view's
+`board/Aims.kt`, `choice/Heading.kt`, and one branch each in `choice/Figures.kt`, `choice/TurnWords.kt` and
+`choice/SmallPrint.kt` (cleared by the UI track).
+
+- **What plays.** srd52's `item/acid`, `item/alchemist-s-fire` and `item/holy-water`: gear whose `activation` costs the
+  action, aims at one foe within a whole `range`, of the `creatureTypes` listed where any are, and asks a save of one
+  ability against a DC worked out from the thrower, for one damage, leaving nothing on a failure or a success beyond
+  it. A creature with its action left, not Incapacitated, is offered a throw of each kind it has at hand at each foe it
+  sees in range. Taken, the flask is used up, the thrower's hiding given away, the damage rolled, then the target saves:
+  a failure takes all of it, a success none, and the save to keep Concentration follows. The tactics weigh it by the
+  chance the foe fails and the damage it would take, less the flask's price where it is worth anything.
+- **Still told whole.** An activation of any other shape (another cost, more creatures, an ally, a key beyond those
+  read, anything on a failure or success, another kind of resolution, a DC term not played), the gear throwing nothing.
+  The Healer's Kit's `uses` stay told.
+- shortcut: a throw takes the whole action, never one attack of the Attack action as printed (weaker); upgrade when an
+  attack of the Attack action can be something other than an attack roll.
+- shortcut: Holy Water is thrown only at a Fiend or an Undead, the creatures it harms, never at another, which it would
+  not harm (the same); upgrade when a throw does something to any creature.
+- No sheet row offers a flask; it is offered among the turn's items only.
+- **Save shape (approved).** The turn choice `useItem` {user, item, name, aim}, its aim one creature alone,
+  `{is: at, target, looks}`; another aim is refused as malformed. The golden save `every-dnd-kind.json` holds one new
+  `turnOf` resume record, the last before the effects.
+- **Shown (proposed words, waiting on the owner).** The option "Use Alchemist's Fire: Goblin Warrior 1 (unhurt)", among
+  the Items; its columns "Use {item}", the range, the save's DC where DCs are shown, and the damage; its small print the
+  item's own text.
+- Tests: `FlaskThrownTest` (a fighter with a vial at hand is offered to throw it at each goblin it sees; a vial in the
+  pack is not offered; a goblin beyond the throw's twenty feet is not offered; a fighter with its action spent is not
+  offered a throw; the blessed flask is offered only at an undead; a goblin failing its save takes all the damage rolled
+  before it; a goblin making its save against the thrower's DC takes none; a vial thrown is carried no more),
+  `FlaskWorthTest` (a vial thrown at a goblin it can hurt is worth something; at a goblin immune to acid it is worth
+  nothing; at a goblin proficient in dexterity saves it is a long shot), `ThrownItemReadTest` (the vial is thrown within
+  twenty feet for a dexterity save or two dice of acid damage; a flask thrown only at fiends and undead is read with
+  those types; an activation of another shape is told whole, and the gear throws nothing; a vial whose dc adds a number
+  not played is told, and throws nothing), `ItemThrownSavedTest` (a turn throwing a vial reads back as it was; a throw
+  aimed at anything but one creature is refused as malformed), `FlaskThrownWordsTest` (throwing names the vial and the
+  foe it is thrown at; throwing is drawn among the items; its small print is the vial's text; its columns are the
+  throw's range, the thrower's save dc and the damage), and the golden save's every kind.
+- Defects planted, each killed:
+
+  | Defect | Killed by |
+  |---|---|
+  | A throw offered with the action spent | a fighter with its action spent is not offered a throw |
+  | A flask in the pack offered | a vial in the pack is not offered |
+  | The range ten feet longer | a goblin beyond the throw's twenty feet is not offered |
+  | The creature types not filtered | the blessed flask is offered only at an undead |
+  | A success taking half | a goblin making its save against the thrower's DC takes none |
+  | The DC one higher | a goblin making its save against the thrower's DC takes none |
+  | The flask not used up | a vial thrown is carried no more; a goblin failing its save takes all the damage |
+  | The odds read against Strength | a vial thrown at a goblin proficient in dexterity saves is a long shot |
+  | The price subtracted from a worthless throw | a vial thrown at a goblin immune to acid is worth nothing |
+  | Effects on a failure read as nothing | an activation of another shape is told whole |
+  | A cost holding the action among others read | an activation of another shape is told whole |
+  | A DC term not played read | a vial whose dc adds a number not played is told |
+  | The name read back from the item's id | a turn throwing a vial reads back as it was |
 
 #### Lane IT slice 3: Spell Scrolls read by Use Magic Device (#238, as built 2027-01-02)
 

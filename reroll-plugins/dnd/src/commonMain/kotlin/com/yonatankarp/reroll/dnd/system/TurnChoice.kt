@@ -201,6 +201,14 @@ sealed interface TurnChoice {
     }
 
     /**
+     * [user] throws the vial or flask [item] it has at hand, named [name], at the creature [aim] names, with its action,
+     * the item used up.
+     */
+    data class UseItem(val user: ActorId, val item: ContentId, val name: String, val aim: Cast.Aim.At) : TurnChoice {
+        override val option get() = Option(Option.Id("item:$item|${aim.id}"), "Use $name: ${aim.words}")
+    }
+
+    /**
      * Move the mark of [spell], which the one choosing keeps up with Concentration and which no creature still standing
      * bears, to [target], which [looks] as it does to the one choosing, with its Bonus Action.
      */

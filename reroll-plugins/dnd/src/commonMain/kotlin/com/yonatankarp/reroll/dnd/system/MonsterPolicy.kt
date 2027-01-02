@@ -83,6 +83,6 @@ private val TurnChoice.attack: TurnChoice.Use?
         is TurnChoice.HelpCheck, is TurnChoice.Study, is TurnChoice.Stabilise, is TurnChoice.Shake, is TurnChoice.BreakFree, is TurnChoice.PickUp, is TurnChoice.Door, is TurnChoice.Smash,
         is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand, is TurnChoice.Flee,
         is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.MoveMark, is TurnChoice.Cast,
-        is TurnChoice.Read,
+        is TurnChoice.Read, is TurnChoice.UseItem,
         -> null
     }

@@ -229,6 +229,12 @@ private val CASTING_FREELY =
 /** A turn offering to light a torch carried and to put a light out, asked since the first golden save. */
 private val LIGHTING = TurnOf(PLAYER, listOf(TurnChoice.LightUp(A_TORCH, "Torch", TORCHLIGHT), TurnChoice.Douse, TurnChoice.Pass))
 
+/** A turn offering to throw a vial at the goblin, asked since items were first used on a turn. */
+private val THROWING = TurnOf(
+    PLAYER,
+    listOf(TurnChoice.UseItem(PLAYER, A_STINGING_VIAL, "Stinging Vial", TurnChoice.Cast.Aim.At(THE_GOBLIN, AT_SEVEN_HP)), TurnChoice.Pass),
+)
+
 /** A turn offering to move a mark, asked since the first golden save. */
 private val SMASHING = TurnOf(PLAYER, listOf(TurnChoice.Smash(A_DAGGER, A_CRATE.id), TurnChoice.Pass))
 
@@ -309,7 +315,7 @@ val EVERY_RESUME: List<DndResume> =
         ChooseForm(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/polymorph"), THE_GOBLIN, listOf("frog", "rat").map(::srdMonster)) +
         HitPointsChoice(PLAYER, listOf(skills(Skill.Insight))) +
         LuckOffer(PLAYER, Passive.Lucky.Test.Save, SAVES_AGAINST_AN_ACTION_LUCKY, 2) +
-        ReactionOffer(PLAYER, A_SPELL_OFFERED, listOf(SHIELD_AT_A_SPELL)) + LEVEL_FEATS
+        ReactionOffer(PLAYER, A_SPELL_OFFERED, listOf(SHIELD_AT_A_SPELL)) + LEVEL_FEATS + THROWING
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

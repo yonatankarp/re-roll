@@ -61,6 +61,7 @@ internal class Judge(internal val state: DndState, side: Actor, internal val rul
         is TurnChoice.Drink -> drinkWorth(actor, choice)
         is TurnChoice.Cast -> castWorth(actor, choice)
         is TurnChoice.Read -> readWorth(actor, choice)
+        is TurnChoice.UseItem -> throwWorth(actor, choice)
         is TurnChoice.MoveMark -> moveWorth(actor, choice)
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
         is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.LightUp, TurnChoice.Douse, is TurnChoice.HelpAttack,

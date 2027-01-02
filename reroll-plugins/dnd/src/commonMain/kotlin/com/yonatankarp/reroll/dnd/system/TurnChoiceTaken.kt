@@ -113,6 +113,7 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
         events = drunkInFight(frame.choice, state, rulebook, dice),
         next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.AfterAction(frame.actor))),
     )
+    is TurnChoice.UseItem -> state.thrownAt(frame.choice, rulebook, dice).thenDoneActing(frame.actor)
     is TurnChoice.Extend ->
         SystemResult(events = extended(frame.choice), next = doneActing(frame.actor))
     is TurnChoice.MoveMark -> state.markMoved(state.actors.getValue(frame.actor), frame.choice, rulebook).thenDoneActing(frame.actor)

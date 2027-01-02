@@ -66,6 +66,7 @@ classDiagram
         +resale: Coins?
         +sheds: Glow.Shining?
         +spell: Spell?
+        +thrown: Item.Thrown?
         +toolAbility: Ability?
         +weight: Double?
     }
@@ -138,6 +139,13 @@ classDiagram
         Legendary
         Artifact
         Varies
+    }
+    class `Item.Thrown` {
+        +creatureTypes: Set#lt;CreatureType#gt;
+        +damage: Damage
+        +dc: Formula
+        +feet: Int
+        +save: Ability
     }
     class `Shield` {
         +bonus: Int
@@ -242,6 +250,7 @@ classDiagram
     `Item` *-- `Item.Focus` : focus
     `Item` *-- `Item.Fuel` : fuel
     `Item` *-- `Item.Rarity` : rarity
+    `Item` *-- `Item.Thrown` : thrown
     `WeaponTraining` --> `Weapon.Category` : categories
     `WeaponTraining` --> `Weapon.Property` : martialOnlyWith
     `Weapon` *-- `Weapon.BaseDamage` : baseDamage

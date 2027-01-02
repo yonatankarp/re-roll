@@ -31,8 +31,8 @@ enum class Odds {
 /**
  * The odds that [actor]'s [choice] on its turn goes its way, told only to the party: an attack hitting its target, with
  * the likely edge ([hitChance]); a spell cast at one creature with a saving throw, the target failing it; a check made
- * to Hide, Stabilize, Study, Escape or Break Free succeeding ([checkChance]); a Grapple or a Shove, the foe failing its
- * save. None for a foe of the party, and none for any other choice: one with no roll, an area, several targets, a
+ * to Hide, Stabilize, Study, Escape or Break Free succeeding ([checkChance]); a Grapple, a Shove or a flask thrown, the
+ * foe failing its save. None for a foe of the party, and none for any other choice: one with no roll, an area, several targets, a
  * scroll's reading, a feature's use, an object smashed or a door forced. Forcing a door is a check against its
  * `forceDc`, but whether and how its odds are shown waits for the owner (#416, "forcing a door").
  */
@@ -50,6 +50,9 @@ fun DndState.oddsOf(actor: Actor, choice: TurnChoice, rulebook: Rulebook): Odds?
             ?.let { actor.checkChance(DndCheck.OfSkill(actor.escapeSkill(rulebook), escapeDc(it, rulebook)), this, rulebook) }
         is TurnChoice.Grapple -> actors[choice.foe]?.let { 1 - it.saveChance(it.betterSave(rulebook), choice.dc.value, rulebook) }
         is TurnChoice.Shove -> actors[choice.foe]?.let { 1 - it.saveChance(it.betterSave(rulebook), choice.dc.value, rulebook) }
+        is TurnChoice.UseItem -> rulebook.item(choice.item)?.thrown?.let { thrown ->
+            actors[choice.aim.target]?.let { 1 - it.saveChance(thrown.save, thrown.dcOf(actor, rulebook).value, rulebook) }
+        }
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage,
         is TurnChoice.Dodge, TurnChoice.Search, is TurnChoice.LightUp, TurnChoice.Douse, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck,
         is TurnChoice.Shake, is TurnChoice.PickUp, is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.Read, is TurnChoice.MoveMark,

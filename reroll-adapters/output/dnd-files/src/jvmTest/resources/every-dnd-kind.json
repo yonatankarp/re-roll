@@ -8787,6 +8787,46 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-76",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:turnOf",
+                                "actor": "player",
+                                "choices": [
+                                    {
+                                        "is": "useItem",
+                                        "user": "player",
+                                        "item": "a:item/stinging-vial",
+                                        "name": "Stinging Vial",
+                                        "aim": {
+                                            "is": "at",
+                                            "target": "rearguard:goblin-warrior-1",
+                                            "looks": {
+                                                "is": "hitPoints",
+                                                "hp": 7
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "is": "pass"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {

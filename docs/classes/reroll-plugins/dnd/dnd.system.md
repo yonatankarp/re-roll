@@ -1960,6 +1960,14 @@ classDiagram
     class `TurnChoice.UseFeature.Aim.Itself` {
         <<data object>>
     }
+    class `TurnChoice.UseItem` {
+        <<data>>
+        +aim: TurnChoice.Cast.Aim.At
+        +item: ContentId
+        +name: String
+        +option: Option
+        +user: ActorId
+    }
     class `TurnCost` {
         <<sealed interface>>
         +paidAround(payer: ActorId, state: DndState, done: SystemResult#lt;DndEvent, DndFrame, DndResume#gt;) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
@@ -2259,6 +2267,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.StandUp`
     `TurnChoice` <|.. `TurnChoice.Study`
     `TurnChoice` <|.. `TurnChoice.UseFeature`
+    `TurnChoice` <|.. `TurnChoice.UseItem`
     `TurnChoice` <|.. `TurnChoice.Use`
     `TurnCost` <|.. `TurnCost.Free`
     `TurnCost` <|.. `TurnCost.Movement`
@@ -2377,6 +2386,7 @@ classDiagram
     `TurnChoice.Shove` *-- `TurnChoice.Shove.How` : how
     `TurnChoice.UseFeature.Aim.At` --> `TurnChoice.Use.Looks` : looks
     `TurnChoice.UseFeature` *-- `TurnChoice.UseFeature.Aim` : aim
+    `TurnChoice.UseItem` --> `TurnChoice.Cast.Aim.At` : aim
     `TurnChoice.Use` *-- `TurnChoice.Use.Looks` : looks
     `TurnOf` --> `TurnChoice` : choices
     `Walk` *-- `Walk.Dragged` : dragged

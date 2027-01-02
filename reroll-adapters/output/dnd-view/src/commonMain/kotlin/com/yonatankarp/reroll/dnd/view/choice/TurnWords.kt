@@ -58,6 +58,7 @@ internal class TurnWords(
             choice.slot?.let { " (level ${it.value} slot)" }.orEmpty()
         is TurnChoice.MoveMark -> "${names.nameOf(choice.spell.content)}: ${aimOf(choice)}"
         is TurnChoice.Read -> "Read ${names.nameOf(choice.scroll)}: ${aimOf(choice)}"
+        is TurnChoice.UseItem -> "Use ${names.nameOf(choice.item)}: ${aimOf(choice)}"
         is TurnChoice.Cast -> "${names.nameOf(choice.spell.content)}${if (choice.free) " (free)" else ""}: ${aimOf(choice)}" +
             choice.slot?.let { " (level ${it.value} slot)" }.orEmpty()
     }
@@ -71,6 +72,7 @@ internal class TurnWords(
         is TurnChoice.OffHand -> looking(choice.target, choice.looks)
         is TurnChoice.MoveMark -> looking(choice.target, choice.looks)
         is TurnChoice.Read -> aimed(choice.aim)
+        is TurnChoice.UseItem -> aimed(choice.aim)
         is TurnChoice.Cast -> aimed(choice.aim)
         is TurnChoice.UseFeature -> when (val aim = choice.aim) {
             TurnChoice.UseFeature.Aim.Itself -> null

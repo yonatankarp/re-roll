@@ -40,7 +40,8 @@ private val WEAPON_RIDERS = arrayOf("hitSave", "hitEffects", "natural20", "break
  * magic item's attunement, who may attune to it as `attuneBy` names them, and its bonuses to Armor Class and saving
  * throws, play, and a weapon made from a plain one or giving bonuses is a magic weapon; a magic weapon's bonuses to
  * attack and damage rolls and magic armour's or a shield's to Armor Class play where the item needs no attunement and
- * carries no curse, and a magic item's charges where they cast one spell ([charged]); its other bonuses, curses, charges
+ * carries no curse, a magic item's charges where they cast one spell ([charged]), and a flask thrown ([thrown]); its
+ * other bonuses, curses, charges
  * and activations, and all of these on magic gear, are not played yet.
  */
 internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(item) {
@@ -71,13 +72,15 @@ internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(ite
     val kindles = type == Type.Gear && optional("kindles", Values.trueOrFalse) == true
     val focus = if (type == Type.Gear || type == Type.Tool) optional("focus", Values.oneOf(FOCUSES)) else null
     val pouch = type == Type.Gear && optional("componentPouch", Values.trueOrFalse) == true
+    val thrown = if (type == Type.Gear) thrown() else null
+    if (type == Type.Gear) notPlayed("uses")
     val playsAsGear = type == Type.Weapon || type == Type.Armor || type == Type.Shield
     if (id != null && name != null && type != null && (gear != null || !playsAsGear)) {
         val item = Item(
             name, cost, healing, magic.attunement, magic.bonuses, described.category, described.rarity,
             weight = weight, attunementBy = attunementBy, artisan = artisan, attunedBy = magic.attunedBy,
             toolAbility = toolAbility, sheds = shedding?.glow, fuel = shedding?.fuel, kindles = kindles,
-            burnsFor = shedding?.burnsFor, focus = focus, componentPouch = pouch, charges = charged?.first,
+            burnsFor = shedding?.burnsFor, focus = focus, componentPouch = pouch, charges = charged?.first, thrown = thrown,
         )
         EquipmentEntry(id, replaces, library, item, gear, tool = type == Type.Tool, described.text, weight, spell)
     } else {
@@ -262,7 +265,6 @@ private val UNPLAYED_AC_BONUS_TO = setOf("attack", "damage", "savingThrows", "sp
 private fun Keys.gear(): Described {
     val text = optional("text", Values.text)?.takeIf(String::isNotEmpty)
     val category = optional("category", Values.oneOf(GEAR_CATEGORIES))
-    notPlayed("activation", "uses")
     return Described(text, category, null)
 }
 

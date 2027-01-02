@@ -47,8 +47,8 @@ internal fun drunkInFight(
 }
 
 /**
- * The attacks a creature can make on its turn with the potions it can drink, the Spell Scrolls it can read and the
- * features it can use among them, as its actions come: each by where the item it is made with first comes in what it
+ * The attacks a creature can make on its turn with the potions it can drink, the Spell Scrolls it can read, the flasks
+ * it can throw and the features it can use among them, as its actions come: each by where the item it is made with first comes in what it
  * has at hand, a throw just after the weapon's own attack, then the features, and the rest, as the Unarmed Strike and
  * spells, after, in the order they were.
  */
@@ -62,7 +62,7 @@ internal fun Actor.withDrinks(attacks: List<TurnChoice.Use>, state: DndState, ru
         }
         place to attack
     } + drinks(rulebook).map { atHand.indexOf(it.potion) to it } + reads(state, rulebook).map { atHand.indexOf(it.scroll) to it } +
-        featureUses(state, rulebook).map { atHand.size to it }
+        throws(state, rulebook).map { atHand.indexOf(it.item) to it } + featureUses(state, rulebook).map { atHand.size to it }
     return placed.sortedBy { it.first }.map { it.second }
 }
 
