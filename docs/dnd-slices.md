@@ -17288,3 +17288,48 @@ spell's level or higher per casting).
   refuses a pick its choice can't offer), is a malformed save.
 - Tests: `GeneralFeatOffersTest`, `LevelFeatAskedTest`, `CompanionFeatPolicyTest`, `LevelIncreasePromptTest`, `LevelIncreaseCardsTest`,
   `ShippedImprovementTest`, `AbilityScoreImprovementSavedTest`, `LevelAnswersTakenUpTest`; the golden save of every kind holds both new choices.
+
+## #238 SH1: a stat block's shapes as state, and Shape-Shift
+
+Lane SH of the burn-down (#238; design comment D38, the save shape approved by the coordinator, 2027-01-02).
+
+- **What plays.** A stat block keeps every action with the shapes it is printed for, and its shapes, each with its
+  size, speed, speeds and whether it makes its Multiattack. The first shape is where it starts, and there the stat
+  block's own numbers play, so every fight plays as before until a creature shifts. In another shape its actions,
+  size, speeds, Multiattack, Rampage and legendary options are those printed for that shape (`Monster.inShape`); its
+  Hit Point maximum, Challenge Rating, creature type and damage responses stay its own. The rules look a creature's
+  stat block up through its shape everywhere they read it in a fight (`Actor.statBlock`, `playedStatBlock`).
+- **Shape-Shift.** A self sure action whose effect is `shapeShift` is read as `SureAction.Does.ShapeShift`, costing
+  the action or the Bonus Action as printed. Taking it ends the shape the creature is in and, unless the new one is
+  its first, adds the new shape; a creature under Polymorph is offered none. Dying ends a shape as it ends a form
+  (`formsSettled`).
+- **The save** (approved, 2027-01-02): a shape is an effect `{"is":"changes","modifier":{"is":"shape","name":"<key>"}}`
+  from the printed action that shifted it (`printed@<place>`), its caster the creature itself, lasting `UntilEnded`;
+  the first shape is written as no effect. Refused as malformed (`ShapeSavedTest`): an empty or missing name, a shape
+  lasting otherwise, from any source but a printed action, given by another creature (the event and the state), two
+  shapes on one creature. A name its stat block does not print loads, and is refused where the rules first look it up.
+- **The tactics.** A creature shifts with a free Bonus Action when the new shape's best routine averages more damage
+  than the one it is in (`shapeGain`). So the srd52 werebear, wererat, weretiger and werewolf take their hybrid shape
+  on their first turn beside a foe (`ShippedShapesTest`), as their stat blocks let them; the other srd52
+  shape-changers deal no more in another shape or shift only with their action. Neither shipped adventure fights one,
+  so the bands are unchanged.
+- **Weaker than printed, recorded.**
+  - A shape's own passives are told, not played (`shortcut: shape-passives` in the reader): the creature keeps its
+    first shape's. Upgrade when a shape's passives are read as the stat block's are.
+  - A Shape-Shift that costs the action is never taken (`shortcut:` in `MonsterPolicy`): a tactics choice, since
+    giving up the turn's attacks to change numbers rarely pays. Upgrade when the tactics weigh a whole fight.
+  - A Shape-Shift into a shape its stat block does not print is told and left out.
+- **Left where they are, recorded.** `aspect` moves to lane Z2: it is a paladin aura toggle, not a shape. The
+  Shapechange spell stays told, since "must have seen" the form cannot be checked; so does the Deva's Shapechange.
+  True Polymorph's object cases and its permanence stay told. SH4, Wild Shape, waits on the owner's answer on srd52's
+  `proficiencies`, and srd52's Wild Shape data is not touched. SH6, the forms only books print, is a later local slice.
+- **Not played yet.** The srd52 shape-changers' Shape-Shifts and their actions printed for other shapes are no longer
+  told: three stat blocks whose shifts were all they lacked play all their actions (`MonstersTest`, 206/126 to
+  209/123).
+- Tests: `ShapeShiftTest` (on an invented shape-changer), `ShapeSavedTest`, `MonsterShapesReadTest` reworked,
+  `ShippedShapesTest`, `MonsterSureActionReadTest`, `MonstersTest`, `PlayedKindsTest` +1, `ShapeMarkTest`, the golden
+  save's sample of a shape added (additions only; the first golden unchanged).
+- **Mutants, 11 of 11 killed:** the first shape written as an effect, a shape kept on the dead, a shape read lasting
+  otherwise, from any source, two shapes on one creature, a shape another gave in the state and in its event, a shift
+  taken for no gain, a shape's size ignored, a shape's single attack ignored, and a shift into an unprinted shape
+  played.

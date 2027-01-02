@@ -27,6 +27,11 @@ private fun aMonster(at: Int, passive: String) =
 
 private fun aSpell(at: Int, activation: String) = "{ id: 'a:spell/p$at', $A_PROBED_SPELL, activation: { $activation } }"
 
+/** A stat block whose one action, taking its action, does the [effect] to itself, as a Shape-Shift does. */
+private fun aMonsterDoing(at: Int, effect: String) = aStatBlock(
+    "actions: [{ name: P, activation: { cost: [action], targeting: { self: true }, resolution: { kind: automatic, damage: [], effects: [$effect] } } }]",
+).replace("'a:monster/x'", "'a:monster/p$at'")
+
 private fun aModifier(modifier: String) = "{ kind: modifier, modifier: $modifier }"
 
 /** A spell whose casting gives its caster the [modifier] until the start of its next turn. */
@@ -87,6 +92,19 @@ class PlayedKindsTest {
                 played(modifiers, "monsters/m.yaml", { at, modifier -> aMonster(at, aModifier(modifier)) }) +
                 played(modifiers, "spells/s.yaml", ::aSpellGiving, ::aSpellHitLeaving, ::aSpellFailureLeaving, ::aSpellCommandingWith)
             ).size to modifiers.size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a stat block's action that lands with no roll plays 4 of the 97 kinds of effect`() {
+        // Given: a heal, a condition given, a pull and, beside the polymorph kinds, a Shape-Shift
+        val expected = 4 to 97
+
+        // When
+        val effects = KnownKinds.effects
+        val actual = played(effects, "monsters/m.yaml", ::aMonsterDoing).size to effects.size
 
         // Then
         assertEquals(expected, actual)

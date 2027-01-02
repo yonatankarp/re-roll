@@ -27,9 +27,9 @@ private val SIZE = Values.oneOf(Words.sizeOf).toldFor(Words.unplayedSizes)
  * defences, condition immunities, Bonus Action tactics, dice dealt besides with Advantage, its sensitivity to light,
  * Multiattack, actions, the
  * Rampage it prints ([rampageOf]) and printed text, what it breathes (`breathes`: air, water or both, air alone unless
- * written), how long it holds its breath (`holdBreath`, in minutes), and whether water harms it (`waterSusceptible`). A shape-changer plays the actions of the first shape it prints,
- * as it starts in that one and keeps it.
- * Its size limits what pushes, shoves and grapples it, a size the rules do not play whole told as well; its other speeds and its challenge rating (`cr`) are kept to be read, and play nothing yet. Its Legendary Resistance plays, and its Legendary Actions that make a printed attack ([legendaryOf]); its features, shapes, the rest of its legendary actions, its lair actions, and every passive
+ * written), how long it holds its breath (`holdBreath`, in minutes), and whether water harms it (`waterSusceptible`). A shape-changer
+ * keeps every action with the shapes it is printed for and the shapes it prints ([SHAPE]), and starts in the first.
+ * Its size limits what pushes, shoves and grapples it, a size the rules do not play whole told as well; its other speeds and its challenge rating (`cr`) are kept to be read, and play nothing yet. Its Legendary Resistance plays, and its Legendary Actions that make a printed attack ([legendaryOf]); its features, the rest of its legendary actions, its lair actions, and every passive
  * and action the rules do not play are told. An attack plays without its riders on a hit or a miss, each
  * told, as they only add to what it does. An action left out keeps its place, so the actions after it are known by
  * theirs, and a stat block plays the actions it can, with the rest told. One printing actions of which none plays is
@@ -52,10 +52,10 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     notPlayed("features")
     val traits = optional("passives", Values.list(MONSTER_PASSIVE)).orEmpty()
     val multiattack = optional("multiattack", Values.whole(least = 1)) ?: 1
-    val printed = optional("actions", Values.list(printedAction(Shapes.of(written("shapes"))))).orEmpty()
+    val shapes = optional("shapes", Values.list(SHAPE, atLeastOne = true)).orEmpty()
+    val printed = optional("actions", Values.list(printedAction(shapes.map { it.name }))).orEmpty()
     val actions = printed.map { it.printed }
     val rampage = rampageOf(printed)
-    optional("shapes", Values.list(SHAPE, atLeastOne = true))?.let { tellAt("shapes", "shapes") }
     val legendaryResistance = optional("legendaryResistance", LEGENDARY_RESISTANCE)
     val legendary = optional("legendary", legendaryOf(printed))
     notPlayed("lairActions")
@@ -95,6 +95,8 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
             challenge = challenge,
             packTactics = defences.packTactics,
             passage = defences.passage,
+            shapes = shapes,
+            printedFor = printed.withIndex().mapNotNull { (place, it) -> it.shapes?.let { shapes -> place to shapes } }.toMap(),
         )
         MonsterEntry(id, replaces, library, name, monster, printed.withIndex().filter { it.value.unmarked }.map { it.index }.toSet())
     } else {
@@ -102,11 +104,19 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     }
 }
 
-// A shape a shape-changer prints, named; what it changes is the first shape's alone, as it never takes another, so the
-// shapes are told whole.
-private val SHAPE: Reads<Unit> = Keys.map {
-    required("name", PRINTED_NAME)
+// A shape a shape-changer prints, named, with its size, walking speed, other speeds and whether it makes its
+// Multiattack, where it prints them; its passives are told, as it plays its stat block's own in every shape.
+// shortcut: shape-passives: a shape's own passives (a weretiger's Prowl) are told and its stat block's play in it
+// (weaker where a shape adds one); upgrade when a shape's passives replace its stat block's.
+private val SHAPE: Reads<Monster.Shape> = Keys.map {
+    val name = required("name", PRINTED_NAME)
+    val size = optional("size", SIZE)
+    val speed = optional("speed", Values.whole())
+    val speeds = optional("speeds", SPEEDS)
+    val multiattack = optional("multiattack", Values.trueOrFalse) ?: true
+    if ((written("passives") as? Yaml.Sequence)?.items.orEmpty().isNotEmpty()) tellAt("passives", "passives")
     leaveTheRest()
+    name?.let { Monster.Shape(it, size, speed, speeds, multiattack) }
 }
 
 // Legendary Resistance's uses a day, and its higher count in the monster's lair, no fewer, which plays in a fight its

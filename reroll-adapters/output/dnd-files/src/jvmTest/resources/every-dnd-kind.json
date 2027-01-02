@@ -10802,6 +10802,24 @@
                     }
                 },
                 {
+                    "kind": "dnd5.5e:effectAdded",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "effect": {
+                        "source": "printed@3",
+                        "caster": "rearguard:goblin-warrior-1",
+                        "what": {
+                            "is": "changes",
+                            "modifier": {
+                                "is": "shape",
+                                "name": "wolf"
+                            }
+                        },
+                        "lasts": "UntilEnded",
+                        "endsOnDamage": false,
+                        "shaken": false
+                    }
+                },
+                {
                     "kind": "dnd5.5e:rollReported",
                     "actor": "player",
                     "natural": 10,

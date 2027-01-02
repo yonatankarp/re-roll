@@ -67,13 +67,18 @@ internal fun Actor.attackAbility(action: KnownAction.Id, rulebook: Rulebook): Ab
 internal fun Actor.unarmedAbility(rulebook: Rulebook): Ability? = character(rulebook)?.unarmedAbility
 
 /**
- * Its stat block: it has no character, so it is a monster, in the form it has taken, if any. A form the content holds
- * no stat block for is refused.
+ * Its stat block: it has no character, so it is a monster, in the form it has taken, if any, or else in the shape of its
+ * own it is in. A form the content holds no stat block for, or a shape its stat block doesn't print, is refused.
  */
 internal fun Actor.statBlock(rulebook: Rulebook): Monster {
-    val form = form ?: return ownStatBlock(rulebook)
-    return rulebook.monster(form.monster) ?: throw Refusal("No stat block for ${id.value}'s form ${form.monster}")
+    form?.let { form -> return rulebook.monster(form.monster) ?: throw Refusal("No stat block for ${id.value}'s form ${form.monster}") }
+    val own = ownStatBlock(rulebook)
+    val shape = shape ?: return own
+    return own.inShape(shape.name) ?: throw Refusal("${id.value}'s stat block prints no shape ${shape.name}")
 }
+
+/** The stat block [this] creature plays by, as [statBlock] gives it; null for a character. */
+internal fun Actor.playedStatBlock(rulebook: Rulebook): Monster? = if (monster == null) null else statBlock(rulebook)
 
 /** Its own stat block, whatever form it has taken: it has no character, so it is a monster. */
 internal fun Actor.ownStatBlock(rulebook: Rulebook): Monster {

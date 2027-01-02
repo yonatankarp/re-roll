@@ -209,7 +209,7 @@ internal fun DndState.likelyDamage(
         }
         total + response.takenOnAverage(average, damage.type, nonmagical)
     }
-    val extra = attacker.statBlockId?.let { rulebook.monster(it)?.advantageDamage }
+    val extra = attacker.playedStatBlock(rulebook)?.advantageDamage
         ?.takeIf { edge == Edge.Advantage }
         ?.let { it.average * times } ?: 0.0
     val sneak = sneakAttack(attacker, action.id, target, edge, rulebook)?.dice?.averageAt(numbers, times) ?: 0.0

@@ -84,13 +84,13 @@ internal fun DndState.formTaken(frame: DndFrame.TakeForm, rulebook: Rulebook): L
 }
 
 /**
- * [result] with every form that must end ended after each of its own events, as it lands: a form on a dead creature,
+ * [result] with every form that must end ended after each of its own events, as it lands: a form or a shape on a dead creature,
  * one that ends [Modifier.Form.untilIncapacitated] on an Incapacitated creature, and one that ends
  * [Modifier.Form.untilNoTempHp] on a creature with none left.
  */
 internal fun DndState.formsSettled(result: Stepped): Stepped {
-    val given = result.events.any { ((it as? Occurrence.Own)?.event as? DndEvent.EffectAdded)?.effect?.modifier is Modifier.Form }
-    if (actors.values.none { it.form != null } && !given) return result
+    val given = result.events.any { ((it as? Occurrence.Own)?.event as? DndEvent.EffectAdded)?.effect?.modifier.changesItsStatBlock == true }
+    if (actors.values.none { it.form != null || it.shape != null } && !given) return result
     var state = this
     val events = result.events.flatMap { occurrence ->
         val event = (occurrence as? Occurrence.Own)?.event ?: return@flatMap listOf(occurrence)
@@ -102,10 +102,18 @@ internal fun DndState.formsSettled(result: Stepped): Stepped {
     return if (events.size == result.events.size) result else SystemResult(events, result.next)
 }
 
-/** Each form in [this] state that must end now, as [formsSettled] says, ended. */
-private fun DndState.formsEnding(): List<DndEvent> = actors.values.mapNotNull { actor ->
+/** Whether [this] modifier puts its creature in another stat block's form or in another shape of its own. */
+private val Modifier?.changesItsStatBlock: Boolean get() = this is Modifier.Form || this is Modifier.Shape
+
+/** Each form in [this] state that must end now, as [formsSettled] says, ended, and each shape of a dead creature. */
+private fun DndState.formsEnding(): List<DndEvent> = shapesEnding() + actors.values.mapNotNull { actor ->
     val effect = actor.effects.firstOrNull { it.modifier is Modifier.Form } ?: return@mapNotNull null
     val form = effect.modifier as? Modifier.Form ?: return@mapNotNull null
     val ends = actor.isDead || (form.untilIncapacitated && actor.isIncapacitated) || (form.untilNoTempHp && actor.tempHp == 0)
     DndEvent.EffectEnded(actor.id, effect.source, effect.caster).takeIf { ends }
+}
+
+/** The shape of each dead creature in [this] state, ended: a creature dies in its true shape. */
+private fun DndState.shapesEnding(): List<DndEvent> = actors.values.filter { it.isDead }.mapNotNull { actor ->
+    actor.effects.firstOrNull { it.modifier is Modifier.Shape }?.let { DndEvent.EffectEnded(actor.id, it.source, it.caster) }
 }

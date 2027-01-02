@@ -130,7 +130,7 @@ private fun roomToPass(own: Size?, other: Size?): Boolean =
 /** What it may move through by a trait of its species or its stat block; null where it has none. */
 private fun Actor.passage(rulebook: Rulebook): Passage? =
     build?.passives.orEmpty().filterIsInstance<Passive.MovesThrough>().firstOrNull()?.passage
-        ?: statBlockId?.let { rulebook.monster(it) }?.passage
+        ?: playedStatBlock(rulebook)?.passage
 
 /**
  * Each square of [walked] and [climbed] the way that pays fewer [tolls], then the cheaper, in the order walked, then the

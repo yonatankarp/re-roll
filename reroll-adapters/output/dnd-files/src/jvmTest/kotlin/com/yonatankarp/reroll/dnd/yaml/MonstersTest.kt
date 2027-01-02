@@ -53,9 +53,10 @@ class MonstersTest {
         // riders on a hit or a miss; a spell attack plays, its burst left off, so each stat block with one gains it; the
         // damage-only save actions at one foe play, so the satyr and the horned devil play all their actions; a cone,
         // line or sphere a save fills plays, so 23 stat blocks whose breath was all they lacked play all theirs; a
-        // shape-changer plays the actions of the shape it starts in; a Parry plays, so the four whose only action left
+        // shape-changer plays the actions of the shape it starts in, and its Shape-Shifts, so three whose shifts were all
+        // they lacked play all; a Parry plays, so the four whose only action left
         // out was their Parry play all, and a sprite's Invisibility plays, so it plays them all
-        val expected = mapOf("all" to 206, "some" to 126)
+        val expected = mapOf("all" to 209, "some" to 123)
 
         // When
         val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
