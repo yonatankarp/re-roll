@@ -17712,3 +17712,22 @@ spell's level or higher per casting).
 - **Told still:** another rider on a miss; Hit Points regained each turn whatever is left, or until some damage stops
   them, on a character.
 - Tests: `StudiedAttacksTest`, `TurnStartFeaturesTest`, `SurvivorDeathSaveTest`, `LaterFighterReadTest`.
+
+## #238 CL-a 8: the Ranger's and the Rogue's later features
+
+- **Colossus Slayer** (the option of `srd52:feature/hunter-s-prey`): once a turn, a hit with a weapon, wielded or
+  thrown, on a creature missing Hit Points before the hit rolls 1d8 more of the weapon's damage, twice over on a
+  Critical Hit. The die is rolled after Sneak Attack's and before the weapon's own. It is taken on the first hit that
+  can have it, never held back. The tactics reckon with it. Horde Breaker has no mechanics in the data, and changing
+  the option at a rest (`variantSwap`) is told.
+- **Foe Slayer** (`srd52:feature/foe-slayer`): `redice` is read as `Passive.MarkDice`, the die its bearer's mark of that
+  spell deals, cast with a slot or without one. The mark itself is stored as it was, so a save holds nothing new.
+- **Tireless** (`srd52:feature/tireless`): a level of Exhaustion goes as a Short Rest finishes, before its hour passes.
+  Its Temporary Hit Points are told: no effect of a feature gives any yet.
+- **Slippery Mind** (`srd52:feature/slippery-mind`), whole, and the proficiencies of
+  `srd52:feature/disciplined-survivor`: `Passive.SaveProficiency`, never counted twice with the class's own. Disciplined
+  Survivor's reroll is told. The sheet shows the new bonus but marks only the class's saves as proficient, since the
+  view is another lane's.
+- **Told:** Stroke of Luck, which needs a question after a failed roll; Superior Hunter's Prey, a choice on a hit,
+  which waits for `hitOffer`.
+- Tests: `WoundedFoeTest`, `FoeSlayerTest`, `TirelessTest`, `SaveProficiencyTest`, `LaterRangerReadTest`.

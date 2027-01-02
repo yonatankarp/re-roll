@@ -213,10 +213,11 @@ internal fun DndState.likelyDamage(
         ?.takeIf { edge == Edge.Advantage }
         ?.let { it.average * times } ?: 0.0
     val sneak = sneakAttack(attacker, action.id, target, edge, rulebook)?.dice?.averageAt(numbers, times) ?: 0.0
+    val wounding = woundedFoeDamage(attacker, action.id, target, rulebook)?.let { it.average * times } ?: 0.0
     val bonus = attacker.damageBonus(action.id, rulebook)
-    val riders = attacker.favorsOn(action.id).map { it.dice to it.type } + target.marksBy(attacker.id).map { it.dice to it.type }
+    val riders = attacker.favorsOn(action.id).map { it.dice to it.type } + target.marksBy(attacker).map { it.dice to it.type }
     val ridden = riders.sumOf { (dice, type) -> response.takenOnAverage(dice.average * times, type) }
-    return hit * ((dealt + ridden + extra + sneak + bonus) * weight)
+    return hit * ((dealt + ridden + extra + sneak + wounding + bonus) * weight)
 }
 
 /**

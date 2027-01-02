@@ -34,7 +34,7 @@ internal val PASSIVE: Reads<List<Passive>> = kinded(
         "seesInDarkness" to { required("feet", Values.whole(least = LEAST_DARKVISION))?.let { listOf(Passive.Darkvision(it)) } },
         "initiativeAdvantage" to { played(Passive.InitiativeAdvantage) { notPlayedWhenTrue("allies") } },
         "checkRescue" to { checkRescue() },
-        "extraDamage" to { sneakAttack() },
+        "extraDamage" to { if (written("when") == TARGET_HURT && !has("diceCount")) woundedFoeDamage() else sneakAttack() },
         "bonusTactics" to { bonusTactics() },
         "jump" to { jump() },
         "moveThrough" to { passage()?.let { listOf(Passive.MovesThrough(it)) } },
@@ -52,6 +52,8 @@ internal val PASSIVE: Reads<List<Passive>> = kinded(
         "lightSensitive" to { lightSensitivity()?.let { listOf(Passive.LightSensitive(it)) } },
         "saveAdvantage" to { saveAdvantage() },
         "evasion" to { evasion() },
+        "saveProficiency" to { required("abilities", Values.list(Values.oneOf(Words.abilities), atLeastOne = true))?.let { listOf(Passive.SaveProficiency(it.toSet())) } },
+        "restExhaustion" to { listOf(Passive.ShortRestEasesExhaustion) },
         "missRider" to { studiedAttacks() },
         "turnInspiration" to { listOf(Passive.TurnInspiration) },
         "deathSaveAdvantage" to { listOf(Passive.DeathSaveAdvantage) },
@@ -198,6 +200,20 @@ private fun Keys.sneakAttack(): List<Passive>? {
     // Extra damage on every hit, rather than once a turn, is not played.
     if (optional("oncePerTurn", Values.trueOrFalse) != true) tellWhole("extraDamage")
     return if (dice != null && count != null && allPlayed) listOf(Passive.SneakAttack(Amount.Rolled(dice, count))) else null
+}
+
+private val TARGET_HURT = Yaml.Text("targetHurt")
+
+// Extra dice once a turn on a weapon's hit at a creature missing Hit Points, as Colossus Slayer's; said of anything else
+// it is dealt with, to, when or as, it is told.
+private fun Keys.woundedFoeDamage(): List<Passive>? {
+    required("when", Values.oneOf(mapOf("targetHurt" to Unit)))
+    val dice = required("dice", DICE)
+    notPlayed(*KnownKeys.extraDamageRolled, *KnownKeys.extraDamage.without("with"))
+    if (writtenText("with") == "weapon") required("with", Values.words) else notPlayed("with")
+    if (!has("with")) tellWhole("extraDamage")
+    if (optional("oncePerTurn", Values.trueOrFalse) != true) tellWhole("extraDamage")
+    return dice?.takeIf { allPlayed }?.let { listOf(Passive.WoundedFoeDamage(it)) }
 }
 
 /** The tactics the rules let a creature take with its Bonus Action, by the content's word for each. */

@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Flaw
@@ -44,7 +45,7 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
     val passives = written + listOfNotNull(Passive.InitiativeSwap.takeIf { UsedFeature.SwapsInitiative in used }) +
         used.filterIsInstance<UsedFeature.RollsAgain>().map { Passive.RollAgain(it.spends, it.seen) } +
         used.filterIsInstance<UsedFeature.Lucky>().map { Passive.Lucky(it.spends, it.tests) } +
-        used.filterIsInstance<UsedFeature.StrikesBack>().map { it.strikes }
+        used.filterIsInstance<UsedFeature.StrikesBack>().map { it.strikes } + optional("redice", MARK_DICE).orEmpty()
     val uses = when (val resources = written("resources")) {
         is Yaml.Sequence -> if (resources.items.size > 1) null.also { notPlayed("resources") } else optional("resources", ONE_RESOURCE)
         null, is Yaml.Mapping, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> optional("resources", ONE_RESOURCE)
@@ -57,7 +58,7 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
     val freeCasts = freeCastsWith(uses)
     notPlayed(
         "table", "perTier", "classTiers", "items", "whileActive", "spellAbility", "widens", "freeCastsFrom",
-        "spellsBySlot", "preparedWith", "retype", "redice", "addsTo", "castsOnly", "swapCantrip", "hitType",
+        "spellsBySlot", "preparedWith", "retype", "addsTo", "castsOnly", "swapCantrip", "hitType",
         "upcast", "overrides", "variantPicks", "variantSwap", "familiar", "companion",
     )
     // The character level it starts at, as a goliath's Large Form at 5; anything but a level 1 to 20 is refused, so the
@@ -122,6 +123,18 @@ private val PREREQUISITE: Reads<Invocation.Prerequisite> = Keys.map {
     val features = optional("features", Values.list(Values.contentId)).orEmpty().map(Feature::Id)
     val cantrip = optional("cantrip", Values.oneOf(CANTRIP_NEEDED))
     Invocation.Prerequisite(level, features.toSet(), cantrip)
+}
+
+/** The dice a feature gives the marks of its bearer's spells, each under the spell's id, as Foe Slayer's. */
+private val MARK_DICE: Reads<List<Passive>> = { value, at, found ->
+    when (value) {
+        is Yaml.Mapping -> value.entries.mapNotNull { (key, dice) ->
+            val spell = Values.contentId(Yaml.Text(key), "$at.$key", found)
+            DICE(dice, "$at.$key", found)?.let { rolled -> spell?.let { Passive.MarkDice(Spell.Id(it), rolled) } }
+        }
+        null, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing ->
+            null.also { found.flaws += Flaw(at, Problem.NotRecord(value?.shape ?: Shape.Absent)) }
+    }
 }
 
 /** The spells a feature always gives, from each level written as a key, by id, in the order written. */

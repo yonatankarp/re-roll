@@ -75,10 +75,15 @@ classDiagram
         +changes: List#lt;Feature.Activation.Effect.Lasting.Change#gt;
         +endsConcentration: Boolean
         +extended: Boolean
-        +minutes: Int
+        +minutes: Int?
+        +untilNextTurn: Boolean
     }
     class `Feature.Activation.Effect.Lasting.Change` {
         <<sealed interface>>
+    }
+    class `Feature.Activation.Effect.Lasting.Change.AdvantageOnAttacks` {
+        <<data>>
+        +ability: Ability
     }
     class `Feature.Activation.Effect.Lasting.Change.AdvantageOnChecks` {
         <<data>>
@@ -98,12 +103,18 @@ classDiagram
     class `Feature.Activation.Effect.Lasting.Change.NoSpells` {
         <<data object>>
     }
+    class `Feature.Activation.Effect.Lasting.Change.OpenToAttacks` {
+        <<data object>>
+    }
     class `Feature.Activation.Effect.Lasting.Change.Resistance` {
         <<data>>
         +type: DamageType
     }
     class `Feature.Activation.Effect.Lasting.Change.SpellSaveDcBonus` {
         +bonus: Formula
+    }
+    class `Feature.Activation.Effect.Lasting.Change.UntilNextTurn` {
+        <<sealed interface>>
     }
     class `Feature.Activation.Effect.PoolHeal` {
         <<data>>
@@ -227,6 +238,10 @@ classDiagram
         +summary: PassiveSummary
         +types: Set#lt;Armor.Type#gt;
     }
+    class `Passive.BloodiedHealing` {
+        +hp: Formula
+        +summary: PassiveSummary
+    }
     class `Passive.BonusTactics` {
         +summary: PassiveSummary
         +tactics: Set#lt;Tactic#gt;
@@ -254,6 +269,15 @@ classDiagram
     class `Passive.Darkvision` {
         <<data>>
         +feet: Int
+        +summary: PassiveSummary
+    }
+    class `Passive.DeathSaveAdvantage` {
+        <<data object>>
+        +summary: PassiveSummary
+    }
+    class `Passive.DeathSaveTwenty` {
+        <<data>>
+        +from: D20Face
         +summary: PassiveSummary
     }
     class `Passive.Evasion` {
@@ -316,6 +340,12 @@ classDiagram
         NaturalWeapons
         Ammunition
         BowArrows
+    }
+    class `Passive.MarkDice` {
+        <<data>>
+        +dice: DiceExpression
+        +spell: Spell.Id
+        +summary: PassiveSummary
     }
     class `Passive.MartialArts` {
         <<data>>
@@ -380,6 +410,14 @@ classDiagram
         +feet: Int
         +level: Int
     }
+    class `Passive.SaveProficiency` {
+        +abilities: Set#lt;Ability#gt;
+        +summary: PassiveSummary
+    }
+    class `Passive.ShortRestEasesExhaustion` {
+        <<data object>>
+        +summary: PassiveSummary
+    }
     class `Passive.SlotHealing` {
         +bonus: Formula
         +summary: PassiveSummary
@@ -417,6 +455,10 @@ classDiagram
         +dice: DiceExpression
         +type: DamageType
     }
+    class `Passive.StudiedAttacks` {
+        <<data object>>
+        +summary: PassiveSummary
+    }
     class `Passive.SwimSpeed` {
         <<data object>>
         +summary: PassiveSummary
@@ -424,6 +466,10 @@ classDiagram
     class `Passive.ToolProficiency` {
         +summary: PassiveSummary
         +tools: Set#lt;ContentId#gt;
+    }
+    class `Passive.TurnInspiration` {
+        <<data object>>
+        +summary: PassiveSummary
     }
     class `Passive.TwoWeaponFighting` {
         <<data object>>
@@ -436,8 +482,24 @@ classDiagram
         +summary: PassiveSummary
         +withShield: Boolean
     }
+    class `Passive.UnburdenedSpeed` {
+        <<data>>
+        +bonus: Formula
+        +lostIn: Passive.UnburdenedSpeed.LostIn
+        +summary: PassiveSummary
+    }
+    class `Passive.UnburdenedSpeed.LostIn` {
+        <<enum>>
+        HeavyArmour
+        ArmourOrShield
+    }
     class `Passive.WaterBreathing` {
         <<data object>>
+        +summary: PassiveSummary
+    }
+    class `Passive.WoundedFoeDamage` {
+        <<data>>
+        +dice: DiceExpression
         +summary: PassiveSummary
     }
     class `PassiveSummary` {
@@ -461,6 +523,8 @@ classDiagram
     }
     `Feat.Prerequisite` <|.. `Feat.Prerequisite.Checked`
     `Feat.Prerequisite` <|.. `Feat.Prerequisite.Unchecked`
+    `Feature.Activation.Effect.Lasting.Change.UntilNextTurn` <|.. `Feature.Activation.Effect.Lasting.Change.AdvantageOnAttacks`
+    `Feature.Activation.Effect.Lasting.Change.UntilNextTurn` <|.. `Feature.Activation.Effect.Lasting.Change.OpenToAttacks`
     `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.AdvantageOnChecks`
     `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.AdvantageOnSaves`
     `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.AdvantageOnSpellAttacks`
@@ -468,6 +532,7 @@ classDiagram
     `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.NoSpells`
     `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.Resistance`
     `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.SpellSaveDcBonus`
+    `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.UntilNextTurn`
     `Feature.Activation.Effect.Regain.Regained` <|.. `Feature.Activation.Effect.Regain.Regained.Slot`
     `Feature.Activation.Effect.Regain.Regained` <|.. `Feature.Activation.Effect.Regain.Regained.Use`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.EndConditions`
@@ -494,12 +559,15 @@ classDiagram
     `Passive` <|.. `Passive.AdvantageOnChecks`
     `Passive` <|.. `Passive.ArmorClassInArmor`
     `Passive` <|.. `Passive.ArmorTraining`
+    `Passive` <|.. `Passive.BloodiedHealing`
     `Passive` <|.. `Passive.BonusTactics`
     `Passive` <|.. `Passive.CantripRider`
     `Passive` <|.. `Passive.CheckBonus`
     `Passive` <|.. `Passive.ClimbSpeed`
     `Passive` <|.. `Passive.CriticalRange`
     `Passive` <|.. `Passive.Darkvision`
+    `Passive` <|.. `Passive.DeathSaveAdvantage`
+    `Passive` <|.. `Passive.DeathSaveTwenty`
     `Passive` <|.. `Passive.Evasion`
     `Passive` <|.. `Passive.FreeCasts`
     `Passive` <|.. `Passive.HitPointPerLevel`
@@ -510,6 +578,7 @@ classDiagram
     `Passive` <|.. `Passive.LightSensitive`
     `Passive` <|.. `Passive.Lucky`
     `Passive` <|.. `Passive.MagicalAttacks`
+    `Passive` <|.. `Passive.MarkDice`
     `Passive` <|.. `Passive.MartialArts`
     `Passive` <|.. `Passive.MartialTraining`
     `Passive` <|.. `Passive.MovesThrough`
@@ -522,16 +591,22 @@ classDiagram
     `Passive` <|.. `Passive.SavageAttacker`
     `Passive` <|.. `Passive.SaveAdvantage`
     `Passive` <|.. `Passive.SaveAura`
+    `Passive` <|.. `Passive.SaveProficiency`
+    `Passive` <|.. `Passive.ShortRestEasesExhaustion`
     `Passive` <|.. `Passive.SlotHealing`
     `Passive` <|.. `Passive.SlotRecovery`
     `Passive` <|.. `Passive.SneakAttack`
     `Passive` <|.. `Passive.SpeedBonus`
     `Passive` <|.. `Passive.StrikeBack`
+    `Passive` <|.. `Passive.StudiedAttacks`
     `Passive` <|.. `Passive.SwimSpeed`
     `Passive` <|.. `Passive.ToolProficiency`
+    `Passive` <|.. `Passive.TurnInspiration`
     `Passive` <|.. `Passive.TwoWeaponFighting`
     `Passive` <|.. `Passive.UnarmoredDefense`
+    `Passive` <|.. `Passive.UnburdenedSpeed`
     `Passive` <|.. `Passive.WaterBreathing`
+    `Passive` <|.. `Passive.WoundedFoeDamage`
     `Feat.Prerequisite.Checked` --> `Feat.Prerequisite.Minimum` : score
     `Feat` *-- `Feat.Prerequisite` : prerequisite
     `Feat` --> `Feature` : grant
@@ -558,12 +633,15 @@ classDiagram
     `Passive.AdvantageOnChecks` --> `PassiveSummary` : summary
     `Passive.ArmorClassInArmor` --> `PassiveSummary` : summary
     `Passive.ArmorTraining` --> `PassiveSummary` : summary
+    `Passive.BloodiedHealing` --> `PassiveSummary` : summary
     `Passive.BonusTactics` --> `PassiveSummary` : summary
     `Passive.CantripRider` --> `PassiveSummary` : summary
     `Passive.CheckBonus` --> `PassiveSummary` : summary
     `Passive.ClimbSpeed` --> `PassiveSummary` : summary
     `Passive.CriticalRange` --> `PassiveSummary` : summary
     `Passive.Darkvision` --> `PassiveSummary` : summary
+    `Passive.DeathSaveAdvantage` --> `PassiveSummary` : summary
+    `Passive.DeathSaveTwenty` --> `PassiveSummary` : summary
     `Passive.Evasion` --> `PassiveSummary` : summary
     `Passive.FreeCasts` --> `PassiveSummary` : summary
     `Passive.FreeCasts` --> `Pool` : pool
@@ -578,6 +656,7 @@ classDiagram
     `Passive.Lucky` --> `Pool` : spends
     `Passive.MagicalAttacks` *-- `Passive.MagicalAttacks.Scope` : with
     `Passive.MagicalAttacks` --> `PassiveSummary` : summary
+    `Passive.MarkDice` --> `PassiveSummary` : summary
     `Passive.MartialArts` --> `PassiveSummary` : summary
     `Passive.MartialTraining` --> `PassiveSummary` : summary
     `Passive.MovesThrough` --> `PassiveSummary` : summary
@@ -593,6 +672,8 @@ classDiagram
     `Passive.SaveAdvantage` --> `PassiveSummary` : summary
     `Passive.SaveAura` *-- `Passive.SaveAura.Wider` : wider
     `Passive.SaveAura` --> `PassiveSummary` : summary
+    `Passive.SaveProficiency` --> `PassiveSummary` : summary
+    `Passive.ShortRestEasesExhaustion` --> `PassiveSummary` : summary
     `Passive.SlotHealing` --> `PassiveSummary` : summary
     `Passive.SlotRecovery` --> `PassiveSummary` : summary
     `Passive.SlotRecovery` --> `Pool` : pool
@@ -601,10 +682,15 @@ classDiagram
     `Passive.StrikeBack` *-- `Passive.StrikeBack.Does` : does
     `Passive.StrikeBack` --> `PassiveSummary` : summary
     `Passive.StrikeBack` --> `Pool` : spends
+    `Passive.StudiedAttacks` --> `PassiveSummary` : summary
     `Passive.SwimSpeed` --> `PassiveSummary` : summary
     `Passive.ToolProficiency` --> `PassiveSummary` : summary
+    `Passive.TurnInspiration` --> `PassiveSummary` : summary
     `Passive.TwoWeaponFighting` --> `PassiveSummary` : summary
     `Passive.UnarmoredDefense` --> `PassiveSummary` : summary
+    `Passive.UnburdenedSpeed` *-- `Passive.UnburdenedSpeed.LostIn` : lostIn
+    `Passive.UnburdenedSpeed` --> `PassiveSummary` : summary
     `Passive.WaterBreathing` --> `PassiveSummary` : summary
+    `Passive.WoundedFoeDamage` --> `PassiveSummary` : summary
     `Passive` --> `PassiveSummary` : summary
 ```

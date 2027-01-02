@@ -89,12 +89,12 @@ internal fun Actor.savesWithAdvantage(ability: Ability, rulebook: Rulebook): Boo
 
 /**
  * What [this] creature adds to a saving throw of [ability]: the ability's modifier, the proficiency bonus with a save
- * its character is proficient in or its stat block prints, 2 less for each level of Exhaustion, and what its magic items add to saves.
+ * its character is proficient in, by its class or a feature, or its stat block prints, 2 less for each level of Exhaustion, and what its magic items add to saves.
  */
 fun Actor.saveBonus(ability: Ability, rulebook: Rulebook): Int {
     val build = build
     val bonus = if (build != null) {
-        build.abilities[ability].modifier + if (ability in build.savingThrows) build.proficiency else 0
+        build.abilities[ability].modifier + if (ability in build.savingThrows || build.passives.any { it is Passive.SaveProficiency && ability in it.abilities }) build.proficiency else 0
     } else {
         statBlock(rulebook).saveModifier(ability)
     }

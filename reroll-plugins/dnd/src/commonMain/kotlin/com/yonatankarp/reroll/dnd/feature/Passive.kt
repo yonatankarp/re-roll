@@ -179,6 +179,28 @@ sealed interface Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 
+    /** Once a turn, [dice] more damage on a hit with a weapon at a creature missing any of its Hit Points, as Colossus Slayer's 1d8. */
+    data class WoundedFoeDamage(val dice: DiceExpression) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** The mark its bearer's [spell] leaves deals [dice] in place of the spell's own, as Foe Slayer's d10 for Hunter's Mark. */
+    data class MarkDice(val spell: Spell.Id, val dice: DiceExpression) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Proficiency in the saving throws of the [abilities], beside those of its bearer's class, as Slippery Mind's. */
+    class SaveProficiency(abilities: Set<Ability>) : Passive {
+        val abilities: Set<Ability> = abilities.toSet()
+
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** A level of Exhaustion lost as its bearer finishes a Short Rest, as Tireless. */
+    data object ShortRestEasesExhaustion : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
     /** The [tactics] it can take with its Bonus Action, as Cunning Action's Dash, Disengage and Hide. */
     class BonusTactics(tactics: Set<Tactic>) : Passive {
         val tactics: Set<Tactic> = tactics.toSet()
