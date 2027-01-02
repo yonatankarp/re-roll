@@ -20,6 +20,7 @@ import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.dnd.system.attackBonus
 import com.yonatankarp.reroll.dnd.system.attacksOf
 import com.yonatankarp.reroll.dnd.system.damageBonus
+import com.yonatankarp.reroll.dnd.system.dcOf
 import com.yonatankarp.reroll.dnd.system.knownActions
 import com.yonatankarp.reroll.dnd.system.numbers
 import com.yonatankarp.reroll.dnd.system.offHandLeftOut
@@ -61,6 +62,10 @@ internal class FightFigures(
             spell(atSlot(names.nameOf(spell.id.content) + if (choice.free) " (free)" else "", spell, slot), spell, slot)
         }
         is TurnChoice.Read -> rulebook.item(choice.scroll)?.spell?.let { spell(it, "Read ${names.nameOf(choice.scroll)}") }
+        is TurnChoice.UseItem -> rulebook.item(choice.item)?.thrown?.let { thrown ->
+            val dc = Odds.Save(thrown.dcOf(actor, rulebook).value, thrown.save.brief).takeUnless { hidden }
+            Figures("Use ${names.nameOf(choice.item)}", feet(thrown.feet), dc, damage(listOf(thrown.damage), numbers))
+        }
         is TurnChoice.UseFeature -> feature(choice)
         is TurnChoice.MoveMark, is TurnChoice.Smash, is TurnChoice.Drink, is TurnChoice.Extend, TurnChoice.Pass, TurnChoice.DeathSave,
         is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide,

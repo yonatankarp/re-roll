@@ -18,9 +18,13 @@ internal fun KnownAction.Id.isNonmagicalAttack(rulebook: Rulebook): Boolean = wh
     is KnownAction.Id.Cast -> false
 }
 
-/** Whether [this] creature's [action] is a nonmagical attack ([isNonmagicalAttack]) that no passive of its makes magical. */
+/**
+ * Whether [this] creature's [action] is a nonmagical attack ([isNonmagicalAttack]), or one with a magic weapon that needs
+ * attunement it has not made, that no passive of its makes magical.
+ */
 internal fun Actor.attacksNonmagically(action: KnownAction.Id, rulebook: Rulebook): Boolean {
-    if (!action.isNonmagicalAttack(rulebook)) return false
+    val unattuned = weaponOf(action)?.let { unattunedTo(it, rulebook) } == true
+    if (!unattuned && !action.isNonmagicalAttack(rulebook)) return false
     val scopes = passives.filterIsInstance<Passive.MagicalAttacks>().map { it.with }.toSet()
     val firing = (action as? KnownAction.Id.Wielded)?.let { rulebook.weapon(it.weapon) }?.takeIf { Weapon.Property.Ammunition in it.properties }
     val magical = when (action) {
@@ -34,7 +38,6 @@ internal fun Actor.attacksNonmagically(action: KnownAction.Id, rulebook: Ruleboo
     return !magical
 }
 
-// shortcut: a bow is told from the other ammunition weapons by being Two-Handed, as no weapon names its ammunition and
-// Loading is not read, so a two-handed crossbow's bolts count as a bow's arrows too (the defence plays less, weaker);
-// upgrade when a weapon names its ammunition.
-private fun Weapon.isBow() = Weapon.Property.TwoHanded in properties
+// A bow is the ammunition weapon held in two hands that is not Loading: a crossbow and a musket are Loading, and a sling
+// and a blowgun are held in one hand. No weapon names its ammunition, so this is how its arrows are told.
+private fun Weapon.isBow() = Weapon.Property.TwoHanded in properties && Weapon.Property.Loading !in properties

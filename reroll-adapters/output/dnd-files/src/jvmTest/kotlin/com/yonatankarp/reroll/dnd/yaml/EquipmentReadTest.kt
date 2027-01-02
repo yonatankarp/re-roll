@@ -170,7 +170,7 @@ class EquipmentReadTest {
         val rows = mapOf(
             "a plain weapon" to ("" to Pair(false, emptyList<NotPlayedYet>())),
             "one made from a plain one" to (", baseWeapon: 'a:item/longsword'" to Pair(true, emptyList())),
-            "one giving bonuses" to (", bonuses: [{ to: attack, amount: 1 }]" to Pair(true, listOf(NotPlayedYet("bonuses", "bonuses")))),
+            "one giving bonuses" to (", bonuses: [{ to: attack, amount: 1 }]" to Pair(true, emptyList())),
         )
         val expected = rows.mapValues { (_, row) -> row.second }
 

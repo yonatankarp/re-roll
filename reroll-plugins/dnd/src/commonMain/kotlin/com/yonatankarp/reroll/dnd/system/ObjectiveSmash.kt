@@ -47,6 +47,7 @@ private fun DndState.needs(actor: Actor, choice: TurnChoice): Boolean = when (ch
     is TurnChoice.MoveMark -> needed(actor, choice.target)
     is TurnChoice.Use -> needed(actor, choice.target)
     is TurnChoice.Read -> aimed(actor, choice.aim)
+    is TurnChoice.UseItem -> needed(actor, choice.aim.target)
     is TurnChoice.Cast -> aimed(actor, choice.aim)
     is TurnChoice.UseFeature -> when (val aim = choice.aim) {
         TurnChoice.UseFeature.Aim.Itself -> false

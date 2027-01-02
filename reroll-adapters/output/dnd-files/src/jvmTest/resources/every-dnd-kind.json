@@ -9019,6 +9019,46 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-78",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:turnOf",
+                                "actor": "player",
+                                "choices": [
+                                    {
+                                        "is": "useItem",
+                                        "user": "player",
+                                        "item": "a:item/stinging-vial",
+                                        "name": "Stinging Vial",
+                                        "aim": {
+                                            "is": "at",
+                                            "target": "rearguard:goblin-warrior-1",
+                                            "looks": {
+                                                "is": "hitPoints",
+                                                "hp": 7
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "is": "pass"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -11710,6 +11750,26 @@
                     ],
                     "stowed": [],
                     "held": true
+                },
+                {
+                    "kind": "dnd5.5e:chargesSpent",
+                    "actor": "player",
+                    "item": "a:item/humming-wand",
+                    "copy": 0,
+                    "count": 1
+                },
+                {
+                    "kind": "dnd5.5e:chargesRegained",
+                    "actor": "player",
+                    "item": "a:item/humming-wand",
+                    "copy": 1,
+                    "count": 3
+                },
+                {
+                    "kind": "dnd5.5e:itemUsed",
+                    "actor": "player",
+                    "item": "a:item/humming-wand",
+                    "copy": 1
                 },
                 {
                     "kind": "runStarted",

@@ -118,6 +118,7 @@ internal object Aims {
         is TurnChoice.OffHand -> choice.target
         is TurnChoice.Drink -> choice.drinker
         is TurnChoice.Read -> choice.aim.target ?: actor
+        is TurnChoice.UseItem -> choice.aim.target
         is TurnChoice.Cast -> choice.aim.target ?: actor
         is TurnChoice.MoveMark -> choice.target
         is TurnChoice.Extend -> choice.user

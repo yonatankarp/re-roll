@@ -247,6 +247,13 @@ val EVERY_EVENT_PARTING: List<DndEvent> = listOf(
     DndEvent.TreasureFound(PLAYER, Coins.of(300), listOf(srdItem("shield")), emptyList(), held = true),
 )
 
+/** A humming wand's charge spent, its charges regained, and its second copy used up. */
+val EVERY_EVENT_CHARGED: List<DndEvent> = listOf(
+    DndEvent.ChargesSpent(PLAYER, A_HUMMING_WAND, 0, 1),
+    DndEvent.ChargesRegained(PLAYER, A_HUMMING_WAND, 1, 3),
+    DndEvent.ItemUsed(PLAYER, A_HUMMING_WAND, 1),
+)
+
 /** Bane's d4 taken off a goblin's attack rolls, the dice of a bonus that subtracts. */
 val EVERY_EVENT_SUBTRACTING: List<DndEvent> = listOf(
     DndEvent.EffectAdded(
@@ -262,8 +269,8 @@ val EVERY_EVENT_SUBTRACTING: List<DndEvent> = listOf(
 /**
  * Every D&D event, in the order they are declared, then each with what it has kept since the first golden save, then
  * those added since, then those naming every value of the closed sets they hold, then a bonus's dice that subtract,
- * then the ally set apart from the party and brought back.
+ * then the ally set apart from the party and brought back, then a wand's charges.
  */
 val EVERY_EVENT: List<DndEvent> =
     EVERY_EVENT_AS_FIRST_SAVED + EVERY_EVENT_TOLD_SINCE + EVERY_EVENT_ADDED_SINCE + EVERY_EVENT_OF_EVERY_NAME + EVERY_EVENT_SUBTRACTING +
-        EVERY_EVENT_PARTING
+        EVERY_EVENT_PARTING + EVERY_EVENT_CHARGED

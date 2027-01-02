@@ -116,6 +116,7 @@ classDiagram
         +budget: Actor.Budget
         +build: CharacterBuild?
         +cannotHeal: Boolean
+        +chargesSpent: Map#lt;ContentId, List#lt;Int#gt;#gt;
         +concentratingOn: ActiveEffect.Source?
         +d20Penalty: Int
         +deathSaves: Actor.DeathSaves
@@ -336,6 +337,20 @@ classDiagram
         +name: String?
         +pregen: Pregen.Id?
     }
+    class `DndEvent.ChargesRegained` {
+        <<data>>
+        +actor: ActorId
+        +copy: Int
+        +count: Int
+        +item: ContentId
+    }
+    class `DndEvent.ChargesSpent` {
+        <<data>>
+        +actor: ActorId
+        +copy: Int
+        +count: Int
+        +item: ContentId
+    }
     class `DndEvent.CombatEnded` {
         <<data object>>
     }
@@ -517,6 +532,7 @@ classDiagram
     class `DndEvent.ItemUsed` {
         <<data>>
         +actor: ActorId
+        +copy: Int
         +item: ContentId
     }
     class `DndEvent.LeftFight` {
@@ -1045,6 +1061,8 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.BudgetSpent`
     `DndEvent.ToActor` <|.. `DndEvent.CharacterAdvanced`
     `DndEvent.ToActor` <|.. `DndEvent.CharacterChosen`
+    `DndEvent.ToActor` <|.. `DndEvent.ChargesRegained`
+    `DndEvent.ToActor` <|.. `DndEvent.ChargesSpent`
     `DndEvent.ToActor` <|.. `DndEvent.ConcentrationStarted`
     `DndEvent.ToActor` <|.. `DndEvent.ConditionPending`
     `DndEvent.ToActor` <|.. `DndEvent.ConditionRemoved`

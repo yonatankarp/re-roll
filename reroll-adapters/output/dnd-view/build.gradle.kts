@@ -16,5 +16,6 @@ kotlin {
 // the rules are tested on.
 sharesDndFixtures(
     "system/CreationFixture.kt", "system/FightFixture.kt", "system/RunFixture.kt", "system/SrdItems.kt",
-    "system/SrdPregens.kt", "system/LegendaryResistanceFixture.kt", "system/LegendaryActionsFixture.kt",
+    "system/SrdPregens.kt", "system/LegendaryResistanceFixture.kt", "system/LegendaryActionsFixture.kt", "system/WandFixture.kt",
+    "system/FlaskFixture.kt",
 )

@@ -235,7 +235,8 @@ val A_GIFT = requireNotNull(ContentId.parse("test:supernatural-gift/blessing-of-
 /**
  * The player's cleric, dying, under [effects], having done once-a-turn things and spent of each resource, playing
  * the [pregen] it was chosen as, attuned to [attuned], going by [name], granted [granted], sick with [diseases], under an
- * [ordeal] of coming back from the dead, carrying [items] (a potion of healing of them stowed), its Death Saving Throws [deathSaves], at [exhaustion].
+ * [ordeal] of coming back from the dead, carrying [items] (a potion of healing of them stowed), its Death Saving Throws [deathSaves], at [exhaustion],
+ * having spent [chargesSpent] from its charged items' copies.
  */
 fun theDyingCleric(
     pregen: Pregen.Id?,
@@ -249,6 +250,7 @@ fun theDyingCleric(
     deathSaves: Actor.DeathSaves = Actor.DeathSaves(2, 1),
     exhaustion: Actor.Exhaustion = Actor.Exhaustion.of(2),
     fuelKept: Map<ContentId, Int> = emptyMap(),
+    chargesSpent: Map<ContentId, List<Int>> = emptyMap(),
 ) = Actor(
     ActorId.PLAYER, Actor.Side.Party, 0, 3, deathSaves, effects, exhaustion,
     Actor.Budget(action = false, bonusAction = true, reaction = false),
@@ -257,7 +259,7 @@ fun theDyingCleric(
     Actor.Inventory(items, listOf(srdItem("potion-of-healing"))),
     SRD_CLERIC.build, heroicInspiration = true, monster = null, concentratingOn = ActiveEffect.Source.of("bless"),
     pregen = pregen, attuned = attuned, name = name, granted = granted, diseases = diseases, ordeal = ordeal,
-    fuelKept = fuelKept,
+    fuelKept = fuelKept, chargesSpent = chargesSpent,
 )
 
 /**

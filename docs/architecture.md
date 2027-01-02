@@ -737,6 +737,7 @@ flowchart BT
             package_dnd_environment --> package_dnd_check
             package_dnd_environment --> package_dnd_damage
             package_dnd_equipment --> package_dnd_ability
+            package_dnd_equipment --> package_dnd_creature_type
             package_dnd_equipment --> package_dnd_damage
             package_dnd_equipment --> package_dnd_dice
             package_dnd_equipment --> package_dnd_formula
@@ -1693,8 +1694,8 @@ dnd.dice -> kernel.dice
 dnd.disease -> dnd.ability, dnd.check, dnd.creature.type, dnd.damage, dnd.dice, kernel.content
 dnd.encounter -> dnd.grid.battlemap, dnd.treasure, kernel.content, kernel.encounter
 dnd.environment -> dnd.ability, dnd.check, dnd.damage
-dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula, dnd.grid.ground, dnd.spellcasting, dnd.treasure,
-                 kernel.content
+dnd.equipment -> dnd.ability, dnd.creature.type, dnd.damage, dnd.dice, dnd.formula, dnd.grid.ground, dnd.spellcasting,
+                 dnd.treasure, kernel.content
 dnd.feature -> dnd.ability, dnd.action, dnd.condition, dnd.creature.size, dnd.damage, dnd.dice, dnd.equipment,
                dnd.formula, dnd.grid.ground, dnd.progression, dnd.rest, dnd.spellcasting, kernel.content
 dnd.fog -> dnd.grid, dnd.grid.ground, dnd.sight, dnd.state, kernel.actor

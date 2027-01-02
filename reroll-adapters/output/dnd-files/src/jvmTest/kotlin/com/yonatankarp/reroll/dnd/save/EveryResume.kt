@@ -231,6 +231,12 @@ private val CASTING_FREELY =
 /** A turn offering to light a torch carried and to put a light out, asked since the first golden save. */
 private val LIGHTING = TurnOf(PLAYER, listOf(TurnChoice.LightUp(A_TORCH, "Torch", TORCHLIGHT), TurnChoice.Douse, TurnChoice.Pass))
 
+/** A turn offering to throw a vial at the goblin, asked since items were first used on a turn. */
+private val THROWING = TurnOf(
+    PLAYER,
+    listOf(TurnChoice.UseItem(PLAYER, A_STINGING_VIAL, "Stinging Vial", TurnChoice.Cast.Aim.At(THE_GOBLIN, AT_SEVEN_HP)), TurnChoice.Pass),
+)
+
 /** A turn offering to move a mark, asked since the first golden save. */
 private val SMASHING = TurnOf(PLAYER, listOf(TurnChoice.Smash(A_DAGGER, A_CRATE.id), TurnChoice.Pass))
 
@@ -315,7 +321,7 @@ val EVERY_RESUME: List<DndResume> =
         // The features a hit offers its attacker, one already riding it, since #310.
         HitOffer(PLAYER, DndFrame.ApplyHit(PLAYER, A_DAGGER, THE_GOBLIN, false, Edge.None, riding = listOf(anAncestry("fire"))), listOf(anAncestry("hill"), anAncestry("frost"))) +
         // A hit's damage rolled offered to be dodged, since #310.
-        ReactionOffer(THE_ROGUE, A_HIT_ROLLED, listOf(UNCANNY_DODGE))
+        ReactionOffer(THE_ROGUE, A_HIT_ROLLED, listOf(UNCANNY_DODGE)) + THROWING
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

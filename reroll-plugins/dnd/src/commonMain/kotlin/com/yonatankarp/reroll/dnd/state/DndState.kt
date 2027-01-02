@@ -163,7 +163,10 @@ class DndState(
         get() = approval.keys.all { actors[it]?.isCompanion == true }
 
     /** The state after [event]. */
-    fun apply(event: DndEvent): DndState = applied(event).deathsKept(event, this).attunementEndedByDeath()
+    fun apply(event: DndEvent): DndState = applied(event).deathsKept(event, this).attunementEndedByDeath().chargesKeptByCopy()
+
+    private fun chargesKeptByCopy(): DndState =
+        if (actors.values.all { it.chargesSpent.isEmpty() }) this else copy(actors = actors.values.map { it.chargesFollowCopies() })
 
     // Attunement ends if you die (SRD "Ending Attunement"), by whatever way death came; coming back doesn't restore it,
     // so Revived leaves it ended.
@@ -573,16 +576,20 @@ class DndState(
             is DndEvent.OncePerTurnUsed -> actor.copy(usedThisTurn = actor.usedThisTurn + event.mark)
             is DndEvent.ResourceSpent -> actor.copy(spent = actor.spent.plus(event.resource, event.amount))
             is DndEvent.ResourceRestored -> actor.copy(spent = actor.spent.restored(event.resource, event.restoring))
-            is DndEvent.TreasureFound -> actor.copy(
+            is DndEvent.TreasureFound -> event.stowed.fold(actor) { it, item -> it.stowedFresh(item) }.copy(
                 inventory = Actor.Inventory(actor.inventory.items + event.items, actor.inventory.stowed + event.stowed),
             )
             is DndEvent.GearChanged ->
                 actor.copy(inventory = Actor.Inventory(actor.inventory.items, event.stowed), attuned = event.attuned)
-            is DndEvent.Traded -> actor.copy(inventory = actor.inventory.traded(event)).fuelKeptOnlyCarried()
+            is DndEvent.Traded -> actor.copyLeaves(event.item, 0.takeUnless { event.bought })
+                .let { if (event.stowed) it.stowedFresh(event.item) else it }
+                .copy(inventory = actor.inventory.traded(event)).fuelKeptOnlyCarried()
             is DndEvent.Rested -> actor.rested(event)
-            is DndEvent.ItemUsed -> actor.copy(
+            is DndEvent.ItemUsed -> actor.copyLeaves(event.item, event.copy).copy(
                 inventory = Actor.Inventory(actor.inventory.items.lessOne(event.item), actor.inventory.stowed),
             ).fuelKeptOnlyCarried()
+            is DndEvent.ChargesSpent -> actor.chargesChanged(event.item, event.copy, event.count)
+            is DndEvent.ChargesRegained -> actor.chargesChanged(event.item, event.copy, -event.count)
             is DndEvent.FuelKept -> actor.copy(
                 fuelKept = event.hours?.let { actor.fuelKept + (event.item to it) } ?: (actor.fuelKept - event.item),
             )
@@ -703,6 +710,50 @@ private fun Actor.rested(event: DndEvent.Rested): Actor = when (event.rest) {
 
 /** It, keeping fuel apart only for the lights it still carries: the oil left in the last lamp it sold or used up goes with it. */
 private fun Actor.fuelKeptOnlyCarried(): Actor = copy(fuelKept = fuelKept.filterKeys { it in inventory.items })
+
+// The charges spent from each copy of [item] it carries, one for each, none spent where it has no entry.
+private fun Actor.spentFrom(item: ContentId): List<Int> = chargesSpent[item] ?: List(inventory.items.count { it == item }) { 0 }
+
+// The [copy] it carries of [item] leaving it, with the charges it has spent; a copy it doesn't carry is refused.
+private fun Actor.copyLeaves(item: ContentId, copy: Int?): Actor {
+    if (copy == null) return this
+    val spent = spentFrom(item)
+    if (copy > 0 && copy >= spent.size) throw Refusal("${id.value} carries no copy $copy of $item")
+    return if (item in chargesSpent) spending(item, spent.filterIndexed { index, _ -> index != copy }) else this
+}
+
+// A fresh copy of [item] going into its pack, its charges placed after those of the copies stowed already: what is
+// stowed is the first copies it carries, so the count kept for each copy stays with it.
+private fun Actor.stowedFresh(item: ContentId): Actor {
+    val spent = chargesSpent[item] ?: return this
+    val stowed = inventory.stowed.count { it == item }
+    return copy(chargesSpent = chargesSpent + (item to spent.take(stowed) + 0 + spent.drop(stowed)))
+}
+
+// It with [spent] the charges spent from each copy of [item], keeping no entry where none has spent any.
+private fun Actor.spending(item: ContentId, spent: List<Int>): Actor =
+    copy(chargesSpent = if (spent.any { it > 0 }) chargesSpent + (item to spent) else chargesSpent - item)
+
+// [count] more charges spent from the [copy] it carries of [item], or fewer where it is negative: regained.
+private fun Actor.chargesChanged(item: ContentId, copy: Int, count: Int): Actor {
+    val spent = spentFrom(item)
+    if (copy >= spent.size) throw Refusal("${id.value} carries no copy $copy of $item")
+    val now = spent[copy] + count
+    if (now < 0) throw Refusal("${id.value}'s $item regains more charges than it spent")
+    return spending(item, spent.mapIndexed { index, it -> if (index == copy) now else it })
+}
+
+/**
+ * Its charges spent kept one for each copy it carries: a copy come since has spent none, one gone took the first
+ * copy's with it, and an item none of whose copies has spent any keeps no entry.
+ */
+internal fun Actor.chargesFollowCopies(): Actor {
+    val kept = chargesSpent.mapValues { (item, spent) ->
+        val carried = inventory.items.count { it == item }
+        (spent + List(maxOf(0, carried - spent.size)) { 0 }).takeLast(carried)
+    }.filterValues { spent -> spent.any { it > 0 } }
+    return if (kept == chargesSpent) this else copy(chargesSpent = kept)
+}
 
 private fun Actor.Inventory.traded(event: DndEvent.Traded): Actor.Inventory = if (event.bought) {
     Actor.Inventory(items + event.item, if (event.stowed) stowed + event.item else stowed)

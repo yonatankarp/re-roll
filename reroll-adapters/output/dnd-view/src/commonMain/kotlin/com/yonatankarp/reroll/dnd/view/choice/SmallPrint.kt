@@ -48,6 +48,7 @@ internal class SmallPrint(
         is TurnChoice.Extend -> EXTEND
         is TurnChoice.Drink -> drink(choice.potion)
         is TurnChoice.Read -> rulebook.item(choice.scroll)?.spell?.let { words.text(choice.scroll) }
+        is TurnChoice.UseItem -> words.text(choice.item)
         is TurnChoice.Dash -> choice.spending.only(DASH)
         is TurnChoice.Disengage -> choice.spending.only(DISENGAGE)
         is TurnChoice.Dodge -> choice.spending.only(DODGE)

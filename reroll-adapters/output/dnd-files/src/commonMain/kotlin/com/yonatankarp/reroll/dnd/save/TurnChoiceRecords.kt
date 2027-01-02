@@ -79,6 +79,11 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?, priva
         )
         is TurnChoice.Read -> tagged(
             "read", "scroll" to choice.scroll.toString().stored, "name" to choice.name.stored, "aim" to choice.aim.stored,
+            "copy" to choice.copy.takeIf { it > 0 }?.stored,
+        )
+        is TurnChoice.UseItem -> tagged(
+            "useItem", "user" to choice.user.stored, "item" to choice.item.toString().stored, "name" to choice.name.stored,
+            "aim" to choice.aim.stored,
         )
     }
 
@@ -172,8 +177,20 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?, priva
             )
         },
         "read" to { fields ->
-            TurnChoice.Read(fields.value("scroll", item), fields.value("name") { it }, fields.record("aim") { it.oneOf(CAST_AIMS) })
+            TurnChoice.Read(
+                fields.value("scroll", item), fields.value("name") { it }, fields.record("aim") { it.oneOf(CAST_AIMS) }, fields.laterCopy(),
+            )
         },
+        "useItem" to { fields ->
+            TurnChoice.UseItem(
+                fields.actor("user"), fields.value("item", item), fields.value("name") { it }, fields.record("aim") { it.oneOf(aimedAt) },
+            )
+        },
+    )
+
+    // An item is thrown at one creature alone.
+    private val aimedAt: Map<String, (Fields) -> TurnChoice.Cast.Aim.At> = mapOf(
+        "at" to { fields -> TurnChoice.Cast.Aim.At(fields.actor("target"), fields.record("looks") { it.looks() }) },
     )
 
     private val FEATURE_AIMS: Map<String, (Fields) -> TurnChoice.UseFeature.Aim> = mapOf(

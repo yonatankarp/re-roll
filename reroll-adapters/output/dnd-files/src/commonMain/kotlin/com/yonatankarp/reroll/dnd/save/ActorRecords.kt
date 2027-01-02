@@ -54,6 +54,13 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         // Written only while a light it carries is out and keeps fuel apart.
         "fuelKept" to Stored.Record(actor.fuelKept.map { (item, hours) -> item.toString() to hours.stored }.toMap())
             .takeIf { actor.fuelKept.isNotEmpty() },
+        // Written only while a copy of a charged item it carries has spent some: the charges each copy has left.
+        "charges" to Stored.Record(
+            actor.chargesSpent.map { (item, spent) ->
+                val most = rulebook.item(item)?.charges?.most ?: 0
+                item.toString() to Stored.Listed(spent.map { (most - it).stored })
+            }.toMap(),
+        ).takeIf { actor.chargesSpent.isNotEmpty() },
     )
 
     fun read(fields: Fields): Actor = Actor(
@@ -80,9 +87,26 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         fields.wholeOrNull("ordeal") ?: 0,
         fields.listOrNull("prepared", Item.value(::spellId)),
         fields.mapOrNull("fuelKept", ::item, Item.whole).orEmpty(),
+        chargesSpent(fields),
     ).also(::preparedAsItMay).also(::carriesItsLight).also(::keepsFuelItCarries).also(::knowsItsSpellsLight).also(::inOneForm)
         .also(::inOneShapeOfItsOwn)
         .also(::attunedOnlyAlive)
+
+    /**
+     * The charges spent from each copy of the charged items it carries, read from what each copy has left. Refuses an
+     * item with no charges or one it doesn't carry, a count for each copy it carries but one, one outside none to the
+     * item's charges, and an item whose copies are all full, which keeps no entry.
+     */
+    private fun chargesSpent(fields: Fields): Map<ContentId, List<Int>> {
+        val left = fields.mapOrNull("charges", ::item, Item.list(Item.whole)).orEmpty()
+        val items = fields.record("inventory") { it.list("items", Item.value(::item)) }
+        return left.mapValues { (item, counts) ->
+            val most = requireNotNull(rulebook.item(item)?.charges?.most) { "$item has no charges" }
+            require(counts.size == items.count { it == item }) { "$item has a count for each copy carried" }
+            require(counts.all { it in 0..most } && counts.any { it < most }) { "$item's copies have 0 to $most charges, not all full" }
+            counts.map { most - it }
+        }
+    }
 
     /** Refuses [actor] dead and still attuned: attunement ends at death, so no run leaves one so. */
     private fun attunedOnlyAlive(actor: Actor) {

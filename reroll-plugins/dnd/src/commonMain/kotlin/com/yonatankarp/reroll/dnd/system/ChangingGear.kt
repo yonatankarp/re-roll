@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -18,8 +19,12 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 // and taking off anything carried, and attuning to a magic item or ending that; between a scene's choices, the same
 // from the sheet, and drinking a potion.
 
-/** How many magic items a character can be attuned to at once. */
-const val ATTUNEMENT_LIMIT = 3
+// How many magic items a character can be attuned to at once, with no passive raising it.
+private const val ATTUNEMENT_LIMIT = 3
+
+/** How many magic items [this] creature can be attuned to at once: three, or as many as a passive of its allows. */
+val Actor.attunementLimit: Int
+    get() = build?.passives.orEmpty().filterIsInstance<Passive.AttunementSlots>().maxOfOrNull { it.count } ?: ATTUNEMENT_LIMIT
 
 /** What the player's character is asked at [step]: what was found, or its gear at rest, and what it can change. */
 internal fun gearStep(step: DndFrame.ChoosingGear, state: DndState, rulebook: Rulebook): Decision<DndFrame, DndResume> {
@@ -35,7 +40,7 @@ internal fun gearStep(step: DndFrame.ChoosingGear, state: DndState, rulebook: Ru
         }
         is DndFrame.GearAtRest -> {
             val choice = GearChoice(step, player.changes(rulebook, found = null))
-            val prompt = "Change your gear. You are attuned to ${player.attuned.size} of $ATTUNEMENT_LIMIT items."
+            val prompt = "Change your gear. You are attuned to ${player.attuned.size} of ${player.attunementLimit} items."
             Decision("dnd5.5e:gear:$carried:${step.step}", player.id, prompt, choice.options, choice)
         }
     }
@@ -111,7 +116,7 @@ fun Actor.changes(rulebook: Rulebook, found: List<ContentId>?): List<GearChoice.
         val attunement = when {
             found != null || rulebook.item(item)?.attunement != true -> emptyList()
             item in attuned -> listOf(GearChoice.Change.Unattune(item, name))
-            attuned.size < ATTUNEMENT_LIMIT && mayAttuneTo(rulebook.itemNamed(item)) -> listOf(GearChoice.Change.Attune(item, name))
+            attuned.size < attunementLimit && mayAttuneTo(rulebook.itemNamed(item)) -> listOf(GearChoice.Change.Attune(item, name))
             else -> emptyList()
         }
         equip + stow + attunement

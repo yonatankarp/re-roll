@@ -18313,3 +18313,406 @@ them back.
 - Tests: `IncapacitatedConcentrationTest` (each condition that incapacitates, a poison that does not, a condition the
   story left, and the frames a step runs next kept), `DownedConcentrationTest` (a fighter downed by a bolt's darts, and a
   goblin killed by Magic Missile letting the wizard out of its hold while the fight goes on).
+
+#### Lane IT slice 1: the Loading property (#238, as built 2027-01-02)
+
+`equipment/Weapon.kt`, `system/NonmagicalAttack.kt`, dnd-files' `Words.kt`; no engine, kernel, story, port, save or
+view change.
+
+- **Plays.** `loading` is a weapon property the rules read (`Weapon.Property.Loading`), no longer told. The SRD's six
+  Loading weapons (item/blowgun, hand-crossbow, heavy-crossbow, light-crossbow, musket, pistol) keep it
+  (`plugins/rules/srd52/library/0509-loading.md`).
+- **One piece of ammunition an action.** The rule holds already. No action, Bonus Action or Reaction a hero takes makes
+  more than one attack with a weapon: Extra Attack is not played, Cleave and opportunity attacks are melee, and the
+  Light weapon's extra attack is its own Bonus Action. When Extra Attack plays, it must hold a Loading weapon to one
+  attack per action (the lane that plays it owns that check).
+- **What reading it changes.** A passive making a bow's arrows magical (`bowArrows`) covered every two-handed
+  ammunition weapon, crossbows and the musket too, which played stronger against a resistance to nonmagical damage.
+  A bow is now the two-handed ammunition weapon that is not Loading: the longbow and shortbow only. That ends the
+  `shortcut:` in `NonmagicalAttack.kt`.
+- **Left told.** Crossbow Expert's "ignore Loading" is a feat (lane CL-c).
+- Not-played count (`RE_ROLL_ROOTS=plugins` checkPack): 2218 before, 2212 after (the six `loading` findings).
+- Tests: `NonmagicalAttackTest` (a passive making a bow's arrows magical covers the longbow and shortbow and no
+  Loading weapon held in two hands), `EquipmentNotPlayedTest` (a weapon's loading property plays and is told no
+  longer; a Loading weapon keeps every property it prints), `EquipmentFlawsTest`, `ClassesNotPlayedTest` (the unplayed
+  property is now `range`).
+- Defects planted, each killed:
+
+  | Defect | Killed by |
+  |---|---|
+  | A bow is any two-handed ammunition weapon again (Loading not read) | `NonmagicalAttackTest`, bows' arrows covers the longbow and shortbow |
+  | A bow is any ammunition weapon that is not Loading (two hands not asked) | the same (the sling) |
+  | A bow is told by Heavy | the same, and each scope covers its own attacks |
+  | `loading` dropped from the words the reader knows | `EquipmentNotPlayedTest`, both tests |
+  | The reader drops Loading from a weapon's properties | `EquipmentNotPlayedTest`, a Loading weapon keeps every property |
+  | Ammunition magic skips Loading weapons | `NonmagicalAttackTest`, each scope covers its own attacks (the blowgun) |
+
+#### Lane IT slice 2: thrown gear (#238, as built 2027-01-02)
+
+`equipment/Item.kt` (`Item.Thrown`), `system/TurnChoice.kt` (`UseItem`), `system/Throwing.kt`, `system/ThrowWorth.kt`,
+the `UseItem` branches of `Drinking.kt` (offered beside the drinks), `ChoiceKind.kt`, `FinishedTurn.kt`,
+`MonsterPolicy.kt`, `ObjectiveSmash.kt`, `Odds.kt`, `PartyPolicy.kt`, `TurnCost.kt`, `TurnChoiceTaken.kt` and
+`Judge.kt`; dnd-files' `yaml/ThrownFile.kt`, `yaml/EquipmentFile.kt` and `save/TurnChoiceRecords.kt`; dnd-view's
+`board/Aims.kt`, `choice/Heading.kt`, and one branch each in `choice/Figures.kt`, `choice/TurnWords.kt` and
+`choice/SmallPrint.kt` (cleared by the UI track).
+
+- **What plays.** srd52's `item/acid`, `item/alchemist-s-fire` and `item/holy-water`: gear whose `activation` costs the
+  action, aims at one foe within a whole `range`, of the `creatureTypes` listed where any are, and asks a save of one
+  ability against a DC worked out from the thrower, for one damage, leaving nothing on a failure or a success beyond
+  it. A creature with its action left, not Incapacitated, is offered a throw of each kind it has at hand at each foe it
+  sees in range. Taken, the flask is used up, the thrower's hiding given away, the damage rolled, then the target saves:
+  a failure takes all of it, a success none, and the save to keep Concentration follows. The tactics weigh it by the
+  chance the foe fails and the damage it would take, less the flask's price where it is worth anything.
+- **Still told whole.** An activation of any other shape (another cost, more creatures, an ally, a key beyond those
+  read, anything on a failure or success, another kind of resolution, a DC term not played), the gear throwing nothing.
+  The Healer's Kit's `uses` stay told.
+- shortcut: a throw takes the whole action, never one attack of the Attack action as printed (weaker); upgrade when an
+  attack of the Attack action can be something other than an attack roll.
+- shortcut: Holy Water is thrown only at a Fiend or an Undead, the creatures it harms, never at another, which it would
+  not harm (the same); upgrade when a throw does something to any creature.
+- No sheet row offers a flask; it is offered among the turn's items only.
+- **Save shape (approved).** The turn choice `useItem` {user, item, name, aim}, its aim one creature alone,
+  `{is: at, target, looks}`; another aim is refused as malformed. The golden save `every-dnd-kind.json` holds one new
+  `turnOf` resume record, the last before the effects.
+- **Shown (proposed words, waiting on the owner).** The option "Use Alchemist's Fire: Goblin Warrior 1 (unhurt)", among
+  the Items; its columns "Use {item}", the range, the save's DC where DCs are shown, and the damage; its small print the
+  item's own text.
+- Tests: `FlaskThrownTest` (a fighter with a vial at hand is offered to throw it at each goblin it sees; a vial in the
+  pack is not offered; a goblin beyond the throw's twenty feet is not offered; a fighter with its action spent is not
+  offered a throw; the blessed flask is offered only at an undead; a goblin failing its save takes all the damage rolled
+  before it; a goblin making its save against the thrower's DC takes none; a vial thrown is carried no more),
+  `FlaskWorthTest` (a vial thrown at a goblin it can hurt is worth something; at a goblin immune to acid it is worth
+  nothing; at a goblin proficient in dexterity saves it is a long shot), `ThrownItemReadTest` (the vial is thrown within
+  twenty feet for a dexterity save or two dice of acid damage; a flask thrown only at fiends and undead is read with
+  those types; an activation of another shape is told whole, and the gear throws nothing; a vial whose dc adds a number
+  not played is told, and throws nothing), `ItemThrownSavedTest` (a turn throwing a vial reads back as it was; a throw
+  aimed at anything but one creature is refused as malformed), `FlaskThrownWordsTest` (throwing names the vial and the
+  foe it is thrown at; throwing is drawn among the items; its small print is the vial's text; its columns are the
+  throw's range, the thrower's save dc and the damage), and the golden save's every kind.
+- Defects planted, each killed:
+
+  | Defect | Killed by |
+  |---|---|
+  | A throw offered with the action spent | a fighter with its action spent is not offered a throw |
+  | A flask in the pack offered | a vial in the pack is not offered |
+  | The range ten feet longer | a goblin beyond the throw's twenty feet is not offered |
+  | The creature types not filtered | the blessed flask is offered only at an undead |
+  | A success taking half | a goblin making its save against the thrower's DC takes none |
+  | The DC one higher | a goblin making its save against the thrower's DC takes none |
+  | The flask not used up | a vial thrown is carried no more; a goblin failing its save takes all the damage |
+  | The odds read against Strength | a vial thrown at a goblin proficient in dexterity saves is a long shot |
+  | The price subtracted from a worthless throw | a vial thrown at a goblin immune to acid is worth nothing |
+  | Effects on a failure read as nothing | an activation of another shape is told whole |
+  | A cost holding the action among others read | an activation of another shape is told whole |
+  | A DC term not played read | a vial whose dc adds a number not played is told |
+  | The name read back from the item's id | a turn throwing a vial reads back as it was |
+
+#### Lane IT slice 3: Spell Scrolls read by Use Magic Device (#238, as built 2027-01-02)
+
+`system/Reading.kt`, `feature/Passive.kt` (`Passive.AnyScroll`), dnd-files' `PassiveFile.kt` (the one `anyScroll`
+line); no engine, kernel, story, port, save or view change.
+
+- **Already played.** Reading a Spell Scroll in a fight already played: the spell cast without a slot, the check for
+  one above the reader's slots against 10 plus its level, and the scroll crumbling
+  (`plugins/rules/srd52/library/1397-spell-scroll.md`). Of the five shipped scrolls, only Magic Missile's spell plays
+  (it makes darts). Disintegrate, Teleport, Detect Magic and Magic Circle are spells the rules don't play yet. A
+  scroll whose spell takes a save or an attack would need the scroll's own DC and attack bonus from the table, which
+  is Casting's (lane CS). So the reader's `spell` finding on each scroll stays told.
+- **Plays now.** Use Magic Device's Scrolls (srd52 `feature/use-magic-device`, `anyScroll`). A character with it
+  reads any Spell Scroll, whatever its list. A cantrip or level 1 spell is read with no check. A higher one takes an
+  Intelligence (Arcana) check against 10 plus its level, and a failure wastes the scroll. The DC is never shown.
+- **Weaker than printed (`shortcut:`).** A reader with Use Magic Device whose own list holds a spell above its slots
+  always checks Arcana. As printed it may instead make the spellcasting-ability check of the scroll rules.
+- Not-played count: the `anyScroll` finding goes (one fewer).
+- Tests: `ScrollUseMagicDeviceTest` (a rogue with use magic device is offered the magic missile scroll no list of its
+  own holds; a rogue without it is offered no scroll to read; a level 1 scroll is read reliably, with no check before
+  its three darts; a level 2 scroll takes an intelligence arcana check against 12 first, and on a 19 its darts fly;
+  failing the arcana check on a 2 wastes the level 2 scroll and no dart flies; a level 1 wizard with use magic device
+  checks arcana for a level 2 scroll of its own list above its slots; a level 3 wizard with use magic device reads
+  the level 2 scroll of its own list with no check), `UseMagicDeviceReadTest` (its scrolls play, and its charges are
+  told; any scroll with an ability nobody knows is refused), `PlayedKindsTest` (29 of 262 kinds of passive).
+- Defects planted, each killed:
+
+  | Defect | Killed by |
+  |---|---|
+  | Use Magic Device not asked when scrolls are offered | a rogue with use magic device is offered the magic missile scroll |
+  | A level 1 spell checked too (reliable up to level 0) | a level 1 scroll is read reliably |
+  | A level 2 spell read reliably (reliable up to level 2) | the level 2 arcana check on a 19 and on a 2, and the level 1 wizard's |
+  | A plain Intelligence check in place of Arcana | the same three |
+  | Use Magic Device asked before the reader's own slots | a level 3 wizard reads the level 2 scroll of its own list with no check |
+  | The reader makes no passive of `anyScroll` | `UseMagicDeviceReadTest`, its scrolls play |
+
+#### Lane IT slice 4: +N weapons, armour and shields (#238, as built 2027-01-02)
+
+`equipment/Weapon.kt` (`Weapon.Plus`, the `plus` a weapon's attack carries, added to its damage's bonus),
+`character/Character.kt` (one line: a weapon's attack bonus adds its `plus`; lane CL-c's file), dnd-files'
+`EquipmentFile.kt`. No engine, kernel, story, port, save or view change.
+
+- **Plays now.** A magic weapon's `bonuses` to `attack` and `damage`, as a +1, +2 or +3 Weapon's
+  (`plugins/rules/srd52/library/1441-weapon-1-2-or-3.md`), add to its attack rolls and its damage rolls, thrown or
+  swung, a flat damage as a Blowgun's too. Magic armour's or a magic shield's bonus to `ac`, as +1 Armor's
+  (`1197-armor-1-2-or-3.md`) or a +2 Shield's, is part of the Armor Class it gives. Bonuses written twice to one roll are added up.
+- **Told, never stronger than printed.** Where the weapon, armour or shield needs attunement (`attunement: true`) or
+  carries a `curse`, the whole `bonuses` stays told and the item plays as its plain one: attunement to gear and curses
+  don't play yet, so the bonus would otherwise hold unattuned. A weapon's bonus to anything but attack and damage, and
+  armour's to anything but Armor Class, is told at its place and the rest plays.
+- The versions made of a magic item (`DerivedItem.kt`, a `+2 Longsword` of "Weapon, +1, +2, or +3") are read through
+  the same reader, so they play now. srd52 ships no +N item, so the not-played count doesn't move.
+- Tests: `WeaponMagicTest` (a plus one longsword deals one more than a plain one on a hit and on a critical hit; a plus
+  one longsword adds one to its attack roll; a bonus to the attack roll alone leaves the damage a plain longswords; a
+  bonus to damage alone adds nothing to the attack roll; a plus two javelin thrown adds two to its attack and to its
+  damage; a plus one blowgun adds one to its flat damage), `CharacterMagicWeaponTest` (the fighter swings a plus one
+  longsword at plus six), `MagicGearBonusReadTest` (a plus two weapons bonuses to attack and damage play and nothing
+  is told; a weapons bonus to armor class is told at its place and its bonus to attack still plays; a weapon that
+  needs attunement keeps its bonuses told and left off; a cursed weapon keeps its bonuses told and left off; plus one
+  chain mail gives an armor class of 17 and tells nothing; chain mail that needs attunement gives its plain 16 and
+  keeps its bonus told; armours bonus to saving throws is told and its bonus to armor class still plays; a plus one
+  shield adds 3 to armor class; a cursed shield adds its plain 2 and keeps its bonus told). `EquipmentReadTest`'s
+  weapon giving bonuses tells nothing now, and `DerivedItemsTest`'s version tells its own unplayed bonus after its
+  item's.
+- Defects planted, each killed:
+
+  | Defect | Killed by |
+  |---|---|
+  | A character's weapon attack leaves out the weapon's `plus` | the fighter swings a plus one longsword at plus six |
+  | A flat damage leaves out the bonus | a plus one blowgun adds one to its flat damage |
+  | A thrown attack leaves out the bonus to the attack roll | a plus two javelin thrown adds two to its attack and to its damage |
+  | A curse doesn't bind the item | a cursed weapon keeps its bonuses told; a cursed shield adds its plain 2 |
+  | Armour's bonus left out of its Armor Class | plus one chain mail gives 17; armours bonus to saving throws is told |
+  | Attunement doesn't bind the item | a weapon that needs attunement keeps its bonuses told; chain mail that needs attunement gives its plain 16 |
+  | A bonus to damage read as one to the attack roll | a plus two weapons bonuses to attack and damage play |
+  | A swung attack's damage takes the bonus to the attack roll | a bonus to the attack roll alone leaves the damage a plain longswords |
+
+#### Lane IT slice 5: attunement slots, and attunement to magic weapons, armour and shields (#238, as built 2027-01-02)
+
+`feature/Passive.kt` (`Passive.AttunementSlots`), dnd-files' `PassiveFile.kt` and `EquipmentFile.kt`,
+`system/ChangingGear.kt` (`Actor.attunementLimit`), `system/Statistics.kt` (`Actor.unattunedTo`, gear built plain
+for a bearer not attuned to it), `system/NonmagicalAttack.kt`, `equipment/Weapon.kt`, `Armor.kt` and `Shield.kt`
+(`unattuned()`), dnd-view's `sheet/EquipmentRows.kt` (the "attuned" row counts the actor's own limit; cleared by the
+UI track). No save shape changes: attunement is the actor's `attuned` list it always was.
+
+- **Attunement slots.** Use Magic Device's `attunementSlots: { count }` raises a character's attunement limit from
+  three (`0561-attunement.md`) to its count; two such passives give the larger. The rest's attune choice and the
+  sheet's "attuned" row read the actor's own limit. A count below 1 is refused.
+- **Attunement to gear.** A magic weapon, armour or shield that needs attunement (`attunement: true`) is attuned to
+  at rest as a magic item is. Until its bearer is attuned to it, it plays as its plain one: armour's and a shield's
+  bonus to Armor Class is left off, and a weapon's `plus` is left off and its attacks are not magical, so it does not
+  overcome a resistance to nonmagical attacks. This replaces slice 4's "told and left off" for attunement.
+- **A change of behaviour: main's leak fixed.** Before this slice a weapon made from a plain one (`baseWeapon`) or giving bonuses
+  was magical whatever its attunement: one that needs attunement overcame a resistance to nonmagical attacks in the
+  hands of anyone, stronger than printed. It is magical now only to a wielder attuned to it.
+- **Still told.** A `curse` (srd52 prints none; removing one is lane SP's) and `attuneBy` (only some may attune)
+  bind the item: its bonuses stay told and it plays plain, and it needs no attunement, since no one may make it yet.
+  shortcut: a weapon only some may attune to is plain to everyone, weaker than printed for those who may; upgrade when
+  `attuneBy` plays.
+- Tests: `AttunementSlotsTest` (a character with four attunement slots attuned to three is offered the ring as a
+  fourth and told of four; a character with four attunement slots attuned to four is offered no fifth; two passives
+  raising the limit give the larger), `AttunementSlotsRowsTest` (attuned to three of four the row counts four and
+  the ring is offered to attune; attuned to four of four the ring is told the hero is already attuned to four),
+  `AttunedArmourTest` (unattuned the humming mail and shield give the armor class of plain chain mail and a plain
+  shield; attuned to the humming mail alone the fighter gains its one; attuned to the humming shield alone the
+  fighter gains its two; the humming blade hits at one better than a plain longsword only once attuned to; at rest
+  the humming mail is offered to attune to), `NonmagicalAttackTest` (a magic longsword that needs attunement is dealt
+  whole past the resistance by a fighter attuned to it; a magic longsword that needs attunement is halved by the
+  resistance in a fighter's hands not attuned to it), `UseMagicDeviceReadTest` (its attunement to four items and its
+  scrolls play, and its charges are told; attunement to no items is refused), `MagicGearBonusReadTest` (a weapon that
+  needs attunement swings plus one attuned and plain unattuned, and tells nothing; a weapon only some may attune to is
+  plain, needs no attunement, and keeps its bonuses told; chain mail that needs attunement gives 17 attuned and 16
+  unattuned, and tells nothing; chain mail only some may attune to gives its plain 16, needs no attunement, and keeps
+  its bonus told; a plus two shield that needs attunement adds 4 attuned and 2 unattuned). `PlayedKindsTest` counts
+  30 played passive kinds.
+- srd52's `attunementSlots` is read now, so the not-played count drops by one.
+- Defects planted, each killed:
+
+  | Defect | Killed by |
+  |---|---|
+  | Two passives raising the limit give the smaller | two passives raising the limit give the larger |
+  | The sheet's row counts three whatever the limit | attuned to three of four the row counts four |
+  | A weapon's magic holds unattuned (built whole for anyone) | the humming blade hits at one better only once attuned to |
+  | Armour's magic holds unattuned | unattuned the humming mail and shield give plain chain mail's and a plain shield's |
+  | Attunement never counts (the actor's `attuned` list ignored) | attuned to it, the magic longsword is dealt whole past the resistance; the humming blade |
+  | An unattuned weapon still overcomes a resistance to nonmagical attacks | in a fighter's hands not attuned to it, the magic longsword is halved |
+  | A weapon needing attunement is not marked so, never attunable | a weapon that needs attunement swings plus one attuned and plain unattuned |
+  | A weapon only some may attune to is magical to everyone | a weapon only some may attune to is plain |
+  | Attunement to no items is read | attunement to no items is refused |
+
+#### Lane IT slice 6: a worn or attuned item's passives (#238, skipped 2027-01-02, scheduled after the cloud lanes)
+
+An item's `passives` stay told. A seam in `character/Character.kt` alone would play none of them: it reads five
+passive kinds, none an item gives, while the kinds items give (senses, speed, resistances, save and check edges) are
+read in some thirty places across the CK, MV, RX, SP, SH and M1 lanes, each straight from `build?.passives`. Played
+through one seam and missed by another, an item's passive would quietly hold weaker than printed. The plan, lane IT's
+seam:
+
+1. `Actor.passives(rulebook)` in `system/Statistics.kt`: the build's passives, then those of the items the actor has at
+   hand, an item that needs attunement only once attuned to.
+2. The item reader plays an item's passive only where its kind is on a list of kinds whose every reader goes through
+   that seam; any other kind stays told.
+3. Each lane moves its own reads of `build?.passives` onto the seam and adds its kind to the list.
+
+Nothing shipped carries an item's passives, so nothing plays and everything is told until then.
+
+#### Lane IT slice 7: charged items (#238, as built 2027-01-02)
+
+`equipment/Item.kt` (`Item.Charges`, its `LastCharge`), `state/Actor.kt` (`chargesSpent`), `state/DndEvent.kt`
+(`ChargesSpent`, `ChargesRegained`, `ItemUsed.copy`), `state/DndState.kt` (the charges kept by the copy),
+`system/TurnChoice.kt` (`Read.copy`), `system/Reading.kt` (a charged item cast from), `system/ChargesRegained.kt`,
+`system/Resting.kt` (one call, lane SH's file: the charges regained as a Long Rest ends), dnd-files' `EquipmentFile.kt`
+(`resources`, `casts`, `lastCharge`), `save/ActorRecords.kt`, `EventRecords.kt`, `TurnChoiceRecords.kt` and
+`LaterCopy.kt`, dnd-view's `words/Charges.kt`, `sheet/EquipmentRows.kt` and `shop/Stalls.kt` (cleared by the UI track),
+and the two new events' no-line branches in `line/OwnLines.kt`, `roll/Rolls.kt` and `cue/Cues.kt` (cleared).
+
+- **What plays.** A magic item with one pool of charges (`resources`: a whole `max`, one `recharge` `on: dawn` of a
+  whole `amount` and an optional `roll`), one spell cast for one charge (`casts`: `spell`, `charges: 1`, `level: 1`,
+  `upTo` read) and `lastCharge: destroyed` or none, as `1162-wands.md` and `1172-charges.md` print a Wand of Magic
+  Missiles. Anyone holding it casts its spell while a copy has a charge left, the reading rules of slice 3 (a spell that
+  makes darts, in a fight) deciding what plays: one charge spent, the darts thrown, the item kept. Spending the last
+  charge of one that is destroyed rolls a d20 before the darts, a 1 using the copy up in the same fold. A Long Rest's end
+  is dawn: each party member still alive regains, copy by copy in the order carried, the pool's roll plus its amount,
+  kept to what that copy spent.
+- **The count follows the copy.** An actor keeps the charges spent from each copy it carries, in inventory order, and no
+  entry for an item none of whose copies has spent any. A copy sold is the first, with its charges; a copy bought comes
+  full, after those carried; a copy used up is named (`ItemUsed.copy`) and takes its own. A cast names its copy
+  (`Read.copy`), one offered for each count of charges left. The fold refuses a copy not carried and regaining more
+  than was spent.
+- **Save shape (approved).** The actor writes `charges`, the charges each copy has left, only while one has spent some;
+  a save holding all copies full, a count for each copy but one carried, a count outside 0 to the item's charges, or
+  charges on an item with none is refused as malformed. Events `chargesSpent` and `chargesRegained` {actor, item, copy,
+  count}; `copy` on `itemUsed` and on the `read` choice written only past the first, and a written 0 refused. The
+  golden save `every-dnd-kind.json` holds the three new event records.
+- **Shown.** The sheet's row and a stall's ware name the charges left: "Humming Wand (2 of 7 charges)", a count for each
+  copy ("×2 (4, 7 of 7 charges)"), the stall the first copy's, which is the one sold. No line or roll is told for a
+  charge spent or regained yet (regaining waits on the owner). The option to cast still reads "Read …": the wand's
+  own "Use" wording waits on the owner.
+- **Still told, the item playing with no charges.** Charges on an item that heals, holds a `spell`, a bound spell or an
+  activation; charges that cast nothing; two pools or two casts; a `max` or `amount` worked out or `all`; a recharge not
+  at dawn, or regaining none; `rolled`, `startsWith`, `granted`, `split`, `whileCharged`, `activations`,
+  `lastChargeTwenty`, a last charge that vanishes or becomes another item; a cast for more than one charge, above level
+  1, or with its own DC, attack, limits or costs. Its spell is told as a scroll's is.
+- shortcut: a charged item always casts for one charge at level 1, never more charges for a higher level as a Wand of
+  Magic Missiles may spend up to three (weaker); upgrade when a reader can be asked how many.
+- shortcut: a charged item's darts go all at one creature or by Hit Points, never chosen one by one, as the choosing keeps
+  no copy (weaker); upgrade when a frame of choosing names the copy.
+- shortcut: dawn comes as a Long Rest ends, once a day; upgrade when the hours of the day are kept.
+- srd52 ships no charged item, so the not-played count and every recorded screen stay as they were.
+- Tests: `ChargedWandTest` (a fighter with no spell list is offered the wand while a charge is left; a wand with no
+  charge left is not offered; an empty wand adds nothing to the fighter's threat; casting from a full wand spends one
+  charge, keeps the wand and sends three darts; a full wand has six charges left once cast from; its last charge rolls
+  a d20 before the darts, and a 1 destroys the wand; a wand destroyed by its last charge is carried no more and keeps no
+  charges; its last charge on a d20 of 2 leaves the wand carried with none left; a wand whose last charge does nothing
+  rolls no d20 for it; with its first wand empty the fighter is offered only its second, by that copy; two wands with as
+  many charges left are offered as one; two wands with different charges left are offered a copy each; casting from the
+  second wand spends that copy's charge), `ChargesFollowTheCopyTest` (selling a wand takes the first copy with its
+  charges; a wand bought comes with all its charges after those carried; a wand used up by its copy takes that copy's
+  charges; a wand regaining all it spent beside a full one keeps no charges spent; a wand regaining more than it spent
+  is refused; spending from a copy not carried is refused; using up a copy not carried is refused),
+  `ChargesAtDawnTest` (each copy rolls in the order carried, the first kept to the five it spent; a copy that spent none
+  rolls no die; the end of a long rest regains a wand's charges; the end of a short rest regains none; a dead fighter's
+  wand regains none), `ChargedItemReadTest` (the wand holds seven charges and magic missile, its spell told as a
+  scroll's; its last charge destroying it is read, and none written does nothing; what the wand regains at dawn rolls
+  its die and adds its amount; charges a potion holds beside its healing are told, and it holds none; charges that cast
+  nothing are told, and it holds none; charges of another kind are each told, and the wand holds none; a wand of two
+  pools is told, and holds none; a wand regaining no charges at dawn is told, and holds none), `ChargesSavedTest` (the
+  charges each wand has left are written with the creature; wands that have spent nothing write no charges; a
+  creature's charges spent read back as they were; a turn casting from the second wand reads back with its copy;
+  charges no run could leave are refused as malformed; a first copy written where none is written for it is refused as
+  malformed), `ChargesShownTest` (a wand with five charges spent is shown with two of seven left; a full wand is shown
+  with all seven; two wands are shown with each copy's charges in the order carried; a wand at a stall is sold with the
+  first copy's charges), and the golden save's every kind.
+- Defects planted, each killed:
+
+  | Defect | Killed by |
+  |---|---|
+  | An empty wand still counts as one to read | an empty wand adds nothing to the fighter's threat |
+  | The d20 rolled with two charges left, not the last | its last charge rolls a d20 before the darts, and a 1 destroys the wand; destroyed, carried no more |
+  | A potion's charges read beside its healing | charges a potion holds beside its healing are told |
+  | The stall shows every copy's charges | a wand at a stall is sold with the first copy's charges |
+  | The sheet shows only the first copy's charges | two wands are shown with each copy's charges in the order carried |
+  | A first copy written as 0 read | a first copy written where none is written for it is refused |
+  | Regaining not kept to what was spent | each copy rolls in the order carried, the first kept to the five it spent |
+  | A save's count for one copy of two read | charges no run could leave are refused as malformed |
+  | The dawn amount's bonus dropped beside its die | what the wand regains at dawn rolls its die and adds its amount |
+  | A Long Rest regains no charges | the end of a long rest regains a wand's charges |
+  | A dead member's wand regains | a dead fighter's wand regains none |
+  | A copy used up takes the first copy's charges | a wand used up by its copy takes that copy's charges |
+
+#### Lane IT: the validator's findings fixed (#238, as built 2027-01-02)
+
+The validator failed lane IT at e9a01b24. What changed, in `system/Reading.kt`, `system/Throwing.kt`,
+`system/DndSystem.kt` (`applyEvent`) and `state/DndState.kt`:
+
+- **A wand in the pack was cast from (stronger than printed).** A charged item is now cast only from a copy at hand.
+  The copies stowed are the first ones carried, as `atHand` leaves them. A copy bought or found for the pack goes in
+  after those already stowed, so each count stays with its copy. Casting from a copy in the pack, or from one not
+  carried, is refused.
+- shortcut: stowing takes the first copy at hand and drawing takes the last one stowed, never a copy the player picks
+  (weaker where the player would keep the fuller wand at hand); upgrade when a change of gear names the copy.
+- shortcut: selling always takes the first copy carried, with its charges, never the one the player would pick (weaker
+  where the player would keep the fuller one); upgrade when a sale names the copy.
+- shortcut: Acid and Alchemist's Fire are thrown only at a creature, never at an object as printed (weaker); upgrade
+  when a throw can aim at an object on the fight's map.
+- **Refused, never an exception:**
+  - a `useItem` naming an item with no throw;
+  - a `read` naming a copy not carried or in the pack;
+  - a `chargesSpent` from an item that holds no charges, or past the charges its item holds. The fold has no
+    rulebook, so `applyEvent` refuses it.
+  - A `chargesRegained` by such an item already was refused, as regaining more than was spent.
+- Tests:
+  - `WandAtHandTest`:
+    - with a full wand in its pack and an empty one at hand the fighter is offered no wand;
+    - the full wand drawn from the pack is offered by its own copy, the first;
+    - casting from the wand in the pack is refused;
+    - with two full wands in its pack and an empty one at hand the fighter is offered no wand;
+    - casting from the second of two wands in the pack is refused;
+    - a charge spent from a second wand with none left is refused;
+    - casting from a copy it does not carry is refused;
+    - the second wand destroyed by its last charge is the one taken, leaving the full first;
+    - casting from a full second wand beside one with a charge left rolls no d20 for a last charge;
+    - casting from a wand gives the hidden fighter away;
+    - a charge spent from a longsword, which holds none, is refused;
+    - a charge spent from a wand with none left is refused;
+    - the last charge spent from a wand is taken;
+    - a charge regained by a longsword, which spent none, is refused.
+  - `ChargesFollowTheCopyTest`:
+    - a wand bought for the pack goes before the one at hand, which keeps its charges;
+    - a wand found for the pack goes before the one at hand, which keeps its charges;
+    - two wands found for the pack at once both go before the empty one at hand.
+  - `FlaskThrownTest`:
+    - a goblin hidden from the fighter is not offered, the other is;
+    - a mace used as a flask is refused, as it is not thrown so.
+  - `FlaskWorthTest`: a vial's worth is the goblin's share of the seven it fails to save against two times in five,
+    less the vial. It is worked by hand from the goblin's round (4.0425) and the fighter's (2.31), both stated in
+    Given, and the published `Judge.AN_ITEM`.
+  - `ChargesAtDawnTest`: each copy rolls its own die, a 1 regaining two and a 4 five.
+  - `ScrollUseMagicDeviceTest`: a level 3 cleric with use magic device and level 2 slots checks arcana for a level 2
+    scroll off its list.
+  - `NonmagicalAttackTest`: a magic dagger that needs attunement thrown by a fighter not attuned to it is a nonmagical
+    attack.
+  - `WeaponMagicTest`: a plus one blowgun adds one to its attack roll.
+  - `MagicGearBonusReadTest`: a weapons bonuses to the same roll written twice are added together.
+  - `FlaskThrownWordsTest`: a goblin's vial thrown at hollis hides its save dc.
+- Defects planted, each killed:
+
+  | Defect | Killed by |
+  |---|---|
+  | Stowed copies cast from | with a full wand in its pack and an empty one at hand the fighter is offered no wand; casting from the wand in the pack is refused |
+  | A copy not carried read by index | casting from a copy it does not carry is refused |
+  | A copy bought or found for the pack put last | a wand bought / found for the pack goes before the one at hand |
+  | A non-throw `useItem` taken | a mace used as a flask is refused |
+  | Charges spent from an item with none | a charge spent from a longsword, which holds none, is refused |
+  | Charges spent past the item's most taken | a charge spent from a wand with none left is refused |
+  | The last charge refused as past the most | the last charge spent from a wand is taken |
+  | At most one copy counted as stowed | with two full wands in its pack …; casting from the second of two wands in the pack is refused |
+  | Only the first of the copies found for the pack placed | two wands found for the pack at once both go before the empty one at hand |
+  | Past the most checked on the first copy only | a charge spent from a second wand with none left is refused |
+  | `lists(spell) &&` dropped from the reading check | a level 3 cleric … checks arcana for a level 2 scroll off its list |
+  | A thrown weapon's attunement not read | a magic dagger that needs attunement thrown by a fighter not attuned to it is a nonmagical attack |
+  | Sight not read for a throw | a goblin hidden from the fighter is not offered |
+  | A foe's throw DC shown | a goblin's vial thrown at hollis hides its save dc |
+  | The first copy removed for a later one destroyed | the second wand destroyed by its last charge is the one taken |
+  | One roll at dawn for every copy | each copy rolls its own die |
+  | Hiding kept when casting from a wand | casting from a wand gives the hidden fighter away |
+  | A fired weapon's plus left off its attack roll | a plus one blowgun adds one to its attack roll |
+  | A weapon's bonuses not added up | a weapons bonuses to the same roll written twice are added together |
+  | The throw's worth halved again | a vial's worth is the goblin's share … less the vial |
+  | The last charge read from the first copy | casting from a full second wand … rolls no d20 for a last charge |

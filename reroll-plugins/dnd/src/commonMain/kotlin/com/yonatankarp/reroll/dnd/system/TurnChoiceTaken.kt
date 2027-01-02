@@ -113,6 +113,7 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
         events = drunkInFight(frame.choice, state, rulebook, dice),
         next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.AfterAction(frame.actor))),
     )
+    is TurnChoice.UseItem -> state.thrownAt(frame.choice, rulebook, dice).thenDoneActing(frame.actor)
     is TurnChoice.Extend ->
         SystemResult(events = extended(frame.choice), next = doneActing(frame.actor))
     is TurnChoice.MoveMark -> state.markMoved(state.actors.getValue(frame.actor), frame.choice, rulebook).thenDoneActing(frame.actor)
@@ -145,10 +146,11 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
         when (val aim = read.aim) {
             is TurnChoice.Cast.Aim.Choose -> SystemResult(next = listOf(Next.Run(DndFrame.ChooseReadTargets(frame.actor, read.scroll, emptyList()))))
             is TurnChoice.Cast.Aim.At ->
-                state.read(frame.actor, read.scroll, rulebook, dice) { List(it) { DndFrame.Dart.Aimed.At(aim.target) } }.thenDoneActing(frame.actor)
+                state.read(frame.actor, read.scroll, rulebook, dice, read.copy) { List(it) { DndFrame.Dart.Aimed.At(aim.target) } }
+                    .thenDoneActing(frame.actor)
             TurnChoice.Cast.Aim.LowestHitPoints -> {
                 val spread = state.scrollPicksOf(state.actors.getValue(frame.actor), read.scroll, rulebook)
-                state.read(frame.actor, read.scroll, rulebook, dice) { spread.map(DndFrame.Dart.Aimed::At) }.thenDoneActing(frame.actor)
+                state.read(frame.actor, read.scroll, rulebook, dice, read.copy) { spread.map(DndFrame.Dart.Aimed::At) }.thenDoneActing(frame.actor)
             }
             TurnChoice.Cast.Aim.Area -> error("A scroll's darts are aimed at creatures, not an area")
         }

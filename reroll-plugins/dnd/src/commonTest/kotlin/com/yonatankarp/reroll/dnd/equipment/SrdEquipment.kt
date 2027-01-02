@@ -59,7 +59,7 @@ object SrdEquipment {
     val blowgun = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Flat(1, DamageType.Piercing),
-        setOf(Weapon.Property.Ammunition),
+        setOf(Weapon.Property.Ammunition, Weapon.Property.Loading),
         Weapon.Range(25, 100),
         Weapon.Mastery.Vex,
     )
@@ -122,7 +122,7 @@ object SrdEquipment {
     val handCrossbow = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d6"), DamageType.Piercing),
-        setOf(Weapon.Property.Ammunition, Weapon.Property.Light),
+        setOf(Weapon.Property.Ammunition, Weapon.Property.Light, Weapon.Property.Loading),
         Weapon.Range(30, 120),
         Weapon.Mastery.Vex,
     )
@@ -136,7 +136,7 @@ object SrdEquipment {
     val heavyCrossbow = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d10"), DamageType.Piercing),
-        setOf(Weapon.Property.Ammunition, Weapon.Property.Heavy, Weapon.Property.TwoHanded),
+        setOf(Weapon.Property.Ammunition, Weapon.Property.Heavy, Weapon.Property.Loading, Weapon.Property.TwoHanded),
         Weapon.Range(100, 400),
         Weapon.Mastery.Push,
     )
@@ -157,7 +157,7 @@ object SrdEquipment {
     val lightCrossbow = Weapon(
         Weapon.Category.Simple,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d8"), DamageType.Piercing),
-        setOf(Weapon.Property.Ammunition, Weapon.Property.TwoHanded),
+        setOf(Weapon.Property.Ammunition, Weapon.Property.Loading, Weapon.Property.TwoHanded),
         Weapon.Range(80, 320),
         Weapon.Mastery.Slow,
     )
@@ -192,7 +192,7 @@ object SrdEquipment {
     val musket = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d12"), DamageType.Piercing),
-        setOf(Weapon.Property.Ammunition, Weapon.Property.TwoHanded),
+        setOf(Weapon.Property.Ammunition, Weapon.Property.Loading, Weapon.Property.TwoHanded),
         Weapon.Range(40, 120),
         Weapon.Mastery.Slow,
     )
@@ -206,7 +206,7 @@ object SrdEquipment {
     val pistol = Weapon(
         Weapon.Category.Martial,
         Weapon.BaseDamage.Rolled(DiceExpression.of("1d10"), DamageType.Piercing),
-        setOf(Weapon.Property.Ammunition),
+        setOf(Weapon.Property.Ammunition, Weapon.Property.Loading),
         Weapon.Range(30, 90),
         Weapon.Mastery.Vex,
     )

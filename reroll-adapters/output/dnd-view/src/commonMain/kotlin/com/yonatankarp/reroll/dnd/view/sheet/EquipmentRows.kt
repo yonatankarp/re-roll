@@ -6,17 +6,19 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
-import com.yonatankarp.reroll.dnd.system.ATTUNEMENT_LIMIT
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.atHand
+import com.yonatankarp.reroll.dnd.system.attunementLimit
 import com.yonatankarp.reroll.dnd.system.changes
+import com.yonatankarp.reroll.dnd.system.chargesLeft
 import com.yonatankarp.reroll.dnd.system.dousingBetween
 import com.yonatankarp.reroll.dnd.system.drinking
 import com.yonatankarp.reroll.dnd.system.lightHeld
 import com.yonatankarp.reroll.dnd.system.maxHp
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.Names
+import com.yonatankarp.reroll.dnd.view.words.charges
 import com.yonatankarp.reroll.dnd.view.words.coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -39,7 +41,9 @@ internal class EquipmentRows(private val rulebook: Rulebook, private val names: 
         val atHand = actor.atHand()
         val items = actor.inventory.items.distinct().map { item ->
             val count = actor.inventory.items.count { it == item }
-            val label = names.nameOf(item) + (if (count > 1) " ×$count" else "") + if (usable(build, item)) "" else " (can't use)"
+            val label = names.nameOf(item) + (if (count > 1) " ×$count" else "") +
+                charges(actor.chargesLeft(item, rulebook), rulebook.item(item)?.charges?.most) +
+                if (usable(build, item)) "" else " (can't use)"
             val gear = rulebook.weapon(item) != null || rulebook.armor(item) != null || rulebook.shield(item) != null
             val attunes = rulebook.item(item)?.attunement == true
             if (gear) {
@@ -53,8 +57,8 @@ internal class EquipmentRows(private val rulebook: Rulebook, private val names: 
                 val answer = when {
                     !offers -> null
                     attuned -> Sheet.Answer(GearChoice.unattuning(item), "End attunement", ATTUNE_HINT)
-                    actor.attuned.size < ATTUNEMENT_LIMIT -> Sheet.Answer(GearChoice.attuning(item), "Attune", ATTUNE_HINT)
-                    else -> Sheet.Answer(GearChoice.attuning(item), "Attune", "Already attuned to $ATTUNEMENT_LIMIT items")
+                    actor.attuned.size < actor.attunementLimit -> Sheet.Answer(GearChoice.attuning(item), "Attune", ATTUNE_HINT)
+                    else -> Sheet.Answer(GearChoice.attuning(item), "Attune", "Already attuned to ${actor.attunementLimit} items")
                 }
                 Sheet.Row(label, if (attuned) "Attuned" else "Not attuned", words.text(item), answer = answer, icon = Icon.Gear)
             } else {
@@ -70,7 +74,7 @@ internal class EquipmentRows(private val rulebook: Rulebook, private val names: 
             }
         }
         val attuning = actor.attuned.isNotEmpty() || actor.inventory.items.any { rulebook.item(it)?.attunement == true }
-        val attunement = Sheet.Row("Attunement", "${actor.attuned.size} of $ATTUNEMENT_LIMIT").takeIf { attuning }
+        val attunement = Sheet.Row("Attunement", "${actor.attuned.size} of ${actor.attunementLimit}").takeIf { attuning }
         return listOfNotNull(Sheet.Row("Gold", coins(state.gold)).takeIf { player }, carrying(actor, build), attunement) + items
     }
 

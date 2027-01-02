@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
+import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -50,13 +51,58 @@ private val MAGIC_RULEBOOK: Rulebook =
 
 private val MAGIC_RULES = DndSystem(MAGIC_RULEBOOK)
 
+private val MAGIC_DAGGER_ID = requireNotNull(ContentId.parse("test:item/magic-dagger"))
+
+// A dagger whose attacks are magical: 1d4 Piercing, Finesse, Light, Thrown (20/60), Nick.
+private val A_MAGIC_DAGGER = Weapon(
+    Weapon.Category.Simple, Weapon.BaseDamage.Rolled(DiceExpression.of("1d4"), DamageType.Piercing),
+    setOf(Weapon.Property.Finesse, Weapon.Property.Light, Weapon.Property.Thrown), Weapon.Range(20, 60), Weapon.Mastery.Nick,
+    magical = true,
+)
+
+// The same rules, the magic longsword and a magic dagger needing attunement.
+private val ATTUNED_RULEBOOK: Rulebook = when (
+    val result = Rulebook.of(
+        listOf(SRD_FIGHTER), SRD_ARMOUR,
+        SRD_WEAPONS + (MAGIC_LONGSWORD_ID to magical(SrdEquipment.longsword)) + (MAGIC_DAGGER_ID to A_MAGIC_DAGGER),
+        SRD_SHIELDS, SRD_MONSTERS + MADE_UP_GOBLINS,
+        items = mapOf(
+            MAGIC_LONGSWORD_ID to Item("Humming Longsword", null, null, attunement = true),
+            MAGIC_DAGGER_ID to Item("Humming Dagger", null, null, attunement = true),
+        ),
+    )
+) {
+    is Rulebook.Result.Built -> result.rulebook
+    is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
+}
+
+private val ATTUNED_RULES = DndSystem(ATTUNED_RULEBOOK)
+
+// The rules holding the SRD weapons of these [names], as the fixture copies them from the content.
+private fun rulebookWithWeapons(names: List<String>): Rulebook =
+    when (
+        val result = Rulebook.of(
+            listOf(SRD_FIGHTER), SRD_ARMOUR, SRD_WEAPONS + names.associate { srdItem(it) to SrdEquipment.weapons.getValue(it) },
+            SRD_SHIELDS, SRD_MONSTERS, items = emptyMap(),
+        )
+    ) {
+        is Rulebook.Result.Built -> result.rulebook
+        is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
+    }
+
 private fun magical(weapon: Weapon) = Weapon(weapon.category, weapon.baseDamage, weapon.properties, null, weapon.mastery, magical = true)
 
 private fun aGoblinResistingNonmagicalSlashing() = aGoblin(hp = 10, statBlock = testMonster("slash-resistant-to-nonmagical"))
 
 // The fighter carrying [item] beside that goblin, with [effects] on it.
-private fun theFighterWith(item: ContentId, effects: List<ActiveEffect> = emptyList(), magicalWith: Scope? = null) = anArena(
-    thePlayer(SRD_FIGHTER, effects).copy(usedThisTurn = listOf(SAVAGE_ATTACKER_MARK), inventory = Actor.Inventory(listOf(item), emptyList()))
+private fun theFighterWith(
+    item: ContentId,
+    effects: List<ActiveEffect> = emptyList(),
+    magicalWith: Scope? = null,
+    attuned: List<ContentId> = emptyList(),
+) = anArena(
+    thePlayer(SRD_FIGHTER, effects)
+        .copy(usedThisTurn = listOf(SAVAGE_ATTACKER_MARK), inventory = Actor.Inventory(listOf(item), emptyList()), attuned = attuned)
         .let { fighter -> magicalWith?.let(fighter::magicalWith) ?: fighter } to Square(5, 5),
     aGoblinResistingNonmagicalSlashing() to Square(5, 4),
 )
@@ -67,8 +113,12 @@ private fun swingWith(
     vararg faces: Int,
     effects: List<ActiveEffect> = emptyList(),
     magicalWith: Scope? = null,
-) = MAGIC_RULES.runFrame(
-    DndFrame.ApplyHit(PLAYER, action, GOBLIN, critical = false, Edge.None), theFighterWith(item, effects, magicalWith), ScriptedDice(faces.toList()),
+    attuned: List<ContentId> = emptyList(),
+    rules: DndSystem = MAGIC_RULES,
+) = rules.runFrame(
+    DndFrame.ApplyHit(PLAYER, action, GOBLIN, critical = false, Edge.None),
+    theFighterWith(item, effects, magicalWith, attuned),
+    ScriptedDice(faces.toList()),
 ).events
 
 // The same creature, its species granting a trait that makes its attacks [with] that magical.
@@ -119,6 +169,43 @@ class NonmagicalAttackTest {
 
         // When
         val actual = swingWith(MAGIC_LONGSWORD_ID, MAGIC_LONGSWORD, 4)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a magic longsword that needs attunement is dealt whole past the resistance by a fighter attuned to it`() {
+        // Given
+        val expected = listOf(damagedBy(GOBLIN, 7, DamageType.Slashing))
+
+        // When
+        val actual = swingWith(MAGIC_LONGSWORD_ID, MAGIC_LONGSWORD, 4, attuned = listOf(MAGIC_LONGSWORD_ID), rules = ATTUNED_RULES)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a magic longsword that needs attunement is halved by the resistance in a fighter's hands not attuned to it`() {
+        // Given
+        val expected = listOf(damagedBy(GOBLIN, 3, DamageType.Slashing))
+
+        // When
+        val actual = swingWith(MAGIC_LONGSWORD_ID, MAGIC_LONGSWORD, 4, rules = ATTUNED_RULES)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a magic dagger that needs attunement thrown by a fighter not attuned to it is a nonmagical attack`() {
+        // Given
+        val fighter = thePlayer(SRD_FIGHTER).copy(inventory = Actor.Inventory(listOf(MAGIC_DAGGER_ID), emptyList()))
+        val expected = true
+
+        // When
+        val actual = fighter.attacksNonmagically(KnownAction.Id.Thrown(MAGIC_DAGGER_ID), ATTUNED_RULEBOOK)
 
         // Then
         assertEquals(expected, actual)
@@ -193,6 +280,21 @@ class NonmagicalAttackTest {
             val bearer = fighter.magicalWith(scope)
             attacks.filterValues { bearer.attacksNonmagically(it, MAGIC_RULEBOOK) }.keys
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a passive making a bows arrows magical covers the longbow and shortbow and no loading weapon held in two hands`() {
+        // Given: which of the SRD's ammunition weapons fire magical arrows, a bow being neither Loading nor one-handed
+        val fired = listOf("shortbow", "longbow", "light-crossbow", "heavy-crossbow", "musket", "hand-crossbow", "pistol", "blowgun", "sling")
+        val expected = setOf("shortbow", "longbow")
+        val rulebook = rulebookWithWeapons(fired)
+        val archer = theFighterWith(srdItem("longsword"), magicalWith = Scope.BowArrows).actors.getValue(PLAYER)
+
+        // When
+        val actual = fired.filterNot { archer.attacksNonmagically(KnownAction.Id.Wielded(srdItem(it)), rulebook) }.toSet()
 
         // Then
         assertEquals(expected, actual)

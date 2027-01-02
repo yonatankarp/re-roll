@@ -24,6 +24,7 @@ import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.GameSystem
+import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.RestOption
 import com.yonatankarp.reroll.kernel.system.RunSetup
 import com.yonatankarp.reroll.kernel.system.SceneAction
@@ -260,7 +261,16 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndPredicate.HasGold -> state.gold >= predicate.atLeast
     }
 
-    override fun applyEvent(state: DndState, event: DndEvent): DndState = state.apply(event)
+    override fun applyEvent(state: DndState, event: DndEvent): DndState {
+        // Charges are spent only from an item that holds some, and never past its most, the fold itself reading no
+        // rulebook; none is regained by one that spent none.
+        val spending = event as? DndEvent.ChargesSpent ?: return state.apply(event)
+        val most = rulebook.item(spending.item)?.charges?.most ?: throw Refusal("${spending.item} holds no charges")
+        val after = state.apply(event)
+        val spent = after.actors[spending.actor]?.chargesSpent?.get(spending.item)?.getOrNull(spending.copy) ?: 0
+        if (spent > most) throw Refusal("${spending.item} holds no more than $most charges")
+        return after
+    }
 
     override fun stands(frame: DndFrame, state: DndState): Boolean = state.stands(frame)
 

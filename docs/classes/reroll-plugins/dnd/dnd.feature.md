@@ -218,6 +218,10 @@ classDiagram
         +skill: Skill
         +summary: PassiveSummary
     }
+    class `Passive.AnyScroll` {
+        <<data object>>
+        +summary: PassiveSummary
+    }
     class `Passive.ArmorClassInArmor` {
         <<data>>
         +bonus: Int
@@ -226,6 +230,11 @@ classDiagram
     class `Passive.ArmorTraining` {
         +summary: PassiveSummary
         +types: Set#lt;Armor.Type#gt;
+    }
+    class `Passive.AttunementSlots` {
+        <<data>>
+        +count: Int
+        +summary: PassiveSummary
     }
     class `Passive.BonusTactics` {
         +summary: PassiveSummary
@@ -530,8 +539,10 @@ classDiagram
     `Passive.StrikeBack.Does` <|.. `Passive.StrikeBack.Does.Attack`
     `Passive.StrikeBack.Does` <|.. `Passive.StrikeBack.Does.Damage`
     `Passive` <|.. `Passive.AdvantageOnChecks`
+    `Passive` <|.. `Passive.AnyScroll`
     `Passive` <|.. `Passive.ArmorClassInArmor`
     `Passive` <|.. `Passive.ArmorTraining`
+    `Passive` <|.. `Passive.AttunementSlots`
     `Passive` <|.. `Passive.BonusTactics`
     `Passive` <|.. `Passive.CantripRider`
     `Passive` <|.. `Passive.CheckBonus`
@@ -598,8 +609,10 @@ classDiagram
     `OriginChoice.Feat` --> `Feat` : feats
     `OriginChoice.Lineage` --> `Feature` : lineages
     `Passive.AdvantageOnChecks` --> `PassiveSummary` : summary
+    `Passive.AnyScroll` --> `PassiveSummary` : summary
     `Passive.ArmorClassInArmor` --> `PassiveSummary` : summary
     `Passive.ArmorTraining` --> `PassiveSummary` : summary
+    `Passive.AttunementSlots` --> `PassiveSummary` : summary
     `Passive.BonusTactics` --> `PassiveSummary` : summary
     `Passive.CantripRider` --> `PassiveSummary` : summary
     `Passive.CheckBonus` --> `PassiveSummary` : summary

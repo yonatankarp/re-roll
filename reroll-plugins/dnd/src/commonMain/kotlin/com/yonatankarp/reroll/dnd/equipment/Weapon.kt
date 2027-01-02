@@ -12,7 +12,7 @@ import com.yonatankarp.reroll.dnd.formula.Formula
 /**
  * A weapon as the rules describe it: whether it is simple or martial, its damage, its properties, its range, and the
  * [mastery] property a character who has mastered it can use (null for one these rules do not play yet), and whether
- * it is a [magical] weapon, whose attacks are magical.
+ * it is a [magical] weapon, whose attacks are magical. A magic weapon's [plus] adds to its attack and damage rolls.
  */
 class Weapon(
     val category: Category,
@@ -21,12 +21,27 @@ class Weapon(
     private val range: Range?,
     val mastery: Mastery?,
     val magical: Boolean = false,
+    private val plus: Plus = Plus.NONE,
 ) {
     val properties: Set<Property> = properties.toSet()
 
     init {
         val reachesFar = Property.Ammunition in this.properties || Property.Thrown in this.properties
         require(reachesFar == (range != null)) { "A weapon has a range exactly when it fires ammunition or is thrown" }
+    }
+
+    /** The same weapon wielded without the attunement its magic needs: a plain one, with no [plus] and not [magical]. */
+    fun unattuned(): Weapon = Weapon(category, baseDamage, properties, range, mastery)
+
+    /** What a magic weapon adds: [attack] to its attack rolls and [damage] to its damage rolls, as a +1 Weapon's. */
+    data class Plus(val attack: Int, val damage: Int) {
+        init {
+            require(attack >= 0 && damage >= 0) { "A weapon's bonuses are at least 0, not $attack and $damage" }
+        }
+
+        companion object {
+            val NONE = Plus(0, 0)
+        }
     }
 
     /**
@@ -37,13 +52,13 @@ class Weapon(
      */
     fun attack(abilities: AbilityScores, proficient: Boolean, twoHanded: Boolean, martialArts: Die? = null): Attack {
         val ability = abilityFor(abilities, dexterous = martialArts != null)
-        val damage = baseDamage.dealt(ability, larger = twoHanded && Property.Versatile in properties, atLeast = martialArts)
+        val damage = baseDamage.dealt(ability, larger = twoHanded && Property.Versatile in properties, atLeast = martialArts, plus = plus.damage)
         val fired = range.takeIf { Property.Ammunition in properties }
         if (fired != null) {
-            return Attack(ability, proficient, range = fired.long, normalRange = fired.disadvantagePast, damage = damage)
+            return Attack(ability, proficient, range = fired.long, normalRange = fired.disadvantagePast, damage = damage, plus = plus.attack)
         }
         val reach = if (Property.Reach in properties) REACH else MELEE
-        return Attack(ability, proficient, reach, normalRange = null, damage = damage)
+        return Attack(ability, proficient, reach, normalRange = null, damage = damage, plus = plus.attack)
     }
 
     /**
@@ -58,7 +73,8 @@ class Weapon(
             proficient,
             range = thrown.long,
             normalRange = thrown.disadvantagePast,
-            damage = baseDamage.dealt(ability, larger = false, atLeast = martialArts),
+            damage = baseDamage.dealt(ability, larger = false, atLeast = martialArts, plus = plus.damage),
+            plus = plus.attack,
         )
     }
 
@@ -104,16 +120,20 @@ class Weapon(
      */
     enum class Mastery { Cleave, Graze, Nick, Push, Sap, Slow, Topple, Vex }
 
-    /** The properties the rules read so far; the others arrive with the rules that read them. */
-    enum class Property { Ammunition, Finesse, Heavy, Light, Reach, Thrown, TwoHanded, Versatile }
+    /**
+     * The properties the rules read so far; the others arrive with the rules that read them. Loading fires one piece
+     * of ammunition an action, Bonus Action or Reaction, which every attack played already is; it tells a crossbow
+     * from a bow.
+     */
+    enum class Property { Ammunition, Finesse, Heavy, Light, Loading, Reach, Thrown, TwoHanded, Versatile }
 
     /** What a hit with the weapon deals before any modifier: dice, or a flat number as a Blowgun's 1. */
     sealed interface BaseDamage {
         /**
          * The damage of an attack made with [ability]; [larger] rolls a die one size larger, and one die of [atLeast]
-         * is rolled instead when that rolls more on average.
+         * is rolled instead when that rolls more on average; [plus] is added, as a magic weapon's bonus to damage.
          */
-        fun dealt(ability: Ability, larger: Boolean, atLeast: Die? = null): Damage
+        fun dealt(ability: Ability, larger: Boolean, atLeast: Die? = null, plus: Int = 0): Damage
 
         /** What a hit deals on average before any modifier. */
         val average: Double
@@ -121,10 +141,10 @@ class Weapon(
         class Rolled(val dice: DiceExpression, val type: DamageType) : BaseDamage {
             override val average: Double get() = dice.count * (dice.die.sides + 1) / 2.0
 
-            override fun dealt(ability: Ability, larger: Boolean, atLeast: Die?): Damage {
+            override fun dealt(ability: Ability, larger: Boolean, atLeast: Die?, plus: Int): Damage {
                 val own = if (larger) DiceExpression(dice.count, oneSizeLarger(dice.die)) else dice
                 val rolled = atLeast?.let { DiceExpression(1, it) }?.takeIf { it.count * (it.die.sides + 1) > own.count * (own.die.sides + 1) } ?: own
-                return Damage(Amount(Amount.Rolled(rolled, null), modifierOf(ability, base = 0)), type)
+                return Damage(Amount(Amount.Rolled(rolled, null), modifierOf(ability, base = plus)), type)
             }
         }
 
@@ -135,9 +155,9 @@ class Weapon(
 
             override val average: Double get() = points.toDouble()
 
-            override fun dealt(ability: Ability, larger: Boolean, atLeast: Die?): Damage =
-                atLeast?.takeIf { it.sides + 1 > 2 * points }?.let { Damage(Amount(Amount.Rolled(DiceExpression(1, it), null), modifierOf(ability, base = 0)), type) }
-                    ?: Damage(Amount(null, modifierOf(ability, base = points)), type)
+            override fun dealt(ability: Ability, larger: Boolean, atLeast: Die?, plus: Int): Damage =
+                atLeast?.takeIf { it.sides + 1 > 2 * points }?.let { Damage(Amount(Amount.Rolled(DiceExpression(1, it), null), modifierOf(ability, base = plus)), type) }
+                    ?: Damage(Amount(null, modifierOf(ability, base = points + plus)), type)
         }
     }
 
@@ -152,13 +172,17 @@ class Weapon(
         val disadvantagePast: Int? get() = normal.takeIf { it < long }
     }
 
-    /** An attack a weapon makes: the ability it is made with, how far it reaches, and the damage of a hit. */
+    /**
+     * An attack a weapon makes: the ability it is made with, how far it reaches, the damage of a hit, and a magic
+     * weapon's [plus] to the attack roll.
+     */
     class Attack internal constructor(
         val ability: Ability,
         val proficient: Boolean,
         val range: Int,
         val normalRange: Int?,
         val damage: Damage,
+        val plus: Int = 0,
     )
 
     companion object {

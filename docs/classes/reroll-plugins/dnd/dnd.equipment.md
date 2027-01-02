@@ -13,6 +13,7 @@ classDiagram
         +hampersStealth: Boolean
         +slows(strength: Ability.Score) Boolean
         +type: Armor.Type
+        +unattuned() Armor
     }
     class `Armor.Dexterity` {
         <<sealed interface>>
@@ -52,6 +53,7 @@ classDiagram
         +burnHours: Int?
         +burnsFor: Int?
         +category: Item.Category?
+        +charges: Item.Charges?
         +componentPouch: Boolean
         +cost: Coins?
         +focus: Item.Focus?
@@ -64,6 +66,7 @@ classDiagram
         +resale: Coins?
         +sheds: Glow.Shining?
         +spell: Spell?
+        +thrown: Item.Thrown?
         +toolAbility: Ability?
         +weight: Double?
     }
@@ -105,6 +108,16 @@ classDiagram
         Weapon
         WondrousItem
     }
+    class `Item.Charges` {
+        +lastCharge: Item.Charges.LastCharge
+        +most: Int
+        +regained: Amount
+    }
+    class `Item.Charges.LastCharge` {
+        <<enum>>
+        Nothing
+        Destroys
+    }
     class `Item.Focus` {
         <<enum>>
         Arcane
@@ -127,8 +140,16 @@ classDiagram
         Artifact
         Varies
     }
+    class `Item.Thrown` {
+        +creatureTypes: Set#lt;CreatureType#gt;
+        +damage: Damage
+        +dc: Formula
+        +feet: Int
+        +save: Ability
+    }
     class `Shield` {
         +bonus: Int
+        +unattuned() Shield
     }
     class `Weapon` {
         +abilityFor(abilities: AbilityScores, dexterous: Boolean) Ability
@@ -143,28 +164,30 @@ classDiagram
         +thrown(abilities: AbilityScores, proficient: Boolean, martialArts: Die?) Weapon.Attack?
         +tooHeavyFor(abilities: AbilityScores) Boolean
         +unarmedStrike(abilities: AbilityScores, martialArts: Die?)$ Weapon.Attack
+        +unattuned() Weapon
     }
     class `Weapon.Attack` {
         +ability: Ability
         +damage: Damage
         +normalRange: Int?
+        +plus: Int
         +proficient: Boolean
         +range: Int
     }
     class `Weapon.BaseDamage` {
         <<sealed interface>>
         +average: Double
-        +dealt(ability: Ability, larger: Boolean, atLeast: Die?)* Damage
+        +dealt(ability: Ability, larger: Boolean, atLeast: Die?, plus: Int)* Damage
     }
     class `Weapon.BaseDamage.Flat` {
         +average: Double
-        +dealt(ability: Ability, larger: Boolean, atLeast: Die?) Damage
+        +dealt(ability: Ability, larger: Boolean, atLeast: Die?, plus: Int) Damage
         +points: Int
         +type: DamageType
     }
     class `Weapon.BaseDamage.Rolled` {
         +average: Double
-        +dealt(ability: Ability, larger: Boolean, atLeast: Die?) Damage
+        +dealt(ability: Ability, larger: Boolean, atLeast: Die?, plus: Int) Damage
         +dice: DiceExpression
         +type: DamageType
     }
@@ -184,12 +207,19 @@ classDiagram
         Topple
         Vex
     }
+    class `Weapon.Plus` {
+        <<data>>
+        +NONE: Weapon.Plus$
+        +attack: Int
+        +damage: Int
+    }
     class `Weapon.Property` {
         <<enum>>
         Ammunition
         Finesse
         Heavy
         Light
+        Loading
         Reach
         Thrown
         TwoHanded
@@ -212,17 +242,21 @@ classDiagram
     `Armor` *-- `Armor.Dexterity` : dexterity
     `Armor` *-- `Armor.Type` : type
     `Item.Bonus` *-- `Item.Bonus.To` : to
+    `Item.Charges` *-- `Item.Charges.LastCharge` : lastCharge
     `Item` *-- `Item.AttunedBy` : attunedBy
     `Item` *-- `Item.Bonus` : bonuses
     `Item` *-- `Item.Category` : category
+    `Item` *-- `Item.Charges` : charges
     `Item` *-- `Item.Focus` : focus
     `Item` *-- `Item.Fuel` : fuel
     `Item` *-- `Item.Rarity` : rarity
+    `Item` *-- `Item.Thrown` : thrown
     `WeaponTraining` --> `Weapon.Category` : categories
     `WeaponTraining` --> `Weapon.Property` : martialOnlyWith
     `Weapon` *-- `Weapon.BaseDamage` : baseDamage
     `Weapon` *-- `Weapon.Category` : category
     `Weapon` *-- `Weapon.Mastery` : mastery
+    `Weapon` *-- `Weapon.Plus` : plus
     `Weapon` *-- `Weapon.Property` : properties
     `Weapon` *-- `Weapon.Range` : range
 ```
