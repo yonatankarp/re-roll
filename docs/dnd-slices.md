@@ -17723,3 +17723,12 @@ No event, frame, save record or view is new: each piece is an effect the saves a
   are apart. `saveOnDamage` without Advantage comes only beside `controlled` (lane CC). `hpAtMost` and a cure of
   conditions come only on pieces other lanes own. A grapple by a failed save waits on its target's `maxSize` (lane M2).
   `sealed` waits on owner question B7. Eyebite's sleep stays told with its other options.
+- **Recorded anew.** Charm Person plays, so the black-box cases and the camp's recorded sheets no longer mark it for the
+  story only, and the sheets show the caster's own save DC for it. No answer, roll or outcome of a recorded run changed.
+- **Measured.** srd52's spells: 50 play whole (43 before), 10 with a piece told (14) and 279 not at all (282). 2217
+  pieces not played (2218): an `actionLimit`'s pieces are now told one by one. The defeat bands did not move.
+- **Tests.** `SecondFailureTest`, `SaveEdgeTest`, `FailedSaveSizeTest`, `FailedSaveLaterDamageTest`, `MaxHpDrainTest`,
+  `HeldStillTest`, `FailedSaveSpellTest`, `FailedSaveRefusalTest`, `MonsterFailureReadTest`, `SpellFailureReadTest`.
+- **Mutation.** 44 defects planted, all killed; four lived at first (a Speed of 0 left to a creature immune to the charm,
+  a spell's condition left to one immune to it, a spell's later damage at another time, a Short Rest lifting a lowered
+  maximum) and have a test each.

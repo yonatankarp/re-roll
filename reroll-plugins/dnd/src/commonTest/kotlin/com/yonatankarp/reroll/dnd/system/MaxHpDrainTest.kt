@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -122,6 +123,24 @@ class MaxHpDrainTest {
         val actual = listOf(Rest.Long, Rest.Short).map { rest ->
             drained.after(drained.running(DndFrame.FinishRest(rest, drained.restStart())).events).player
         }.map { it.maxHp(SRD_RULEBOOK) to it.hp }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a short rest is told with the maximum still lowered, a long rest with the whole one`() {
+        // Given
+        val drained = aRunAs(SRD_FIGHTER).withPlayer {
+            it.copy(hp = 4, effects = listOf(loweredBy(6)))
+        }
+        val expected = listOf(6, 12)
+
+        // When
+        val actual = listOf(Rest.Short, Rest.Long).map { rest ->
+            drained.running(DndFrame.FinishRest(rest, drained.restStart())).events.owned().filterIsInstance<DndEvent.Rested>()
+                .single { it.actor == ActorId.PLAYER }.maxHp
+        }
 
         // Then
         assertEquals(expected, actual)
