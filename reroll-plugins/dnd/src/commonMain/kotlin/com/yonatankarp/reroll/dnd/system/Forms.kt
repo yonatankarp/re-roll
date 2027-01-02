@@ -24,9 +24,10 @@ internal val Actor.form: Modifier.Form? get() = effects.firstNotNullOfOrNull { i
 internal val Actor.statBlockId: Monster.Id? get() = monster?.let { form?.monster ?: it }
 
 /**
- * The forms [polymorphs] lets its caster give [target]: every stat block of one of its types whose challenge rating is
- * no higher than the target's own, the lowest rating first, then the fewest Hit Points, then by id; none for a
- * creature whose own stat block prints no rating, or for a character.
+ * The forms [polymorphs] lets its caster give [target]: every stat block played whole ([Monster.wholly]) of one of its
+ * types, or of any where it names none, whose challenge rating is no higher than the target's own, the lowest rating
+ * first, then the fewest Hit Points, then by id; none for a creature whose own stat block prints no rating, or for a
+ * character.
  */
 // shortcut: a character, who has a level and no challenge rating, is never offered a form (polymorph-foes-only); upgrade
 // with D38a2's character routing.
@@ -34,7 +35,8 @@ internal fun Rulebook.formsFor(target: Actor, polymorphs: Polymorphs): List<Mons
     if (target.build != null) return emptyList()
     val most = target.ownStatBlock(this).challenge?.rating ?: return emptyList()
     return statBlocks.entries
-        .filter { (_, it) -> it.creatureType in polymorphs.types && (it.challenge?.rating ?: return@filter false) <= most }
+        .filter { (_, it) -> it.wholly && (polymorphs.types.isEmpty() || it.creatureType in polymorphs.types) }
+        .filter { (_, it) -> (it.challenge?.rating ?: return@filter false) <= most }
         .sortedWith(compareBy({ (_, it) -> it.challenge?.rating }, { (_, it) -> it.stats().maxHp }, { (id, _) -> id.toString() }))
         .map { it.key }
 }
@@ -60,7 +62,7 @@ internal fun formToChoose(chooser: ActorId, source: ActiveEffect.Source, target:
  * What [frame]'s form leaves on its target: the form of the stat block picked, keeping what the chooser's spell keeps,
  * Temporary Hit Points of the form's Hit Points, then the form of the stat block picked, keeping what the chooser's
  * spell keeps, while the chooser keeps Concentration on it, at most the spell's minutes, ending once the target has no
- * Temporary Hit Points left, which vanish as it ends. A form the content holds no
+ * Temporary Hit Points left where the spell says so, which vanish as it ends. A form the content holds no
  * stat block for, a source that is no spell of the chooser's giving a form, or a form the spell does not offer its
  * target ([formsFor]) is refused.
  */
@@ -74,7 +76,7 @@ internal fun DndState.formTaken(frame: DndFrame.TakeForm, rulebook: Rulebook): L
     if (frame.form !in rulebook.formsFor(actors.getValue(frame.target), polymorphs)) {
         throw Refusal("${frame.form} is no form ${frame.source} gives ${frame.target.value}")
     }
-    val form = Modifier.Form(frame.form, polymorphs.keeps, untilNoTempHp = true, tempHpVanish = true)
+    val form = Modifier.Form(frame.form, polymorphs.keeps, untilNoTempHp = polymorphs.untilNoTempHp, tempHpVanish = true)
     val effect = ActiveEffect(
         frame.source, frame.chooser, ActiveEffect.What.Changes(form), ActiveEffect.Lasts.WhileConcentrating, runsOutAfter(chooser, spell),
     )

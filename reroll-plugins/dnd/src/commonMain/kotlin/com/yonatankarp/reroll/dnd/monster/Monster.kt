@@ -48,6 +48,7 @@ import com.yonatankarp.reroll.dnd.grid.area.Area.Shape as GridShape
  * spells, and with [packTactics] on attack rolls against a creature one of its allies stands beside. Its [parries] raise its Armor Class with its Reaction against an attack that hits it, and its [damageCuts]
  * cut the damage of one. Its [challenge] rating, null where it prints none, is kept to be read, and plays nothing yet.
  * Its [passage], where it prints one, lets it move through other creatures' spaces, as an air elemental's Air Form.
+ * It plays [wholly] where nothing it prints is left out, which a form a spell gives must.
  */
 class Monster(
     private val armorClass: Int,
@@ -82,6 +83,7 @@ class Monster(
     shapes: List<Shape> = emptyList(),
     printedFor: Map<Int, List<String>> = emptyMap(),
     taken: String? = null,
+    val wholly: Boolean = true,
 ) {
     private val ownSpeed = speed
     private val ownSpeeds: Map<Movement, Int> = speeds.toMap()
@@ -222,7 +224,7 @@ class Monster(
         armorClass, hp, abilities, proficiency, multiattack, printed, text, initiative, ownSpeed, damageResponse, advantageDamage, bonusTactics,
         creatureType, saves, conditionImmunities, lightSensitivity, ownRampage, immuneToExhaustion, ownSpeeds, ownSize, breathesWater,
         holdBreath, waterSusceptible, legendaryResistance, legendary, magicResistance = magicResistance, challenge = challenge,
-        passage = passage, packTactics = packTactics, shapes = shapes, printedFor = printedFor, taken = taken,
+        passage = passage, packTactics = packTactics, shapes = shapes, printedFor = printedFor, taken = taken, wholly = wholly,
     )
 
     /** Whether it is legendary: it prints Legendary Resistance or Legendary Actions. */

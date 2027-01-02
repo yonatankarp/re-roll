@@ -33,9 +33,11 @@ private val SIZE = Values.oneOf(Words.sizeOf).toldFor(Words.unplayedSizes)
  * and action the rules do not play are told. An attack plays without its riders on a hit or a miss, each
  * told, as they only add to what it does. An action left out keeps its place, so the actions after it are known by
  * theirs, and a stat block plays the actions it can, with the rest told. One printing actions of which none plays is
- * fielded with nothing to do but move and take the actions any creature takes, so it is told whole besides.
+ * fielded with nothing to do but move and take the actions any creature takes, so it is told whole besides. It plays
+ * wholly where nothing of it is told.
  */
 internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
+    val toldBefore = told
     val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val armorClass = required("ac", Values.whole())
@@ -97,6 +99,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
             passage = defences.passage,
             shapes = shapes,
             printedFor = printed.withIndex().mapNotNull { (place, it) -> it.shapes?.let { shapes -> place to shapes } }.toMap(),
+            wholly = told == toldBefore,
         )
         MonsterEntry(id, replaces, library, name, monster, printed.withIndex().filter { it.value.unmarked }.map { it.index }.toSet())
     } else {

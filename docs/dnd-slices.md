@@ -17333,3 +17333,37 @@ Lane SH of the burn-down (#238; design comment D38, the save shape approved by t
   otherwise, from any source, two shapes on one creature, a shape another gave in the state and in its event, a shift
   taken for no gain, a shape's size ignored, a shape's single attack ignored, and a shift into an unprinted shape
   played.
+
+## #238 SH2: forms of any type, a form's stat block played whole, and a return to true form
+
+Lane SH of the burn-down (#238), after SH1. True Polymorph itself waits on a question, below.
+
+- **Forms of any type.** A `polymorph` whose `forms` name no `types` but cap them at the target's rating
+  (`forms: { maxCr: target }`) offers stat blocks of every creature type (`Polymorphs.types` empty). `forms: {}`, with
+  no cap, is still never any form, and is told at its `maxCr`.
+- **A form that outlasts its Temporary Hit Points.** A `polymorph` written without `untilNoTempHp` now plays: the form
+  gives its Hit Points as Temporary Hit Points, lasts on once they are gone, and makes any left vanish as it ends
+  (`Polymorphs.untilNoTempHp`, the form's `untilNoTempHp` false), as True Polymorph's creature into creature does. One
+  keeping nothing takes the form's creature type too.
+- **A form is a stat block played whole.** A spell offers a form only where its stat block plays wholly: nothing it
+  prints is told (`Monster.wholly`, set by the reader as nothing of the entry is told; 114 of srd52's 332). So a
+  Polymorph no longer gives a Beast whose told parts it would lose (closes `form-told-parts`). Code-built stat blocks
+  are whole.
+- **`revertShape`.** A damaging save's failure that also returns its creature to its true form
+  (`Rider.RevertsShape`): the form or the other shape of its own it is in ends (`EffectEnded`; a form's Temporary Hit
+  Points vanish with it). Its worth to the tactics is nothing, as a push's is. Moonbeam, which reads it, leaves a zone
+  and moves its area besides, and waits on lane Z2; its `revertShape` is no longer told.
+- **True Polymorph waits.** The `form-pool-names` census rerun with forms of any type played whole: a form's
+  limited-use pools share its creature's spent counts by name, and 88 pairs of srd52 stat blocks (a creature and a
+  form at or under its rating) share a pool's name, as `recharge:acid-breath` (the black dragons and the copper ones),
+  `recharge:fire-breath` (the chimera, the hell hound, the red and brass dragons) and `recharge:lightning-breath`. Under
+  True Polymorph such a clash is reachable, so, as the brief says, it is asked before the spell plays: srd52's True
+  Polymorph keeps `forms: {}` and stays told. Once answered, writing `forms: { maxCr: target }` there plays it.
+  Polymorph, into Beasts alone, still reaches no clash.
+- **Left told, recorded.** True Polymorph's object cases (into an object, an object into a creature) and its
+  permanence after a full hour of Concentration; Shapechange and the Deva's Shapechange.
+- Tests: `AnyFormTest` (5), `RevertShapeTest` (3), `PolymorphReadTest` (2 new, 2 rows moved), `RevertShapeReadTest`
+  (2), `MonsterWhollyReadTest` (4).
+- **Mutants, 9 of 9 killed:** a half-read form offered, no types offering none, every form ending at no Temporary Hit
+  Points, a return to true form doing nothing or ending shapes alone, `revertShape` not read, every stat block whole,
+  no types read as no form, and a form outlasting its Temporary Hit Points read as ending with them.

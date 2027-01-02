@@ -56,6 +56,7 @@ classDiagram
         +sureActions: Map#lt;Int, Monster.SureAction#gt;
         +usesAt(place: Int) Monster.Action.Uses?
         +waterSusceptible: Boolean
+        +wholly: Boolean
     }
     class `Monster.Action` {
         +attack: Attack

@@ -57,8 +57,11 @@ val POLYMORPH = Spell(
     concentration = 60,
 )
 
-/** A made-up stat block of [type] with [hp], an Armor Class of 11, a Bite of +3 for 1 Piercing, at [rating]. */
-private fun aStatBlock(hp: Int, rating: Double, type: CreatureType = CreatureType.Beast) = Monster(
+/**
+ * A made-up stat block of [type] with [hp], an Armor Class of 11, a Bite of +3 for 1 Piercing, at [rating], played
+ * [wholly] unless something of it is left out.
+ */
+private fun aStatBlock(hp: Int, rating: Double, type: CreatureType = CreatureType.Beast, wholly: Boolean = true) = Monster(
     11, hp, abilityScores(3, 13, 8, 2, 8, 3), 2, 1,
     listOf(action("Bite", 3, 5, printed(null, 1, DamageType.Piercing))),
     null,
@@ -69,6 +72,7 @@ private fun aStatBlock(hp: Int, rating: Double, type: CreatureType = CreatureTyp
     bonusTactics = emptySet(),
     creatureType = type,
     challenge = Challenge(rating),
+    wholly = wholly,
 )
 
 val FROG = Monster.Id(testMonster("frog"))
@@ -77,13 +81,15 @@ val RAT = Monster.Id(testMonster("rat"))
 val WOLF = Monster.Id(testMonster("wolf"))
 val BEAR = Monster.Id(testMonster("bear"))
 val PIXIE = Monster.Id(testMonster("pixie"))
+val HALF_READ_BEETLE = Monster.Id(testMonster("half-read-beetle"))
 
 /** A goblin warrior's stat block at Challenge Rating 1/4, a Humanoid. */
 val RATED_GOBLIN = testMonster("rated-goblin")
 
 /**
  * The Beasts a polymorph may pick from, with a goblin warrior that prints its Challenge Rating: a frog and a toad at
- * CR 0 with 1 Hit Point, a rat at CR 0 with 2, a wolf at CR 1/4 with 11, a bear at CR 1 with 34, and a pixie, a Fey at CR 0.
+ * CR 0 with 1 Hit Point, a rat at CR 0 with 2, a wolf at CR 1/4 with 11, a bear at CR 1 with 34, a pixie, a Fey at CR 0,
+ * and a beetle at CR 0 with 1 of which something is left out.
  */
 private val FORMS = mapOf(
     FROG to aStatBlock(1, 0.0),
@@ -92,6 +98,7 @@ private val FORMS = mapOf(
     WOLF to aStatBlock(11, 0.25),
     BEAR to aStatBlock(34, 1.0),
     PIXIE to aStatBlock(1, 0.0, CreatureType.Fey),
+    HALF_READ_BEETLE to aStatBlock(1, 0.0, wholly = false),
     Monster.Id(RATED_GOBLIN) to Monster(
         15, 10, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,
         listOf(action("Scimitar", 4, 5, printed("1d6", 2, DamageType.Slashing))),

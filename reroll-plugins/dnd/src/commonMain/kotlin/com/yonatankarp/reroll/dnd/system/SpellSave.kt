@@ -92,7 +92,8 @@ internal fun DndState.savedAgainst(
  * Disadvantage on its next attack lasts until the end of the target's next turn; a push moves it straight away
  * from the caster, if it is no larger than the spell pushes, as far as walls, the map's edge and other living creatures let it, whether or not the damage dropped
  * it. Fleeing is the target's own move with its Reaction, run next ([fledFrom]), so that it is chosen once the damage
- * is dealt and any creature that fled before it has moved. Nothing for a spell without one.
+ * is dealt and any creature that fled before it has moved. Reverting ends the form or other shape it is in. Nothing
+ * for a spell without one.
  */
 private fun DndState.riderOnAFailure(
     caster: Actor,
@@ -118,6 +119,10 @@ private fun DndState.riderOnAFailure(
     }
     Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction ->
         SystemResult(next = listOf(Next.Run(DndFrame.FleeFrom(target, caster.id))))
+    Spell.Resolution.Save.OnFail.Damages.Rider.RevertsShape -> owned(
+        actors.getValue(target).effects.filter { it.modifier is Modifier.Form || it.modifier is Modifier.Shape }
+            .map { DndEvent.EffectEnded(target, it.source, it.caster) },
+    )
     null -> SystemResult()
 }
 

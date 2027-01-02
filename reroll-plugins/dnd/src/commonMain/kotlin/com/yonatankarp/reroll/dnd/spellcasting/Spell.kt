@@ -383,6 +383,9 @@ class Spell(
                          * takes it, its own move, provoking Opportunity Attacks as one does.
                          */
                         data object FleesWithItsReaction : Rider
+
+                        /** It returns to its true form: a form or another shape of its own it is in ends. */
+                        data object RevertsShape : Rider
                     }
                 }
 
@@ -428,7 +431,7 @@ class Spell(
                     init {
                         require(this.conditions.isNotEmpty()) { "A failed save afflicts with at least one condition" }
                         require(this.conditions.distinct() == this.conditions) { "A failed save gives each condition once" }
-                        require(breaksFree == null || worse == null && !savesOnDamage) {
+                        require(breaksFree == null || (worse == null && !savesOnDamage)) {
                             "A creature that breaks free of a condition makes no saves against it again"
                         }
                         require(this.immuneWith.keys.all { it in this.conditions }) { "Only a condition the save gives is kept off with another" }
@@ -515,23 +518,21 @@ class Spell(
                 }
 
                 /**
-                 * The creature takes the form of a stat block of one of the [types], of a challenge rating no higher
-                 * than its own, which its caster picks, keeping of its own what it [keeps], for as long as the caster
-                 * keeps Concentration: it gains Temporary Hit Points of the form's Hit Points, the form ends once none
-                 * are left, and those left vanish as it ends.
+                 * The creature takes the form of a stat block of one of the [types], or of any type where it names
+                 * none, of a challenge rating no higher than its own, which its caster picks, keeping of its own what
+                 * it [keeps], for as long as the caster keeps Concentration: it gains Temporary Hit Points of the
+                 * form's Hit Points, the form ends once none are left where it ends [untilNoTempHp], and those left
+                 * vanish as it ends.
                  */
-                class Polymorphs(types: Set<CreatureType>, keeps: Set<Kept>) : OnFail {
+                class Polymorphs(types: Set<CreatureType>, keeps: Set<Kept>, val untilNoTempHp: Boolean = true) : OnFail {
                     val types: Set<CreatureType> = types.toSet()
 
                     val keeps: Set<Kept> = keeps.toSet()
 
-                    init {
-                        require(this.types.isNotEmpty()) { "A form is a stat block of at least one creature type" }
-                    }
+                    override fun equals(other: Any?): Boolean =
+                        other is Polymorphs && other.types == types && other.keeps == keeps && other.untilNoTempHp == untilNoTempHp
 
-                    override fun equals(other: Any?): Boolean = other is Polymorphs && other.types == types && other.keeps == keeps
-
-                    override fun hashCode(): Int = listOf(types, keeps).hashCode()
+                    override fun hashCode(): Int = listOf(types, keeps, untilNoTempHp).hashCode()
                 }
             }
 
