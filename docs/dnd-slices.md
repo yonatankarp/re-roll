@@ -17784,6 +17784,9 @@ area, and a monster's emanation.
 - **From the validator's first round**, each now killed: the monster not counted among its own side, an area aimed at
   the creature that charmed it, and a foe that only another aim catches not offered (`MonsterAreaAimTest`); an area from
   the caster for some kinds of creature played on everyone (`ConeAndLineSpellReadTest`).
+- **Names told again.** Tests and comments that said no cone or line from a caster plays, or that any area from one is
+  aimed at a neighbour, say so now of a cube, a sphere or an emanation alone (`AimsTest`, `SeenTargetsReadTest`,
+  `ThunderwaveReadTest`).
 - **checkPack**, the shipped plugins (`RE_ROLL_ROOTS=plugins`): 0 issues; 2218 not played yet before the lane and after
   slice 2, which reads nothing new, 2209 after slice 3 and 2198 after slice 1, built last. Five of slice 3's nine are the
   save actions above. The other four (the dretch's, the cloaker's, the nalfeshnee's and the vrock's Spores) lose one

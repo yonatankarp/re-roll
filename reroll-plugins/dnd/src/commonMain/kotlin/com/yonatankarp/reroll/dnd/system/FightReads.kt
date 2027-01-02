@@ -32,8 +32,8 @@ interface FightReads {
 
     /**
      * The squares of the map [caster]'s area of [spell] spans aimed at [square]; none out of a fight, for a caster with
-     * no square, for a spell it doesn't know as an area it saves against, or for a cube from it aimed at a square that is
-     * not beside it.
+     * no square, for a spell it doesn't know as an area it saves against, for a cube from it aimed at a square that is
+     * not beside it, or for a cone or a line aimed at its own square.
      */
     fun areaSquares(state: DndState, caster: Actor, spell: Spell.Id, square: Square): Set<Square>
 

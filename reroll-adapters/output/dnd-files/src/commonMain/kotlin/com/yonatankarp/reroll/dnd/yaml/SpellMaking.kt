@@ -56,7 +56,7 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
 /**
  * The spell [cast] makes, put together with its [level], how long it [lasts] and its [steps], when they fit as the
  * rules play a spell: a spell attack of one or more beams or a save at one foe, a save in a sphere or a damaging save in a
- * cube from the caster, a save whose failure afflicts in a cube of rough ground
+ * cube, a cone or a line from the caster, a save whose failure afflicts in a cube of rough ground
  * round a point ([roughCubeOf]), darts at a foe,
  * or a gift to creatures of a side or the caster, as a light or a darkness it sheds. A levelled spell spends a slot and a cantrip none; healing grows by its own dice with each
  * higher slot; a spell is held with Concentration exactly when what it leaves lasts. Whatever does not fit is told, and

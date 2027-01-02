@@ -54,17 +54,16 @@ private val SIDES = mapOf("enemy" to Spell.Side.Foes, "ally" to Spell.Side.Allie
 
 private val SHAPES = setOf("cone", "cube", "line", "emanation", "wall", "ring")
 
-private val SHAPES_FROM_ITSELF = SHAPES - "cube" + "sphere"
+private val SHAPES_FROM_ITSELF = SHAPES - setOf("cone", "cube", "line") + "sphere"
 
 /**
  * A spell's targeting: itself, creatures of a side within a range (foes with `within` kept that near the first, or
  * with `withinEachOther` every two that near each other, with `creatureTypes` only creatures of those types, and with
  * `seen` only those its caster can see), every creature in a sphere round a point in range (with `choice`, the foes
  * of the caster's choice in it), every creature in a cube from the caster or round a point in range, in a cone or a line
- * from the caster, or up to
- * `creatures` foes of the caster's choice in a cube round a point in range. Every other way of picking creatures, any
- * other area, a sphere of every creature limited to those its caster sees and a cube of the caster's choice with no
- * count are told.
+ * from the caster, or up to `creatures` foes of the caster's choice in a cube round a point in range. Every other way of
+ * picking creatures, any other area, a sphere or an area from the caster of every creature limited to those its caster
+ * sees and a cube of the caster's choice with no count are told.
  */
 internal val AIM: Reads<Aim> = { value, at, found ->
     val form = when (value) {
