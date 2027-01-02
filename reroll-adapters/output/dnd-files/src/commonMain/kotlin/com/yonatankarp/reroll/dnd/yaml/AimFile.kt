@@ -208,6 +208,9 @@ private fun Keys.fromItself(): Aim? {
 
 // An area from the caster: a cone or a line in whole squares, its length its `radius`, a line as wide as its `width` or
 // else 5 feet; or a cube.
+// shortcut: what a spell does to things rather than creatures, Burning Hands setting loose objects alight and Cone of
+// Cold leaving those it kills frozen as statues, is neither in the data nor played (weaker, and no number in a fight
+// changes), upgrade when the battle map holds objects.
 private val AREA_FROM_ITSELF: Reads<Aim.FromItself> = { value, at, found ->
     val form = when (((value as? Yaml.Mapping)?.get("shape") as? Yaml.Text)?.text) {
         "cone" -> CONE

@@ -67,8 +67,9 @@ class MonsterAreaAimTest {
 
     @Test
     fun `an area is aimed to spare the breather's own side before it is aimed to catch more foes`() {
-        // Given: straight east the line catches the fighter, a rival and a goblin; toward the ally on 7,4 it catches the
-        // fighter and the ally, no more than a sixth of the rival's square and none of the goblin's
+        // Given: straight east the line catches the fighter, two rivals and a goblin; toward the ally on 7,4 it catches the
+        // fighter and the ally, with about a third of the nearer rival's square in it, a sixth of the other's and none of
+        // the goblin's
         val fight = theBreatherAmong(
             thePlayer(SRD_FIGHTER) to Square(3, 3), anAlly(RIVAL) to Square(5, 3), anAlly(ActorId("another rival")) to Square(6, 3),
             aGoblin() to Square(7, 3), anAlly() to Square(7, 4),
@@ -77,6 +78,49 @@ class MonsterAreaAimTest {
 
         // When
         val actual = fight.aimed(BOLT)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an area that bursts is aimed to spare the breather itself`() {
+        // Given: the sphere centred on the fighter, one square off, catches the breather; centred on the ally it does not
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(2, 3), anAlly() to Square(3, 3))
+        val expected = ALLY to listOf(PLAYER, ALLY)
+
+        // When
+        val actual = fight.aimed(BALL)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an area is not aimed at the creature that charmed the breather, though that would catch more foes`() {
+        // Given: toward the ally the line catches the fighter and the ally, but the ally has charmed the breather
+        val fight = anArena(
+            fighter(BREATHER, Actor.Side.Enemy, hp = 40, statBlock = A_BREATHER).copy(effects = listOf(given(Condition.Charmed, by = ALLY))) to Square(1, 3),
+            anAlly() to Square(7, 4), thePlayer(SRD_FIGHTER) to Square(3, 3),
+        )
+        val expected = PLAYER to listOf(PLAYER)
+
+        // When
+        val actual = fight.aimed(BOLT)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an area is offered at a foe that only an aim at another foe catches`() {
+        // Given: the cone aimed at the fighter, three squares east and two south, misses its square; the cone aimed at
+        // the ally, one square off both ways, catches it
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(4, 5), anAlly() to Square(2, 4))
+        val expected = listOf("monster:0|player", "monster:0|ally")
+
+        // When
+        val actual = requireNotNull(ARENA_RULES.nextDecision(fight)).options.map { it.id.value }.filter { it.startsWith("monster:0|") }
 
         // Then
         assertEquals(expected, actual)

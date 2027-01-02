@@ -17694,7 +17694,7 @@ area, and a monster's emanation.
 - **Unlocked, srd52:** `srd52:spell/burning-hands`, `srd52:spell/cone-of-cold` and `srd52:spell/lightning-bolt`, with their
   higher slots. 46 shipped spells play as written, 43 before.
 - **Not in the data, and not played:** objects set alight by Burning Hands, as by Fireball, and a creature killed by Cone
-  of Cold standing frozen. Neither changes a number in a fight.
+  of Cold standing frozen (`shortcut:` in `AimFile`). Neither changes a number in a fight.
 - **Still told for another piece:** `srd52:spell/color-spray` (its duration), `srd52:spell/fear`, `srd52:spell/sunbeam`,
   `srd52:spell/gust-of-wind`, `srd52:spell/prismatic-spray` and `srd52:spell/dragon-s-breath`.
 - **Recorded afresh.** Three random runs of the black box change, as a wizard made in them is offered the spells that now
@@ -17762,7 +17762,7 @@ area, and a monster's emanation.
 - `ConeAndLineCastTest` (8), `ConeAndLineSpellReadTest` (2), `ShippedSpellsTest` (a row for each of the three spells),
   `SpellCensusTest`, `FightFiguresTest` (a cone's, a line's and a cube's reach in words). Three read tests that used
   Burning Hands as a spell not played use Wall of Ice.
-- `MonsterAreaAimTest` (10), `MonsterEmanationSaveTest` (9), `MonsterAreaSaveReadTest` (the emanation's row, and its
+- `MonsterAreaAimTest` (13), `MonsterEmanationSaveTest` (9), `MonsterAreaSaveReadTest` (the emanation's row, and its
   range, a ring and a wall told), `MonstersTest` (the five srd52 emanations, the areas by shape and the stat blocks that
   play all). `MonsterAreaSaveTest`'s two scenarios with another foe to aim at were laid out again, so that each still
   asks only what it names.
@@ -17780,6 +17780,9 @@ area, and a monster's emanation.
   laid out as a sphere; the cover reckoned from the foe it is meant for (it lived until the cover test stood that foe
   where its cover differs); Unsettling Visage without its sight; every emanation asking for sight; an emanation at a
   range read; a ring read as an emanation.
+- **From the validator's first round**, each now killed: the monster not counted among its own side, an area aimed at
+  the creature that charmed it, and a foe that only another aim catches not offered (`MonsterAreaAimTest`); an area from
+  the caster for some kinds of creature played on everyone (`ConeAndLineSpellReadTest`).
 - **checkPack**, the shipped plugins (`RE_ROLL_ROOTS=plugins`): 0 issues; 2218 not played yet before the lane and after
   slice 2, which reads nothing new, 2209 after slice 3 and 2198 after slice 1, built last. Five of slice 3's nine are the
   save actions above. The other four (the dretch's, the cloaker's, the nalfeshnee's and the vrock's Spores) lose one

@@ -43,6 +43,9 @@ class ConeAndLineSpellReadTest {
         val rows = mapOf(
             "a cone of the caster's choice" to (aSpellFilling("shape: cone, radius: 15", ", choice: true") to listOf(NotPlayedYet("activation.targeting", "area"))),
             "a line for those the caster sees" to (aSpellFilling("shape: line, radius: 30", ", seen: true") to told("seen", "seen")),
+            "a cone for some kinds of creature" to (
+                aSpellFilling("shape: cone, radius: 15", ", creatureTypes: [undead]") to told("creatureTypes", "creatureTypes")
+                ),
             "a cone of no whole squares" to (aSpellFilling("shape: cone, radius: 12") to told("area.radius", "radius")),
             "a line of no whole squares" to (aSpellFilling("shape: line, radius: 32") to told("area.radius", "radius")),
             "a line a part of a square wide" to (aSpellFilling("shape: line, radius: 30, width: 3") to told("area.width", "width")),
