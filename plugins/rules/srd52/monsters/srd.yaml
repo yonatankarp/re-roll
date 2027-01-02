@@ -1568,7 +1568,7 @@
               secondFailure:
                 condition: petrified
                 duration:
-                  minutes: 1
+                  text: until it ends
                 endsOnDamage: false
           onSuccess: []
   text: |-
@@ -3736,6 +3736,7 @@
                 duration:
                   minutes: 1
                 endsOnDamage: true
+                shake: true
           onSuccess: []
   text: |-
     Medium Dragon (Metallic), Chaotic Good
@@ -3858,6 +3859,7 @@
                 duration:
                   minutes: 1
                 endsOnDamage: true
+                shake: true
           onSuccess: []
   text: |-
     Large Dragon (Metallic), Chaotic Good
@@ -3984,6 +3986,7 @@
                 duration:
                   minutes: 10
                 endsOnDamage: true
+                shake: true
           onSuccess: []
     - name: Scorching Ray
       activation:
@@ -4188,6 +4191,7 @@
                 duration:
                   minutes: 10
                 endsOnDamage: true
+                shake: true
           onSuccess: []
     - name: Scorching Ray
       activation:
@@ -9506,7 +9510,7 @@
           onHit: []
           onMiss: []
     # shortcut: multiattack-replace: Entangling Rope, used with the three Withering Swords, takes its own action. Its
-    # Restrained lasts at most 1 minute, not until the rope is destroyed or the erinyes lets go (weaker).
+    # Restrained lasts until it ends (told): no field holds the rope as a target, or the erinyes letting go.
     - name: Entangling Rope
       activation:
         cost:
@@ -9532,7 +9536,7 @@
             - kind: applyCondition
               condition: restrained
               duration:
-                minutes: 1
+                text: until it ends
               repeatSave: false
               endsOnDamage: false
           onSuccess: []
@@ -9645,9 +9649,8 @@
               type: slashing
           onHit: []
           onMiss: []
-    # shortcut: Web Strand's web (AC 10, 5 Hit Points) isn't a target: the Restrained creature, or another creature
-    # within 5 feet of it, frees it with an action and no check, and it lasts at most 1 minute (weaker; only an ally's
-    # ranged attack on the web before the target's own turn is lost).
+    # Web Strand's Restrained lasts until the web is destroyed (`web`, told): no field holds the web (AC 10, 5 Hit
+    # Points, its Vulnerability and Immunities) as a target.
     - name: Web Strand
       recharge: 5
       activation:
@@ -9672,12 +9675,10 @@
             - kind: applyCondition
               condition: restrained
               duration:
-                minutes: 1
+                text: until it ends
               repeatSave: false
               endsOnDamage: false
-              escape:
-                ability: str
-                free: true
+              web: true
           onSuccess: []
     - name: Reel
       activation:
@@ -12493,7 +12494,7 @@
               secondFailure:
                 condition: petrified
                 duration:
-                  minutes: 1
+                  text: until it ends
                 endsOnDamage: false
           onSuccess: []
     - name: Trample
@@ -15571,10 +15572,10 @@
           onMiss: []
     # shortcut: multiattack-replace: Vortex can't take the place of one of the three Wind Swipes, so it costs the whole
     # action (weaker).
-    # Vortex reaches a creature within 5 feet, as the gelatinous cube's Engulf, rather than one in the stalker's own
-    # space, which Air Form lets it walk into. The Verbal-component ban is left out (weaker). The 2d6 Thunder at the
-    # start of each of the stalker's turns is left out (weaker): a modifier ticks only on the target's own turns,
-    # where its first tick lands before the target can try to escape, more often than printed.
+    # Vortex reaches a creature in the stalker's own space (`inOwnSpace`), which Air Form lets it walk into. The
+    # Verbal-component ban is left out (weaker). The 2d6 Thunder at the start of each of the stalker's turns is left
+    # out (weaker): a modifier ticks only on the target's own turns, where its first tick lands before the target can
+    # try to escape, more often than printed.
     - name: Vortex
       activation:
         cost:
@@ -15584,6 +15585,7 @@
           range: 5
           side: enemy
           maxSize: large
+          inOwnSpace: true
         resolution:
           kind: save
           ability: con
@@ -17756,7 +17758,7 @@
               secondFailure:
                 condition: petrified
                 duration:
-                  minutes: 1
+                  text: until it ends
                 endsOnDamage: false
           onSuccess: []
   text: |-
@@ -24165,11 +24167,17 @@
       hp: 10
       stoppedBy: []
     - kind: noExhaustion
+    # Bound: half of the damage the amulet's wearer takes within 60 feet goes to the guardian. Told: no field names the
+    # wearer.
+    - kind: modifier
+      modifier:
+        kind: bonded
+    # Spell Storing: the guardian casts the one spell the amulet's wearer stored in it. Told: no field holds the spell.
+    - kind: modifier
+      modifier:
+        kind: stolenSpell
   initiative: -1
   multiattack: 2
-  # shortcut: Protection is left out (weaker): its +5 AC goes only to the wearer of the guardian's amulet, and no
-  # field names that wearer; as a reaction to any ally's hit it was stronger. Bound's damage transfer from the wearer
-  # and Spell Storing are left out (weaker).
   actions:
     - name: Fist
       activation:
@@ -24196,6 +24204,32 @@
               type: force
           onHit: []
           onMiss: []
+    # Told: its +5 AC goes only to the wearer of the guardian's amulet, and no field names that wearer; played for any
+    # ally it would be stronger.
+    - name: Protection
+      activation:
+        cost:
+          - reaction
+        trigger:
+          allyHit: true
+        targeting:
+          creatures: 1
+          range: 5
+          side: ally
+        resolution:
+          kind: automatic
+          damage: []
+          effects:
+            - kind: modifier
+              modifier:
+                kind: bonus
+                to: ac
+                amount:
+                  bonus:
+                    base: 5
+                    add: []
+              duration:
+                until: yourNextTurnStart
   text: |-
     Large Construct, Unaligned
     AC 17 Initiative -1
@@ -24309,8 +24343,6 @@
           damage: []
           onSuccessDamage: none
           onFail:
-            # shortcut: the Paralyzed of a second failure lasts to the end of the target's next turn, with no further
-            # saves; the book repeats the save at the end of each of its turns for up to 1 minute (weaker).
             - kind: applyCondition
               condition: incapacitated
               duration:
@@ -24320,7 +24352,8 @@
               secondFailure:
                 condition: paralyzed
                 duration:
-                  until: itsNextTurnEnd
+                  minutes: 1
+                repeatSave: true
                 endsOnDamage: false
           onSuccess: []
   text: |-
@@ -24432,8 +24465,6 @@
           damage: []
           onSuccessDamage: none
           onFail:
-            # shortcut: the Paralyzed of a second failure lasts to the end of the target's next turn, with no further
-            # saves; the book repeats the save at the end of each of its turns for up to 1 minute (weaker).
             - kind: applyCondition
               condition: incapacitated
               duration:
@@ -24443,7 +24474,8 @@
               secondFailure:
                 condition: paralyzed
                 duration:
-                  until: itsNextTurnEnd
+                  minutes: 1
+                repeatSave: true
                 endsOnDamage: false
           onSuccess: []
   text: |-
@@ -24568,7 +24600,8 @@
               secondFailure:
                 condition: paralyzed
                 duration:
-                  until: itsNextTurnEnd
+                  minutes: 1
+                repeatSave: true
                 endsOnDamage: false
           onSuccess: []
     - name: Hold Monster
@@ -24857,7 +24890,8 @@
               secondFailure:
                 condition: paralyzed
                 duration:
-                  until: itsNextTurnEnd
+                  minutes: 1
+                repeatSave: true
                 endsOnDamage: false
           onSuccess: []
     - name: Hold Monster
@@ -29077,8 +29111,7 @@
           onMiss: []
     # shortcut: Whelm takes one creature in the elemental's space, not each (weaker). Its grapple of one Large or two
     # smaller creatures, suffocation, the 2d8 at the start of the elemental's turns and another creature's DC 14
-    # Strength (Athletics) check to pull a target out are left out (weaker), and its escape DC 14 isn't written: no
-    # fields hold them.
+    # Strength (Athletics) check to pull a target out are left out (weaker): no fields hold them.
     - name: Whelm
       recharge: 4
       activation:
@@ -30825,6 +30858,12 @@
           onSuccessDamage: none
           onFail:
             - kind: drainMaxHp
+            # The zombie rises 24 hours later, and the wight controls no more than twelve: no field holds either.
+            - kind: raiseCorpse
+              monster: srd52:monster/zombie
+              creatureTypes:
+                - humanoid
+              slain: true
           onSuccess: []
   text: |-
     Medium Undead, Neutral Evil
@@ -34647,9 +34686,8 @@
               type: poison
           onHit: []
           onMiss: []
-    # shortcut: Web's web (AC 10, 5 Hit Points, Vulnerability to Fire) isn't a target: the Restrained creature, or
-    # another creature within 5 feet of it, frees it with an action and no check, and it lasts at most 1 minute
-    # (weaker; only an ally's ranged attack on the web before the target's own turn is lost).
+    # Web's Restrained lasts until the web is destroyed (`web`, told): no field holds the web (AC 10, 5 Hit Points,
+    # its Vulnerability and Immunities) as a target.
     - name: Web
       spell: false
       recharge: 5
@@ -34674,12 +34712,10 @@
             - kind: applyCondition
               condition: restrained
               duration:
-                minutes: 1
+                text: until it ends
               repeatSave: false
               endsOnDamage: false
-              escape:
-                ability: str
-                free: true
+              web: true
           onSuccess: []
   text: |-
     Large Beast, Unaligned
