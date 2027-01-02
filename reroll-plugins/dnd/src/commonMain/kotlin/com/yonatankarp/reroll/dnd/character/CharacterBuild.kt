@@ -245,10 +245,15 @@ class CharacterBuild private constructor(
     internal val originSpellAbility: Ability? =
         levels.flatMap { entry -> entry.answers.mapNotNull { it.summary.spellAbility } }.firstOrNull()
 
-    /** The spells its species' traits and its lineage keep prepared, which it casts with [originSpellAbility] if answered. */
+    /**
+     * The spells its species' traits and its lineage keep prepared at its level, those of them it has by then
+     * ([features]), which it casts with [originSpellAbility] if answered.
+     */
     internal val originSpells: Set<Spell.Id>
-        get() = (species.traits + levels.flatMap { entry -> entry.answers.mapNotNull { it.summary.lineage } })
-            .flatMap { it.passives }.flatMap { it.summary.preparedSpells }.map { it.id }.toSet()
+        get() {
+            val origin = (species.traits + levels.flatMap { entry -> entry.answers.mapNotNull { it.summary.lineage } }).map { it.id }
+            return features.filter { it.id in origin }.flatMap { it.passives }.flatMap { it.summary.preparedSpells }.map { it.id }.toSet()
+        }
 
     /** The weapons whose mastery property the character can use, answered at any level. */
     val masteredWeapons: Set<ContentId> = levels.flatMap { entry -> entry.answers.flatMap { it.summary.weapons } }.toSet()
