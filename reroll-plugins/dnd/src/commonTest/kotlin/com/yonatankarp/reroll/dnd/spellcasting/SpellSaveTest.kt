@@ -73,4 +73,20 @@ class SpellSaveTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a cone or a line smaller than a square is refused, by its length or its width`() {
+        // Given
+        val expected = listOf("A cone is at least 5 feet long, not 4", "A line is at least 5 feet long, not 4", "A line is at least 5 feet wide, not 4")
+
+        // When
+        val actual = listOf(
+            assertFailsWith<IllegalArgumentException> { Spell.Resolution.Save.Cone(4) },
+            assertFailsWith<IllegalArgumentException> { Spell.Resolution.Save.Line(4, 5) },
+            assertFailsWith<IllegalArgumentException> { Spell.Resolution.Save.Line(5, 4) },
+        ).map { it.message }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

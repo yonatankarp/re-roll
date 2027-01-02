@@ -111,7 +111,7 @@ internal fun DndState.savedFrom(
     }
     val source = ActiveEffect.Source.ofPrinted(place)
     val begun = if (save.afflicts.map { it.lasts }.filterIsInstance<Monster.Lasting.Minutes>().any { it.concentration }) concentrationBegun(monster, source) else emptyList()
-    // An area's creatures save one after another in its burst, the foe it is aimed at first, so the Luck Point it chose
+    // An area's creatures save one after another in its burst, the foe it is meant to catch first, so the Luck Point it chose
     // before goes on its own save.
     if (saveAction.area != null) {
         val burst = aimedToCatch(monster, saveAction, place, actors.getValue(target), rulebook)?.let { aimed ->

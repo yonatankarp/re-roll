@@ -64,6 +64,8 @@ private fun DndState.aimedAt(monster: Actor, action: Monster.SaveAction, ruleboo
 // and "each creature" alike, upgrade when the data tells them apart.
 // shortcut: demons save against a vrock's Stunning Screech, though printed to succeed on their own (weaker for the
 // vrock, whose side alone has demons), upgrade when the data writes whom a save spares.
+// shortcut: a sphinx of valor roars once a day with its First Roar, though printed to roar three times, the Second and
+// the Third worse (weaker), as the data writes the First alone, upgrade when it writes the other two.
 internal fun DndState.caughtAiming(monster: Actor, action: Monster.SaveAction, place: Int, foe: Actor, rulebook: Rulebook): List<Actor> {
     val area = areaAiming(monster, action, foe) ?: return emptyList()
     val from = spreadsFrom(monster, action, foe) ?: return emptyList()

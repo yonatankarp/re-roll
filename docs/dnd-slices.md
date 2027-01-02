@@ -17739,6 +17739,7 @@ area, and a monster's emanation.
 - **Weaker than printed** (each a `shortcut:`):
   - An emanation spreads from the one square a creature stands on, though three of the five are Large, so it reaches less
     far than printed (the owner's B1).
+  - The sphinx of valor roars once, its First Roar: the data leaves out the Second and the Third, which are stronger.
   - Where the text says "each enemy" (the rakshasa's and both sphinxes'), the monster's own side saves too, as the data
     writes that and "each creature" alike.
   - Demons save against the vrock's Stunning Screech, where they are printed to succeed.
