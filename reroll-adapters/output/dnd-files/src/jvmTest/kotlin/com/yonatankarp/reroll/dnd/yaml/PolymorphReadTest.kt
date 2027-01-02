@@ -98,9 +98,9 @@ class PolymorphReadTest {
     }
 
     @Test
-    fun `the shipped true polymorph, whose forms are written with no limit, is told at its forms`() {
-        // Given
-        val expected = listOf(NotPlayedYet("$THE_FORM.forms", "maxCr"))
+    fun `the shipped true polymorph's forms, capped at the target's challenge rating, are read whole`() {
+        // Given: the SRD caps a creature's new form at the target's Challenge Rating or level
+        val expected = emptyList<NotPlayedYet>()
 
         // When
         val actual = shipped<SpellEntry>("srd52:spell/true-polymorph").notPlayed.filter { it.at.startsWith(THE_FORM) }

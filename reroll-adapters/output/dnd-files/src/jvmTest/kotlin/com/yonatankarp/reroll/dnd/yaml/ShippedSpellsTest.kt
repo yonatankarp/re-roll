@@ -248,7 +248,7 @@ class ShippedSpellsTest {
     }
 
     @Test
-    fun `true polymorph, whose forms are any, does not play`() {
+    fun `true polymorph, aimed at friend or foe and with its object shapes, does not play`() {
         // Given
         val expected = null
 

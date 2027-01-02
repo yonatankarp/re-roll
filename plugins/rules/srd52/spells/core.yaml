@@ -2888,6 +2888,7 @@
             aid: advantage
             once: true
           duration:
+            concentration: true
             minutes: 10
 - id: srd52:spell/sending
   name: Sending
@@ -3399,7 +3400,7 @@
           duration:
             concentration: true
             minutes: 60
-          forms: {}
+          forms: { maxCr: target }
       onSuccess: &a9 []
     shapes:
       - name: Into a Creature
@@ -5579,6 +5580,7 @@
             aid: advantage
             once: true
           duration:
+            concentration: true
             minutes: 60
 - id: srd52:spell/magic-circle
   name: Magic Circle
@@ -10607,6 +10609,7 @@
             aid: advantage
             once: true
           duration:
+            concentration: true
             minutes: 60
 - id: srd52:spell/astral-projection
   name: Astral Projection
@@ -12629,9 +12632,13 @@
       - action
       - slot
     targeting:
-      creatures: 6
+      area:
+        shape: sphere
+        radius: 30
       range: 60
       side: ally
+      choice: true
+      creatures: 6
     resolution:
       kind: automatic
       effects:
@@ -15239,6 +15246,7 @@
             aid: advantage
             once: true
           duration:
+            concentration: true
             minutes: 1440
 - id: srd52:spell/fire-shield
   name: Fire Shield
@@ -15283,6 +15291,7 @@
               {
                 kind: retaliate,
                 damage: [{ amount: { dice: 2d8 }, type: fire }],
+                within: 5,
               },
             duration: { minutes: 10 },
             choose: [fire, cold],
@@ -15768,6 +15777,7 @@
               creatureTypes: [fiend, undead],
               save: { ability: con, dc: { add: [{ kind: spellSaveDc }] } },
               condition: blinded,
+              lasts: { until: itsNextTurnEnd },
             },
           ],
       }
