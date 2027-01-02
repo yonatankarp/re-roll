@@ -38,7 +38,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.DeathSaveRolled ->
             kinded(
                 "deathSaveRolled", event.actor, "counts" to event.counts.value.stored, "total" to event.total.stored,
-                "setAside" to event.setAside?.value?.stored,
+                "setAside" to event.setAside?.value?.stored, "natural" to event.natural?.value?.stored,
             )
         is DndEvent.Stabilized -> kinded("stabilized", event.actor)
         is DndEvent.EffectAdded -> kinded("effectAdded", event.actor, "effect" to event.effect.stored)
@@ -230,6 +230,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "deathSaveRolled" to { fields ->
             DndEvent.DeathSaveRolled(
                 fields.actor(), D20Face.of(fields.whole("counts")), fields.whole("total"), fields.wholeOrNull("setAside")?.let(D20Face::of),
+                fields.wholeOrNull("natural")?.let(D20Face::of),
             )
         },
         "stabilized" to { fields -> DndEvent.Stabilized(fields.actor()) },

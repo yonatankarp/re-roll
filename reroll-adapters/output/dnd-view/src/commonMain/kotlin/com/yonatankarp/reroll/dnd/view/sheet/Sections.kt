@@ -20,6 +20,7 @@ import com.yonatankarp.reroll.dnd.system.castingBetweenFights
 import com.yonatankarp.reroll.dnd.system.castsBetweenFights
 import com.yonatankarp.reroll.dnd.system.checkBonus
 import com.yonatankarp.reroll.dnd.system.initiativeBonus
+import com.yonatankarp.reroll.dnd.system.isProficientInSavesOf
 import com.yonatankarp.reroll.dnd.system.knownActions
 import com.yonatankarp.reroll.dnd.system.martialArtsBar
 import com.yonatankarp.reroll.dnd.system.maxHp
@@ -113,7 +114,7 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
     }
 
     private fun saves(actor: Actor, build: CharacterBuild): List<Sheet.Row> = Ability.entries.map { ability ->
-        Sheet.Row(ability.words, signed(actor.saveBonus(ability, rulebook)), marked = ability in build.savingThrows)
+        Sheet.Row(ability.words, signed(actor.saveBonus(ability, rulebook)), marked = build.isProficientInSavesOf(ability))
     }
 
     private fun skills(actor: Actor, build: CharacterBuild): List<Sheet.Row> = Skill.entries.sortedBy { it.words }.map { skill ->

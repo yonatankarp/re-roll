@@ -122,7 +122,7 @@ internal fun DndState.rolledLanded(trigger: Trigger.DamageRolled, parts: List<Tr
 private fun DndState.ownParts(trigger: Trigger.DamageRolled): Int {
     val hit = trigger.hit
     val attacker = actors[hit.attacker] ?: return trigger.parts.size
-    val others = attacker.favorsOn(hit.action).size + (actors[hit.target]?.marksBy(hit.attacker)?.size ?: 0) + riderParts(attacker, hit.riding)
+    val others = attacker.favorsOn(hit.action).size + (actors[hit.target]?.marksBy(attacker)?.size ?: 0) + riderParts(attacker, hit.riding)
     return maxOf(0, trigger.parts.size - others)
 }
 

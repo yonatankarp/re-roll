@@ -149,12 +149,14 @@ private fun cheaper(walked: List<Terrain.Reach>, climbed: List<Terrain.Reach>, t
 }
 
 /**
- * Its walking speed: its character's in the armour it wears, or its stat block's (a character's form's), 5 feet less
- * for each level of Exhaustion, and never below 0.
+ * Its walking speed: its character's in the armour it wears, with what its features add out of some armour
+ * ([unburdenedSpeed]), or its stat block's (a character's form's), 5 feet less for each level of Exhaustion, and never
+ * below 0.
  */
 fun Actor.walkingSpeed(rulebook: Rulebook): Int = maxOf(
     0,
-    (build?.takeIf { playsItsCharacter }?.speedIn(armourWorn(rulebook)) ?: statBlock(rulebook).speed) - EXHAUSTED_BY * exhaustion.levels,
+    (build?.takeIf { playsItsCharacter }?.speedIn(armourWorn(rulebook))?.plus(unburdenedSpeed(rulebook)) ?: statBlock(rulebook).speed) -
+        EXHAUSTED_BY * exhaustion.levels,
 )
 
 /**

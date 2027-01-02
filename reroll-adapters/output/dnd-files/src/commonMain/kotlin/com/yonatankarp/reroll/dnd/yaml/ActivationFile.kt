@@ -18,7 +18,8 @@ import com.yonatankarp.reroll.yaml.system.Values
  * Strike plays only with Martial Arts' gate written ([striking]). Any other
  * trigger is told. Changes that last some minutes of a fight, as Rage's, are played together when they last the same
  * minutes, with the end of the user's Concentration written after them; those that spend a rage are extended turn by
- * turn, as a Rage is, and they alone play ending early when the user is Incapacitated.
+ * turn, as a Rage is, and they alone play ending early when the user is Incapacitated. Changes until the user's next
+ * turn starts play free, on the user, once a turn and before its action, as Reckless Attack's.
  */
 internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     if (written("trigger").isAFoesHit()) return@map rollingAgain()
@@ -39,7 +40,9 @@ internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     val resolved = required("resolution", RESOLUTION)
     val unarmored = optional("armor", Values.oneOf(mapOf("none" to Unit))) != null
     val monkWeapons = optional("wielding", Values.oneOf(mapOf("monkWeapon" to Unit))) != null
-    notPlayed(*KnownKeys.activation.without("trigger", "unmoved", "label", "insteadOf"))
+    val decided = resolved is Resolved.Effects && resolved.leaves.isNotEmpty() && resolved.leaves.all { it is Leaf.UntilNextTurn } &&
+        decidedBeforeTheAction(cost, reaches)
+    notPlayed(*KnownKeys.activation.without("trigger", "unmoved", "label", "insteadOf", *if (decided) DECIDED else emptyArray()))
     // Another feature's pool is stood in for only by a use on a turn of the kind read below.
     if (atInitiative || resolved == Resolved.Strike) notPlayed("insteadOf")
     if (atInitiative) return@map swapping(cost, reaches, resolved)
@@ -49,13 +52,13 @@ internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     val spends = cost.orEmpty().mapNotNull { part -> part.pool?.let { Feature.Activation.Spend(it, part.count) } }
     // The same pool written twice is not played.
     if (cost != null && (turn == null || spends.map { it.pool }.distinct().size < spends.size)) notPlayed("cost")
-    val effect = resolved?.let { effectOf(it, unmoved, spends.singleOrNull()?.pool) }
-    // Tactics a feature gives are played with the Bonus Action alone, and only on its user; getting something back, on
-    // its user alone.
+    val effect = resolved?.let { effectOf(it, unmoved, spends.singleOrNull()?.pool, decided) }
+    // Tactics a feature gives are played with the Bonus Action alone, and only on its user; getting something back and
+    // gaining Temporary Hit Points, on its user alone.
     if (effect is Feature.Activation.Effect.Tactics && turn != null && turn != Feature.Activation.Cost.BonusAction) notPlayed("cost")
-    if ((effect is Feature.Activation.Effect.Tactics || effect is Feature.Activation.Effect.Regain) && reaches != null &&
-        reaches != Feature.Activation.Reach.Itself
-    ) {
+    val onItselfAlone = effect is Feature.Activation.Effect.Tactics || effect is Feature.Activation.Effect.Regain ||
+        effect is Feature.Activation.Effect.TempHp
+    if (onItselfAlone && reaches != null && reaches != Feature.Activation.Reach.Itself) {
         notPlayed("targeting")
     }
     // A change that ends early when its user is Incapacitated plays only as a Rage, which such a user cannot keep up.
@@ -71,6 +74,17 @@ internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
         null
     }
 }
+
+// Whether an activation is decided once a turn, before its user's action, at no cost and on its user alone, as Reckless
+// Attack; its keys saying so are read only then.
+private fun Keys.decidedBeforeTheAction(cost: List<CostPart>?, reaches: Feature.Activation.Reach?): Boolean {
+    val decided = DECIDED.all { written(it) == Yaml.TrueOrFalse(true) } && cost == emptyList<CostPart>() &&
+        reaches == Feature.Activation.Reach.Itself
+    if (decided) DECIDED.forEach { required(it, ANYTHING) }
+    return decided
+}
+
+private val DECIDED = arrayOf("oncePerTurn", "beforeAction")
 
 /**
  * A way of using a feature the rules play: on a turn, swapping Initiative right after it is rolled, or making a foe
@@ -351,7 +365,7 @@ private fun turnCost(parts: List<CostPart>): Feature.Activation.Cost? {
 }
 
 // What the resolution's effects make together, if they make one the rules know; what spends a use of [pool].
-private fun effectOf(resolved: Resolved, unmoved: Boolean, pool: Pool?): Feature.Activation.Effect? = when (resolved) {
+private fun effectOf(resolved: Resolved, unmoved: Boolean, pool: Pool?, decided: Boolean): Feature.Activation.Effect? = when (resolved) {
     is Resolved.Save -> resolved.effect.takeUnless { unmoved }
     // An Unarmed Strike is read on its own ([striking]).
     Resolved.Strike -> null
@@ -361,12 +375,17 @@ private fun effectOf(resolved: Resolved, unmoved: Boolean, pool: Pool?): Feature
         when {
             unmoved -> Feature.Activation.Effect.SteadyAim.takeIf { leaves == listOf(Leaf.NextAttackAdvantage, Leaf.NoMoving) }
             single is Leaf.Heal -> single.effect
+            single is Leaf.TempHp -> Feature.Activation.Effect.TempHp(single.amount)
             single == Leaf.ExtraAction -> Feature.Activation.Effect.ExtraAction
             single is Leaf.Regain -> Feature.Activation.Effect.Regain(single.regained)
             leaves.isNotEmpty() && leaves.all { it is Leaf.EndCondition } ->
                 Feature.Activation.Effect.EndConditions(leaves.filterIsInstance<Leaf.EndCondition>().map { it.condition }.toSet())
             leaves.isNotEmpty() && leaves.all { it is Leaf.Takes } ->
                 Feature.Activation.Effect.Tactics(leaves.filterIsInstance<Leaf.Takes>().map { it.tactic }.toSet())
+            leaves.isNotEmpty() && leaves.all { it is Leaf.UntilNextTurn } -> {
+                val changes = leaves.filterIsInstance<Leaf.UntilNextTurn>().map { it.change }
+                if (decided) Feature.Activation.Effect.Lasting(changes, minutes = null, endsConcentration = false, extended = false) else null
+            }
             else -> lastingOf(leaves, extended = pool == RAGE)
         }
     }
@@ -379,7 +398,7 @@ private fun lastingOf(leaves: List<Leaf>, extended: Boolean): Feature.Activation
     val lasting = (if (ends) leaves.dropLast(1) else leaves).map { leaf ->
         when (leaf) {
             is Leaf.Lasting -> leaf
-            is Leaf.Heal, Leaf.ExtraAction, Leaf.NextAttackAdvantage, Leaf.NoMoving, Leaf.SwapInitiative,
+            is Leaf.Heal, is Leaf.TempHp, Leaf.ExtraAction, Leaf.NextAttackAdvantage, Leaf.NoMoving, Leaf.SwapInitiative, is Leaf.UntilNextTurn,
             Leaf.EndConcentration, Leaf.Reroll, is Leaf.EndCondition, is Leaf.Takes, is Leaf.Regain,
             -> return null
         }

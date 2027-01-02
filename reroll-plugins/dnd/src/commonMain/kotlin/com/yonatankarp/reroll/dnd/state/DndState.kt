@@ -406,11 +406,13 @@ class DndState(
     }
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
-    // has its whole turn to spend. What runs out as the turn passes is the rules' to log, never worked out here.
+    // has its whole turn to spend. Theirs start too, though they can do nothing on them, so what each one passed over was
+    // marked to have done since its last turn is over. What runs out as the turn passes is the rules' to log, never worked out here.
     private fun advanced(combat: Combat): DndState {
         val count = combat.order.size
         var index = combat.index
         var round = combat.round
+        val passedOver = mutableSetOf<ActorId>()
         for (step in 0 until count) {
             index += 1
             if (index >= count) {
@@ -419,11 +421,16 @@ class DndState(
             }
             val next = actors[combat.order[index]]
             if (next != null && !next.isDead && !next.isStable) break
+            passedOver += combat.order[index]
         }
         val turn = combat.at(index, round)
         return copy(
             actors = actors.values.map {
-                if (it.id == turn.current) it.copy(budget = Actor.Budget.Whole, usedThisTurn = emptyList()) else it
+                when (it.id) {
+                    turn.current -> it.copy(budget = Actor.Budget.Whole, usedThisTurn = emptyList())
+                    in passedOver -> it.copy(usedThisTurn = emptyList())
+                    else -> it
+                }
             },
             combat = turn,
         )

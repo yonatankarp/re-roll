@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.dnd.character.spells
 import com.yonatankarp.reroll.dnd.character.weaponMastery
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.spellcasting.HUNTERS_MARK
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -75,6 +76,9 @@ val MARKED_BY_THE_RANGER = ActiveEffect(
 /** The ranger at 12 Hit Points, having spent [spent], concentrating on [concentratingOn]. */
 fun aRanger(spent: Actor.Spent = Actor.Spent.Nothing, concentratingOn: ActiveEffect.Source? = null): Actor =
     thePlayer(SRD_RANGER, hp = 12).copy(spent = spent, concentratingOn = concentratingOn)
+
+/** [this] ranger with [features] besides its class's: a rapier of 1d8 and its Dexterity's 3. */
+fun Actor.knowing(vararg features: Feature): Actor = copy(build = aRangerBuiltWith(*features))
 
 /** The ranger, having spent a level 1 slot on Hunter's Mark, concentrating on it. */
 fun aRangerMarking(): Actor = aRanger(Actor.Spent(mapOf(Actor.Resource.SpellSlot(1) to 1)), MARKING)

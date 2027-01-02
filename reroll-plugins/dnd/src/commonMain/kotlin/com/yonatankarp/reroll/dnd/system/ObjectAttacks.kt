@@ -57,7 +57,7 @@ internal fun Actor.smashes(state: DndState, rulebook: Rulebook): List<TurnChoice
  * to a weapon's first damage, is taken type by type through the object's defences; all of it is lost when it comes to
  * less than the object's damage threshold. At 0 Hit Points the object is destroyed, the squares it filled open, and
  * its burst goes off where everyone then stands ([burstOf]).
- * Making the roll spends each effect on the attacker's next attack and gives it away if it hid.
+ * Making the roll is an attack roll of the turn as any other ([firstAttackRollMark]), and spends each effect on the attacker's next attack and gives it away if it hid.
  */
 // shortcut: an attack on an object sets off none of the attacker's riders (Heroic Inspiration, reactions, masteries,
 // leaps, Rampage, Savage Attacker, Sneak Attack, weapon favors from `favorsOn`, the Light off-hand follow-up), all weaker;
@@ -90,7 +90,7 @@ internal fun DndState.smashed(attacker: ActorId, choice: TurnChoice.Smash, ruleb
                 )
         }
     }
-    val done = (listOf(rolled) + spent + struck).map { Occurrence.Own(it) }
+    val done = (listOfNotNull(attacking.firstAttackRollMark(this), rolled) + spent + struck).map { Occurrence.Own(it) }
     val destroyed = struck.any { it is DndEvent.ObjectDestroyed }
     return if (destroyed) done + afterOwn(done).burstOf(thing.of, rulebook, dice) else done
 }
@@ -132,7 +132,7 @@ private fun DndState.aimAt(attacker: Actor, action: KnownAction, thing: Combat.T
 
 /**
  * The edge [attacker]'s attack with [action] at an object has from the attacker's own state: Advantage from an effect on
- * its next attack; Disadvantage from an effect on its next attack, a ranged attack with a standing foe beside it, the
+ * its next attack or from attacking recklessly; Disadvantage from an effect on its next attack, a ranged attack with a standing foe beside it, the
  * object past the attack's normal range or on a square it can't see by the light, a Heavy weapon it is too weak for,
  * being Blinded, Grappled, Frightened of something it can see, or under a condition that hampers its attacks.
  */
@@ -144,7 +144,7 @@ private fun DndState.edgeAt(attacker: Actor, action: KnownAction, aim: ObjectAim
     val tooHeavy = attacker.build?.abilities?.let { weapon?.tooHeavyFor(it) } == true
     val grappled = attacker.effects.any { it.what == ActiveEffect.What.Has(Condition.Grappled) }
     return Edge.of(
-        advantage = attacker.nextAttackHas(Modifier.AdvantageOnItsNextAttack),
+        advantage = attacker.nextAttackHas(Modifier.AdvantageOnItsNextAttack) || attacker.attacksRecklessly(action.id, this, rulebook),
         disadvantage = attacker.nextAttackHas(Modifier.DisadvantageOnItsNextAttack) || crowded ||
             range.normal?.let { aim.feet > it } == true || !sees(attacker, aim.square, rulebook) || tooHeavy ||
             attacker.has(Condition.Blinded) || grappled || attacker.frightenedInSight(this) || attacker.isHamperedInAttacks,

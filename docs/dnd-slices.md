@@ -18716,3 +18716,88 @@ The validator failed lane IT at e9a01b24. What changed, in `system/Reading.kt`, 
   | A weapon's bonuses not added up | a weapons bonuses to the same roll written twice are added together |
   | The throw's worth halved again | a vial's worth is the goblin's share … less the vial |
   | The last charge read from the first copy | casting from a full second wand … rolls no d20 for a last charge |
+
+## #238 CL-a 1: Reckless Attack
+
+- **Plays:** `srd52:feature/reckless-attack`, decided on the barbarian's own turn before its first attack roll, at no
+  cost. The decision is told, "Hollis Brand attacks recklessly.", read off its turn mark; no other mark is. From its next attack roll on, its Strength attacks have Advantage and attacks against it
+  have Advantage, until its next turn starts, on others' turns too.
+- **How:** an activation at no cost, once a turn, `beforeAction`, on its user alone, is a `Lasting` with no minutes, and
+  its changes are `Change.UntilNextTurn` (`AdvantageOnAttacks`, `OpenToAttacks`). Nothing is stored but two turn marks,
+  the decision's and the first attack roll's (`attack-rolled`, left only by a creature with such a feature), which the
+  game clears as that creature's next turn starts. So the save has no new record, tag or field.
+- **Decided ahead (weaker, `shortcut:`):** the printed feature is decided as the first attack roll is made. Here it is
+  decided before the attack is chosen, as no attack roll can ask its maker first.
+- **Finesse (weaker, `shortcut:`).** A Finesse weapon always goes by the better ability, so a barbarian of higher
+  Dexterity can't choose Strength for it and has no Advantage with one.
+- **No Strength attack made after deciding:** the decision counts once an attack roll is made with any ability, so a
+  barbarian that decides and never attacks neither gains the Advantage nor gives it.
+- **The tactics** weigh the damage Advantage adds over the turn against a quarter of what the foes' threat is worth.
+- **When it is over.** A next turn passed over while the barbarian is Stable ends it too: as a turn passes, whoever it
+  passes over loses its turn marks (`DndState.advanced`), as whoever it comes to does. A decision no attack roll followed
+  lapses as the turn ends (`first-attack-lapsed`), so an Opportunity Attack during a Legendary Action doesn't wake it.
+- **Objects.** An attack on an object is an attack roll of the turn too: it leaves the mark, has the Advantage with
+  Strength, and opens a barbarian that decided to attacks against it.
+- **Told still:** a cost, another target, or another change until the next turn leaves the activation unplayed.
+- Tests: `RecklessAttackTest`, `RecklessPolicyTest`, `RecklessLineTest`, `RecklessAtObjectsTest`, `RecklessOverTest`,
+  `FeaturesTest`, `UntilNextTurnReadTest`.
+
+## #238 CL-a 6: speed out of armour
+
+- **Plays:** `srd52:feature/fast-movement` and `srd52:feature/roving` (10 feet out of Heavy armour; Roving's Climb and
+  Swim Speeds played before), and `srd52:feature/unarmored-movement` (its class table's feet out of any armour and a
+  Shield). `Passive.UnburdenedSpeed` holds the feet and what loses them, and the walking Speed adds it before
+  Exhaustion takes its own.
+- **Acrobatic Movement is told whole.** Its text lets a monk move along walls and across liquids on its turn, and gives
+  no Climb Speed. On this map a Climb Speed crosses difficult ground at no extra cost, so playing it as one would be
+  stronger than printed.
+- **Told still:** a bonus to Speed that rolls dice, is given once, or holds only while Bloodied.
+- Tests: `UnburdenedSpeedTest`, `UnburdenedSpeedReadTest`.
+
+## #238 CL-a 7: the Fighter's later features
+
+- **Studied Attacks** (`srd52:feature/studied-attacks`): in a fight, an attack roll of any kind that misses a creature
+  still up opens it to the fighter's next attack roll, until the end of the fighter's next turn. It is Vex's own
+  effect, so the next attack spends it and no one else's has it. It is left after the weapon's mastery on the miss.
+- **Heroic Warrior** (`srd52:feature/heroic-warrior`): Heroic Inspiration as the turn starts in a fight, where it has
+  none. The text says "can"; it is never worth refusing, so nobody is asked.
+- **Survivor** (`srd52:feature/survivor`), whole: Death Saving Throws roll two d20s and keep the higher, an 18 or 19
+  kept counts as a 20, and 5 and the Constitution modifier are regained as the turn starts while Bloodied with at
+  least 1 Hit Point. `DeathSaveRolled` keeps the face the die showed
+  (`natural`) where it counts as another, a save shape the coordinator approved: written only then, and refused as a
+  `SaveFlaw` at or above the face it counts as. The line reads "rolled 18 (counts as 20)", the journal "18 (counts as 20)"
+  and what was added to the 20, and the die on the table shows its 18.
+- **A fight's first turn (weaker, `shortcut:`).** It starts without a turn passing to it, as with Regeneration, so the
+  character taking it gets neither the Hit Points nor the Inspiration on it. A Stable character whose turn is passed
+  over gets no Inspiration on it either.
+- **Superior Critical** played before. **Tactical Master is told:** it needs the mastery chosen attack by attack.
+- **Told still:** another rider on a miss; Hit Points regained each turn whatever is left, or until some damage stops
+  them, on a character.
+- Tests: `StudiedAttacksTest`, `TurnStartFeaturesTest`, `SurvivorDeathSaveTest`, `DeathSaveNaturalTest`,
+  `DeathSaveNaturalSavedTest`, `RaisedDeathSaveTest`, `LaterFighterReadTest`.
+
+## #238 CL-a 8: the Ranger's and the Rogue's later features
+
+- **Colossus Slayer** (the option of `srd52:feature/hunter-s-prey`): once a turn, a hit with a weapon, wielded or
+  thrown, on a creature missing Hit Points before the hit rolls 1d8 more of the weapon's damage, twice over on a
+  Critical Hit. The die is rolled after Sneak Attack's and before the weapon's own. It is taken on the first hit that
+  can have it, never held back. **Weaker, `shortcut:`:** its mark goes as the ranger's own turn starts, as Sneak Attack's
+  does, so a ranger that dealt it on its turn deals none on another creature's turn until then. The tactics reckon with it. Horde Breaker has no mechanics in the data, and changing
+  the option at a rest (`variantSwap`) is told.
+- **Foe Slayer** (`srd52:feature/foe-slayer`): `redice` is read as `Passive.MarkDice`, the die its bearer's mark of that
+  spell deals, cast with a slot or without one. The mark itself is stored as it was, so a save holds nothing new.
+- **Tireless** (`srd52:feature/tireless`): a level of Exhaustion goes as a Short Rest finishes, before its hour passes.
+- **Tireless' Temporary Hit Points** (approved by the coordinator with their branch in dnd-view): a Magic action and a use
+  give 1d8 and the Wisdom modifier, 1 at least. They don't add up with those held: the larger number stands. The new
+  `Effect.TempHp` is read only on its user alone and with dice. A flat number is told whole, as
+  `srd52:feature/warlock-fiendish-vigor`'s: that feature casts a spell, and read this way nothing that stops a spell would stop it.
+  Temporary Hit Points given together with something else (Heightened Focus' Patient Defense, Adrenaline Rush) are told.
+  As every feature that is activated, it can be used only in a fight, weaker than printed.
+  The tactics weigh what goes past the Temporary Hit Points held, as they weigh healing. New words: "1d8+2 temporary HP".
+- **Slippery Mind** (`srd52:feature/slippery-mind`), whole, and the proficiencies of
+  `srd52:feature/disciplined-survivor`: `Passive.SaveProficiency`, never counted twice with the class's own. Disciplined
+  Survivor's reroll is told, and its proficiency adds nothing to Death Saving Throws (`shortcut:`). The sheet marks them proficient as it does the class's
+  (`isProficientInSavesOf`).
+- **Told:** Stroke of Luck, which needs a question after a failed roll; Superior Hunter's Prey, a choice on a hit,
+  which waits for `hitOffer`.
+- Tests: `WoundedFoeTest`, `FoeSlayerTest`, `TirelessTest`, `TirelessVigourTest`, `FightFiguresTest`, `SaveMarksTest`, `SaveProficiencyTest`, `LaterRangerReadTest`.

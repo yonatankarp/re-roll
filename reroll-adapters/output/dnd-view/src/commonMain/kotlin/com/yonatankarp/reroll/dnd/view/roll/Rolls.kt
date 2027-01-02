@@ -28,8 +28,9 @@ internal class Rolls(private val names: Names) {
             Roll.Outcome.None,
         )
         is DndEvent.DeathSaveRolled -> Roll(
-            names.of(event.actor, before), "Death save", "${event.total}", event.saved.outcome,
-            Roll.Kept(Die.D20.sides, event.counts.value), foe(event.actor, before), bonus = event.total - event.counts.value,
+            names.of(event.actor, before), "Death save",
+            event.natural?.let { raised(it.value, event.counts.value, event.total) } ?: "${event.total}", event.saved.outcome,
+            Roll.Kept(Die.D20.sides, (event.natural ?: event.counts).value), foe(event.actor, before), bonus = event.total - event.counts.value,
         ).told(names.shortOf(event.actor, before))
         is DndEvent.Damaged -> Roll(
             names.of(event.actor, before), "Damage taken",
@@ -134,6 +135,9 @@ internal val DndEvent.DeathSaveRolled.saved: Boolean
         D20Face.ONE -> false
         else -> total >= DEATH_SAVE_DC
     }
+
+/** "18 (counts as 20) − 2 = 18": a die that counts as a higher face, and what was added to that, unless nothing was. */
+private fun raised(face: Int, counts: Int, total: Int): String = sum(counts, total).replaceFirst("$counts", "$face (counts as $counts)")
 
 /** "5 + 2 = 7": the die and what was added to it, unless nothing was. */
 private fun sum(face: Int, total: Int): String = when {

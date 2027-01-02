@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Pool
+import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
@@ -17,6 +18,8 @@ import com.yonatankarp.reroll.yaml.system.Values
  */
 internal sealed interface Leaf {
     class Heal(val effect: Feature.Activation.Effect) : Leaf
+
+    class TempHp(val amount: Amount) : Leaf
 
     data object ExtraAction : Leaf
 
@@ -32,6 +35,9 @@ internal sealed interface Leaf {
         val minutes: Int,
         val untilIncapacitated: Boolean = false,
     ) : Leaf
+
+    /** A change from the user's attack roll until its next turn starts. */
+    class UntilNextTurn(val change: Feature.Activation.Effect.Lasting.Change.UntilNextTurn) : Leaf
 
     data object EndConcentration : Leaf
 
@@ -52,6 +58,7 @@ internal sealed interface Leaf {
 internal val EFFECT: Reads<Leaf> = kinded(
     mapOf(
         "heal" to { heal() },
+        "tempHp" to { tempHp() },
         "extraAction" to { Leaf.ExtraAction },
         "swapInitiative" to { Leaf.SwapInitiative },
         "modifier" to { modifier() },
@@ -87,6 +94,14 @@ private fun Keys.heal(): Leaf? {
         else -> amount?.let { if (divided) Feature.Activation.Effect.SharedHeal(it) else Feature.Activation.Effect.Heal(it) }
     }
     return effect?.let(Leaf::Heal)?.takeIf { allPlayed }
+}
+
+// Temporary Hit Points gained, rolled. A flat number of them is told whole: the features that give one cast a spell, which
+// what stops a spell would stop, or give them with something else.
+private fun Keys.tempHp(): Leaf? {
+    val amount = required("amount", AMOUNT)
+    if ((written("amount") as? Yaml.Mapping)?.get("dice") == null) tellWhole("tempHp")
+    return amount?.let(Leaf::TempHp)?.takeIf { allPlayed }
 }
 
 // The pool a heal draws on, by the resource it names; a most spent at once, or Temporary Hit Points given, is told.
@@ -142,6 +157,8 @@ private fun Keys.reroll(): Leaf? {
 
 private val UNTIL_TURN_ENDS = Lasts.Until("turnEnd")
 
+private val UNTIL_NEXT_TURN = Lasts.Until("yourNextTurnStart")
+
 // A modifier for whole minutes of a fight, ended early by the user's being Incapacitated when written so, or until this
 // turn ends, its duration read as every duration is (LASTS). Any other duration is told at it, and a modifier with none
 // told whole.
@@ -150,7 +167,8 @@ private fun Keys.modifier(): Leaf? {
     val untilIncapacitated = optional("untilIncapacitated", Values.trueOrFalse) == true
     val leaf = when (lasts) {
         is Lasts.Minutes, is Lasts.Concentration -> lasting(lasts, untilIncapacitated)
-        Lasts.Instant, is Lasts.Until, Lasts.Described, null -> untilTurnEnds(lasts)
+        is Lasts.Until -> if (lasts == UNTIL_NEXT_TURN && written("modifier").isOnAttackRollsAlone()) untilNextTurn() else untilTurnEnds(lasts)
+        Lasts.Instant, Lasts.Described, null -> untilTurnEnds(lasts)
     }
     // Only a change that lasts minutes ends early this way; the activation tells it where nothing ends it so.
     if (untilIncapacitated && leaf !is Leaf.Lasting) tellAt("untilIncapacitated", "untilIncapacitated")
@@ -166,6 +184,31 @@ private fun Keys.lasting(lasts: Lasts, untilIncapacitated: Boolean): Leaf? {
     }
     val change = required("modifier", LASTING_CHANGE)
     return if (minutes != null && change != null) Leaf.Lasting(change, minutes, untilIncapacitated) else null
+}
+
+// Whether a modifier is Advantage on attack rolls made with one ability, or on every attack roll against the one using it,
+// and nothing else, as Reckless Attack's two are.
+private fun Yaml?.isOnAttackRollsAlone(): Boolean {
+    val modifier = this as? Yaml.Mapping ?: return false
+    if (modifier["kind"] != Yaml.Text("advantage")) return false
+    return when (modifier.entries.map { it.first }.toSet()) {
+        setOf("kind", "on", "ability") -> modifier["on"] == Yaml.Text("attacks")
+        setOf("kind", "on") -> modifier["on"] == Yaml.Text("attacksAgainst")
+        else -> false
+    }
+}
+
+// Advantage on attack rolls made with one ability, or on those against the one using it, until its next turn starts.
+private fun Keys.untilNextTurn(): Leaf? = required("modifier", ON_ATTACK_ROLLS)?.let(Leaf::UntilNextTurn)
+
+private val ON_ATTACK_ROLLS: Reads<Feature.Activation.Effect.Lasting.Change.UntilNextTurn> = Keys.map {
+    required("kind", ANYTHING)
+    required("on", ANYTHING)
+    val ability = optional("ability", Values.oneOf(Words.abilities))
+    when {
+        !has("ability") -> Feature.Activation.Effect.Lasting.Change.OpenToAttacks
+        else -> ability?.let(Feature.Activation.Effect.Lasting.Change::AdvantageOnAttacks)
+    }
 }
 
 // A modifier until this turn ends: Advantage on the next attack, or no moving. An instant or a longer one is told, and

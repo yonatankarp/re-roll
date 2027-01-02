@@ -872,6 +872,8 @@ classDiagram
         ProneBeside
         PackTactics
         FavouredSpell
+        Reckless
+        TargetReckless
         Crowded
         LongRange
         Underwater
@@ -939,6 +941,9 @@ classDiagram
         +estimate(arg0: EdgeRule.Roll) Boolean
         +exact(arg0: EdgeRule.Roll) Boolean
     }
+    class `EdgeRule.Reckless` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
     class `EdgeRule.Roll` {
         +action: KnownAction
         +attacker: Actor
@@ -964,6 +969,9 @@ classDiagram
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.TargetOpen` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.TargetReckless` {
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.TooHeavy` {
@@ -1107,6 +1115,7 @@ classDiagram
         +CHEAPEST_SLOT: Double$
         +DEAREST_SLOT: Double$
         +DODGED: Double$
+        +EXPOSED: Double$
         +FRIENDLY_FIRE: Double$
         +HALF: Double$
         +HARDER_HITTING: Double$
@@ -1125,8 +1134,10 @@ classDiagram
         ~healWorth(target: Actor, healed: Double) Double
         ~horizon: Double
         ~hurtWorth(target: Actor, dealt: Double) Double
+        ~keepUpWorth(target: Actor, kept: Double) Double
         ~meanFoeThreat: Double
         ~rate: Double
+        +recklessWorth(actor: Actor, use: TurnChoice.UseFeature) Double
         ~reference(actor: Actor) Double
         ~rulebook: Rulebook
         ~slotPrice: Double
@@ -2218,11 +2229,13 @@ classDiagram
     `EdgeRule` <|-- `EdgeRule.PackTactics`
     `EdgeRule` <|-- `EdgeRule.ProneAway`
     `EdgeRule` <|-- `EdgeRule.ProneBeside`
+    `EdgeRule` <|-- `EdgeRule.Reckless`
     `EdgeRule` <|-- `EdgeRule.Sapped`
     `EdgeRule` <|-- `EdgeRule.TargetBlinded`
     `EdgeRule` <|-- `EdgeRule.TargetInTheDark`
     `EdgeRule` <|-- `EdgeRule.TargetInvisible`
     `EdgeRule` <|-- `EdgeRule.TargetOpen`
+    `EdgeRule` <|-- `EdgeRule.TargetReckless`
     `EdgeRule` <|-- `EdgeRule.TooHeavy`
     `EdgeRule` <|-- `EdgeRule.Underwater`
     `EdgeRule` <|-- `EdgeRule.UnseenInTheDark`

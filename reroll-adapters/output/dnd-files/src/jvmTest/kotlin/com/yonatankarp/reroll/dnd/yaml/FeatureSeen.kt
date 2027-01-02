@@ -41,6 +41,9 @@ fun seen(passive: Passive): Any = when (passive) {
     is Passive.SneakAttack -> "sneak attack" to Amount(passive.dice, null).doubledAverage(ACreature)
     is Passive.BonusTactics -> passive.tactics
     is Passive.SlotRecovery -> passive.pool to passive.budget.evaluate(ACreature)
+    is Passive.UnburdenedSpeed -> "unburdened speed" to (passive.bonus.evaluate(ACreature) to passive.lostIn)
+    is Passive.BloodiedHealing -> "bloodied healing" to passive.hp.evaluate(ACreature)
+    is Passive.SaveProficiency -> "save proficiency" to passive.abilities
     is Passive.CheckBonus -> passive.skill to passive.bonus.evaluate(ACreature)
     is Passive.SlotHealing -> "slot healing" to passive.bonus.evaluate(ACreature)
     is Passive.PreparedSpells -> passive.spells.map { it.id.toString() }
@@ -57,7 +60,9 @@ fun seen(passive: Passive): Any = when (passive) {
     is Passive.CriticalRange, Passive.TwoWeaponFighting, is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus,
     Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
     Passive.JumpsByDexterity, Passive.ClimbSpeed, Passive.SwimSpeed, Passive.WaterBreathing, Passive.PotentCantrip, Passive.MartialTraining, is Passive.LightSensitive,
-    is Passive.RollAgain, is Passive.Lucky, is Passive.StrikeBack, Passive.Evasion, is Passive.MartialArts, is Passive.MagicalAttacks, is Passive.MovesThrough,
+    is Passive.RollAgain, is Passive.Lucky, is Passive.StrikeBack, Passive.Evasion,
+    is Passive.WoundedFoeDamage, is Passive.MarkDice, Passive.ShortRestEasesExhaustion,
+    Passive.StudiedAttacks, Passive.TurnInspiration, Passive.DeathSaveAdvantage, is Passive.DeathSaveTwenty, is Passive.MartialArts, is Passive.MagicalAttacks, is Passive.MovesThrough,
     Passive.HalvesAHit, Passive.AnyScroll, is Passive.AttunementSlots,
     -> passive
 }
@@ -77,6 +82,7 @@ private fun seen(spends: List<Feature.Activation.Spend>): Any? =
 
 private fun seen(effect: Feature.Activation.Effect): Any = when (effect) {
     is Feature.Activation.Effect.Heal -> "heal" to effect.amount.doubledAverage(ACreature)
+    is Feature.Activation.Effect.TempHp -> "temporary hit points" to effect.amount.doubledAverage(ACreature)
     is Feature.Activation.Effect.SharedHeal -> "shared heal" to effect.amount.doubledAverage(ACreature)
     is Feature.Activation.Effect.SaveDamage ->
         listOf(effect.ability, effect.damage.amount.doubledAverage(ACreature), effect.damage.type)
@@ -94,6 +100,6 @@ private fun seen(change: Feature.Activation.Effect.Lasting.Change): Any = when (
     is Feature.Activation.Effect.Lasting.Change.SpellSaveDcBonus -> "spell save dc bonus" to change.bonus.evaluate(ACreature)
     is Feature.Activation.Effect.Lasting.Change.Resistance, is Feature.Activation.Effect.Lasting.Change.AdvantageOnChecks,
     is Feature.Activation.Effect.Lasting.Change.AdvantageOnSaves, Feature.Activation.Effect.Lasting.Change.NoSpells,
-    Feature.Activation.Effect.Lasting.Change.AdvantageOnSpellAttacks,
+    Feature.Activation.Effect.Lasting.Change.AdvantageOnSpellAttacks, is Feature.Activation.Effect.Lasting.Change.UntilNextTurn,
     -> change
 }

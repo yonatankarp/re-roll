@@ -90,7 +90,7 @@ internal fun Actor.savesWithAdvantage(ability: Ability, rulebook: Rulebook): Boo
 
 /**
  * What [this] creature adds to a saving throw of [ability]: the ability's modifier, the proficiency bonus with a save
- * its character is proficient in or its stat block prints, 2 less for each level of Exhaustion, and what its magic items add to saves.
+ * its character is proficient in, by its class or a feature, or its stat block prints, 2 less for each level of Exhaustion, and what its magic items add to saves.
  * A character in a form takes the higher of the form's and its own: the modifier of the score it has now, with its own
  * proficiency bonus where it is proficient in the save and the form keeps its proficiencies.
  */
@@ -98,7 +98,7 @@ fun Actor.saveBonus(ability: Ability, rulebook: Rulebook): Int {
     val build = build
     val form = form
     val bonus = if (build != null) {
-        val proficient = ability in build.savingThrows && (form == null || Kept.Proficiencies in form.keeps)
+        val proficient = build.isProficientInSavesOf(ability) && (form == null || Kept.Proficiencies in form.keeps)
         val own = numbers(rulebook).abilities[ability].modifier + if (proficient) build.proficiency else 0
         if (form == null) own else maxOf(own, statBlock(rulebook).saveModifier(ability))
     } else {

@@ -161,7 +161,7 @@ internal class SmallPrint(
                 "DC ${this.numbers.spellSaveDc} ${effect.ability.short} save, " +
                     "${damage(listOf(effect.damage), numbers)} damage on a failure, half on a success."
             Feature.Activation.Effect.UnarmedStrike -> action(KnownAction.Id.UnarmedStrike).orEmpty()
-            is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal,
+            is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.TempHp, is Feature.Activation.Effect.SharedHeal,
             Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
             is Feature.Activation.Effect.PoolHeal, is Feature.Activation.Effect.EndConditions, is Feature.Activation.Effect.Tactics,
             is Feature.Activation.Effect.Regain,
