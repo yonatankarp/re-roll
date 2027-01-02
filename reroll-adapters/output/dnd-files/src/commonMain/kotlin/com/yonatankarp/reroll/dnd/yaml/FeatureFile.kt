@@ -33,7 +33,7 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
     val automation = required("automation", Values.oneOf(AUTOMATION))
     val written = optional("passives", PASSIVES).orEmpty()
     val used = optional("activations", Values.list(ACTIVATION)).orEmpty()
-    val activations = used.mapNotNull {
+    val played = used.mapNotNull {
         when (it) {
             is UsedFeature.OnTurn -> it.activation
             UsedFeature.SwapsInitiative, is UsedFeature.RollsAgain, is UsedFeature.StrikesBack, is UsedFeature.Lucky, UsedFeature.ActionStrike -> null
@@ -56,10 +56,11 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
     val follows = optional("follows", Values.contentId) != null
     val freeCasts = freeCastsWith(uses)
     notPlayed(
-        "table", "perTier", "classTiers", "items", "whileActive", "spellAbility", "widens", "freeCastsFrom",
+        "table", "items", "whileActive", "spellAbility", "widens", "freeCastsFrom",
         "spellsBySlot", "preparedWith", "retype", "redice", "addsTo", "castsOnly", "swapCantrip", "hitType",
         "upcast", "overrides", "variantPicks", "variantSwap", "familiar", "companion",
     )
+    val activations = grownWithLevels(played)
     // The character level it starts at, as a goliath's Large Form at 5; anything but a level 1 to 20 is refused, so the
     // feature never plays earlier than written.
     val starts = optional("fromLevel", Values.whole(least = 1, most = 20))?.let(Level::of) ?: Level.of(1)

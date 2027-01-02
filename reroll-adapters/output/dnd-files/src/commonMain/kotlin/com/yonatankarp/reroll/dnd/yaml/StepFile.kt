@@ -83,8 +83,8 @@ internal val STEP: Reads<Step> = Keys.map {
 
 private val WRITTEN_STEP: Reads<WrittenStep> = { value, at, found -> STEP(value, at, found)?.let { WrittenStep(at, it) } }
 
-// One step, or a list of several taken together.
-private val STEPS: Reads<List<WrittenStep>> = { value, at, found ->
+/** One step, or a list of several taken together. */
+internal val STEPS: Reads<List<WrittenStep>> = { value, at, found ->
     when (value) {
         is Yaml.Sequence -> Values.list(WRITTEN_STEP, atLeastOne = true)(value, at, found)
         null, is Yaml.Mapping, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing ->

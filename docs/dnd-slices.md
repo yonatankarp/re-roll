@@ -17685,11 +17685,10 @@ did not take yet. No save changes.
   dice of the effect they already leave, so no save changes; a mark that moves keeps the dice it was laid with
   (`markCarried`). A save that gives a form strikes more foes by `addTargets`, the caster picking each one's form. The
   tactics weigh the grown dice.
-- **No shipped spell writes these shapes**: every one of `srd52` with a list, a part, a growing mark, a growing favor or
-  a growing form is none, so the tests' spells are invented, and the count of pieces not played stays as it was (2218).
-  58 `srd52` spells still tell a step. `hex` and `hunter-s-mark` tell it alone, for its longer `durations`, which change
-  nothing in play, as what a fight leaves ends with the fight; the other 56 each have another
-  piece not played yet, another lane's.
+- **No `srd52` spell writes any of these shapes** (a list, a part, or a mark, a favor or a form that grows by a step),
+  so the tests' spells are invented and the count of pieces not played stays as it was (2218). 58 `srd52` spells still
+  tell a step. `hex` and `hunter-s-mark` tell it alone, for its longer `durations`, which change nothing in play, as what
+  a fight leaves ends with the fight; each of the other 56 has another piece not played yet, another lane's.
 - **Left told.**
   - Dice added to darts that strike without a roll (`magic-missile`'s shape): a dart's frame, which a save stores, holds
     no slot, so its dice cannot grow before the save does.
@@ -17701,3 +17700,29 @@ did not take yet. No save changes.
 - **Not done.** `scaleActivation`, which grows an activation as it is written for the importer's monsters, takes one step
   at a time and no part: the importer's spell schema writes neither, so nothing would read them.
 - Tests: `SpellStepListReadTest`, `UpcastMarkTest`, `PolymorphUpcastTest`.
+
+## #287 (#238 lane UP, slice 2): level tiers
+
+What a feature gains at its bearer's levels. No save changes.
+
+- **Dice by level.** A feature's `perTier` adds its dice at character levels 5, 11 and 17, all classes counted, and
+  `classTiers` at each of its `at` levels in its `class` alone (`FeatureGrowthFile`). The dice are added to every
+  healing and damage of the same die among the feature's activations, and are counted from the bearer as they are
+  rolled (`Amount.Growth`, `Numbers.level`), so a level gained shows at once, in play, in the tactics and in the figures
+  on the sheet. Both take one step or a list of steps, as a spell's do.
+- **Told.** A step no dice take (another die, dice for one damage of a list, targets, a flat bonus) is told at its place
+  and the feature plays without it, weaker. Where the rules play none of a feature's activations that heal or deal
+  damage, `perTier` and `classTiers` are told whole, as before.
+- **The shipped features that grow are still told**, each for another piece: the ten `dragonborn-…-ancestry` breaths
+  for their area and DC, `land-s-aid` for its area and the creature it heals, and `brutal-strike` with
+  `improved-brutal-strike` for their trigger and effects. Their growth plays as soon as those do. Read from their files
+  it is right at each edge: a breath of 1d10 comes to 2d10, 3d10 and 4d10; Land's Aid's 2d6, harming and healing, to 3d6
+  at Druid level 10 and 4d6 at 14; a Brutal Strike's 1d10 to 2d10 at Barbarian level 17.
+- **A cantrip rider's flat range plays**: `improved-elemental-fury`'s Potent Spellcasting adds 300 feet to a Druid
+  cantrip beyond a touch. With it 2 pieces fewer of `srd52` are told (2218 before, 2216 after). shortcut (weaker, the
+  riders' own, recorded before): it lengthens the one Druid cantrip that makes a spell attack and deals the most, not
+  every Druid cantrip.
+- **Left told.** `repelling-blast`'s push (`onHit`), which is movement's; `improved-blessed-strikes`' Temporary Hit Points
+  (`selfEffects`), since a rider rides only a cantrip that makes a spell attack and `srd52` gives the Cleric none; and the
+  tiers of `sorcerous-burst` and `produce-flame`, whose other pieces keep the cantrips from playing.
+- Tests: `AmountGrowthTest`, `FeatureGrowthReadTest`, `CantripRiderReadTest`.

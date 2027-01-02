@@ -447,6 +447,10 @@ classDiagram
         <<data>>
         +tactic: Tactic
     }
+    class `LevelStep` {
+        +growth: Amount.Growth?
+        +written: WrittenStep
+    }
     class `Line.Fielded` {
         +at: String
         +fielded: DndEncounter.Fielded
@@ -1095,6 +1099,7 @@ classDiagram
     `FeatureEntry` *-- `FeatureEntry.Automation` : automation
     `FeatureEntry` --> `SpellChoice` : asks
     `FeatureEntry` --> `VariantChoice` : variantAsks
+    `LevelStep` --> `WrittenStep` : written
     `MapRows` *-- `MapRows.Finding` : findings
     `Part.Lasting` --> `Given` : modifier
     `Part.Lasting` --> `Lasts` : lasts

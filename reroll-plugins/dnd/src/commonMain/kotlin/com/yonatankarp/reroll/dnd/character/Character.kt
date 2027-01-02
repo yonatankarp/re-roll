@@ -154,6 +154,8 @@ class Character(
      */
     val spells: List<Spell> = if (untrainedArmor) emptyList() else build.spellsWith(this.prepared)
 
+    override val level: Int get() = build.level.value
+
     override fun classLevel(characterClass: ContentId): Int = build.classLevels[CharacterClass.Id(characterClass)]?.value ?: 0
 
     override fun scaling(key: ScalingKey): Int? = build.scaling[key]

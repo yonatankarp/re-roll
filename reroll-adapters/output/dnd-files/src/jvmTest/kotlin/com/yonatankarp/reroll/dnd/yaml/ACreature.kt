@@ -8,8 +8,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
  * A creature whose numbers tell each part of a formula apart: Strength 12, Dexterity 16, Constitution 14,
- * Intelligence 8, Wisdom 18 and Charisma 10, a Proficiency Bonus of 3, a spell save DC of 15, seven levels in each
- * class, and a scaling number of 4 for every key.
+ * Intelligence 8, Wisdom 18 and Charisma 10, a Proficiency Bonus of 3, a spell save DC of 15, level 7 with seven
+ * levels in each class, and a scaling number of 4 for every key.
  */
 object ACreature : Numbers {
     override val abilities: AbilityScores = AbilityScores(
@@ -17,6 +17,7 @@ object ACreature : Numbers {
     )
     override val proficiency: Int get() = 3
     override val spellSaveDc: Int get() = 15
+    override val level: Int get() = 7
 
     override fun classLevel(characterClass: ContentId): Int = 7
 
