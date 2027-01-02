@@ -243,6 +243,11 @@ classDiagram
         +skill: Skill
         +summary: PassiveSummary
     }
+    class `Passive.CheckFloor` {
+        <<data>>
+        +least: D20Face
+        +summary: PassiveSummary
+    }
     class `Passive.ClimbSpeed` {
         <<data object>>
         +summary: PassiveSummary
@@ -269,6 +274,10 @@ classDiagram
     class `Passive.FreeCasts` {
         +pool: Pool
         +spells: Set#lt;Spell.Id#gt;
+        +summary: PassiveSummary
+    }
+    class `Passive.HalfProficiency` {
+        <<data object>>
         +summary: PassiveSummary
     }
     class `Passive.HalvesAHit` {
@@ -377,6 +386,10 @@ classDiagram
     class `Passive.ReplacesACut` {
         +cut: Passive.CutsAHit
         +of: Feature.Id
+        +summary: PassiveSummary
+    }
+    class `Passive.RerollsAOne` {
+        <<data object>>
         +summary: PassiveSummary
     }
     class `Passive.RescuedCheck` {
@@ -536,12 +549,14 @@ classDiagram
     `Passive` <|.. `Passive.BonusTactics`
     `Passive` <|.. `Passive.CantripRider`
     `Passive` <|.. `Passive.CheckBonus`
+    `Passive` <|.. `Passive.CheckFloor`
     `Passive` <|.. `Passive.ClimbSpeed`
     `Passive` <|.. `Passive.CriticalRange`
     `Passive` <|.. `Passive.CutsAHit`
     `Passive` <|.. `Passive.Darkvision`
     `Passive` <|.. `Passive.Evasion`
     `Passive` <|.. `Passive.FreeCasts`
+    `Passive` <|.. `Passive.HalfProficiency`
     `Passive` <|.. `Passive.HalvesAHit`
     `Passive` <|.. `Passive.HitPointPerLevel`
     `Passive` <|.. `Passive.HitRider`
@@ -559,6 +574,7 @@ classDiagram
     `Passive` <|.. `Passive.PreparedSpells`
     `Passive` <|.. `Passive.ProficiencyToInitiative`
     `Passive` <|.. `Passive.ReplacesACut`
+    `Passive` <|.. `Passive.RerollsAOne`
     `Passive` <|.. `Passive.RescuedCheck`
     `Passive` <|.. `Passive.Resistance`
     `Passive` <|.. `Passive.RollAgain`
@@ -604,6 +620,7 @@ classDiagram
     `Passive.BonusTactics` --> `PassiveSummary` : summary
     `Passive.CantripRider` --> `PassiveSummary` : summary
     `Passive.CheckBonus` --> `PassiveSummary` : summary
+    `Passive.CheckFloor` --> `PassiveSummary` : summary
     `Passive.ClimbSpeed` --> `PassiveSummary` : summary
     `Passive.CriticalRange` --> `PassiveSummary` : summary
     `Passive.CutsAHit` --> `PassiveSummary` : summary
@@ -611,6 +628,7 @@ classDiagram
     `Passive.Evasion` --> `PassiveSummary` : summary
     `Passive.FreeCasts` --> `PassiveSummary` : summary
     `Passive.FreeCasts` --> `Pool` : pool
+    `Passive.HalfProficiency` --> `PassiveSummary` : summary
     `Passive.HalvesAHit` --> `PassiveSummary` : summary
     `Passive.HitPointPerLevel` --> `PassiveSummary` : summary
     `Passive.HitRider` *-- `Passive.HitRider.Does` : does
@@ -635,6 +653,7 @@ classDiagram
     `Passive.ReplacesACut` --> `Passive.CutsAHit` : cut
     `Passive.ReplacesACut` --> `PassiveSummary` : summary
     `Passive.ReplacesACut` ..> `Feature` : of
+    `Passive.RerollsAOne` --> `PassiveSummary` : summary
     `Passive.RescuedCheck` --> `PassiveSummary` : summary
     `Passive.RescuedCheck` --> `Pool` : pool
     `Passive.Resistance` --> `PassiveSummary` : summary
