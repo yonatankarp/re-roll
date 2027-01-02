@@ -159,7 +159,7 @@ class HitRiderOfferTest {
         val expected = listOf(FIRES_BURN)
 
         // When
-        val actual = fight.dealing(aLongswordHit()).offered()
+        val actual = fight.dealing(aShortbowHit()).offered()
 
         // Then
         assertEquals(expected, actual)
@@ -172,7 +172,7 @@ class HitRiderOfferTest {
         val expected: Question? = null
 
         // When
-        val actual = fight.dealing(aLongswordHit(), 3, 4).asked()
+        val actual = fight.dealing(aShortbowHit(), 3, 4).asked()
 
         // Then
         assertEquals(expected, actual)

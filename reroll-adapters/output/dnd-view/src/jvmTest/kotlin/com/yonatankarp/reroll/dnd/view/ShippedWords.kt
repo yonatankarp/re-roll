@@ -118,6 +118,8 @@ val SHIPPED_NAMES = mapOf(
     "srd52:spell/hellish-rebuke" to "Hellish Rebuke",
     "test:feature/second-chance" to "Second Chance",
     "srd52:feature/uncanny-dodge" to "Uncanny Dodge",
+    "srd52:feature/goliath-fire-giant-ancestry" to "Fire’s Burn",
+    "srd52:feature/goliath-hill-giant-ancestry" to "Hill’s Tumble",
     "srd52:spell/shield" to "Shield",
     "srd52:spell/shield-of-faith" to "Shield of Faith",
     "srd52:spell/sleep" to "Sleep",

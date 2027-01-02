@@ -374,7 +374,9 @@ internal class ResumeRecords(
         },
         "hitOffer" to { fields ->
             with(frames) {
-                HitOffer(fields.actor("attacker"), fields.record("hit") { it.applyHit() }, fields.list("features", Item.value(::featureId)))
+                // Each feature offered is one the rules hold that is used on a hit.
+                val rider = Item.value { text -> builds.picked.feature(text)?.takeIf { it.passives.any { passive -> passive is Passive.HitRider } }?.id }
+                HitOffer(fields.actor("attacker"), fields.record("hit") { it.applyHit() }, fields.list("features", rider))
             }
         },
         "luckOffer" to { fields ->

@@ -108,7 +108,7 @@ private val FOOTLESS = Monster(
  * The rules of a run with the SRD's fighter, gear and monsters, made-up monsters of every size, one immune to slashing
  * and one immune to being Prone.
  */
-val RIDER_RULES = DndSystem(
+val RIDER_RULEBOOK: Rulebook =
     when (
         val result = Rulebook.of(
             listOf(SRD_FIGHTER), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS,
@@ -119,8 +119,10 @@ val RIDER_RULES = DndSystem(
     ) {
         is Rulebook.Result.Built -> result.rulebook
         is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
-    },
-)
+    }
+
+/** [RIDER_RULEBOOK]'s rules. */
+val RIDER_RULES = DndSystem(RIDER_RULEBOOK)
 
 /** A foe immune to Slashing damage, with 30 Hit Points. */
 fun aSteelSkinnedFoe(): Actor = fighter(GOBLIN, Actor.Side.Enemy, hp = 30, statBlock = A_STEEL_SKIN)
@@ -142,6 +144,9 @@ fun aLongswordHit(
     critical: Boolean = false,
     attacker: ActorId = ActorId.PLAYER,
 ) = DndFrame.ApplyHit(attacker, LONGSWORD, GOBLIN, critical, Edge.None, riding = riding, settled = settled)
+
+/** The player's shortbow hit on the goblin, which reaches it up to 320 feet off. */
+fun aShortbowHit() = DndFrame.ApplyHit(ActorId.PLAYER, SHORTBOW, GOBLIN, false, Edge.None)
 
 /** [hit] dealt in [fight] on the dice showing [faces], all of them drawn. */
 fun DndState.dealing(hit: DndFrame.ApplyHit, vararg faces: Int): Stepped {

@@ -94,7 +94,16 @@ internal class Picked(rulebook: Rulebook) {
         }
     }
 
+    // Every feature a character can hold: the species' traits and lineages, the classes' and subclasses' at every level,
+    // the feats' and the invocations'.
+    private val features: List<Feature> = rulebook.everySpecies.flatMap { it.traits } + lineages +
+        rulebook.everyClass.flatMap { characterClass -> (1..LEVELS).flatMap { characterClass.grantsAt(Level.of(it)) } } +
+        subclasses.flatMap { it.featuresTo(Level.of(LEVELS)) } + feats.mapNotNull { it.grant } + invocations.map { it.feature }
+
     fun spell(text: String): ListedSpell? = spells.find { it.id.toString() == text }
+
+    /** The feature [text] names, among those a character can hold. */
+    fun feature(text: String): Feature? = features.find { it.id.toString() == text }
 
     fun subclass(text: String): Subclass? = subclasses.find { it.id.toString() == text }
 

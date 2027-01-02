@@ -79,6 +79,30 @@ class HitOfferSavedTest {
     }
 
     @Test
+    fun `an offer of a feature the rules do not hold is malformed at it`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.frame.decision.resume.features.0"))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(aHitOfferOf(features = """["srd52:feature/goliath-cloud-of-nowhere"]""")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an offer of second wind, which is used on no hit, is malformed at it`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.frame.decision.resume.features.1"))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(aHitOfferOf(features = """["srd52:feature/goliath-hill-giant-ancestry","srd52:feature/second-wind"]""")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an offer naming the tumble twice is malformed`() {
         // Given
         val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.frame.decision.resume"))

@@ -137,9 +137,10 @@ class HitDroppingTest {
 
     @Test
     fun `two types are dealt one after the other, so the second finds the wizard down already`() {
-        // Given: the Avatar of Death's 6 Slashing drops the wizard at 1, then 3 Necrotic, 3 left over, under its 8
+        // Given: the Avatar of Death's 6 Slashing drops the wizard at 1, then 3 Necrotic, 3 left over, under its 8; the
+        // wizard is told downed once the hit's last part is dealt
         val expected = Dealt(
-            listOf(damagedBy(PLAYER, 6, DamageType.Slashing), downed(PLAYER), damagedBy(PLAYER, 3, DamageType.Necrotic, failures = 1)), listOf(3, 3),
+            listOf(damagedBy(PLAYER, 6, DamageType.Slashing), damagedBy(PLAYER, 3, DamageType.Necrotic, failures = 1), downed(PLAYER)), listOf(3, 3),
         )
 
         // When

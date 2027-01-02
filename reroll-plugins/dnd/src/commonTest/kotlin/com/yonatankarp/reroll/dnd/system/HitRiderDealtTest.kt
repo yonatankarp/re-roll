@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -84,6 +85,32 @@ class HitRiderDealtTest {
 
         // When
         val actual = fight.dealing(aLongswordHit(riding = listOf(ACID_TOUCH, FIRES_BURN)), 3, 4, 3, 6).damage()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `two features riding the hit each spend one use of their own pool in the order picked`() {
+        // Given
+        val fight = theGoliathBeside(aGoliath(FIRE, ACID))
+        val expected = listOf(DndEvent.ResourceSpent(PLAYER, Actor.Resource.of("acids"), 1), anAncestryUseSpentBy())
+
+        // When
+        val actual = fight.dealing(aLongswordHit(riding = listOf(ACID_TOUCH, FIRES_BURN)), 3, 4, 3, 6).spent()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `hill's tumble leaves a foe the hit did not hurt standing`() {
+        // Given: immune to the longsword's Slashing damage
+        val fight = theGoliathBeside(aGoliath(HILL), aSteelSkinnedFoe())
+        val expected = emptyList<ActiveEffect>()
+
+        // When
+        val actual = fight.dealing(aLongswordHit(riding = listOf(HILLS_TUMBLE)), 3, 4).left()
 
         // Then
         assertEquals(expected, actual)

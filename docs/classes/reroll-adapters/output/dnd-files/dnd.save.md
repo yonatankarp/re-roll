@@ -68,6 +68,7 @@ classDiagram
     }
     class `Picked` {
         +feat(text: String) Feat?
+        +feature(text: String) Feature?
         +featureOf(variant: Feature.Variant) Feature?
         +invocation(text: String) Invocation?
         +lineage(text: String) Feature?

@@ -16577,14 +16577,22 @@ the class lanes', built on the same offer.
 - **Weaker than printed, recorded here.** Giant Ancestry's "hit a target with an attack roll and deal damage to it" is
   read as the hit's own damage, favors and marks included, hurting the target: where it deals none, the riding features
   spend nothing and do nothing, though their dice are rolled. A feature a saved hit names that its attacker no longer
-  has is refused as the saved log is taken up where a hit names it in `riding` (`stands`). **Needs work before release:**
-  a waiting `hitOffer` that offers a feature its attacker does not have is still read and its choice passed over in
-  play: the run takes up a waiting decision without asking the rules whether it stands, and asking them is a change of
-  the run's own taking up (`takenUp` checks pushed frames of the rules only). The shipped ancestries' data gives them a
+  has is refused as the saved log is taken up where a hit names it in `riding` (`stands`), as is one it has that rides
+  no hit. A saved `hitOffer` is refused as it is read where it offers a feature the rules don't hold or one used on no
+  hit (`ResumeRecords`, through `Picked.feature`). **Needs work before release** (#314): a waiting `hitOffer` that
+  offers a feature its attacker does not have is still read and its choice passed over in play: the run takes up a
+  waiting decision without asking the rules whether it stands, and asking them is a change of the run's own taking up
+  (`takenUp` checks pushed frames of the rules only). The shipped ancestries' data gives them a
   range of 120 feet that the printed trait does not have, so a hit from farther off (a longbow's long range) is offered
   none; the data is kept as it is, and its fix is on the srd52 data list (B25).
 - **Log.** A use of a pool spent by the one feature its user has that uses the pool on a hit names the feature ("Bram
-  uses Fire’s Burn."); with none or several, the pool (`OwnLines.spent`).
+  uses Fire’s Burn."); with none or several, the pool (`OwnLines.spent`). A hit's damage is one instance however many
+  parts it is dealt in (its own, favors', marks' and riding features'), so a target dropped by an early part is told
+  downed or defeated after the last (`droppedLast` in `Hit.kt`): before, Hex's or a rider's damage on a killing blow
+  was told after "defeated". Only what is told moves; no die and no event of the rules' own does.
+- **Tactics, a line for later.** A companion picks its rider once the hit lands and before the damage is rolled, as the
+  printed trait has it, so it may spend a use on a target its weapon would probably have dropped anyway; the tactics
+  could keep the use where the weapon's average damage alone drops the target.
 - **View** (`AskedWords`, and the draws-nothing lists of `Aims`, `Spots`, `TurnHead`, `Cards`, `Choices`, `Creations`
   and `Stalls`): each feature offered as "Use Fire’s Burn on Goblin Warrior", then "Go on with the hit".
 - **Tests.** `HitRiderOfferTest` (14), `HitRiderDealtTest` (11), `HitOfferTest` (3); `FeatureOnAHitReadTest` (11, the
@@ -16592,6 +16600,16 @@ the class lanes', built on the same offer.
 - **Mutants**: 12 planted, 12 killed (a riding feature offered again, a shared pool overspent, the size limit and the
   reach dropped, no doubling on a Critical Hit, riders dealt or spent where the hit hurt nothing, effects on a dropped
   target, a companion asked, Prone given to one immune, `settled` read as true, `riding` not read back).
+
+### RX4: the validator's findings
+
+- Tests added for the gaps it found: what two riders spend (one use of each pool, in the order picked); Hill's Tumble
+  leaving a foe the hit did not hurt standing; the offer's words in the view (`HitOfferChoicesTest`); a hit ridden by
+  Second Wind, which the goliath has but rides no hit, not standing; Second Wind's use told by its pool beside Fire's
+  Burn; a saved offer of a feature the rules don't hold, and of one used on no hit, refused; a Giant Ancestry use back
+  on a Long Rest and not on a Short Rest (`HitRiderRestTest`). The reach tests now hit with a shortbow, which reaches
+  120 feet, where a longsword could not.
+- Fixed: the log order above, pinned by `DefeatedLastTest` for a rider, Hex, and a killing blow of one part.
 
 ## RX5 (#238 lane 8, #310): a hit's damage rolled, and a rogue's Uncanny Dodge
 

@@ -62,6 +62,18 @@ class HitRiderLinesTest {
     }
 
     @Test
+    fun `a use of another pool than fire's burn's, second wind's, names that pool`() {
+        // Given
+        val expected = "Bram uses second wind."
+
+        // When
+        val actual = told(DndEvent.ResourceSpent(BRAM, Actor.Resource.of("second-wind"), 1), bramWith(FIRES_BURN))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a use spent with no feature on a hit that spends the pool names the pool`() {
         // Given
         val expected = "Bram uses giant ancestry."

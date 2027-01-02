@@ -120,11 +120,12 @@ internal fun DndState.hitDealt(frame: DndFrame.ApplyHit, rolled: RolledHit, rule
     // The features riding the hit are used only once the rest of it has dealt the target damage: each spends its use
     // and deals its own after it.
     val hurt = struckOwn.drop(events.size).damageTo(target) > 0
-    val struck = if (hurt) {
+    val parted = if (hurt) {
         parts.drop(own).fold(struckOwn + ridersSpent(hitting, riding)) { so, hits -> so + afterOwn(so).dealt(target, hits, critical, rulebook, dice, laughs = false) }
     } else {
         struckOwn
     }
+    val struck = parted.droppedLast(events.size, target)
     // One hit sets off one fit of laughter at most, however many parts its damage is dealt in.
     val laughed = if (struck.drop(events.size).damageTo(target) > 0) {
         afterOwn(struck).laughed(target, parts.flatMap { hits -> hits.filterValues { it > 0 }.keys }.toSet(), rulebook, dice)
@@ -136,6 +137,24 @@ internal fun DndState.hitDealt(frame: DndFrame.ApplyHit, rolled: RolledHit, rule
     val left = leftOnAHit(hitting, action, target, dealt, rulebook)
     val rode = afterOwn(dealt + grappled + left + rider).ridersLeft(hitting, riding, target, hurt, rulebook)
     return Struck(dealt + stabilized(hitting, action, target, dealt, rulebook) + grappled + left + rider + rode, rolled.leaps)
+}
+
+/**
+ * These events of a hit, from [from] on, with [target] told downed or defeated after the last of the hit's damage to it:
+ * a hit's damage is one instance however many parts it is dealt in, so a part that drops the target is not told before
+ * the rest. Only what is told moves, so the creatures stand as the hit left them either way.
+ */
+private fun List<Occurrence<DndEvent>>.droppedLast(from: Int, target: ActorId): List<Occurrence<DndEvent>> {
+    val last = indexOfLast { (it as? Occurrence.Own)?.event.let { event -> event is DndEvent.Damaged && event.actor == target } }
+    val early = withIndex().filter { (index, occurrence) -> index in from until last && occurrence.drops(target) }.map { it.index }.toSet()
+    if (early.isEmpty()) return this
+    return filterIndexed { index, _ -> index !in early } + early.map { this[it] }
+}
+
+/** Whether this tells of [target] downed or defeated. */
+private fun Occurrence<DndEvent>.drops(target: ActorId): Boolean = when (this) {
+    is Occurrence.Own -> false
+    is Occurrence.Told -> event.let { (it as? NarrativeEvent.ActorDefeated)?.actor == target || (it as? NarrativeEvent.ActorDowned)?.actor == target }
 }
 
 /**
