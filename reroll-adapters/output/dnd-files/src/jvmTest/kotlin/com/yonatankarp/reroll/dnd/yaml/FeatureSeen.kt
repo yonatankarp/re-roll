@@ -42,6 +42,7 @@ fun seen(passive: Passive): Any = when (passive) {
     is Passive.BonusTactics -> passive.tactics
     is Passive.SlotRecovery -> passive.pool to passive.budget.evaluate(ACreature)
     is Passive.UnburdenedSpeed -> "unburdened speed" to (passive.bonus.evaluate(ACreature) to passive.lostIn)
+    is Passive.BloodiedHealing -> "bloodied healing" to passive.hp.evaluate(ACreature)
     is Passive.CheckBonus -> passive.skill to passive.bonus.evaluate(ACreature)
     is Passive.SlotHealing -> "slot healing" to passive.bonus.evaluate(ACreature)
     is Passive.PreparedSpells -> passive.spells.map { it.id.toString() }
@@ -55,7 +56,8 @@ fun seen(passive: Passive): Any = when (passive) {
     is Passive.CriticalRange, Passive.TwoWeaponFighting, is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus,
     Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
     Passive.JumpsByDexterity, Passive.ClimbSpeed, Passive.SwimSpeed, Passive.WaterBreathing, Passive.PotentCantrip, Passive.MartialTraining, is Passive.LightSensitive,
-    is Passive.RollAgain, is Passive.Lucky, is Passive.StrikeBack, Passive.Evasion, is Passive.MartialArts, is Passive.MagicalAttacks, is Passive.MovesThrough,
+    is Passive.RollAgain, is Passive.Lucky, is Passive.StrikeBack, Passive.Evasion,
+    Passive.StudiedAttacks, Passive.TurnInspiration, Passive.DeathSaveAdvantage, is Passive.DeathSaveTwenty, is Passive.MartialArts, is Passive.MagicalAttacks, is Passive.MovesThrough,
     -> passive
 }
 

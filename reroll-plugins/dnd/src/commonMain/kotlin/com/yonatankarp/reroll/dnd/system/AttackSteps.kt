@@ -156,7 +156,7 @@ private fun throwOf(attacker: ActorId, action: KnownAction.Id, target: ActorId):
 /**
  * What [attacker]'s miss with its [action] at [target] still sets off: half its damage when a miss deals that, a
  * levelled spell's cast with a [slot] of that level, of the damage [type] picked for it, then a mastered weapon's
- * mastery, as Graze's.
+ * mastery, as Graze's, and what a miss teaches the attacker ([studied]).
  */
 private fun missFollowUps(
     attacker: Actor,
@@ -171,7 +171,8 @@ private fun missFollowUps(
     } else {
         emptyList()
     }
-    val mastery = if (attacker.masteryOf(action, rulebook) != null) {
+    val followed = attacker.masteryOf(action, rulebook) != null || attacker.studiesItsMisses
+    val mastery = if (followed) {
         listOf(Next.Run(DndFrame.MasteryMiss(attacker.id, action, target)))
     } else {
         emptyList()
@@ -354,10 +355,12 @@ internal fun missApplied(frame: DndFrame.ApplyMiss, state: DndState, rulebook: R
     next = listOf(Next.Run(DndFrame.CheckCombatEnd)),
 )
 
-/** A mastered weapon's mastery on the miss [frame] tells of, and a look at the fight when it grazed. */
+/** A mastered weapon's mastery on the miss [frame] tells of, what the miss teaches, and a look at the fight when it grazed. */
 internal fun masteryMissPlayed(frame: DndFrame.MasteryMiss, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val grazed = state.masteryMiss(frame.attacker, frame.action, frame.target, rulebook, dice)
-    return if (grazed.isEmpty()) SystemResult() else SystemResult(events = grazed, next = listOf(Next.Run(DndFrame.CheckCombatEnd)))
+    val studied = state.afterOwn(grazed).studied(frame.attacker, frame.target).map { Occurrence.Own(it) }
+    val look = if (grazed.isEmpty()) emptyList() else listOf(Next.Run(DndFrame.CheckCombatEnd))
+    return SystemResult(events = grazed + studied, next = look)
 }
 
 /** [frame]'s thrown weapon landing, nothing when its thrower is gone. */

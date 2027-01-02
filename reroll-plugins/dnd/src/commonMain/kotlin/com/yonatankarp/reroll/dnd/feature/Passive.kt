@@ -322,6 +322,34 @@ sealed interface Passive {
     }
 
     /**
+     * An attack roll that misses a creature gives its bearer Advantage on its next one against that creature before the end
+     * of its next turn, as Studied Attacks.
+     */
+    data object StudiedAttacks : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Heroic Inspiration as its bearer's turn starts in a fight, where it has none, as Heroic Warrior. */
+    data object TurnInspiration : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Death Saving Throws rolled with Advantage, as Survivor's. */
+    data object DeathSaveAdvantage : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** A Death Saving Throw whose d20 shows [from] or higher counts as a 20, as Survivor's 18. */
+    data class DeathSaveTwenty(val from: D20Face) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** [hp] Hit Points regained as its bearer's turn starts while it is Bloodied with at least 1, as Survivor's Heroic Rally. */
+    class BloodiedHealing(val hp: Formula) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /**
      * A Dexterity save against damage halved on a success takes none on a success and half on a failure, while not
      * Incapacitated, as Evasion.
      */

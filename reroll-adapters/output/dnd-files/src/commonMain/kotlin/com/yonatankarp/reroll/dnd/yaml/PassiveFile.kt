@@ -52,6 +52,11 @@ internal val PASSIVE: Reads<List<Passive>> = kinded(
         "lightSensitive" to { lightSensitivity()?.let { listOf(Passive.LightSensitive(it)) } },
         "saveAdvantage" to { saveAdvantage() },
         "evasion" to { evasion() },
+        "missRider" to { studiedAttacks() },
+        "turnInspiration" to { listOf(Passive.TurnInspiration) },
+        "deathSaveAdvantage" to { listOf(Passive.DeathSaveAdvantage) },
+        "deathSaveRoll" to { required("twentyFrom", Values.whole(least = LOWEST_CRITICAL, most = HIGHEST_CRITICAL))?.let { listOf(Passive.DeathSaveTwenty(D20Face.of(it))) } },
+        "regeneration" to { bloodiedHealing() },
         "aura" to { aura() },
         "weaponRider" to { martialArts() },
         "toolProficiency" to {
@@ -123,6 +128,41 @@ private fun Keys.martialArts(): List<Passive>? {
 }
 
 private val RESTS = mapOf("short" to Rest.Short, "long" to Rest.Long)
+
+// What a miss leaves as Studied Attacks writes it: Advantage once for the attacker alone on attacks against the creature
+// missed, until its next turn ends. Any other rider on a miss is told whole, left unread.
+private fun Keys.studiedAttacks(): List<Passive>? {
+    if (written("effects").isStudied()) {
+        required("effects", ANYTHING)
+        return listOf(Passive.StudiedAttacks)
+    }
+    leaveTheRest()
+    return tellWhole("missRider")
+}
+
+private fun Yaml?.isStudied(): Boolean {
+    val effect = (this as? Yaml.Sequence)?.items?.singleOrNull() as? Yaml.Mapping ?: return false
+    val opened = effect["modifier"] as? Yaml.Mapping
+    val lasts = effect["duration"] as? Yaml.Mapping
+    return effect.entries.map { it.first }.toSet() == setOf("kind", "modifier", "duration") &&
+        effect["kind"] == Yaml.Text("modifier") &&
+        opened?.entries?.toSet() == STUDIED_OPENING &&
+        lasts?.entries == listOf("until" to Yaml.Text("yourNextTurnEnd"))
+}
+
+private val STUDIED_OPENING = setOf(
+    "kind" to Yaml.Text("advantage"), "on" to Yaml.Text("attacksAgainst"),
+    "once" to Yaml.TrueOrFalse(true), "casterOnly" to Yaml.TrueOrFalse(true),
+)
+
+// Hit Points regained each turn while Bloodied, as Heroic Rally's; those regained whatever its Hit Points are told whole.
+private fun Keys.bloodiedHealing(): List<Passive>? {
+    val hp = required("hp", CHECK_AMOUNT)
+    notPlayed("stoppedBy")
+    notPlayedWhenTrue("cures")
+    if (optional("bloodied", Values.trueOrFalse) != true) tellWhole("regeneration")
+    return hp?.takeIf { allPlayed }?.let { listOf(Passive.BloodiedHealing(it)) }
+}
 
 private fun Keys.restInspiration(): List<Passive>? {
     val rests = required("rests", Values.list(Values.oneOf(RESTS), atLeastOne = true))

@@ -17695,3 +17695,20 @@ spell's level or higher per casting).
   stronger than printed.
 - **Told still:** a bonus to Speed that rolls dice, is given once, or holds only while Bloodied.
 - Tests: `UnburdenedSpeedTest`, `UnburdenedSpeedReadTest`.
+
+## #238 CL-a 7: the Fighter's later features
+
+- **Studied Attacks** (`srd52:feature/studied-attacks`): in a fight, an attack roll of any kind that misses a creature
+  still up opens it to the fighter's next attack roll, until the end of the fighter's next turn. It is Vex's own
+  effect, so the next attack spends it and no one else's has it. It is left after the weapon's mastery on the miss.
+- **Heroic Warrior** (`srd52:feature/heroic-warrior`): Heroic Inspiration as the turn starts in a fight, where it has
+  none. The text says "can"; it is never worth refusing, so nobody is asked.
+- **Survivor** (`srd52:feature/survivor`), whole: Death Saving Throws roll two d20s and keep the higher, an 18 or 19
+  kept counts as a 20, and 5 and the Constitution modifier are regained as the turn starts while Bloodied with at
+  least 1 Hit Point. The log tells the face it counts as, a 20, and the other d20 as set aside.
+- **A fight's first turn (weaker, `shortcut:`).** It starts without a turn passing to it, as with Regeneration, so the
+  character taking it gets neither the Hit Points nor the Inspiration on it.
+- **Superior Critical** played before. **Tactical Master is told:** it needs the mastery chosen attack by attack.
+- **Told still:** another rider on a miss; Hit Points regained each turn whatever is left, or until some damage stops
+  them, on a character.
+- Tests: `StudiedAttacksTest`, `TurnStartFeaturesTest`, `SurvivorDeathSaveTest`, `LaterFighterReadTest`.
