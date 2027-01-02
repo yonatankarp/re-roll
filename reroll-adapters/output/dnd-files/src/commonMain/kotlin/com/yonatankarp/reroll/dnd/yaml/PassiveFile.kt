@@ -71,10 +71,39 @@ private fun Keys.played(passive: Passive, rest: Keys.() -> Unit): List<Passive>?
 }
 
 private fun Keys.modifier(): List<Passive>? {
+    if (has("armor") && written("modifier").isBonusToSpeed()) return unburdenedSpeed()
     val passives = required("modifier", PASSIVE_MODIFIER)
     notPlayedWhenTrue(*KnownKeys.passiveModifierWhenTrue)
     notPlayed(*KnownKeys.passiveModifier)
     return passives.takeIf { allPlayed }
+}
+
+private fun Yaml?.isBonusToSpeed(): Boolean =
+    this is Yaml.Mapping && this["kind"] == Yaml.Text("bonus") && this["to"] == Yaml.Text("speed")
+
+private val LOST_IN = mapOf(
+    "noHeavy" to Passive.UnburdenedSpeed.LostIn.HeavyArmour,
+    "none" to Passive.UnburdenedSpeed.LostIn.ArmourOrShield,
+)
+
+// A bonus to Speed out of some armour, as Fast Movement's out of Heavy armour and Unarmored Movement's out of any.
+private fun Keys.unburdenedSpeed(): List<Passive>? {
+    val bonus = required("modifier", UNBURDENED_BONUS)
+    val lostIn = required("armor", Values.oneOf(LOST_IN))
+    notPlayedWhenTrue(*KnownKeys.passiveModifierWhenTrue)
+    notPlayed(*KnownKeys.passiveModifier.without("armor"))
+    if (bonus == null || lostIn == null || !allPlayed) return null
+    return listOf(Passive.UnburdenedSpeed(bonus, lostIn))
+}
+
+// What such a bonus adds: a number that rolls no dice. Any other key it writes is told.
+private val UNBURDENED_BONUS: Reads<Formula> = Keys.map {
+    required("kind", ANYTHING)
+    required("to", ANYTHING)
+    val bonus = required("amount", CHECK_AMOUNT)
+    notPlayedWhenTrue(*KnownKeys.bonusModifierWhenTrue)
+    notPlayed(*KnownKeys.bonusModifier)
+    bonus
 }
 
 // Martial Arts' rider, with Monk weapons and the Unarmed Strike, out of armour and a Shield: Dexterity, and at least the

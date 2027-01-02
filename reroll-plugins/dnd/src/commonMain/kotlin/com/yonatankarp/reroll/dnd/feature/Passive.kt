@@ -83,6 +83,14 @@ sealed interface Passive {
         override val summary: PassiveSummary get() = PassiveSummary(speed = feet)
     }
 
+    /** [bonus] more feet of Speed while its bearer wears nothing it is [lostIn], as Fast Movement's and Unarmored Movement's. */
+    data class UnburdenedSpeed(val bonus: Formula, val lostIn: LostIn) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+
+        /** What its bearer loses the bonus in: Heavy armour, as a barbarian, or any armour or a Shield, as a monk. */
+        enum class LostIn { HeavyArmour, ArmourOrShield }
+    }
+
     /** One more Hit Point maximum for each character level, as Dwarven Toughness gives. */
     data object HitPointPerLevel : Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING

@@ -17683,3 +17683,15 @@ spell's level or higher per casting).
 - **The tactics** weigh the damage Advantage adds over the turn against a quarter of what the foes' threat is worth.
 - **Told still:** a cost, another target, or another change until the next turn leaves the activation unplayed.
 - Tests: `RecklessAttackTest`, `RecklessPolicyTest`, `FeaturesTest`, `UntilNextTurnReadTest`.
+
+## #238 CL-a 6: speed out of armour
+
+- **Plays:** `srd52:feature/fast-movement` and `srd52:feature/roving` (10 feet out of Heavy armour; Roving's Climb and
+  Swim Speeds played before), and `srd52:feature/unarmored-movement` (its class table's feet out of any armour and a
+  Shield). `Passive.UnburdenedSpeed` holds the feet and what loses them, and the walking Speed adds it before
+  Exhaustion takes its own.
+- **Acrobatic Movement is told whole.** Its text lets a monk move along walls and across liquids on its turn, and gives
+  no Climb Speed. On this map a Climb Speed crosses difficult ground at no extra cost, so playing it as one would be
+  stronger than printed.
+- **Told still:** a bonus to Speed that rolls dice, is given once, or holds only while Bloodied.
+- Tests: `UnburdenedSpeedTest`, `UnburdenedSpeedReadTest`.

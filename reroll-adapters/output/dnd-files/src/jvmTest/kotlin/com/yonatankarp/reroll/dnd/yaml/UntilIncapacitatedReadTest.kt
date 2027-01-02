@@ -7,8 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A change written to end early when its user is Incapacitated plays only as a Rage's, which ends so; anywhere else it
-// is told and the activation left out. A Monk's Unarmored Movement, which holds only without armour or a Shield, plays
-// nothing yet, so it never plays without that limit (Martial Arts plays with its gate: MartialArtsReadTest).
+// is told and the activation left out.
 class UntilIncapacitatedReadTest {
     private val resistingFire =
         "{ kind: modifier, modifier: { kind: resistance, damage: fire }, duration: { minutes: 10 }, untilIncapacitated: true }"
@@ -57,18 +56,6 @@ class UntilIncapacitatedReadTest {
             "{ kind: modifier, modifier: { kind: advantage, on: attacks, once: true }, duration: { until: turnEnd }, untilIncapacitated: true }",
         )
         val actual = seen(read).activations to read.notPlayed
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `the shipped unarmored movement plays nothing`() {
-        // Given
-        val expected = emptyList<Any>() to emptyList<ActivationSeen>()
-
-        // When
-        val actual = seen(shipped<FeatureEntry>("srd52:feature/unarmored-movement")).let { it.passives to it.activations }
 
         // Then
         assertEquals(expected, actual)

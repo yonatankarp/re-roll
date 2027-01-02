@@ -41,6 +41,7 @@ fun seen(passive: Passive): Any = when (passive) {
     is Passive.SneakAttack -> "sneak attack" to Amount(passive.dice, null).doubledAverage(ACreature)
     is Passive.BonusTactics -> passive.tactics
     is Passive.SlotRecovery -> passive.pool to passive.budget.evaluate(ACreature)
+    is Passive.UnburdenedSpeed -> "unburdened speed" to (passive.bonus.evaluate(ACreature) to passive.lostIn)
     is Passive.CheckBonus -> passive.skill to passive.bonus.evaluate(ACreature)
     is Passive.SlotHealing -> "slot healing" to passive.bonus.evaluate(ACreature)
     is Passive.PreparedSpells -> passive.spells.map { it.id.toString() }
