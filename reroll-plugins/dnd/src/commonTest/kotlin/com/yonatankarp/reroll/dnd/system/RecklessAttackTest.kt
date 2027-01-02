@@ -177,12 +177,12 @@ class RecklessAttackTest {
 
     @Test
     fun `an attack on a barbarian that attacked recklessly has advantage`() {
-        // Given
+        // Given: 2 and 9 on the two d20s, 9 kept, plus 4 against the barbarian's Armor Class of 15
         val fight = aGoblinBesideTheRecklessBarbarian(aRecklessBarbarian(RECKLESS, FIRST_ATTACK_ROLLED)).onTurnOf(GOBLIN)
-        val expected = listOf(2, 3)
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 9, 13, PLAYER, 15, A_MISS, setAside = 2))
 
         // When
-        val actual = rolledIn(fight, GOBLIN, SCIMITAR, PLAYER)
+        val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 2, 9).events
 
         // Then
         assertEquals(expected, actual)
