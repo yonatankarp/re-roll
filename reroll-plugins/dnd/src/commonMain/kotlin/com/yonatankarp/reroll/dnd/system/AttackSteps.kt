@@ -302,7 +302,7 @@ internal fun DndState.hitLanded(frame: DndFrame.ApplyHit, rolled: RolledHit, rul
     val state = this
     val struck = state.hitDealt(frame, rolled, rulebook, dice)
     val dealt = struck.events
-    val damage = dealt.damageTo(frame.target)
+    val damage = dealt.takenBy(frame.target)
     val mastered = state.actors.getValue(frame.attacker).masteryOf(frame.action, rulebook) != null
     val mastery = if (mastered) {
         listOf(Next.Run(DndFrame.MasteryHit(frame.attacker, frame.action, frame.target, damage)))

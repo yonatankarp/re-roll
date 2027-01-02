@@ -150,7 +150,7 @@ internal fun DndState.burstGoesOff(frame: DndFrame.Burst, rulebook: Rulebook, di
             }
         }
         now = now.afterOwn(spent + struck.events)
-        val offer = now.strikeBackOffer(caught, frame.attacker, struck.events.damageTo(caught), rulebook)
+        val offer = now.strikeBackOffer(caught, frame.attacker, struck.events.takenBy(caught), rulebook)
         if (offer == null && kept.isEmpty()) return@forEachIndexed
         val rest = frame.caught.drop(index + 1)
         val after = if (rest.isEmpty()) {

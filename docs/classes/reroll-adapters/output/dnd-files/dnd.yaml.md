@@ -530,10 +530,17 @@ classDiagram
     class `MonsterTrait.PackTactics` {
         <<data object>>
     }
+    class `MonsterTrait.Regenerates` {
+        <<data>>
+        +hp: Int
+    }
     class `MonsterTrait.Resists` {
         <<data>>
         +nonmagicalOnly: Boolean
         +type: DamageType
+    }
+    class `MonsterTrait.UndeadFortitude` {
+        <<data object>>
     }
     class `MonsterTrait.VulnerableTo` {
         <<data>>
@@ -1034,7 +1041,9 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.MagicResistance`
     `MonsterTrait` <|.. `MonsterTrait.MovesThrough`
     `MonsterTrait` <|.. `MonsterTrait.PackTactics`
+    `MonsterTrait` <|.. `MonsterTrait.Regenerates`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
+    `MonsterTrait` <|.. `MonsterTrait.UndeadFortitude`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
     `OriginQuestion` <|.. `OriginQuestion.Asked`
     `OriginQuestion` <|.. `OriginQuestion.Lineage`

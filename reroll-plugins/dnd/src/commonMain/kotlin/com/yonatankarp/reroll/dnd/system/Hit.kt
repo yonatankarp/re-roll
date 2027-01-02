@@ -114,24 +114,35 @@ internal fun DndState.hitDealt(frame: DndFrame.ApplyHit, rolled: RolledHit, rule
     // Favors and marks are a spell's, so only the attack's own damage can be a nonmagical attack's.
     val nonmagical = hitting.attacksNonmagically(action, rulebook)
     val own = parts.size - rolled.riders
-    // Every part of the hit's damage is one instance of it, dealt to the target as the hit found it.
+    // Every part of the hit's damage is one instance of it, each part judged on the target as the parts before it left
+    // it, with the instance weighed as the hit found it and the damage it took before that part.
     val found = afterOwn(events).actors.getValue(target)
-    val struckOwn = parts.take(own).foldIndexed(events.toList()) { index, so, hits ->
-        so + afterOwn(so).dealt(target, hits, critical, rulebook, dice, laughs = false, nonmagicalAttack = nonmagical && index == 0, found = found, earlier = so.drop(events.size).damageTo(target))
-    }
+    fun List<Occurrence<DndEvent>>.dealing(index: Int, hits: Map<DamageType, Int>) = this + afterOwn(this).dealt(
+        target, hits, critical, rulebook, dice, laughs = false, nonmagicalAttack = nonmagical && index == 0, whole = false,
+        found = found, earlier = drop(events.size).takenBy(target),
+    )
+    val struckOwn = parts.take(own).foldIndexed(events.toList()) { index, so, hits -> so.dealing(index, hits) }
     // The features riding the hit are used only once the rest of it has dealt the target damage: each spends its use
     // and deals its own after it.
-    val hurt = struckOwn.drop(events.size).damageTo(target) > 0
-    val parted = if (hurt) {
-        parts.drop(own).fold(struckOwn + ridersSpent(hitting, riding)) { so, hits ->
-            so + afterOwn(so).dealt(target, hits, critical, rulebook, dice, laughs = false, found = found, earlier = so.drop(events.size).damageTo(target))
-        }
+    val ownHurt = struckOwn.drop(events.size).takenBy(target) > 0
+    val parted = if (ownHurt) {
+        parts.drop(own).foldIndexed(struckOwn + ridersSpent(hitting, riding)) { index, so, hits -> so.dealing(own + index, hits) }
     } else {
         struckOwn
     }
-    val struck = parted.droppedLast(events.size, target)
+    // The hit's damage, all its parts, is one instance of damage: Undead Fortitude weighs it once, and then, once it
+    // hurt the target, the saves damage gives it again are made once. It hurt the target however little of it Undead
+    // Fortitude left told.
+    val hurt = parted.drop(events.size).takenBy(target) > 0
+    val fortified = events + afterOwn(events).fortified(target, parted.droppedLast(events.size, target).drop(events.size), critical, rulebook, dice)
+    val struck = if (hurt) {
+        val after = afterOwn(fortified)
+        fortified + after.savedOnDamage(after.actors.getValue(target), rulebook, dice).map { Occurrence.Own(it) }
+    } else {
+        fortified
+    }
     // One hit sets off one fit of laughter at most, however many parts its damage is dealt in.
-    val laughed = if (struck.drop(events.size).damageTo(target) > 0) {
+    val laughed = if (hurt) {
         afterOwn(struck).laughed(target, parts.flatMap { hits -> hits.filterValues { it > 0 }.keys }.toSet(), rulebook, dice)
     } else {
         emptyList()
@@ -139,7 +150,7 @@ internal fun DndState.hitDealt(frame: DndFrame.ApplyHit, rolled: RolledHit, rule
     val dealt = struck + laughed
     val grappled = grappledOnAHit(hitting, action, target, dealt, rulebook)
     val left = leftOnAHit(hitting, action, target, dealt, rulebook)
-    val rode = afterOwn(dealt + grappled + left + rider).ridersLeft(hitting, riding, target, hurt, rulebook)
+    val rode = afterOwn(dealt + grappled + left + rider).ridersLeft(hitting, riding, target, ownHurt, rulebook)
     return Struck(dealt + stabilized(hitting, action, target, dealt, rulebook) + grappled + left + rider + rode, rolled.leaps)
 }
 
@@ -195,7 +206,9 @@ private class Noting(private val dice: Dice, private val faces: MutableList<Int>
  * defences make of each, from a [nonmagicalAttack] or not, a party member's share of what hurts it, and what that does,
  * all of it one instance of damage with any dealt before it to the creature as the instance [found] it ([earlier]), so
  * told downed or defeated after the last of it; then, once they hurt it, the saves damage gives it again
- * ([savedOnDamage]), and, unless it is a fit of laughter's own, the laughter it sets off ([laughed]).
+ * ([savedOnDamage]), and, unless it is a fit of laughter's own, the laughter it sets off ([laughed]). The damage is one
+ * instance for Undead Fortitude ([fortified]) and those saves, unless it is a part of a hit ([whole] false), which is
+ * dealt alone here and leaves the telling, both and the laughter to the hit, weighing all its parts together.
  */
 internal fun DndState.dealt(
     target: ActorId,
@@ -205,22 +218,26 @@ internal fun DndState.dealt(
     dice: Dice,
     laughs: Boolean = true,
     nonmagicalAttack: Boolean = false,
+    whole: Boolean = true,
     found: Actor = actors.getValue(target),
     earlier: Int = 0,
 ): List<Occurrence<DndEvent>> {
     var state = this
-    val dealtSoFar = mutableListOf<Occurrence<DndEvent>>()
+    val loop = mutableListOf<Occurrence<DndEvent>>()
     for ((type, amount) in hits) {
         val now = state.actors.getValue(target)
         val dealt = when (val taken = state.damageResponseOf(now, rulebook).taken(amount, type, nonmagicalAttack)) {
             is DamageTaken.Healed -> healedBy(now, taken.amount, rulebook)
-            is DamageTaken.Hurt -> hurtBy(now, state.partyShare(now, taken.amount), type, critical, rulebook, state.markerOf(now), found, earlier + dealtSoFar.damageTo(target))
+            is DamageTaken.Hurt -> hurtBy(now, state.partyShare(now, taken.amount), type, critical, rulebook, state.markerOf(now), found, earlier + loop.takenBy(target))
         }
-        dealtSoFar += dealt
+        loop += dealt
         state = state.afterOwn(dealt)
     }
-    val events = dealtSoFar.droppedLast(0, target)
-    if (events.damageTo(target) <= 0) return events
+    if (!whole) return loop
+    val events = fortified(target, loop.droppedLast(0, target), critical, rulebook, dice)
+    state = afterOwn(events)
+    // It was hurt however little of the damage Undead Fortitude left told.
+    if (loop.takenBy(target) <= 0) return events
     val saved = events + state.savedOnDamage(state.actors.getValue(target), rulebook, dice).map { Occurrence.Own(it) }
     return if (laughs) saved + state.laughed(target, hits.filterValues { it > 0 }.keys, rulebook, dice) else saved
 }
@@ -276,7 +293,15 @@ private fun hurtBy(
 internal fun DndState.partyShare(target: Actor, amount: Int): Int =
     if (target.side == Actor.Side.Party) (combat?.partyShare ?: difficulty.share).of(amount) else amount
 
-/** The damage these events deal [target], all told. */
+/**
+ * The damage taken by [target] in these events, all told: the damage told and what Undead Fortitude held off.
+ * Every rule that weighs the damage a creature took reads it here.
+ */
+internal fun List<Occurrence<DndEvent>>.takenBy(target: ActorId): Int = sumOf { occurrence ->
+    ((occurrence as? Occurrence.Own)?.event as? DndEvent.Damaged)?.takeIf { it.actor == target }?.let { it.amount + it.held } ?: 0
+}
+
+/** The damage these events tell [target] took, after Undead Fortitude's cut, all told. */
 internal fun List<Occurrence<DndEvent>>.damageTo(target: ActorId): Int = sumOf { occurrence ->
     when (occurrence) {
         is Occurrence.Own -> occurrence.event.damageTo(target)

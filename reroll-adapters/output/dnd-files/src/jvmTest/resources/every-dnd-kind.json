@@ -10266,6 +10266,15 @@
                     }
                 },
                 {
+                    "kind": "dnd5.5e:damaged",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "amount": 0,
+                    "critical": false,
+                    "massive": false,
+                    "type": "Slashing",
+                    "held": 8
+                },
+                {
                     "kind": "dnd5.5e:effectRanOut",
                     "actor": "rearguard:goblin-warrior-1",
                     "effect": {

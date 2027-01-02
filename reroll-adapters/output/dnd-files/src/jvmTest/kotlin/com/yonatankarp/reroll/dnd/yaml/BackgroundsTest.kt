@@ -151,25 +151,49 @@ class BackgroundsTest {
     }
 
     @Test
-    fun `a feat of another category in place of its own and a choice of tools are told`() {
+    fun `a feat of another category in place of its own is told`() {
         // Given
-        val expected = listOf(NotPlayedYet("featOr", "darkGift"), NotPlayedYet("choices.0", "tools"))
+        val expected = listOf(NotPlayedYet("featOr", "darkGift"))
 
         // When
-        val actual = readOf<BackgroundEntry>(file, "a:background/x", DARK_GIFT_AND_TOOLS).notPlayed
+        val actual = readOf<BackgroundEntry>(file, "a:background/x", DARK_GIFT).notPlayed
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a feat of another category in place of its own and a choice of tools ask nothing`() {
+    fun `a choice of tools is told`() {
+        // Given
+        val expected = listOf(NotPlayedYet("choices.0", "tools"))
+
+        // When
+        val actual = readOf<BackgroundEntry>(file, "a:background/x", TOOLS).notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a feat of another category in place of its own allows no origin feat and asks nothing`() {
         // Given
         val expected = false to emptyList<OriginQuestion>()
 
         // When
-        val background = readOf<BackgroundEntry>(file, "a:background/x", DARK_GIFT_AND_TOOLS)
+        val background = readOf<BackgroundEntry>(file, "a:background/x", DARK_GIFT)
         val actual = background.anyOriginFeat to background.questions
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a choice of tools asks nothing`() {
+        // Given
+        val expected = emptyList<OriginQuestion>()
+
+        // When
+        val actual = readOf<BackgroundEntry>(file, "a:background/x", TOOLS).questions
 
         // Then
         assertEquals(expected, actual)
@@ -258,8 +282,10 @@ class BackgroundsTest {
     }
 
     private companion object {
-        /** A background allowing a dark gift in place of its own feat and asking for a choice of tools, neither played yet. */
-        const val DARK_GIFT_AND_TOOLS =
-            "{ featOr: darkGift, id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], choices: [{ kind: tools }] }"
+        /** A background allowing a dark gift in place of its own feat, which is not played yet. */
+        const val DARK_GIFT = "{ featOr: darkGift, id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [] }"
+
+        /** A background asking for a choice of tools, which is not played yet. */
+        const val TOOLS = "{ id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], choices: [{ kind: tools }] }"
     }
 }

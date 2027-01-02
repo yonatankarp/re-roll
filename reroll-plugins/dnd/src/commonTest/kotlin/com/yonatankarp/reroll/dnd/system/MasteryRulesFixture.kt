@@ -7,6 +7,8 @@ import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.monster.SrdMonsters
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -15,7 +17,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 
 // Fights for the masteries no pregen's weapon has: the fighter made to master other SRD weapons, carrying only those.
 
-/** The rulebook of a run with the SRD's pregens and monsters, and the SRD weapons the masteries are played with. */
+/** The rulebook of a run with the SRD's pregens and monsters, the zombie among them, and the SRD weapons the masteries are played with. */
 val MASTERY_RULEBOOK: Rulebook =
     when (
         val result = Rulebook.of(
@@ -26,7 +28,9 @@ val MASTERY_RULEBOOK: Rulebook =
                 "warhammer" to SrdEquipment.warhammer, "heavy-crossbow" to SrdEquipment.heavyCrossbow,
                 "greataxe" to SrdEquipment.greataxe, "halberd" to SrdEquipment.halberd,
             ).mapKeys { (name, _) -> srdItem(name) },
-            SRD_SHIELDS, SRD_MONSTERS + TACTIC_GOBLINS + CONDITION_IMMUNE_GOBLINS + SIZED_MONSTERS + LEGENDARY_GOBLINS,
+            SRD_SHIELDS,
+            SRD_MONSTERS + TACTIC_GOBLINS + CONDITION_IMMUNE_GOBLINS + SIZED_MONSTERS + LEGENDARY_GOBLINS +
+                (Monster.Id(SRD_ZOMBIE) to SrdMonsters.zombie),
             items = emptyMap(),
         )
     ) {
