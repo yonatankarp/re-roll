@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.state.PendingCondition
 import com.yonatankarp.reroll.dnd.system.LEGENDARY
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.armorClass
+import com.yonatankarp.reroll.dnd.system.attacksRecklesslyBy
 import com.yonatankarp.reroll.dnd.system.legendaryOptionNamed
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.dnd.view.words.Names
@@ -84,8 +85,11 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         // A Reaction taken on its own to cast a spell, or spent on a stat block's printed action, says which it was.
         is DndEvent.BudgetSpent -> event.spell?.let { "${name(event.actor)} uses ${names.nameOf(it.content)}." }
             ?: event.place?.let { place -> names.printedOf(event.actor, place, before)?.let { "${name(event.actor)} uses $it." } }
+        // A turn's marks are silent, but for the decision to attack recklessly.
+        is DndEvent.OncePerTurnUsed ->
+            if (before.actors[event.actor]?.attacksRecklesslyBy(event.mark) == true) "${name(event.actor)} attacks recklessly." else null
         is DndEvent.ActionRegained, is DndEvent.ReactionRegained,
-        is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored, is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet,
+        is DndEvent.ResourceRestored, is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet,
         is DndEvent.InspirationSpent, is DndEvent.SquaresSeen,
         is DndEvent.DamageShareLowered, is DndEvent.Moved, is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp,
         DndEvent.CombatEnded, is DndEvent.Retreated, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut, is DndEvent.EffectNarrowed,

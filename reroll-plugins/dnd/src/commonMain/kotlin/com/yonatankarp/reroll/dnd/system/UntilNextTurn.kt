@@ -43,6 +43,9 @@ internal fun Actor.attacksRecklessly(roll: EdgeRule.Roll): Boolean {
 internal val Actor.isOpenSinceItsAttack: Boolean
     get() = ATTACK_ROLLED in usedThisTurn && Feature.Activation.Effect.Lasting.Change.OpenToAttacks in changedUntilNextTurn()
 
+/** Whether [mark] is the one [this] creature's decision to attack recklessly leaves on its turn. */
+fun Actor.attacksRecklesslyBy(mark: Actor.TurnMark): Boolean = untilNextTurnUses().any { (use, _) -> use.untilNextTurnMark == mark }
+
 /** What the features [this] creature decided on since its last turn started change. */
 private fun Actor.changedUntilNextTurn(): List<Feature.Activation.Effect.Lasting.Change> =
     untilNextTurnUses().filter { (use, _) -> use.untilNextTurnMark in usedThisTurn }.flatMap { (_, effect) -> effect.changes }

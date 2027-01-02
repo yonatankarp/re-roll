@@ -17673,7 +17673,7 @@ spell's level or higher per casting).
 ## #238 CL-a 1: Reckless Attack
 
 - **Plays:** `srd52:feature/reckless-attack`, decided on the barbarian's own turn before its first attack roll, at no
-  cost and told by no line. From its next attack roll on, its Strength attacks have Advantage and attacks against it
+  cost. The decision is told, "Hollis Brand attacks recklessly.", read off its turn mark; no other mark is. From its next attack roll on, its Strength attacks have Advantage and attacks against it
   have Advantage, until its next turn starts, on others' turns too.
 - **How:** an activation at no cost, once a turn, `beforeAction`, on its user alone, is a `Lasting` with no minutes, and
   its changes are `Change.UntilNextTurn` (`AdvantageOnAttacks`, `OpenToAttacks`). Nothing is stored but two turn marks,
@@ -17685,7 +17685,7 @@ spell's level or higher per casting).
   barbarian that decides and never attacks neither gains the Advantage nor gives it.
 - **The tactics** weigh the damage Advantage adds over the turn against a quarter of what the foes' threat is worth.
 - **Told still:** a cost, another target, or another change until the next turn leaves the activation unplayed.
-- Tests: `RecklessAttackTest`, `RecklessPolicyTest`, `FeaturesTest`, `UntilNextTurnReadTest`.
+- Tests: `RecklessAttackTest`, `RecklessPolicyTest`, `RecklessLineTest`, `FeaturesTest`, `UntilNextTurnReadTest`.
 
 ## #238 CL-a 6: speed out of armour
 
