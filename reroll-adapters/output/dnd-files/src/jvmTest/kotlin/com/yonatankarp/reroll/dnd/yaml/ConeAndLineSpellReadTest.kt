@@ -41,20 +41,21 @@ class ConeAndLineSpellReadTest {
     fun `each piece of a cone or a line the rules do not play is told at its place, and no spell plays`() {
         // Given
         val rows = mapOf(
-            "a cone of the caster's choice" to (aSpellFilling("shape: cone, radius: 15", ", choice: true") to listOf(NotPlayedYet("activation.targeting", "area"))),
-            "a line for those the caster sees" to (aSpellFilling("shape: line, radius: 30", ", seen: true") to told("seen", "seen")),
-            "a cone for some kinds of creature" to (
-                aSpellFilling("shape: cone, radius: 15", ", creatureTypes: [undead]") to told("creatureTypes", "creatureTypes")
-                ),
-            "a cone of no whole squares" to (aSpellFilling("shape: cone, radius: 12") to told("area.radius", "radius")),
-            "a line of no whole squares" to (aSpellFilling("shape: line, radius: 32") to told("area.radius", "radius")),
-            "a line a part of a square wide" to (aSpellFilling("shape: line, radius: 30, width: 3") to told("area.width", "width")),
-            "a cone with a width" to (aSpellFilling("shape: cone, radius: 15, width: 5") to told("area.width", "width")),
+            "a cone of the caster's choice" to ("shape: cone, radius: 15" to ", choice: true" to listOf(NotPlayedYet("activation.targeting", "area"))),
+            "a line for those the caster sees" to ("shape: line, radius: 30" to ", seen: true" to told("seen", "seen")),
+            "a cone for some kinds of creature" to ("shape: cone, radius: 15" to ", creatureTypes: [undead]" to told("creatureTypes", "creatureTypes")),
+            "a cone of no whole squares" to ("shape: cone, radius: 12" to "" to told("area.radius", "radius")),
+            "a line of no whole squares" to ("shape: line, radius: 32" to "" to told("area.radius", "radius")),
+            "a line a part of a square wide" to ("shape: line, radius: 30, width: 3" to "" to told("area.width", "width")),
+            "a cone with a width" to ("shape: cone, radius: 15, width: 5" to "" to told("area.width", "width")),
         )
         val expected = rows.mapValues { (_, row) -> row.second to null }
 
         // When
-        val actual = rows.mapValues { (_, row) -> row.first.let { it.notPlayed to it.spell } }
+        val actual = rows.mapValues { (_, row) ->
+            val (area, more) = row.first
+            aSpellFilling(area, more).let { it.notPlayed to it.spell }
+        }
 
         // Then
         assertEquals(expected, actual)

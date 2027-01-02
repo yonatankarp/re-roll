@@ -34,6 +34,9 @@ internal class AreaAim(val square: Square, caught: List<Actor>, val score: Int) 
  * or a line from the caster is aimed toward any square but its own within the area's length (row by row), catching every
  * creature in it, scored as a cube from the caster is.
  */
+// shortcut: a cone or a line points only toward the middle of a square on the map within its length, though printed to
+// point any way its caster likes (weaker, a way between two squares or toward one off the map may catch one foe more),
+// upgrade when the player aims an area by its angle.
 internal fun DndState.aimsFor(caster: Actor, spell: Spell, area: Spell.Resolution.Save.Area, rulebook: Rulebook): List<AreaAim> {
     val combat = combat ?: return emptyList()
     val origin = combat.placement.positions[caster.id] ?: return emptyList()

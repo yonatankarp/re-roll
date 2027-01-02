@@ -1,12 +1,15 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.spellcasting.BURNING_HANDS
 import com.yonatankarp.reroll.dnd.spellcasting.CONE_OF_COLD
 import com.yonatankarp.reroll.dnd.spellcasting.LIGHTNING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.spellcasting.spellId
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -23,6 +26,16 @@ import kotlin.test.assertEquals
 
 private val WIZARDS_SQUARE = Square(5, 5)
 private val PLAYER = ActorId.PLAYER
+
+/** A made-up spell of level 1 that fills a line 30 feet long and 10 wide. */
+private val A_WIDE_BOLT = Spell(
+    spellId("wide-bolt"), Spell.Level.of(1), 30,
+    Spell.Resolution.Save(
+        Ability.Dexterity,
+        Spell.Resolution.Save.OnFail.Damages(DiceExpression.of("1d6"), DamageType.Lightning, null, null, null, halved = true),
+        Spell.Resolution.Save.Line(30, 10),
+    ),
+)
 
 /** A wizard of a level that knows [spell], which is all it knows of levelled spells. */
 private fun aWizardKnowing(spell: Spell): Actor = aWizardOnlyKnowing(spell, spell.level.value * 2 - 1, 30)
@@ -77,6 +90,19 @@ class ConeAndLineCastTest {
 
         // When
         val actual = fight.spanned(LIGHTNING_BOLT, Square(6, 5)) to fight.spanned(LIGHTNING_BOLT, Square(25, 5))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a line 10 feet wide aimed east spans the caster's row and the one to its right`() {
+        // Given
+        val fight = theWizardKnowing(A_WIDE_BOLT)
+        val expected = (6..11).flatMap { x -> listOf(Square(x, 5), Square(x, 6)) }.toSet()
+
+        // When
+        val actual = fight.spanned(A_WIDE_BOLT, Square(6, 5))
 
         // Then
         assertEquals(expected, actual)

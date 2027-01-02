@@ -17689,6 +17689,9 @@ area, and a monster's emanation.
   with at least half its square in it, the caster's own side too, none behind Total Cover from where it leaves the
   caster's square. The damage is rolled once and each creature saves in the Initiative order, as for a Fireball. It is
   offered while a foe stands within its length. The board draws the squares `FightReads.areaSquares` gives.
+- **Weaker than printed** (`shortcut:` in `Areas.kt`): it points only toward the middle of a square on the map within its
+  length, where the printed one points any way. A way between two squares, or toward one off the map, may catch one foe
+  more. The player picks a square for every area, and aiming by angle would be a new way to ask.
 - **Words** (`Figures.reach` in dnd-view, allowed by the coordinator on #238): "Self, 15-ft cone" and "Self, 100-ft line,
   5 ft wide".
 - **Unlocked, srd52:** `srd52:spell/burning-hands`, `srd52:spell/cone-of-cold` and `srd52:spell/lightning-bolt`, with their
@@ -17760,9 +17763,9 @@ area, and a monster's emanation.
 
 ### Tests and mutants
 
-- `ConeAndLineCastTest` (8), `ConeAndLineSpellReadTest` (2), `ShippedSpellsTest` (a row for each of the three spells),
-  `SpellCensusTest`, `FightFiguresTest` (a cone's, a line's and a cube's reach in words). Three read tests that used
-  Burning Hands as a spell not played use Wall of Ice.
+- `ConeAndLineCastTest` (9), `ConeAndLineSpellReadTest` (2), `ShippedSpellsTest` (a row for each of the three spells),
+  `SpellCensusTest`, `FightFiguresTest` (a cone's, a line's and a cube's reach in words). Two read tests that used
+  Burning Hands as a spell not played use Wall of Ice (`SpellStepsTest`, `SpellsNotPlayedTest`).
 - `MonsterAreaAimTest` (13), `MonsterEmanationSaveTest` (9), `MonsterAreaSaveReadTest` (the emanation's row, and its
   range, a ring and a wall told), `MonstersTest` (the five srd52 emanations, the areas by shape and the stat blocks that
   play all). `MonsterAreaSaveTest`'s two scenarios with another foe to aim at were laid out again, so that each still
@@ -17783,7 +17786,8 @@ area, and a monster's emanation.
   range read; a ring read as an emanation.
 - **From the validator's first round**, each now killed: the monster not counted among its own side, an area aimed at
   the creature that charmed it, and a foe that only another aim catches not offered (`MonsterAreaAimTest`); an area from
-  the caster for some kinds of creature played on everyone (`ConeAndLineSpellReadTest`).
+  the caster for some kinds of creature played on everyone (`ConeAndLineSpellReadTest`). From its fourth: every hero's
+  line laid 5 feet wide by the rules (`ConeAndLineCastTest`).
 - **Names told again.** Tests and comments that said no cone or line from a caster plays, or that any area from one is
   aimed at a neighbour, say so now of a cube, a sphere or an emanation alone (`AimsTest`, `SeenTargetsReadTest`,
   `ThunderwaveReadTest`).
