@@ -96,6 +96,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
             packTactics = defences.packTactics,
             passage = defences.passage,
             undeadFortitude = defences.undeadFortitude,
+            regeneration = defences.regeneration,
         )
         MonsterEntry(id, replaces, library, name, monster, printed.withIndex().filter { it.value.unmarked }.map { it.index }.toSet())
     } else {
@@ -159,6 +160,7 @@ private class Defences {
     var packTactics = false
     var passage: Passage? = null
     var undeadFortitude = false
+    var regeneration: Int? = null
 
     fun take(trait: MonsterTrait) {
         when (trait) {
@@ -175,6 +177,7 @@ private class Defences {
             MonsterTrait.PackTactics -> packTactics = true
             is MonsterTrait.MovesThrough -> passage = trait.passage
             MonsterTrait.UndeadFortitude -> undeadFortitude = true
+            is MonsterTrait.Regenerates -> regeneration = trait.hp
         }
     }
 

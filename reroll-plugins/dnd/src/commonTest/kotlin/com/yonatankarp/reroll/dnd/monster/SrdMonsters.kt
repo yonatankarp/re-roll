@@ -194,6 +194,25 @@ object SrdMonsters {
         immuneToExhaustion = true,
         undeadFortitude = true,
     )
+
+    /**
+     * The oni, resisting Cold damage, with Regeneration of 10: its Claw alone of its actions, the rest left out, as no
+     * test here needs them.
+     */
+    val oni = Monster(
+        17, 119, abilityScores(19, 11, 16, 14, 12, 15), 3, 2,
+        listOf(action("Claw", 7, 10, printed("1d12", 4, DamageType.Slashing), printed("2d8", null, DamageType.Necrotic))),
+        null,
+        initiative = 0,
+        speed = 30,
+        size = Size.Large,
+        damageResponse = DamageResponse(emptyList(), setOf(DamageType.Cold), emptySet(), emptySet(), emptySet()),
+        advantageDamage = null,
+        bonusTactics = emptySet(),
+        creatureType = CreatureType.Fiend,
+        saves = setOf(Ability.Dexterity, Ability.Constitution, Ability.Wisdom, Ability.Charisma),
+        regeneration = 10,
+    )
     val guardCaptain = Monster(
         18, 75, abilityScores(18, 14, 16, 12, 14, 13), 2, 2,
         listOf(

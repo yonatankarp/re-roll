@@ -16925,6 +16925,56 @@ damage is Radiant or from a Critical Hit; on a success it drops to 1 Hit Point i
   | `except` read as played | `undead fortitude sparing another type is told and gives nothing` |
   | the trait not handed to the stat block | `undead fortitude is read untold` |
 
+## #314 Regeneration plays where nothing stops it
+
+Rules text: `sources/srd52/text/11-monsters-and-animals.txt`. The oni and the shield guardian: the creature regains 10
+Hit Points at the start of each of its turns if it has at least 1 Hit Point. The troll (15) and the troll limb (5):
+it regains them at the start of each of its turns; if it takes Acid or Fire damage, the trait doesn't function on its
+next turn; it dies only if it starts its turn with 0 Hit Points and doesn't regenerate.
+
+- **Read** (`MonsterPassiveFile`, `MonsterTrait.Regenerates`, `MonsterFile`'s `Defences`). `passives: [{ kind:
+  regeneration, hp: N, stoppedBy: [] }]` is read into `Monster.regeneration` (null unless printed) and is no longer
+  told. A `stoppedBy` listing any type is told (`passives.N.stoppedBy`), and so are `cures: true` and `bloodied: true`,
+  which the importer writes; each leaves the passive out whole. `Monster.leavingOut` keeps it.
+- **Played** (`system/Regeneration.kt`, `regenerated`, called in `TurnSteps`' `passing` as the next creature's turn
+  starts, before its recharges). A creature with no character whose stat block (its form's, if it has taken one) prints
+  it, at 1 Hit Point or more and under nothing that keeps it from regaining Hit Points (`cannotHeal`), regains the
+  printed number up to its maximum, told as a `Healed`. A creature at 0 is dead and its turn is passed over, so it never
+  regenerates. It rolls no dice.
+- **Weaker than printed.** The troll and the troll limb don't regenerate at all (their passive is told, as before this
+  slice): playing them needs a mark kept from the Acid or Fire damage to the start of the troll's next turn, and a troll
+  at 0 Hit Points that is not dead until its turn starts, which the fight's end, the turn order, the party's targeting,
+  XP, loot and the view all read as dead today. That waits on the coordinator (the save shape and the plain question
+  are in the slice's report). A character in a regenerating form doesn't regenerate (`build != null`), as with Pack
+  Tactics; no SRD form a character can take prints it.
+- **Not changed.** No new event, stored state, kernel, port or view change.
+- **Fighter's Survivor.** `features/fighter.yaml`'s `kind: regeneration` (Heroic Rally: 5 plus the Constitution
+  modifier at the start of each turn while Bloodied with at least 1 Hit Point) is a feature's passive, read by the
+  feature reader, and is still told; `slowRegeneration` is another rule and is untouched.
+- **Tests.** `RegenerationTest` (8, the SRD oni transcribed in `SrdMonsters.oni`, its Claw alone): at 100 it regains
+  10 as its turn starts; at 115 only 4; at its maximum nothing; at 1 it regains 10; at 0 its turn is passed over;
+  under No Healing nothing; its own turn ending nothing; a goblin warrior nothing. Each turn passes on no dice, so a
+  draw would fail it. `MonsterRecoveryReadTest` (3 more: read untold with an empty `stoppedBy`; `stoppedBy`, `cures`
+  and `bloodied` each told and giving nothing; the shipped oni and shield guardian regenerate 10 and the troll and its
+  limb nothing). `MonsterPassivesTest`'s row of a passive told by its kind is severed limbs now. `PlayedKindsTest`: 28
+  of 262 kinds of passive.
+- **Possible follow-up (tactics).** Once the troll plays, companions could prefer Acid or Fire against it, and finish it
+  at 0 with either.
+- **Mutants** (each killed):
+
+  | defect | killed by |
+  |---|---|
+  | no cap at the maximum | `the oni at 115 hit points regains only the 4 up to its maximum`, `the oni at its maximum regains nothing` |
+  | regenerates under No Healing | `the oni kept from regaining hit points regains nothing` |
+  | one Hit Point more | `the oni at 100 hit points regains 10 as its turn starts`, `the oni at 1 hit point regains 10` |
+  | needs 2 Hit Points | `the oni at 1 hit point regains 10` |
+  | a regain of 0 told | `the oni at its maximum regains nothing` |
+  | the creature whose turn ends regenerates | `the oni's own turn ending regains it nothing` and three more |
+  | not played as the turn starts | `the oni at 100 hit points regains 10 as its turn starts` and two more |
+  | `stoppedBy` read as played | `each piece of regeneration the rules do not play is told and gives nothing`, the shipped census |
+  | `bloodied` read as played | `each piece of regeneration the rules do not play is told and gives nothing` |
+  | not handed to the stat block | `regeneration that nothing stops is read untold`, the shipped census |
+
 ## #314 H: older books' backgrounds, and what a Custom Lineage-like species still needs
 
 Approved by the owner on 2026-12-27 (item H on #314). Every 2014 background, such as `basic-rules-2014:background/folk-hero`,

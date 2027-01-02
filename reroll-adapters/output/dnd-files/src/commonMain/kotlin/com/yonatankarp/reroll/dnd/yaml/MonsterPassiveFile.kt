@@ -7,7 +7,7 @@ import com.yonatankarp.reroll.yaml.system.Values
 /**
  * What a stat block's passive gives the monster, by its `kind`: Resistance, Vulnerability or Immunity to a type of
  * damage, a Resistance or Immunity maybe only against nonmagical attacks, damage it absorbs, Immunity to a condition or to Exhaustion, tactics it can take with its Bonus Action, and dice it deals
- * besides on a hit with Advantage, Disadvantage on rolls in the light that harms it, Advantage on saves against spells (Magic Resistance), moving through other creatures' spaces, and Advantage on attack rolls against a creature an ally stands beside (Pack Tactics), and a save against dropping to 0 Hit Points (Undead Fortitude). An immunity held only while the monster is Bloodied is told and left out. A passive with any piece the rules do not play is left out whole, and each piece told; so is every other
+ * besides on a hit with Advantage, Disadvantage on rolls in the light that harms it, Advantage on saves against spells (Magic Resistance), moving through other creatures' spaces, and Advantage on attack rolls against a creature an ally stands beside (Pack Tactics), a save against dropping to 0 Hit Points (Undead Fortitude), and Hit Points regained as each turn starts (Regeneration). An immunity held only while the monster is Bloodied is told and left out. A passive with any piece the rules do not play is left out whole, and each piece told; so is every other
  * kind the content knows of.
  */
 internal val MONSTER_PASSIVE: Reads<MonsterTrait> = kinded(
@@ -34,6 +34,13 @@ internal val MONSTER_PASSIVE: Reads<MonsterTrait> = kinded(
         "undeadFortitude" to {
             notPlayed("except")
             MonsterTrait.UndeadFortitude.takeIf { allPlayed }
+        },
+        // Regeneration that some damage stops, that ends a condition too, or that works only while Bloodied is told.
+        "regeneration" to {
+            val hp = required("hp", Values.whole(least = 1))
+            notPlayed("stoppedBy")
+            notPlayedWhenTrue("cures", "bloodied")
+            hp?.let(MonsterTrait::Regenerates)?.takeIf { allPlayed }
         },
         "bonusTactics" to { tactics()?.let(MonsterTrait::BonusTactics) },
         "extraDamage" to { advantageDamage() },

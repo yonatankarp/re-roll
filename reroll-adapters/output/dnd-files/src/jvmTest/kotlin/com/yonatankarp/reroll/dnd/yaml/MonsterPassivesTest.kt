@@ -99,7 +99,7 @@ class MonsterPassivesTest {
         // Given
         val rows = mapOf(
             "a modifier other than a damage defence is told by its kind" to ("passives: [{ kind: modifier, modifier: { kind: advantage, on: checks } }]" to listOf(NotPlayedYet("passives.0.modifier", "advantage"))),
-            "regeneration is told by its kind" to ("passives: [{ kind: regeneration, hp: 10 }]" to listOf(NotPlayedYet("passives.0", "regeneration"))),
+            "severed limbs are told by their kind" to ("passives: [{ kind: severedLimbs, monster: 'a:monster/y' }]" to listOf(NotPlayedYet("passives.0", "severedLimbs"))),
             "extra dice on another occasion are told by it" to ("passives: [{ kind: extraDamage, dice: 1d4, when: always }]" to listOf(NotPlayedYet("passives.0.when", "always"))),
         )
         val expected = rows.mapValues { (_, row) -> row.second }
