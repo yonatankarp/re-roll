@@ -666,6 +666,10 @@ classDiagram
         +area: Monster.SaveAction.Area
         +feet: Int
     }
+    class `ReadCut` {
+        +amount: Amount
+        +deflects: Int
+    }
     class `ReadRampage` {
         +makes: String
         +uses: Monster.Action.Uses.PerDay
@@ -726,6 +730,10 @@ classDiagram
         +count: Int
         +reach: Feature.Activation.Reach
         +within: Int?
+    }
+    class `SizedReach` {
+        +largest: Size?
+        +reach: Feature.Activation.Reach
     }
     class `Spared` {
         +exhaustionImmune: Boolean
@@ -888,6 +896,12 @@ classDiagram
     class `UsedFeature.ActionStrike` {
         <<data object>>
     }
+    class `UsedFeature.CutsAHit` {
+        +cut: Passive.CutsAHit
+    }
+    class `UsedFeature.HalvesAHit` {
+        <<data object>>
+    }
     class `UsedFeature.Lucky` {
         <<data>>
         +spends: Pool
@@ -895,6 +909,10 @@ classDiagram
     }
     class `UsedFeature.OnTurn` {
         +activation: Feature.Activation
+    }
+    class `UsedFeature.Rides` {
+        <<data>>
+        +rider: Passive.HitRider
     }
     class `UsedFeature.RollsAgain` {
         <<data>>
@@ -1063,8 +1081,11 @@ classDiagram
     `SureDoes` <|.. `SureDoes.Shift`
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
     `UsedFeature` <|.. `UsedFeature.ActionStrike`
+    `UsedFeature` <|.. `UsedFeature.CutsAHit`
+    `UsedFeature` <|.. `UsedFeature.HalvesAHit`
     `UsedFeature` <|.. `UsedFeature.Lucky`
     `UsedFeature` <|.. `UsedFeature.OnTurn`
+    `UsedFeature` <|.. `UsedFeature.Rides`
     `UsedFeature` <|.. `UsedFeature.RollsAgain`
     `UsedFeature` <|.. `UsedFeature.StrikesBack`
     `UsedFeature` <|.. `UsedFeature.SwapsInitiative`

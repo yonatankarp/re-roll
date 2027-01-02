@@ -45,7 +45,7 @@ classDiagram
         +rampage: Rampage?
         +recharges: List#lt;Monster.Action.Uses.Recharge#gt;
         +redirects: Map#lt;Int, Monster.Redirect#gt;
-        +regeneration: Int?
+        +regeneration: Monster.Regeneration?
         +saveAction(place: Int) Monster.SaveAction?
         +saveActions: Map#lt;Int, Monster.SaveAction#gt;
         +saveModifier(ability: Ability) Int
@@ -239,6 +239,10 @@ classDiagram
         <<data>>
         +name: String
     }
+    class `Monster.Regeneration` {
+        +hp: Int
+        +stoppedBy: Set#lt;DamageType#gt;
+    }
     class `Monster.Save` {
         +ability: Ability
         +afflicts: List#lt;Monster.Afflict#gt;
@@ -418,6 +422,7 @@ classDiagram
     `Monster` *-- `Monster.Parry` : parries
     `Monster` *-- `Monster.Printed` : printed, whole
     `Monster` *-- `Monster.Redirect` : redirects
+    `Monster` *-- `Monster.Regeneration` : regeneration
     `Monster` *-- `Monster.SaveAction` : saveActions, saveReactions
     `Monster` *-- `Monster.Shape` : other, shape, shapes
     `Monster` *-- `Monster.SureAction` : sureActions
