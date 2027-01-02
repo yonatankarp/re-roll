@@ -46,7 +46,7 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.ConcentrationStarted ->
             "${name(event.actor)} is concentrating on ${names.sourceOf(event.source)}."
         is DndEvent.ConcentrationEnded -> "${name(event.actor)} stops concentrating."
-        is DndEvent.DeathSaveRolled -> "${name(event.actor)} rolls a death saving throw: ${event.counts}."
+        is DndEvent.DeathSaveRolled -> "${name(event.actor)} rolls a death saving throw: ${event.natural?.let { "rolled $it (counts as ${event.counts})" } ?: event.counts}."
         is DndEvent.Stabilized -> "${name(event.actor)} is stable."
         is DndEvent.InspirationGranted -> "${name(event.actor)} gains Heroic Inspiration."
         is DndEvent.TreasureFound -> found(event)

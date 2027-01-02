@@ -22,8 +22,8 @@ private fun savingAs(build: CharacterBuild, vararg faces: Int, exhaustion: Int =
     return ARENA_RULES.runFrame(DndFrame.TakeAction(PLAYER, TurnChoice.DeathSave), fight, ScriptedDice(faces.toList())).events
 }
 
-private fun rolled(counts: Int, total: Int, setAside: Int?): List<Occurrence<DndEvent>> =
-    listOf(Occurrence.Own(DndEvent.DeathSaveRolled(PLAYER, face(counts), total, setAside?.let(::face))))
+private fun rolled(counts: Int, total: Int, setAside: Int?, natural: Int? = null): List<Occurrence<DndEvent>> =
+    listOf(Occurrence.Own(DndEvent.DeathSaveRolled(PLAYER, face(counts), total, setAside?.let(::face), natural?.let(::face))))
 
 class SurvivorDeathSaveTest {
     @Test
@@ -39,12 +39,24 @@ class SurvivorDeathSaveTest {
     }
 
     @Test
-    fun `an 18 counts as a 20`() {
+    fun `an 18 counts as a 20, and is told as the 18 it was`() {
+        // Given
+        val expected = rolled(counts = 20, total = 20, setAside = 4, natural = 18)
+
+        // When
+        val actual = savingAs(aFighterKnowing(SURVIVOR), 18, 4)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a 20 is a 20, with no other face to tell`() {
         // Given
         val expected = rolled(counts = 20, total = 20, setAside = 4)
 
         // When
-        val actual = savingAs(aFighterKnowing(SURVIVOR), 18, 4)
+        val actual = savingAs(aFighterKnowing(SURVIVOR), 20, 4)
 
         // Then
         assertEquals(expected, actual)
@@ -65,7 +77,7 @@ class SurvivorDeathSaveTest {
     @Test
     fun `exhaustion takes two a level off the 20 an 18 counts as`() {
         // Given
-        val expected = rolled(counts = 20, total = 18, setAside = 4)
+        val expected = rolled(counts = 20, total = 18, setAside = 4, natural = 18)
 
         // When
         val actual = savingAs(aFighterKnowing(SURVIVOR), 4, 18, exhaustion = 1)

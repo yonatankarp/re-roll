@@ -30,7 +30,7 @@ internal fun Actor.deathSaving(state: DndState, dice: Dice, rulebook: Rulebook, 
         DeathSave.Revived, DeathSave.Success -> 0
         is DeathSave.Failures -> outcome.count
     }
-    val rolled = Occurrence.Own(DndEvent.DeathSaveRolled(id, counts, total, made.setAside))
+    val rolled = Occurrence.Own(DndEvent.DeathSaveRolled(id, counts, total, made.setAside, made.natural.takeIf { it != counts }))
     if (deathSaves.failures + failures < Actor.DeathSaves.MOST) return listOf(rolled)
     return listOf(rolled, Occurrence.Told(NarrativeEvent.ActorDefeated(id)))
 }

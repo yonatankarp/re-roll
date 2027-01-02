@@ -17708,13 +17708,17 @@ spell's level or higher per casting).
   none. The text says "can"; it is never worth refusing, so nobody is asked.
 - **Survivor** (`srd52:feature/survivor`), whole: Death Saving Throws roll two d20s and keep the higher, an 18 or 19
   kept counts as a 20, and 5 and the Constitution modifier are regained as the turn starts while Bloodied with at
-  least 1 Hit Point. The log tells the face it counts as, a 20, and the other d20 as set aside.
+  least 1 Hit Point. `DeathSaveRolled` keeps the face the die showed
+  (`natural`) where it counts as another, a save shape the coordinator approved: written only then, and refused as a
+  `SaveFlaw` at or above the face it counts as. The line reads "rolled 18 (counts as 20)", the journal "18 (counts as 20)"
+  and what was added to the 20, and the die on the table shows its 18.
 - **A fight's first turn (weaker, `shortcut:`).** It starts without a turn passing to it, as with Regeneration, so the
   character taking it gets neither the Hit Points nor the Inspiration on it.
 - **Superior Critical** played before. **Tactical Master is told:** it needs the mastery chosen attack by attack.
 - **Told still:** another rider on a miss; Hit Points regained each turn whatever is left, or until some damage stops
   them, on a character.
-- Tests: `StudiedAttacksTest`, `TurnStartFeaturesTest`, `SurvivorDeathSaveTest`, `LaterFighterReadTest`.
+- Tests: `StudiedAttacksTest`, `TurnStartFeaturesTest`, `SurvivorDeathSaveTest`, `DeathSaveNaturalTest`,
+  `DeathSaveNaturalSavedTest`, `RaisedDeathSaveTest`, `LaterFighterReadTest`.
 
 ## #238 CL-a 8: the Ranger's and the Rogue's later features
 
