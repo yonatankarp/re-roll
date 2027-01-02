@@ -42,6 +42,7 @@ classDiagram
         +rampage: Rampage?
         +recharges: List#lt;Monster.Action.Uses.Recharge#gt;
         +redirects: Map#lt;Int, Monster.Redirect#gt;
+        +regeneration: Int?
         +saveAction(place: Int) Monster.SaveAction?
         +saveActions: Map#lt;Int, Monster.SaveAction#gt;
         +saveModifier(ability: Ability) Int
@@ -53,6 +54,7 @@ classDiagram
         +stats() Stats
         +sureAction(place: Int) Monster.SureAction?
         +sureActions: Map#lt;Int, Monster.SureAction#gt;
+        +undeadFortitude: Boolean
         +usesAt(place: Int) Monster.Action.Uses?
         +waterSusceptible: Boolean
     }

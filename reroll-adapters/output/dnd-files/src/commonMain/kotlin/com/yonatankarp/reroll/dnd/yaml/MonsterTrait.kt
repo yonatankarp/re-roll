@@ -42,6 +42,12 @@ internal sealed interface MonsterTrait {
     /** Dice its hits deal besides when the attack roll had Advantage. */
     data class AdvantageDamage(val dice: DiceExpression) : MonsterTrait
 
+    /** A Constitution save against damage that drops it to 0 Hit Points, to drop to 1 instead, as a zombie's Undead Fortitude. */
+    data object UndeadFortitude : MonsterTrait
+
+    /** The [hp] it regains as each of its turns starts while it has at least 1 Hit Point, as an oni's Regeneration. */
+    data class Regenerates(val hp: Int) : MonsterTrait
+
     /** Moving through other creatures' spaces, as an air elemental's Air Form. */
     data class MovesThrough(val passage: Passage) : MonsterTrait
 }

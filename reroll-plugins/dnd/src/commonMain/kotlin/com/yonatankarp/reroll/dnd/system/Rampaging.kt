@@ -39,7 +39,7 @@ internal fun DndState.rampaged(
     val ready = combat?.current == attacker && rampaging.budget.bonusAction && !rampaging.isHalted &&
         rampaging.spent[resource] < rampage.uses.most && !rampaging.barredFrom(KnownAction.Id.Printed(rampage.attack), rulebook)
     val alreadyBloodied = struck.isBloodied(rulebook)
-    if (!ready || !alreadyBloodied || dealt.damageTo(target) <= 0) return SystemResult()
+    if (!ready || !alreadyBloodied || dealt.takenBy(target) <= 0) return SystemResult()
     val after = afterOwn(dealt)
     val mover = after.actors.getValue(attacker)
     val attack = mover.knownActions(rulebook).single { it.id == KnownAction.Id.Printed(rampage.attack) }

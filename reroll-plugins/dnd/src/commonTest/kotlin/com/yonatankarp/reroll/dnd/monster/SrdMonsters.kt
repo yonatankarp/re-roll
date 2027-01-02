@@ -176,6 +176,43 @@ object SrdMonsters {
         bonusTactics = emptySet(),
         creatureType = CreatureType.Beast,
     )
+
+    /** The zombie, immune to Poison damage and the Poisoned condition, with Undead Fortitude. */
+    val zombie = Monster(
+        8, 15, abilityScores(13, 6, 16, 3, 6, 5), 2, 1,
+        listOf(action("Slam", 3, 5, printed("1d8", 1, DamageType.Bludgeoning))),
+        null,
+        initiative = -2,
+        speed = 20,
+        size = Size.Medium,
+        damageResponse = immuneTo(DamageType.Poison),
+        advantageDamage = null,
+        bonusTactics = emptySet(),
+        creatureType = CreatureType.Undead,
+        saves = setOf(Ability.Wisdom),
+        conditionImmunities = setOf(Condition.Poisoned),
+        immuneToExhaustion = true,
+        undeadFortitude = true,
+    )
+
+    /**
+     * The oni, resisting Cold damage, with Regeneration of 10: its Claw alone of its actions, the rest left out, as no
+     * test here needs them.
+     */
+    val oni = Monster(
+        17, 119, abilityScores(19, 11, 16, 14, 12, 15), 3, 2,
+        listOf(action("Claw", 7, 10, printed("1d12", 4, DamageType.Slashing), printed("2d8", null, DamageType.Necrotic))),
+        null,
+        initiative = 0,
+        speed = 30,
+        size = Size.Large,
+        damageResponse = DamageResponse(emptyList(), setOf(DamageType.Cold), emptySet(), emptySet(), emptySet()),
+        advantageDamage = null,
+        bonusTactics = emptySet(),
+        creatureType = CreatureType.Fiend,
+        saves = setOf(Ability.Dexterity, Ability.Constitution, Ability.Wisdom, Ability.Charisma),
+        regeneration = 10,
+    )
     val guardCaptain = Monster(
         18, 75, abilityScores(18, 14, 16, 12, 14, 13), 2, 2,
         listOf(

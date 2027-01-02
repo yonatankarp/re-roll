@@ -162,7 +162,7 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
 /**
  * The events added since the first golden save: two creatures trading places in the Initiative order, a Rage
  * extended, a command's halt ended, Hit Points lowered to a maximum that fell, damage with the Death Saving Throws
- * it left, a hold that ran out, a Rage narrowed to the turn it started, the party put in two environmental effects,
+ * it left, damage Undead Fortitude held off, a hold that ran out, a Rage narrowed to the turn it started, the party put in two environmental effects,
  * a supernatural gift granted, a tool missing, three hours passing, a disease caught, fought and cured, a Long
  * Rest a disease hampered, the thief's ordeal eased to 3 and the thief revived with 2 Hit Points, a fight begun under
  * a plan keeping monsters out, a fight begun among objects, attacks on them, one damaged and destroyed, a fear left for the
@@ -176,6 +176,7 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.HaltEnded(PLAYER, THE_ROGUE),
     DndEvent.HitPointsLowered(PLAYER, 24),
     DndEvent.Damaged(PLAYER, 4, critical = false, massive = false, type = DamageType.Slashing, deathSaves = Actor.DeathSaves(1, 2)),
+    DndEvent.Damaged(THE_GOBLIN, 0, critical = false, massive = false, type = DamageType.Slashing, held = 8),
     DndEvent.EffectRanOut(THE_GOBLIN, HOLD_PERSON),
     DndEvent.EffectNarrowed(PLAYER, RAGING),
     DndEvent.EnvironmentEntered(listOf(EXTREME_COLD, THIN_ICE)),
