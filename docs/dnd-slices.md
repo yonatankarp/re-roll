@@ -17382,8 +17382,10 @@ Lane SH, after SH2, the save shape approved by the coordinator (#309, 2027-01-02
   name, breathes the form's (`FormPoolsSavedTest`).
 - **Recharges.** A stat block's recharges roll only as its creature's turn starts while it plays that stat block: in a
   form, for the form's spent pools alone, and in its true form for its own; a character in a form rolls for the
-  form's. So what a form spent stays spent once the form ends, until the form's own recharge or a rest, and taking the
-  form again does not refresh it.
+  form's. So what a form spent stays spent once the form ends, until the form's own recharge while it is played or a
+  Long Rest, which gives back every use of every form's stat block (SH3 fixes, `Actor.Spent.afterRest`), and taking
+  the form again does not refresh it. Weaker than printed: a Short Rest gives a form's Recharge back none, where a stat
+  block's Recharge comes back on any rest (`shortcut:` there).
 - **Weaker than printed, recorded.** Out of a form its spent recharges never roll (`shortcut:` in `MonsterUses.kt`),
   where a recharge is printed to roll at the start of each of the creature's turns: a form left and taken again keeps
   what it spent. Upgrade if a form's pools get clocks of their own.
@@ -17437,8 +17439,8 @@ features and proficiencies where the form says so (`Modifier.Form.keeps`).
   with the farthest Darkvision its kept features give.
 - **Saves:** the higher of the form's printed modifier and its own, the modifier of the score it has now with its own
   proficiency bonus where it is proficient and the form keeps its proficiencies.
-- **Checks:** its own proficiencies with the score it has now where the form keeps them, else the form's ability
-  modifier alone. Weaker than printed: a form's printed skill modifiers are not read, so a form whose skill is higher
+- **Checks:** its own proficiencies with the score it has now where the form keeps them, else that score's
+  modifier alone (its own mind's where the form keeps it, the validator's findings below). Weaker than printed: a form's printed skill modifiers are not read, so a form whose skill is higher
   than the character's check is checked lower (a `shortcut:` in `AbilityCheck.kt`).
 - **Kept:** Intelligence, Wisdom and Charisma where the form keeps its mind; Hit Points, Hit Dice and the Hit Point
   maximum; its creature type where the form keeps it; Concentration; and, where the form keeps its features, the
@@ -17449,8 +17451,7 @@ features and proficiencies where the form says so (`Modifier.Form.keeps`).
   still tells `keep: [mind, features, proficiencies]`: a spell's target may be a monster, which plays its form's stat
   block whole, and keeping its own mind or features there would need a stat block mixed of two. srd52's Wild Shape and
   True Polymorph data are unchanged.
-- Left as they were: the reaction files (RX's) still read `build.passives`, so a kept feature's reaction in a form waits
-  on them; weapon paths (Mastery, a Heavy weapon's Disadvantage, object attacks) read the character's own scores, and a
+- Left as they were: weapon paths (Mastery, a Heavy weapon's Disadvantage, object attacks) read the character's own scores, and a
   character in a form wields no weapon. Exposure's Constitution grace and a Hit Die's Constitution modifier read the
   score it has now, the form's in a form.
 - Tests: `FormNumbersTest` (16), a dwarf druid of level 5 given a form directly: the SRD's wolf (Armor Class, the Bite
@@ -17462,3 +17463,31 @@ features and proficiencies where the form says so (`Modifier.Form.keeps`).
   form keeps none; the mind kept though the form keeps none; a save's higher of two dropped, or its proficiency kept
   though the form keeps none; a character never immune to a condition in a form; and a character's senses ignoring
   its form's.
+
+## #238 SH3, the validator's findings
+
+Three paths played stronger than printed, and are fixed:
+
+- **Checks with the mind kept and the proficiencies not:** such a check read the form's Intelligence, Wisdom and
+  Charisma. It now reads the score the character has now (`numbers`), as a save does: srd52's Wild Shape keeps the
+  mind and features, so a druid in a wolf's form checks Wisdom with its own.
+- **Features in a form that keeps none:** a feature's Reaction (striking back, making a foe roll again, Alert's swap
+  of Initiative), its uses on a turn, its extensions and the threat it weighs went on in a form that keeps no features.
+  Each now reads `Actor.features`, as `Actor.passives` reads their passives: every feature out of a form; in a form,
+  the class features and feats where the form keeps its features, and none where it keeps none. Species traits never
+  play in a form, kept features or not (`CharacterBuild.classAndFeatFeatures`).
+- **Initiative in a form:** it read the character's own Dexterity. In a form it is the form's Dexterity modifier and
+  the proficiency bonus of each kept feature that adds it, as Alert (`initiativeBonus`, now handed the rulebook).
+
+And a Long Rest gives back every use of a form's stat block (`Actor.Resource.Pool.ofAForm`, the section on SH2b
+above). The rules name a stat block's pool by the action whose uses it counts, the creature's own or its form's
+(`Actor.actionSpending`, `Monster.actionSpending`): the ape's `recharge:rock` and its ape form's are both "Rock", a
+Rampage's pool "Rampage"; the log's line for it waits on the view.
+
+- Tests: `FormKeptTest` (12) on the druid of `FormFixture.kt` (the fixtures `FormNumbersTest` shares): a Wisdom check
+  with the mind kept and no proficiencies, Athletics without its proficiency bonus, Initiative in the swarm's lower
+  Dexterity, a Constitution save with the wolf's lower score, a Ring of Protection giving nothing in a form, features
+  kept without the mind and the mind without features, the farther of two Darkvisions where the feature's is, a form's
+  printed Resistance and Swim Speed, and the features a form leaves usable; `RollAgainTest`, the wizard's feat in a
+  form keeping its features and keeping none; `FormPoolsTest`, a goblin warrior in an ape's form rolling for the
+  form's rock, a Long Rest, and the rock named; `ShapedNamesTest`, a goblin in the werewolf's form naming its Bite.

@@ -78,7 +78,7 @@ internal fun startFight(
         ?: Terrain(placement.grid, Walls(emptySet(), emptySet()), emptySet(), emptySet(), emptySet(), sunlit = encounter.sunlight)
     val terrain = if (encounter.underwater) ground.underwater() else ground
     val fighters =
-        party.map { it to partyInitiative(it) } + monsters.map { it.actor to it.monster.initiative }
+        party.map { it to partyInitiative(it, rulebook) } + monsters.map { it.actor to it.monster.initiative }
 
     // Before Initiative is rolled no one is yet behind a count, as the party lights what it carries.
     fun started(order: List<ActorId>, share: PartyShare?, initiatives: Map<ActorId, Int> = emptyMap()) = DndEvent.CombatStarted(
@@ -187,8 +187,8 @@ private fun rolledInitiative(actor: Actor, initiative: Int, caught: Actor.Side?,
 }
 
 /** A party member's Initiative: what its character adds to the roll. */
-private fun partyInitiative(actor: Actor): Int =
-    actor.initiativeBonus(checkNotNull(actor.build) { "${actor.id.value} has no character to fight with" })
+private fun partyInitiative(actor: Actor, rulebook: Rulebook): Int =
+    actor.initiativeBonus(checkNotNull(actor.build) { "${actor.id.value} has no character to fight with" }, rulebook)
 
 /**
  * [this] fresh monster as the party left it when it last ran from the fight, kept as it was; fresh when there is no

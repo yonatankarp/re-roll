@@ -187,13 +187,16 @@ classDiagram
     }
     class `Actor.Resource` {
         <<sealed interface>>
+        ~FORM: String$
         +of(name: String)$ Actor.Resource
         +parse(name: String)$ Actor.Resource?
     }
     class `Actor.Resource.HitDice` {
         <<data object>>
     }
-    class `Actor.Resource.Pool`
+    class `Actor.Resource.Pool` {
+        ~ofAForm: Boolean
+    }
     class `Actor.Resource.SpellSlot` {
         <<data>>
         +level: Int

@@ -263,9 +263,15 @@ class Actor(
             override fun hashCode(): Int = name.hashCode()
 
             override fun toString(): String = name
+
+            /** Whether it is a pool of a form's stat block, kept apart from its bearer's own under the form's name. */
+            internal val ofAForm: Boolean get() = name.startsWith(FORM)
         }
 
         companion object {
+            /** What a form's pool's name starts with, before the form's stat block and the pool's own name. */
+            internal const val FORM = "form:"
+
             /** The resource [name] names; null for a blank name. */
             fun parse(name: String): Resource? {
                 val level = name.removePrefix(SLOT).takeIf { name.startsWith(SLOT) }?.toIntOrNull()
@@ -312,8 +318,11 @@ class Actor(
         }
 
         /**
-         * What is still spent once [rest] is over: a Long Rest gives back every Hit Die and spell slot, and either rest
-         * what it recharges of each of the features' [uses].
+         * What is still spent once [rest] is over: a Long Rest gives back every Hit Die and spell slot and every use of
+         * a form's stat block, as a stat block's uses come back on one, and either rest what it recharges of each of
+         * the features' [uses].
+         * shortcut: a Short Rest gives a form's Recharge back none, where a stat block's Recharge comes back on any rest
+         * (weaker); upgrade when a rest reads the form's recharges.
          */
         internal fun afterRest(rest: Rest, uses: List<Feature.Uses>): Spent {
             val kept = when (rest) {
@@ -322,7 +331,7 @@ class Actor(
                     counts.filterKeys {
                         when (it) {
                             Resource.HitDice, is Resource.SpellSlot -> false
-                            is Resource.Pool -> true
+                            is Resource.Pool -> !it.ofAForm
                         }
                     },
                 )

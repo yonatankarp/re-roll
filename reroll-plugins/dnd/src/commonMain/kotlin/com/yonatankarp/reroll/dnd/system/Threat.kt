@@ -40,7 +40,7 @@ internal fun DndState.threat(actor: Actor, rulebook: Rulebook, reckoning: Reckon
     val barred = actor.barredFromSpells
     val readable = if (barred) emptyList() else actor.scrollsToRead(rulebook)
     val bestRead = readable.fold(bestCast) { most, (_, spell) -> maxOf(most, castDamage(actor, spell, foes, rulebook, reckoning)) }
-    val bestUse = actor.build?.features.orEmpty().flatMap { it.activations }
+    val bestUse = actor.features.flatMap { it.activations }
         .filter { activation -> reckoning.counts(activation) && actor.canPayFor(activation, rulebook) }
         .fold(bestRead) { most, activation -> maxOf(most, featureDamage(actor, activation, foes, rulebook, reckoning)) }
     return if (actor.side == Actor.Side.Party) bestUse else bestUse * (combat.partyShare ?: difficulty.share).fraction

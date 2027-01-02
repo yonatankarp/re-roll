@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -35,9 +36,9 @@ private val AN_APES_FORM = ActiveEffect(
     ActiveEffect.Lasts.UntilEnded,
 )
 
-/** The ape, in an ape's form where [inForm], with [spent] spent, facing the fighter. */
-private fun theApe(inForm: Boolean, vararg spent: Actor.Resource): DndState {
-    val ape = fighter(APE, Actor.Side.Enemy, hp = 19, effects = listOfNotNull(AN_APES_FORM.takeIf { inForm }), statBlock = THE_APE)
+/** The ape (or a creature of [statBlock]), in an ape's form where [inForm], with [spent] spent, facing the fighter. */
+private fun theApe(inForm: Boolean, vararg spent: Actor.Resource, statBlock: ContentId = THE_APE): DndState {
+    val ape = fighter(APE, Actor.Side.Enemy, hp = 19, effects = listOfNotNull(AN_APES_FORM.takeIf { inForm }), statBlock = statBlock)
     return anArena(ape.copy(spent = Actor.Spent(spent.associateWith { 1 })) to Square(5, 1), thePlayer(SRD_FIGHTER) to Square(5, 5))
 }
 
@@ -118,6 +119,66 @@ class FormPoolsTest {
 
         // When
         val actual = theApe(inForm = true, ITS_OWN_ROCK, THE_FORMS_ROCK).theFightersTurnEnds(6, 5)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the ape's own rock and its form's are both the rock, and the form's out of the form nothing`() {
+        // Given
+        val inForm = theApe(inForm = true).actors.getValue(APE)
+        val outOfForm = theApe(inForm = false).actors.getValue(APE)
+        val expected = listOf("Rock", "Rock", "Rock", null)
+
+        // When
+        val actual = listOf(
+            inForm.actionSpending(THE_FORMS_ROCK, ARENA_RULEBOOK),
+            inForm.actionSpending(ITS_OWN_ROCK, ARENA_RULEBOOK),
+            outOfForm.actionSpending(ITS_OWN_ROCK, ARENA_RULEBOOK),
+            outOfForm.actionSpending(THE_FORMS_ROCK, ARENA_RULEBOOK),
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin warrior in an ape's form names the form's spent rock the rock`() {
+        // Given
+        val goblin = theApe(inForm = true, statBlock = GOBLIN_WARRIOR).actors.getValue(APE)
+        val expected = "Rock"
+
+        // When
+        val actual = goblin.actionSpending(THE_FORMS_ROCK, ARENA_RULEBOOK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a long rest gives back the form's spent rock and keeps the ape's own spent`() {
+        // Given
+        val spent = Actor.Spent(mapOf(ITS_OWN_ROCK to 1, THE_FORMS_ROCK to 1))
+        val expected = Actor.Spent(mapOf(ITS_OWN_ROCK to 1))
+
+        // When
+        val actual = spent.afterRest(Rest.Long, emptyList())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin warrior in an ape's form, printing no recharge of its own, rolls one d6 for the form's spent rock`() {
+        // Given
+        val expected = listOf(
+            THE_TURN_PASSES,
+            Occurrence.Own(DndEvent.ResourceRestored(APE, THE_FORMS_ROCK, DndEvent.ResourceRestored.Restoring.All)),
+        ) to emptyList<Int>()
+
+        // When
+        val actual = theApe(inForm = true, THE_FORMS_ROCK, statBlock = GOBLIN_WARRIOR).theFightersTurnEnds(6)
 
         // Then
         assertEquals(expected, actual)

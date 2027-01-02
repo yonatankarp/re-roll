@@ -96,7 +96,7 @@ class OrdealTest {
         val expected = build.initiative - 2 - 4
 
         // When
-        val actual = fighter.initiativeBonus(build)
+        val actual = fighter.initiativeBonus(build, ARENA_RULEBOOK)
 
         // Then
         assertEquals(expected, actual)

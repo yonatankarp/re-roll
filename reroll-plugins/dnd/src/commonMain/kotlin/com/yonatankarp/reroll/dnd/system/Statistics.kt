@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Item
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.Numbers
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
@@ -94,6 +95,17 @@ internal val Actor.passives: List<Passive>
         val build = build ?: return emptyList()
         val form = form ?: return build.passives
         return if (Kept.Features in form.keeps) build.classAndFeatPassives else emptyList()
+    }
+
+/**
+ * The features [this] creature can use now, as [passives] reads them: a character's; in a form, its class features
+ * and feats where the form keeps its features, never its species' traits (none where it keeps none); none for a monster.
+ */
+internal val Actor.features: List<Feature>
+    get() {
+        val build = build ?: return emptyList()
+        val form = form ?: return build.features
+        return if (Kept.Features in form.keeps) build.classAndFeatFeatures else emptyList()
     }
 
 /** Its own stat block, whatever form it has taken: it has no character, so it is a monster. */

@@ -70,6 +70,7 @@ classDiagram
         +backgroundIncrease: Map#lt;Ability, Int#gt;
         +base: AbilityScores
         +bookOf(characterClass: CharacterClass) List#lt;ListedSpell#gt;
+        ~classAndFeatFeatures: List#lt;Feature#gt;
         ~classAndFeatPassives: List#lt;Passive#gt;
         +classGranting(feature: Feature.Id) CharacterClass.Id?
         +classLevels: Map#lt;CharacterClass.Id, Level#gt;

@@ -233,6 +233,14 @@ class Monster(
     /** Its action printed at [place], the first being 0; null where none is printed there or it is left out. */
     fun action(place: Int): Action? = printed.getOrNull(place) as? Action
 
+    /**
+     * What its action whose uses are counted in a pool [counts] is called, in whichever of its shapes it is printed,
+     * its Rampage as "Rampage"; null where none is.
+     */
+    fun actionSpending(counts: (Pool) -> Boolean): String? =
+        whole.firstOrNull { printed -> usesOf(printed)?.pool?.let(counts) == true }?.name
+            ?: RAMPAGE.takeIf { ownRampage?.uses?.pool?.let(counts) == true }
+
     /** What its action printed at [place] is called, whether it plays or is told; null where none is printed there. */
     fun nameAt(place: Int): String? = printed.getOrNull(place)?.name
 
@@ -819,3 +827,5 @@ private fun usesOf(printed: Monster.Printed): Monster.Action.Uses? = when (print
 }
 
 private const val LOWEST_RECHARGE = 2
+
+private const val RAMPAGE = "Rampage"

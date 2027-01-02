@@ -15,6 +15,7 @@ classDiagram
     class `Monster` {
         value Id(id: ContentId)
         +action(place: Int) Monster.Action?
+        +actionSpending(counts: Function1#lt;Pool, Boolean#gt;) String?
         +actions: List#lt;Monster.Action#gt;
         +actionsAt(current: Int, maximum: Int) List#lt;KnownAction#gt;
         +advantageDamage: DiceExpression?

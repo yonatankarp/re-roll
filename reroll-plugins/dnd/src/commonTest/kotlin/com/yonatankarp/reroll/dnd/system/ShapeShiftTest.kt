@@ -166,7 +166,7 @@ class ShapeShiftTest {
     }
 
     @Test
-    fun `in its bear shape the changer grapples and shoves as a large creature`() {
+    fun `in its bear shape the changer's size, which a grapple and a shove read, is large`() {
         // Given
         val expected = Size.Large
 

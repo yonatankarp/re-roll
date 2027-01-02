@@ -149,7 +149,7 @@ internal fun Actor.checksWithAdvantage(ability: Ability, skill: Skill?, toolAndS
  * What [this] creature adds to a check of [ability] with [skill]: a character's ability modifier, proficiency bonus with
  * a skill it has (twice it with expertise) or with the tool it makes the check with, once, and its features' bonuses, a
  * monster's ability modifier, and 2 less for each level of Exhaustion. A character in a form checks with the score it
- * has now, with its own proficiencies where the form keeps them, else as the form's stat block does.
+ * has now, with its own proficiencies where the form keeps them, else with that score's modifier alone.
  */
 // shortcut: a form's printed skill modifiers are left out, a character in one checking with its own proficiencies
 // (weaker than printed where the form's are higher); upgrade when a stat block's skills are read.
@@ -158,7 +158,7 @@ fun Actor.checkBonus(ability: Ability, skill: Skill?, rulebook: Rulebook, toolPr
     val bonus = if (build != null) {
         checkBonus(build, ability, skill, rulebook, toolProficient)
     } else {
-        statBlock(rulebook).stats().abilities[ability].modifier
+        numbers(rulebook).abilities[ability].modifier
     }
     return bonus - d20Penalty
 }

@@ -13,6 +13,8 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.dnd.system.GOBLIN
+import com.yonatankarp.reroll.dnd.system.GOBLIN_WARRIOR
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.SRD_ARMOUR
 import com.yonatankarp.reroll.dnd.system.SRD_FIGHTER
@@ -82,7 +84,34 @@ private val THE_HYBRID = DndState(
     ),
 )
 
+/** A goblin warrior (its Scimitar at monster:0) in the werewolf's form, its Bite at monster:0. */
+private val A_WOLFISH_GOBLIN = DndState(
+    listOf(
+        fighter(
+            GOBLIN, Actor.Side.Enemy, hp = 71, statBlock = GOBLIN_WARRIOR,
+            effects = listOf(
+                ActiveEffect(
+                    ActiveEffect.Source.of("test:effect"), GOBLIN, ActiveEffect.What.Changes(Modifier.Form(Monster.Id(SRD_WEREWOLF), emptySet())),
+                    ActiveEffect.Lasts.UntilEnded,
+                ),
+            ),
+        ),
+    ),
+)
+
 class ShapedNamesTest {
+    @Test
+    fun `a goblin in the werewolf's form has its first printed action named the bite, as a reaction prompt names it`() {
+        // Given
+        val expected = "Bite"
+
+        // When
+        val actual = NAMES.printedOf(GOBLIN, 0, A_WOLFISH_GOBLIN)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `the werewolf's bite in its hybrid shape is called a bite, as a noun and as an action`() {
         // Given
