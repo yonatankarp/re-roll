@@ -46,7 +46,8 @@ private const val LOWEST_RECHARGE = 2
  * monster's Armor Class against a hit is read as a Parry ([PARRY_ACTIVATION]), told and left out where any piece of it
  * does not play, as a Riposte's attack back; one that cuts the damage of a hit, as Deflect Missile
  * ([DAMAGE_CUT_ACTIVATION]), its uses as an attack's, the same way, as is one that forces a save on the creature that
- * set it off ([SAVE_REACTION_ACTIVATION]). Any other action, and one with any other piece the
+ * set it off ([SAVE_REACTION_ACTIVATION]), or hands an attack on to an ally ([REDIRECT_ACTIVATION]), used as often as
+ * its Reaction allows. Any other action, and one with any other piece the
  * rules do not play, is left out, and each piece told. An action that forces a saving throw is read as [SAVE_ACTIVATION] says, its uses as an
  * attack's, and one that lands with no roll and no save as [SURE_ACTIVATION] says, its uses as an attack's too;
  * `spell: true` beside a save says it casts a spell, as the spell's id (`spell: srd52:spell/magic-missile`) beside a
@@ -88,6 +89,15 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
                 plays?.let { Monster.Parry(name, it.bonus, it.melee, it.lasts, uses) } ?: Monster.Told(name, attackWithTheAction = false),
                 rampage = null,
             )
+        }
+    }
+    if (redirects(written("activation"))) {
+        val plays = required("activation", REDIRECT_ACTIVATION) == true
+        if (spell != null) tellAt("spell", "spell")
+        if (recharge != null) tellAt("recharge", "recharge")
+        if (perDay != null) tellAt("perDay", "perDay")
+        return@map name?.let {
+            PrintedRead(if (plays && told == toldBefore) Monster.Redirect(name) else Monster.Told(name, attackWithTheAction = false), rampage = null)
         }
     }
     if (reactsBySave(written("activation"))) {

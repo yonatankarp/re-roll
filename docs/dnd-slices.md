@@ -16475,6 +16475,38 @@ once, never asked, and told by the existing "<monster> uses <action>." line thro
   untold, a note or a spell answered beside any Parry, any `until` read as lasting, `turnEnd` unread, a Parry's pool
   dropped.
 
+## RX2 (#238 lane 8): a stat block's Redirect Attack
+
+The second slice of lane RX: `redirect`, as the SRD goblin boss prints it. The other keys this slice was named for
+wait on a save shape or already play elsewhere (below).
+
+- **Read** (`MonsterRedirectFile`, `MonsterActionFile`). A Reaction with a `redirect` effect, costing the Reaction alone,
+  set off by an attack roll against the monster (`trigger: { attacked: true }`), targeting itself, is a
+  `Monster.Redirect`. A swap only with a creature it Charmed (`charmed: true`), another effect beside it, another trigger,
+  a pool, a recharge or uses a day are told and the action left out.
+- **Played** (`Redirecting.kt`, `attackRolled`). Before an attack roll at it is drawn (and before a Luck Point is asked
+  about), a monster printing a Redirect that is up, not Incapacitated, has its Reaction and sees the attacker spends
+  its Reaction on it, swaps squares with the first ally in the Initiative order that is up, Small or Medium and within 5
+  feet (two `Moved` of 0 feet), and the attack is made at that ally instead: the same attack frame, run again at it, so
+  an ally that also redirects may hand it on again with its own Reaction. Taken at once, never asked; told by the
+  existing "uses Redirect Attack" line through `BudgetSpent`'s place.
+- **Weaker than printed, recorded here.** An Opportunity Attack is not redirected, since the swap would move the monster
+  while it is leaving the attacker's reach. A redirect that the rules would let the monster decline is always taken
+  where it can be: this is the monster's choice, not stronger than printed.
+- **Not this slice.** `retaliate` (Fire Shield's and Holy Aura's) is an effect modifier, and a modifier kept on a
+  creature is stored in the save, so it waits on a save shape. The black pudding's is a passive, in the monster-passives
+  slice. `afterAction` (Boon of Dimensional Travel's teleport after the Attack or Magic action) needs a turn option and a
+  teleport, neither of which plays yet, and a turn option is stored. `afterHit` is a feature trigger, in the party-side
+  slice.
+- **Tests.** `RedirectTest` (8: the swap and the attack going on at the guard, the roll at a guard with no Reaction
+  where the boss stood, an ally 15 feet off, a Large ally passed over for the Small one past it, a creature of the
+  other side, no Reaction left, an invisible attacker, an Opportunity Attack). `MonsterRedirectReadTest` (7, the
+  shipped goblin boss among them).
+- The SRD stat blocks that play all their actions go from 206 to 207 (`MonstersTest`).
+- **Mutants** (12, every one killed): no sight check, any size, any side, any distance, no Reaction needed, an
+  Opportunity Attack redirected, the ally not moved, the attack left at the boss; read: `charmed`, two effects, a pool
+  and a recharge untold.
+
 ## #285: a stat block's Invisibility, ended by its bearer's own deeds
 
 Option A of the Coordinator question on #285, approved with its policy.

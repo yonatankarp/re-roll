@@ -99,6 +99,10 @@ class Monster(
     val parries: Map<Int, Parry> =
         this.printed.withIndex().mapNotNull { (place, it) -> (it as? Parry)?.let { place to it } }.toMap()
 
+    /** The Reactions it hands an attack on to an ally with, as Redirect Attack, by their places, in the order printed. */
+    val redirects: Map<Int, Redirect> =
+        this.printed.withIndex().mapNotNull { (place, it) -> (it as? Redirect)?.let { place to it } }.toMap()
+
     /** The Reactions it cuts a hit's damage with, as Deflect Missile, by their places, in the order printed. */
     val damageCuts: Map<Int, DamageCut> =
         this.printed.withIndex().mapNotNull { (place, it) -> (it as? DamageCut)?.let { place to it } }.toMap()
@@ -146,7 +150,7 @@ class Monster(
             val routine = when (action) {
                 is Action -> action.uses == null
                 is Told -> action.attackWithTheAction
-                is SaveAction, is SureAction, is Parry, is DamageCut -> false
+                is SaveAction, is SureAction, is Parry, is DamageCut, is Redirect -> false
             }
             (KnownAction.Id.Printed(place) to action.name).takeIf { routine }
         }
@@ -493,6 +497,17 @@ class Monster(
     }
 
     /**
+     * One of its printed Reactions that plays, as a goblin boss's Redirect Attack: when a creature it sees makes an
+     * attack roll against it, it swaps places with a Small or Medium ally within 5 feet, who becomes the attack's target
+     * instead. What it is called is [name].
+     */
+    data class Redirect(override val name: String) : Printed {
+        init {
+            require(name.isNotEmpty()) { "A Reaction has a name" }
+        }
+    }
+
+    /**
      * One of its printed Reactions that plays, as Deflect Missile: when an attack roll hits it, it cuts the damage that
      * attack deals by [amount], rolled; only against a ranged attack where it is [ranged], and only against an attack
      * that deals a type of damage it is printed [against], where it is printed against any. It is used as often as its
@@ -771,7 +786,7 @@ private fun usesOf(printed: Monster.Printed): Monster.Action.Uses? = when (print
     is Monster.SureAction -> printed.uses
     is Monster.DamageCut -> printed.uses
     is Monster.Parry -> printed.uses
-    is Monster.Told -> null
+    is Monster.Redirect, is Monster.Told -> null
 }
 
 private const val LOWEST_RECHARGE = 2

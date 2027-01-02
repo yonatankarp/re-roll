@@ -41,6 +41,7 @@ classDiagram
         +placeOf(name: String) Int?
         +rampage: Rampage?
         +recharges: List#lt;Monster.Action.Uses.Recharge#gt;
+        +redirects: Map#lt;Int, Monster.Redirect#gt;
         +saveAction(place: Int) Monster.SaveAction?
         +saveActions: Map#lt;Int, Monster.SaveAction#gt;
         +saveModifier(ability: Ability) Int
@@ -225,6 +226,10 @@ classDiagram
         <<sealed interface>>
         +name: String
     }
+    class `Monster.Redirect` {
+        <<data>>
+        +name: String
+    }
     class `Monster.Save` {
         +ability: Ability
         +afflicts: List#lt;Monster.Afflict#gt;
@@ -346,6 +351,7 @@ classDiagram
     `Monster.Printed` <|.. `Monster.Action`
     `Monster.Printed` <|.. `Monster.DamageCut`
     `Monster.Printed` <|.. `Monster.Parry`
+    `Monster.Printed` <|.. `Monster.Redirect`
     `Monster.Printed` <|.. `Monster.SaveAction`
     `Monster.Printed` <|.. `Monster.SureAction`
     `Monster.Printed` <|.. `Monster.Told`
@@ -389,6 +395,7 @@ classDiagram
     `Monster` *-- `Monster.Movement` : speeds
     `Monster` *-- `Monster.Parry` : parries
     `Monster` *-- `Monster.Printed` : printed
+    `Monster` *-- `Monster.Redirect` : redirects
     `Monster` *-- `Monster.SaveAction` : saveActions, saveReactions
     `Monster` *-- `Monster.SureAction` : sureActions
     `Monster` --> `Challenge` : challenge

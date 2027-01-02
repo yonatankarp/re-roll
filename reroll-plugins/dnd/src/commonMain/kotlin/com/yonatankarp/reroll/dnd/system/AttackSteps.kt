@@ -26,7 +26,8 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * the attack went to, unless the target takes a Reaction to it: warding itself, when it misses after all, or making the
  * attacker roll again ([rollAgainFor]). The player is asked whether to ([ReactionOffer]), anyone else takes the first
  * unasked. The player missing with Heroic Inspiration is asked whether to spend it on a reroll. A roll made [again],
- * the reroll itself, is asked nothing. A hit its target's stat block parries ([parried]) is a miss before any of this. A thrown weapon lands by whoever the attack went to once the hit or the miss is
+ * the reroll itself, is asked nothing. An attack its target's stat block redirects ([redirected]) is made at the ally
+ * it swaps with instead, before anything is rolled. A hit its target's stat block parries ([parried]) is a miss before any of this. A thrown weapon lands by whoever the attack went to once the hit or the miss is
  * dealt, after any Reaction to it; a roll again throws it from the roll made again.
  *
  * Before the d20 is drawn, at whoever the attack goes to, a Luck Point may be asked about ([luckBefore]): the answer
@@ -58,6 +59,8 @@ internal fun attackRolled(
             return SystemResult(next = listOf(Next.Ask(asked)))
         }
     }
+    // A stat block's Redirect hands the attack on to an ally before anything is rolled.
+    if (again == null) state.redirected(frame, state.actors.getValue(target), rulebook)?.let { return it }
     if (again == null && frame.luck == null) {
         state.luckBefore(frame, state.attackAimed(frame.attacker, frame.action, target, rulebook), rulebook)?.let { return SystemResult(next = listOf(it)) }
     }
