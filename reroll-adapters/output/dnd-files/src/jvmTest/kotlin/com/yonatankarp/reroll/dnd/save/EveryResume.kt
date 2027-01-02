@@ -49,6 +49,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseCondition
 import com.yonatankarp.reroll.dnd.system.ChooseForm
+import com.yonatankarp.reroll.dnd.system.ChooseGuidedSkill
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
@@ -309,7 +310,8 @@ val EVERY_RESUME: List<DndResume> =
         ChooseForm(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/polymorph"), THE_GOBLIN, listOf("frog", "rat").map(::srdMonster)) +
         HitPointsChoice(PLAYER, listOf(skills(Skill.Insight))) +
         LuckOffer(PLAYER, Passive.Lucky.Test.Save, SAVES_AGAINST_AN_ACTION_LUCKY, 2) +
-        ReactionOffer(PLAYER, A_SPELL_OFFERED, listOf(SHIELD_AT_A_SPELL)) + LEVEL_FEATS
+        ReactionOffer(PLAYER, A_SPELL_OFFERED, listOf(SHIELD_AT_A_SPELL)) + LEVEL_FEATS +
+        ChooseGuidedSkill(PLAYER, MAGIC_MISSILE.id, THE_ROGUE, listOf(Skill.Stealth, Skill.Perception))
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

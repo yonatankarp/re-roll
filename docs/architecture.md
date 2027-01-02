@@ -726,6 +726,7 @@ flowchart BT
             package_dnd_creature --> package_dnd_grid_ground
             package_dnd_creature_type --> package_dnd_ability
             package_dnd_damage --> package_dnd_formula
+            package_dnd_dice --> package_dnd_ability
             package_dnd_disease --> package_dnd_ability
             package_dnd_disease --> package_dnd_check
             package_dnd_disease --> package_dnd_creature_type
@@ -1687,7 +1688,7 @@ dnd.check -> dnd.ability, kernel.check, kernel.content
 dnd.creature -> dnd.ability, dnd.action, dnd.formula, dnd.grid.ground, kernel.content
 dnd.creature.type -> dnd.ability
 dnd.damage -> dnd.formula
-dnd.dice -> kernel.dice
+dnd.dice -> dnd.ability, kernel.dice
 dnd.disease -> dnd.ability, dnd.check, dnd.creature.type, dnd.damage, dnd.dice, kernel.content
 dnd.encounter -> dnd.grid.battlemap, dnd.treasure, kernel.content, kernel.encounter
 dnd.environment -> dnd.ability, dnd.check, dnd.damage

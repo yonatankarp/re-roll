@@ -51,6 +51,7 @@ classDiagram
     class `RollBonus` {
         <<data>>
         +dice: DiceExpression
+        +skill: Skill?
         +subtracts: Boolean
         +to: RollBonus.Roll
     }
@@ -58,6 +59,7 @@ classDiagram
         <<enum>>
         AttackRolls
         SavingThrows
+        Checks
     }
     `D20Rolled` --> `D20Face` : counts, higher, setAside
     `DiceExpression` --> `Die` : die

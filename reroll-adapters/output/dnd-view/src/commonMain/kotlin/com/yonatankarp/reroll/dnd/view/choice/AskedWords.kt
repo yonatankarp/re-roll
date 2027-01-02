@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseCondition
 import com.yonatankarp.reroll.dnd.system.ChooseForm
+import com.yonatankarp.reroll.dnd.system.ChooseGuidedSkill
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
@@ -42,6 +43,7 @@ import com.yonatankarp.reroll.dnd.system.maxHp
 import com.yonatankarp.reroll.dnd.system.name
 import com.yonatankarp.reroll.dnd.system.spells
 import com.yonatankarp.reroll.dnd.view.words.Names
+import com.yonatankarp.reroll.dnd.view.words.words
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 
@@ -181,6 +183,9 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
 
     /** Each ability a mark may hinder by its name, as Strength. */
     fun of(resume: ChooseHindrance): Map<Option.Id, String> = worded(resume.offered) { it.name }
+
+    /** Each skill a spell may guide by its name, as Sleight of Hand. */
+    fun of(resume: ChooseGuidedSkill): Map<Option.Id, String> = worded(resume.offered) { it.words }
 
     /** Each type an orb may be by its name, as Fire. */
     fun of(resume: ChooseOrbType): Map<Option.Id, String> = worded(resume.offered) { it.name }

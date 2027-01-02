@@ -375,12 +375,36 @@ class StoryConditionTest {
     }
 
     @Test
-    fun `a fear or a poison the story left, which do not incapacitate, leave Initiative as it was`() {
-        // Given
-        val expected = theParty().begun().combat?.order
+    fun `a poison the story left makes its bearer roll Initiative with disadvantage`() {
+        // Given: the fighter keeps 4 of 15 and 4; the goblins roll 12 and 9
+        val expected = listOf(ROADSIDE_GOBLIN_1, ROADSIDE_GOBLIN_2, PLAYER)
 
         // When
-        val actual = theParty().left(fearOfTheWarriors()).left(DndEffect.StoryCondition(Condition.Poisoned)).begun().combat?.order
+        val actual = theParty().left(DndEffect.StoryCondition(Condition.Poisoned)).begun().combat?.order
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fear of the warriors it now faces makes its bearer roll Initiative with disadvantage`() {
+        // Given: the fighter keeps 4 of 15 and 4; the goblins roll 12 and 9
+        val expected = listOf(ROADSIDE_GOBLIN_1, ROADSIDE_GOBLIN_2, PLAYER)
+
+        // When
+        val actual = theParty().left(fearOfTheWarriors()).begun().combat?.order
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fear of a creature the fight does not field leaves Initiative as usual`() {
+        // Given: the fighter rolls 15 alone; the goblins 4 and 12
+        val expected = listOf(PLAYER, ROADSIDE_GOBLIN_2, ROADSIDE_GOBLIN_1)
+
+        // When
+        val actual = theParty().left(DndEffect.StoryCondition(Condition.Frightened, THE_CHIEF)).begun().combat?.order
 
         // Then
         assertEquals(expected, actual)

@@ -7187,15 +7187,15 @@ Inventory of every d20 roll, as found and as built (each draws in the same order
 | Saving throw (`rollSave`) | Dodging, Restrained, favoured ability, asked Advantage | d20(s), then each Saving Throws bonus's dice | `saveBonus` (modifier, proficiency, item bonus) plus cover on a Dexterity save | in `saveBonus` | a helpless Strength or Dexterity save fails before any draw |
 | Death Saving Throw (`deathSaving`) | none, always | one d20, then each Saving Throws bonus's dice | item bonus to saves | at the site, through `d20Penalty` | the outcome and defeat after the total |
 | Ability check (`rollCheck`) | effects, passives, Poisoned, Frightened, armour | d20(s), nothing after; a rescue's dice only after a failed total | `checkBonus` | in `checkBonus` | the rescue (Tactical Mind), drawn after the template returns |
-| Initiative (`startFight`) | Invisible, Remarkable Athlete, Incapacitated, surprised | one d20 (two with an edge) per fighter, the party first, then the monsters as listed, all before the sort | the character's Initiative, a monster's printed one | `partyInitiative`, through `d20Penalty`; a monster starts every fight at 0 levels | the sort by total, ties by listing |
+| Initiative (`startFight`) | a plain Dexterity check's (since #308 R9a), Invisible, Remarkable Athlete, Incapacitated, surprised | one d20 (two with an edge) per fighter, the party first, then the monsters as listed, all before the sort | the character's Initiative, a monster's printed one | `partyInitiative`, through `d20Penalty`; a monster starts every fight at 0 levels | the sort by total, ties by listing |
 
-- Not played yet, so in no row: a phb:feat/lucky or Halfling reroll, xanathars-guide:feat/elven-accuracy's third die,
+- Not played yet, so in no row: a phb:feat/lucky or Halfling reroll (the halfling's plays since #308 R9b), xanathars-guide:feat/elven-accuracy's third die,
   Guidance's or a Bardic Inspiration die. Two things owed when they are played, reported and not changed: effects' dice
   added to checks, which here have no kind yet and would go through `adds`; and a low Initiative d20 rolled again
   (ravenloft-horrors-within:feat/survivor), a second draw between the d20 and the bonus that the template cannot express
   as it stands.
 - Every site applied the penalty before; no rules bug found. A monster joins a fight fresh, so its Initiative has no
-  penalty to take off.
+  penalty to take off (one the party ran from keeps its Exhaustion, taken off since #308 R9a).
 - No difference the template cannot express: the hooks above stay at their sites, each before the d20 or after the
   template returns, so no draw is reordered.
 - Gate unchanged, no re-pins: golden saves (`DndSavedAsJsonTest`), the shipped, policy and party fight replays,
@@ -13176,7 +13176,7 @@ at least 1 Hit Point") and 1724-1725 (Short Rest, the same).
   `EveryKindSavedTest`). One first survived, a dead member reached at story time; the test for it was added and the
   mutant rerun killed.
 - **Validator's fixes.** The pending source rule above; a failed save's roll told; a pending fear or poison gives no
-  Initiative Disadvantage; a fear of a creature that `arrives` later is dropped; a party-side creature is passed
+  Initiative Disadvantage (superseded by #308 R9a: each is held as the fight starts, so it hampers Initiative); a fear of a creature that `arrives` later is dropped; a party-side creature is passed
   over; two pendings are both kept; a pending on someone not in the run is refused. `Source`'s `KIND` holds `story:`,
   as the design asks (equivalent today: `story:<condition>` is no content id either way). Tests now:
   `StoryConditionTest` (24), `StoryConditionSavedTest` (5). Integration mutation (`<scratchpad>/int376/`): the
@@ -17669,3 +17669,117 @@ spell's level or higher per casting).
   refuses a pick its choice can't offer), is a malformed save.
 - Tests: `GeneralFeatOffersTest`, `LevelFeatAskedTest`, `CompanionFeatPolicyTest`, `LevelIncreasePromptTest`, `LevelIncreaseCardsTest`,
   `ShippedImprovementTest`, `AbilityScoreImprovementSavedTest`, `LevelAnswersTakenUpTest`; the golden save of every kind holds both new choices.
+
+## #308 R9a and R9b: Initiative is a Dexterity check, and a halfling's Luck
+
+Rules text: `sources/srd52/text/01-playing-the-game.txt` (D20 Tests; Initiative is a Dexterity check; Advantage and
+Disadvantage, where a reroll takes one die), `08-rules-glossary.txt` (Poisoned, Frightened, Exhaustion, Armor Training)
+and `srd52:feature/halfling-luck`.
+
+**R9a, recorded change.** Initiative had its own edge (Invisible, Remarkable Athlete, Incapacitated, surprised, harmful
+light) and left out what hampers every other Dexterity check.
+
+- **Rule.** `Actor.initiativeEdge` is `checkEdge` of a plain Dexterity check, the one a check made in play uses, so it
+  also has Disadvantage while Poisoned, Frightened with the source in sight, in armour the character isn't trained with,
+  or under a curse on Dexterity checks. What only Initiative has (Invisible, Remarkable Athlete, Incapacitated,
+  surprised) is added by `rolledInitiative`. One edge is made of all of them, so they cancel as printed.
+- **When it is read.** Each creature rolls as it stands once the fight has started: lit by the party's lights, and with
+  the conditions the story left it, which `startFight` already gave it as the fight starts. So a fear or a poison the
+  story left now hampers Initiative, where the story-condition slice left it alone; a fear whose source the fight does
+  not field is dropped first, as before, and hampers nothing. `incapacitatedByStory` went, its case covered by the same
+  reading.
+- **Exhaustion.** A monster the party ran from keeps its Exhaustion, and its Initiative now takes the penalty off, as a
+  character's did.
+- **Dice.** The order is the same, the party and then the monsters as listed; a fighter newly hampered rolls two d20s.
+
+**R9b, Luck.** `rerollOnes` (`srd52:feature/halfling-luck`) plays as `Passive.RerollsAOne`, in `rollD20Test`, so in every
+D20 Test: attack rolls, saving throws, Death Saving Throws, checks and Initiative.
+
+- **Rule.** All the d20s are rolled first, then the first die showing a 1 is rolled again, before any effect's dice, and
+  its new face stands, another 1 too. One die only, whether one or both show a 1.
+- **Not asked.** The print lets the halfling choose; a new roll in the place of a 1 is never worse, so it is always made.
+- **Told (D14, owner-approved).** The log shows only the die that stands: no new record, no view change, no save change.
+- **Shortcut.** A 1 on the one die a test rolled `again` (Heroic Inspiration, a companion's second chance) stands, as the
+  test kept between its two rolls does not say whether Luck already rolled one of its dice. Weaker than printed
+  (`shortcut:` in `D20Test.kt`).
+- **Not counted in the odds.** The odds shown beside a choice do not count Luck, so a halfling's are a little low.
+- **Tests.** `D20RerolledOneTest` (7), `HalflingLuckTest` (7), `InitiativeTest` (7 added or changed),
+  `StoryConditionTest` (3, in place of the one that left Initiative alone), `CheckPassivesReadTest`,
+  `PlayedKindsTest` (29 of 262 passive kinds).
+- **Mutation pass.** 16 defects and a control: all 16 killed, the control survived.
+- **Checks.** checkPack over the shipped plugins: 0 issues, 2217 not played yet (2218 before). The six defeat bands
+  hold, unchanged (goblin-ambush at hard 3.5%, the rest 0%). No recorded case moved.
+
+## #308 R9d: Jack of All Trades
+
+Rules text: `srd52:feature/jack-of-all-trades` and `sources/srd52/text/01-playing-the-game.txt` (Proficiency; the bonus
+doesn't stack). `halfProficiency` plays as `Passive.HalfProficiency`, read by `Actor.checkBonus`, so a check in a scene,
+a tool check, an escape from a grapple and the sheet's skills all have it.
+
+- **Rule.** Half the proficiency bonus, rounded down, added to a check with a skill the character isn't proficient in.
+  It is left out where the check already has the proficiency bonus, as one made with a tool the character has, and a
+  check of an ability alone gains nothing, Initiative among them.
+- **Tests.** `HalfProficiencyTest` (7), `CheckPassivesReadTest`, `PlayedKindsTest` (30 of 262 passive kinds).
+- **Mutation pass.** 9 defects and a control: all 9 killed, the control survived.
+- **Checks.** checkPack over the shipped plugins: 0 issues, 2216 not played yet (2217 before). The six defeat bands
+  hold, unchanged. No recorded case moved.
+- **Not built: Heat Metal's and Phantasmal Killer's Disadvantage on every ability check.** No saved modifier names every
+  check (`DisadvantageOnChecksWith` names one ability). The coordinator ruled it a slice of its own, after lane M3.
+
+## #308 R9e: Reliable Talent
+
+Rules text: `srd52:feature/reliable-talent` and `sources/srd52/text/01-playing-the-game.txt` (Proficiency). `checkFloor`
+with `proficient: true` plays as `Passive.CheckFloor`, the least face a d20 counts as, read by `Actor.rollCheck` and
+`Actor.checkChance`.
+
+- **Rule.** On a check that has the proficiency bonus, from a skill or a tool, a d20 showing 9 or lower counts as 10.
+  A check of an ability alone, Initiative among them, and one with a skill the character lacks count as they show.
+  Under Advantage or Disadvantage the die that counts is raised, after both are rolled. It is always taken, since it
+  never makes a check worse. It draws no die. A check's odds are certain where the raised face reaches the DC.
+- **Saved.** `RollReported` keeps `counted`, the face the d20 counts as, written only where the feature raised it. A
+  save holding one no higher than the die shown is refused (`SaveFlaw`). Approved as A9.
+- **Shown.** The story says "rolled 4 (counts as 10), total 17" and the journal "4 (counts as 10) + 7 = 17". The die
+  thrown on the table keeps the 4 it shows, with no sum beside it: the table sums from the face shown, which would read
+  "4 + 7 = 11" (`shortcut:` in `Rolls.kt`; it waits for a shown roll to carry the face it counts as).
+- **Told.** A `checkFloor` on every check, as Glibness's (`srd52:spell/glibness`) is, or on one ability's stays
+  `NotPlayedYet`: Glibness is cast in a scene, which waits on B2.
+- **Weaker than printed.** A creature picking the skill it escapes a grapple with weighs its bonuses alone, not this
+  floor. The roll itself has it.
+- **Tests.** `ReliableTalentTest` (9), `ToolBonusTest` (+1), `CheckPassivesReadTest` (+4), `CountedSavedTest` (5),
+  `CountedRollsTest` (5), `RolledLinesTest` (+1), `PlayedKindsTest` (16 of 104 modifier kinds).
+- **Mutation pass.** 20 defects and a control: all 20 killed, the control survived. Three came with the validator's
+  findings: a sum thrown beside a raised die, Tactical Mind weighing the die shown, and a floor of 1 read.
+- **Checks.** checkPack over the shipped plugins: 0 issues, 2215 not played yet (2216 before). The six defeat bands
+  hold, unchanged. No recorded case moved.
+
+## #308 R9f: Guidance
+
+Rules text: `srd52:spell/guidance` and `sources/srd52/text/01-playing-the-game.txt` (Ability Checks). A `bonus` to
+`checks` with a `pick` of skills plays as the gift `Automatic.Guidance`. Approved as A10.
+
+- **Rule.** The caster touches a willing creature, itself included, spends its action and begins to concentrate, for a
+  minute at most. It then picks one of the eighteen skills, and the creature adds 1d4 to each check with that skill. A
+  check of an ability alone, Initiative, attack rolls and saving throws gain nothing. The d4 is rolled after the d20s.
+  Two casters' Guidance in one skill adds one d4, as the same spell's effects don't add together; in two skills each
+  adds to its own.
+- **Asked.** `ChooseGuidedSkill` asks "Which effect on {target}?" with each skill by its name, and answers with the
+  frame `Guide`. The bot is told no tactic for it, as for the ability Hex hinders.
+- **Saved.** `RollBonus.Roll.Checks` with its `skill`, written only for checks; the resume `chooseGuidedSkill` and the
+  frame `guide`. A bonus to checks with no skill is refused. The golden save of every kind gains samples of the three,
+  as its tests require, with every line it had unchanged. The first golden save is untouched.
+- **Shown.** An effect on a creature is called "Guidance (Stealth)", in its tags and in the story.
+- **Weaker than printed.** Guidance is cast in a fight only, as a spell that does nothing between fights, so it is no
+  help with a scene's checks until spells are cast before them (D43;
+  `shortcut:` in `CastingBetweenFights.kt`). Companions never cast it, and a check's odds
+  don't count its d4.
+- **Told.** A bonus to every check, or one under an option, stays `NotPlayedYet`.
+- **Tests.** `GuidanceRollTest` (8), `GuidanceCastTest` (9), `RollBonusTest` (2), `TacticalTest` (+1 row),
+  `SpellGuidanceReadTest` (3), `GuidanceSavedTest` (4), `GuidedSkillChoicesTest` (1), `PromptsTest` (+1 row),
+  `EffectSourceTagsTest` (+1), `EffectLinesTest` (+1), `SpellCensusTest` (44 of 339 spells play as written).
+- **Recorded cases.** Making a hero no longer calls Guidance "story only" among the cantrips. Two random D&D runs show
+  that label and are recorded afresh, nothing else in them changed: `goblin-ambush/random-normal-bot-2` and
+  `haunted-house/random-hard-bot-2`.
+- **Mutation pass.** 25 defects and a control: all 25 killed, the control survived. One first lived, a companion finding
+  Guidance worth casting, and `guidance weighs nothing to a companion` was added for it.
+- **Checks.** checkPack over the shipped plugins: 0 issues, 2213 not played yet (2215 before). The six defeat bands
+  hold, unchanged.

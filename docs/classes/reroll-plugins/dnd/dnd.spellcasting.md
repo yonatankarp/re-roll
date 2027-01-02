@@ -154,6 +154,11 @@ classDiagram
         +glow: Glow
         +lingers: Boolean
     }
+    class `Spell.Resolution.Automatic.Guidance` {
+        +dice: DiceExpression
+        +lingers: Boolean
+        +skills: List#lt;Skill#gt;
+    }
     class `Spell.Resolution.Automatic.Healing` {
         +diceAbove(levelsAbove: Int) DiceExpression
         +lingers: Boolean
@@ -360,6 +365,7 @@ classDiagram
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Cure`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Favor`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Glows`
+    `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Guidance`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Healing`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Mark`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Revival`

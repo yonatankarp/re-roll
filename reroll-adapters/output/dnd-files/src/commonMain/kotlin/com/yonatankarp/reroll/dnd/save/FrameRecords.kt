@@ -119,6 +119,10 @@ internal class FrameRecords(
             "hinder", "caster" to frame.caster.stored, "source" to frame.source.toString().stored,
             "target" to frame.target.stored, "ability" to frame.ability.name.stored,
         )
+        is DndFrame.Guide -> kinded(
+            "guide", "caster" to frame.caster.stored, "spell" to frame.spell.toString().stored,
+            "target" to frame.target.stored, "skill" to frame.skill.name.stored,
+        )
         is DndFrame.FleeFrom -> kinded("fleeFrom", "actor" to frame.actor.stored, "from" to frame.from.stored)
         is DndFrame.Dart -> kinded(
             "dart", "caster" to frame.caster.stored, "spell" to frame.spell.toString().stored,
@@ -307,6 +311,11 @@ internal class FrameRecords(
         "hinder" to { fields ->
             DndFrame.Hinder(
                 fields.actor("caster"), fields.value("source", ::storedSource), fields.actor("target"), fields.value("ability", ::ability),
+            )
+        },
+        "guide" to { fields ->
+            DndFrame.Guide(
+                fields.actor("caster"), fields.value("spell", ::spellId), fields.actor("target"), fields.value("skill", ::skill),
             )
         },
         "fleeFrom" to { fields -> DndFrame.FleeFrom(fields.actor("actor"), fields.actor("from")) },

@@ -62,9 +62,9 @@ private fun aSpellCommandingWith(at: Int, modifier: String) = aSpell(
 // numbers only go up: a kind played raises its count here.
 class PlayedKindsTest {
     @Test
-    fun `the rules play 28 of the 262 kinds of passive`() {
+    fun `the rules play 30 of the 262 kinds of passive`() {
         // Given: saveAdvantage, evasion and a stat block's magicResistance and packTactics play; an aura plays only as a bonus to saves, so a key no kind has leaves it told
-        val expected = 28 to 262
+        val expected = 30 to 262
 
         // When
         val passives = KnownKinds.passives
@@ -76,9 +76,9 @@ class PlayedKindsTest {
     }
 
     @Test
-    fun `the rules play 15 of the 104 kinds of modifier`() {
+    fun `the rules play 16 of the 104 kinds of modifier`() {
         // Given
-        val expected = 15 to 104
+        val expected = 16 to 104
 
         // When
         val modifiers = KnownKinds.modifiers

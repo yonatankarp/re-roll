@@ -1,5 +1,8 @@
 package com.yonatankarp.reroll.dnd.view.sheet
 
+import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.view.HOLLIS_CHOSEN
@@ -20,6 +23,20 @@ class EffectSourceTagsTest {
 
         // When
         val actual = THE_VIEW.party(helped).first().tags
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `guidance is tagged with the skill it guides`() {
+        // Given
+        val guiding = ActiveEffect.What.Changes(Modifier.Adds(RollBonus(RollBonus.Roll.Checks, DiceExpression.of("1d4"), skill = Skill.SleightOfHand)))
+        val guided = HOLLIS_CHOSEN.withHollis(effects = listOf(anEffect("spell:srd52:spell/guidance", guiding)))
+        val expected = listOf("Guidance (Sleight of Hand)")
+
+        // When
+        val actual = THE_VIEW.party(guided).first().tags
 
         // Then
         assertEquals(expected, actual)

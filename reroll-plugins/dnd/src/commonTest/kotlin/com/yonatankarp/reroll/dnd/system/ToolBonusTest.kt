@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.character.skills
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.check.FeatureCheck
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.feature.Feat
@@ -74,10 +75,25 @@ private val TOOL_FIGHTER = fighter("tool", locksmith("locksmith"))
 private val SLY_FIGHTER = fighter("sly", locksmith("sly-locksmith", Skill.SleightOfHand))
 private val TINKER_FIGHTER = fighter("tinker", locksmith("tinker").let { Background(it.id, it.abilities, it.skills, TINKERING) })
 
+// The fighter proficient with the picks, a die of its checks made with proficiency counting as 10 at the least.
+private val RELIABLE_FIGHTER = fighter(
+    "reliable",
+    Background(
+        requireNotNull(ContentId.parse("test:background/reliable")), DRIFTER.abilities, DRIFTER.skills,
+        Feat(
+            featId("reliable-picking"),
+            Feature(
+                featureId("reliable-picking"), "Reliable Picking",
+                listOf(Passive.ToolProficiency(setOf(PICKS)), Passive.CheckFloor(D20Face.of(10))), null, emptyList(),
+            ),
+        ),
+    ),
+)
+
 private val RULES = DndSystem(
     when (
         val result = Rulebook.of(
-            listOf(SRD_FIGHTER, PLAIN_FIGHTER, LEARNED_FIGHTER, TOOL_FIGHTER, SLY_FIGHTER, TINKER_FIGHTER), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS,
+            listOf(SRD_FIGHTER, PLAIN_FIGHTER, LEARNED_FIGHTER, TOOL_FIGHTER, SLY_FIGHTER, TINKER_FIGHTER, RELIABLE_FIGHTER), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS,
             SrdItems.catalogue + mapOf(
                 PICKS to Item("Picks", Coins.of(2500), null, toolAbility = Ability.Dexterity),
                 PLAIN_TOOLS to Item("Plain Tools", Coins.of(100), null),
@@ -106,8 +122,8 @@ private fun triedOn(state: DndState, feature: ContentId, vararg faces: Int): Che
 }
 
 // The roll made with [tool], beside [skill] if any, as the log keeps it.
-private fun with(tool: ContentId, natural: Int, total: Int, skill: Skill? = null, setAside: Int? = null) =
-    rolled(DndEvent.RollReported.Against.Check.Made.WithTool(tool, skill), natural, total, 15, setAside = setAside)
+private fun with(tool: ContentId, natural: Int, total: Int, skill: Skill? = null, setAside: Int? = null, counted: Int? = null) =
+    rolled(DndEvent.RollReported.Against.Check.Made.WithTool(tool, skill), natural, total, 15, setAside = setAside, counted = counted)
 
 class ToolBonusTest {
     @Test
@@ -202,6 +218,19 @@ class ToolBonusTest {
 
         // When
         val actual = triedOn(fighter, PLAIN_LOCK, 13)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a 3 with the picks counts as 10 for a fighter reliable with them`() {
+        // Given: Dexterity +2 and proficiency +2
+        val fighter = carrying(RELIABLE_FIGHTER, PICKS)
+        val expected = with(PICKS, natural = 3, total = 14, counted = 10)
+
+        // When
+        val actual = triedOn(fighter, CLEVER_LOCK, 3).events.first()
 
         // Then
         assertEquals(expected, actual)

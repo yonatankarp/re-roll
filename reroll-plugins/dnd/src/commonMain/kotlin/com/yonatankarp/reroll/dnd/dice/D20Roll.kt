@@ -14,13 +14,26 @@ data class D20Rolled(val counts: D20Face, val setAside: D20Face?) {
     val higher: D20Face? get() = setAside?.let { maxOf(counts, it) }
 }
 
-/** Rolls a d20 with [edge], keeping the higher of two dice beside the face that counts. */
-fun Dice.d20Rolled(edge: Edge): D20Rolled {
-    val first = D20Face.of(roll(Die.D20.sides))
-    if (edge == Edge.None) return D20Rolled(first, null)
-    val second = D20Face.of(roll(Die.D20.sides))
-    return twoOf(edge, first, second)
+/**
+ * Rolls a d20 with [edge], keeping the higher of two dice beside the face that counts. Where it [rerollsAOne], the first
+ * die to show a 1 is rolled again once all the dice are down, and its new face stands, another 1 too: one die only,
+ * whether one or both show a 1.
+ */
+fun Dice.d20Rolled(edge: Edge, rerollsAOne: Boolean = false): D20Rolled {
+    val first = rolledD20()
+    if (edge == Edge.None) return D20Rolled(if (rerollsAOne) againOnAOne(first) else first, null)
+    val second = rolledD20()
+    return when {
+        !rerollsAOne -> twoOf(edge, first, second)
+        first == D20Face.ONE -> twoOf(edge, againOnAOne(first), second)
+        else -> twoOf(edge, first, againOnAOne(second))
+    }
 }
+
+private fun Dice.rolledD20(): D20Face = D20Face.of(roll(Die.D20.sides))
+
+// The [shown] face, or a new one rolled in its place where it is a 1.
+private fun Dice.againOnAOne(shown: D20Face): D20Face = if (shown == D20Face.ONE) rolledD20() else shown
 
 /**
  * One die of a roll with [edge] rolled again: the lower of its two dice, beside the [kept] higher one, the two then
@@ -28,7 +41,7 @@ fun Dice.d20Rolled(edge: Edge): D20Rolled {
  * worse than rerolling the higher, under Advantage or Disadvantage.
  */
 fun Dice.d20Again(edge: Edge, kept: D20Face?): D20Rolled {
-    val fresh = D20Face.of(roll(Die.D20.sides))
+    val fresh = rolledD20()
     if (kept == null || edge == Edge.None) return D20Rolled(fresh, null)
     return twoOf(edge, fresh, kept)
 }

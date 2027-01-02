@@ -10,7 +10,6 @@ class SpellsNotPlayedTest {
     fun `what each shipped spell does that the rules do not play is told`() {
         // Given
         val rows = mapOf(
-            "guidance's bonus to checks is told" to ("srd52:spell/guidance" to (listOf(NotPlayedYet("activation.resolution.effects.0.modifier.to", "checks"), NotPlayedYet("activation.resolution.effects.0.pick", "pick")) to null)),
             "burning hands' cone is told" to (
                 "srd52:spell/burning-hands" to (
                     listOf(

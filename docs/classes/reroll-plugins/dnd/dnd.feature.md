@@ -242,6 +242,11 @@ classDiagram
         +skill: Skill
         +summary: PassiveSummary
     }
+    class `Passive.CheckFloor` {
+        <<data>>
+        +least: D20Face
+        +summary: PassiveSummary
+    }
     class `Passive.ClimbSpeed` {
         <<data object>>
         +summary: PassiveSummary
@@ -263,6 +268,10 @@ classDiagram
     class `Passive.FreeCasts` {
         +pool: Pool
         +spells: Set#lt;Spell.Id#gt;
+        +summary: PassiveSummary
+    }
+    class `Passive.HalfProficiency` {
+        <<data object>>
         +summary: PassiveSummary
     }
     class `Passive.HitPointPerLevel` {
@@ -340,6 +349,10 @@ classDiagram
         +summary: PassiveSummary
     }
     class `Passive.ProficiencyToInitiative` {
+        <<data object>>
+        +summary: PassiveSummary
+    }
+    class `Passive.RerollsAOne` {
         <<data object>>
         +summary: PassiveSummary
     }
@@ -497,11 +510,13 @@ classDiagram
     `Passive` <|.. `Passive.BonusTactics`
     `Passive` <|.. `Passive.CantripRider`
     `Passive` <|.. `Passive.CheckBonus`
+    `Passive` <|.. `Passive.CheckFloor`
     `Passive` <|.. `Passive.ClimbSpeed`
     `Passive` <|.. `Passive.CriticalRange`
     `Passive` <|.. `Passive.Darkvision`
     `Passive` <|.. `Passive.Evasion`
     `Passive` <|.. `Passive.FreeCasts`
+    `Passive` <|.. `Passive.HalfProficiency`
     `Passive` <|.. `Passive.HitPointPerLevel`
     `Passive` <|.. `Passive.InitiativeAdvantage`
     `Passive` <|.. `Passive.InitiativeSwap`
@@ -516,6 +531,7 @@ classDiagram
     `Passive` <|.. `Passive.PotentCantrip`
     `Passive` <|.. `Passive.PreparedSpells`
     `Passive` <|.. `Passive.ProficiencyToInitiative`
+    `Passive` <|.. `Passive.RerollsAOne`
     `Passive` <|.. `Passive.RescuedCheck`
     `Passive` <|.. `Passive.Resistance`
     `Passive` <|.. `Passive.RollAgain`
@@ -561,12 +577,14 @@ classDiagram
     `Passive.BonusTactics` --> `PassiveSummary` : summary
     `Passive.CantripRider` --> `PassiveSummary` : summary
     `Passive.CheckBonus` --> `PassiveSummary` : summary
+    `Passive.CheckFloor` --> `PassiveSummary` : summary
     `Passive.ClimbSpeed` --> `PassiveSummary` : summary
     `Passive.CriticalRange` --> `PassiveSummary` : summary
     `Passive.Darkvision` --> `PassiveSummary` : summary
     `Passive.Evasion` --> `PassiveSummary` : summary
     `Passive.FreeCasts` --> `PassiveSummary` : summary
     `Passive.FreeCasts` --> `Pool` : pool
+    `Passive.HalfProficiency` --> `PassiveSummary` : summary
     `Passive.HitPointPerLevel` --> `PassiveSummary` : summary
     `Passive.InitiativeAdvantage` --> `PassiveSummary` : summary
     `Passive.InitiativeSwap` --> `PassiveSummary` : summary
@@ -584,6 +602,7 @@ classDiagram
     `Passive.PotentCantrip` --> `PassiveSummary` : summary
     `Passive.PreparedSpells` --> `PassiveSummary` : summary
     `Passive.ProficiencyToInitiative` --> `PassiveSummary` : summary
+    `Passive.RerollsAOne` --> `PassiveSummary` : summary
     `Passive.RescuedCheck` --> `PassiveSummary` : summary
     `Passive.RescuedCheck` --> `Pool` : pool
     `Passive.Resistance` --> `PassiveSummary` : summary
