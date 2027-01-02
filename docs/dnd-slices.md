@@ -17168,14 +17168,14 @@ sums them up. Approved by the coordinator as a troll slice after it, on its own 
 
   | defect | killed by |
   |---|---|
-  | M1: another mark keeping off the regeneration | `the troll bearing another mark as its turn comes regains 15` |
+  | M6: another mark keeping off the regeneration | `the troll bearing another mark as its turn comes regains 15` |
   | M2: a party-side creature not marked | `a party-side troll burnt on the fighter's turn is marked and regains nothing as its next turn starts` and one more |
   | M3: Temporary Hit Points taking it all marking nothing | `fire its temporary hit points take all of still marks the troll` |
-  | M6: another mark keeping off the mark | `the troll bearing another mark is still marked by fire` |
+  | M1: another mark keeping off the mark | `the troll bearing another mark is still marked by fire` |
   | M7: a creature dropped not marked | `a party-side troll dropped by fire and healed before its turn is still marked and regains nothing` |
   | M8: `stoppedBy` required | `regeneration with what stops it left out is read as stopped by nothing` |
   | M10: no floor on `Monster.Regeneration`'s Hit Points | `regeneration of no hit points cannot be made` |
-  | M11: the part of a hit losing the mark | `the sorcerer's fire bolt hitting the troll marks it` and the Hex tests |
+  | M11: the part of a hit losing the mark | `the sorcerer's fire bolt hitting the troll marks it` |
   | M12: a party-side creature's mark not read | `a party-side troll burnt on the fighter's turn is marked and regains nothing as its next turn starts` and one more |
   | M13: the mark stored under another name | `the regeneration stopped is written by its name` |
 
