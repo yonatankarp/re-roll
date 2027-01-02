@@ -18595,9 +18595,10 @@ What a feature gains at its bearer's levels. No save changes.
 - **The crash.** A scene's check against a dungeon feature (`DndCheck.AgainstFeature`) threw `No dungeon feature … with a
   check in the content` in play when the content held no such feature, and when another entry `replaces` it: the story
   counted no check among what an adventure names, so assembly never mapped the feature nor refused it.
-- **The story change, approved by the owner.** A check names content as a system's effect does: the kernel's `Check`
-  has `references`, and `Adventure.references` counts, in each choice of each scene, what its check names before what
-  its results' effects name. That is the one story change; it names no rule system. D&D's check against a feature names
+- **The story and kernel change, approved by the owner.** The owner approved two changes and nothing else: the kernel's
+  one new member, `Check.references: List<ContentId>`, so a check names content as a system's effect does; and
+  `Adventure.references` counting, in each choice of each scene, what its check names before what its results' effects
+  name. That is the one story change; it names no rule system. D&D's check against a feature names
   the feature, its other checks nothing; d6's checks name nothing.
 - **Assembly does the rest, as for every reference.** A feature another entry replaces is mapped onto the one replacing
   it (`standingFor`) and the shelf holds its check under the replaced id too (`Shelf`), so the check is made as the

@@ -144,6 +144,8 @@ class Rulebook private constructor(
      */
     internal fun rolled(check: DndCheck): DndCheck.Rolled = when (check) {
         is DndCheck.Rolled -> check
+        // shortcut: a feature the content holds that asks no check (or replaced by one) still throws here in play;
+        // upgrade to a typed refusal at assembly when this is next touched.
         is DndCheck.AgainstFeature ->
             checkNotNull(featureChecks[check.feature]) { "No dungeon feature ${check.feature} with a check in the content" }
                 .against(check.dc)
