@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.yaml.plugin.Flaw
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Shape
 import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.system.Found
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
 import com.yonatankarp.reroll.yaml.system.Values
@@ -293,13 +294,14 @@ private fun Keys.magicItem(): Described {
  * A charged magic item's charges and the spell they cast, as a Wand of Magic Missiles': one pool (`resources`) of a
  * whole number of charges, regained at `dawn` by a whole number and dice (`amount`, `roll`); one spell cast for one
  * charge (`casts`), its `level` and `upTo` read; and its last charge destroying it on a d20's 1 (`lastCharge:
- * destroyed`), or doing nothing where none is written. Anything else charged, or charges on a potion that heals, is
- * told, and the item plays with no charges.
+ * destroyed`), or doing nothing where none is written. Anything else charged, charges on a potion that heals, or a
+ * pool or cast written in a shape these do not read (a spell named by words, a key of its own, no recharge or dice
+ * written otherwise) is told, and the item plays with no charges.
  */
 private fun Keys.charged(): Pair<Item.Charges, ContentId>? {
     if (CHARGED.none(::has)) return null
     val other = has("healing") || has("spell") || has("boundSpell") || has("activation")
-    if (other || !has("resources") || !has("casts")) return null.also { notPlayed(*CHARGED) }
+    if (other || !has("resources") || !has("casts") || !chargesRead()) return null.also { notPlayed(*CHARGED) }
     val pool = required("resources", Values.list(CHARGE_POOL, atLeastOne = true))
     val cast = required("casts", Values.list(CHARGE_CAST, atLeastOne = true))
     // One that becomes another item with its last charge (`{ becomes }`) is told, as is one that vanishes.
@@ -317,6 +319,15 @@ private fun Keys.charged(): Pair<Item.Charges, ContentId>? {
     // Its spell is told as a scroll's is: the rules cast only one that makes darts, and only in a fight.
     tellAt("casts.0.spell", "spell")
     return Item.Charges(most, regained, last ?: Item.Charges.LastCharge.Nothing) to spell
+}
+
+// Whether the item's pools and casts read with nothing wrong, tried on the side so a shape they do not read is told
+// with the rest of its charges rather than refusing the item.
+private fun Keys.chargesRead(): Boolean {
+    val trial = Found()
+    val _ = Values.list(CHARGE_POOL, atLeastOne = true)(written("resources"), "resources", trial)
+    val _ = Values.list(CHARGE_CAST, atLeastOne = true)(written("casts"), "casts", trial)
+    return trial.flaws.isEmpty()
 }
 
 // A pool of charges: `max` a whole number and one `recharge` at dawn, its `amount` and the dice it rolls, added up; a

@@ -113,6 +113,25 @@ class ChargedItemReadTest {
     }
 
     @Test
+    fun `charges written in a shape the wand does not read are told, and it still loads holding none`() {
+        // Given
+        val written = listOf(
+            "$SEVEN_CHARGES, casts: [{ spell: Humming Bolt }]",
+            "$SEVEN_CHARGES, casts: [{ spell: 'srd52:spell/magic-missile', glimmer: 2 }]",
+            "resources: [{ id: charges, max: 7, recharge: [] }], $ITS_MISSILE",
+            "resources: [{ id: charges, max: 7, recharge: [{ on: dawn, amount: 1, roll: a handful }] }], $ITS_MISSILE",
+        )
+        val bothTold = null to listOf(NotPlayedYet("resources", "resources"), NotPlayedYet("casts", "casts"))
+        val expected = written.map { bothTold }
+
+        // When
+        val actual = written.map { keys -> aWand(keys).let { it.item.charges to it.notPlayed } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a wand of two pools is told, and holds none`() {
         // Given
         val expected = null to listOf(NotPlayedYet("resources", "resources"))

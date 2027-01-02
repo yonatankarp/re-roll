@@ -24,7 +24,7 @@ private const val ATTUNEMENT_LIMIT = 3
 
 /** How many magic items [this] creature can be attuned to at once: three, or as many as a passive of its allows. */
 val Actor.attunementLimit: Int
-    get() = build?.passives.orEmpty().filterIsInstance<Passive.AttunementSlots>().maxOfOrNull { it.count } ?: ATTUNEMENT_LIMIT
+    get() = passives.filterIsInstance<Passive.AttunementSlots>().maxOfOrNull { it.count } ?: ATTUNEMENT_LIMIT
 
 /** What the player's character is asked at [step]: what was found, or its gear at rest, and what it can change. */
 internal fun gearStep(step: DndFrame.ChoosingGear, state: DndState, rulebook: Rulebook): Decision<DndFrame, DndResume> {

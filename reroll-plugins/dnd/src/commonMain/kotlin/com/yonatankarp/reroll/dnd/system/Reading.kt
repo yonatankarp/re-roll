@@ -58,7 +58,7 @@ private fun Actor.copiesToRead(item: ContentId, rulebook: Rulebook): List<Int> {
 
 private fun Actor.stowedCopies(item: ContentId): Int = inventory.stowed.count { it == item }
 
-private val Actor.readsAnyScroll: Boolean get() = build?.passives.orEmpty().any { it is Passive.AnyScroll }
+private val Actor.readsAnyScroll: Boolean get() = passives.any { it is Passive.AnyScroll }
 
 private fun Actor.lists(spell: Spell): Boolean = build?.classes.orEmpty().any { list -> list.spellList.any { it.id == spell.id } }
 
