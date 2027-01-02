@@ -151,7 +151,7 @@ private val Spell.heals: Boolean
     get() = when (val resolves = resolves) {
         is Spell.Resolution.Automatic.Gives -> when (resolves.gift) {
             is Spell.Resolution.Automatic.Healing, is Spell.Resolution.Automatic.Toughness -> true
-            is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Ward, is Spell.Resolution.Automatic.Cure,
+            is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Guidance, is Spell.Resolution.Automatic.Ward, is Spell.Resolution.Automatic.Cure,
             is Spell.Resolution.Automatic.Mark, is Spell.Resolution.Automatic.Favor, is Spell.Resolution.Automatic.Revival,
             is Spell.Resolution.Automatic.Glows, Spell.Resolution.Automatic.Stabilize,
             -> false

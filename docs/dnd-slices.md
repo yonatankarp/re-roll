@@ -17746,3 +17746,30 @@ with `proficient: true` plays as `Passive.CheckFloor`, the least face a d20 coun
 - **Mutation pass.** 17 defects and a control: all 17 killed, the control survived.
 - **Checks.** checkPack over the shipped plugins: 0 issues, 2215 not played yet (2216 before). The six defeat bands
   hold, unchanged. No recorded case moved.
+
+## #308 R9f: Guidance
+
+Rules text: `srd52:spell/guidance` and `sources/srd52/text/01-playing-the-game.txt` (Ability Checks). A `bonus` to
+`checks` with a `pick` of skills plays as the gift `Automatic.Guidance`. Approved as A10.
+
+- **Rule.** The caster touches a willing creature, itself included, spends its action and begins to concentrate, for a
+  minute at most. It then picks one of the eighteen skills, and the creature adds 1d4 to each check with that skill. A
+  check of an ability alone, Initiative, attack rolls and saving throws gain nothing. The d4 is rolled after the d20s.
+  Two casters' Guidance in one skill adds one d4, as the same spell's effects don't add together; in two skills each
+  adds to its own.
+- **Asked.** `ChooseGuidedSkill` asks "Which effect on {target}?" with each skill by its name, and answers with the
+  frame `Guide`. The bot is told no tactic for it, as for the ability Hex hinders.
+- **Saved.** `RollBonus.Roll.Checks` with its `skill`, written only for checks; the resume `chooseGuidedSkill` and the
+  frame `guide`. A bonus to checks with no skill is refused. The golden save of every kind gains samples of the three,
+  as its tests require, with every line it had unchanged. The first golden save is untouched.
+- **Shown.** An effect on a creature is called "Guidance (Stealth)", in its tags and in the story.
+- **Weaker than printed.** Guidance is cast in a fight only, as a spell that does nothing between fights, so it is no
+  help with a scene's checks until spells are cast before them (D43). Companions never cast it, and a check's odds
+  don't count its d4.
+- **Told.** A bonus to every check, or one under an option, stays `NotPlayedYet`.
+- **Tests.** `GuidanceRollTest` (8), `GuidanceCastTest` (10), `RollBonusTest` (2), `TacticalTest` (+1 row),
+  `SpellGuidanceReadTest` (3), `GuidanceSavedTest` (4), `GuidedSkillChoicesTest` (1), `PromptsTest` (+1 row),
+  `EffectSourceTagsTest` (+1), `EffectLinesTest` (+1), `SpellCensusTest` (44 of 339 spells play as written).
+- **Recorded cases.** Making a hero no longer calls Guidance "story only" among the cantrips. Two random D&D runs show
+  that label and are recorded afresh, nothing else in them changed: `goblin-ambush/random-normal-bot-2` and
+  `haunted-house/random-hard-bot-2`.

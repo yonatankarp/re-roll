@@ -7,11 +7,12 @@ import com.yonatankarp.reroll.yaml.system.Reads
 import com.yonatankarp.reroll.yaml.system.Values
 
 // What a bonus is added to, of those a spell's effects play.
-private enum class AddedTo { Attacks, Saves, ArmorClass, MaxHp }
+private enum class AddedTo { Attacks, Saves, Checks, ArmorClass, MaxHp }
 
 private val ADDED_TO = mapOf(
     "attacks" to AddedTo.Attacks,
     "saves" to AddedTo.Saves,
+    "checks" to AddedTo.Checks,
     "ac" to AddedTo.ArmorClass,
     "maxHp" to AddedTo.MaxHp,
 )
@@ -19,7 +20,7 @@ private val ADDED_TO = mapOf(
 /**
  * One effect of a spell landing without a roll, by its `kind`, as far as the rules read it: a `modifier` of a bonus, a
  * base Armor Class, extra damage on hits or Disadvantage on one ability's checks, given under the `option` its caster
- * picks it by or under none, a `heal`, a `cure`, a `zone` of light or darkness ([glowing]) or `stabilize`, the dying made Stable. Any other kind, and an effect with a piece not played in what it
+ * picks it by or under none, a bonus to checks with the skill its caster picks (`pick`), a `heal`, a `cure`, a `zone` of light or darkness ([glowing]) or `stabilize`, the dying made Stable. Any other kind, and an effect with a piece not played in what it
  * gives, is told and does not play.
  */
 internal val PART: Reads<Part> = kinded(
@@ -43,34 +44,48 @@ private val GIVEN: Reads<(Lasts) -> Part?> = kinded(
     KnownKinds.modifiers,
 )
 
-// A modifier effect, and the option its caster picks it by, if any.
+// A modifier effect, and the option its caster picks it by, if any, or the skills its caster picks from for a bonus to
+// checks. Anything else picked is told, and the effect does not play.
 private fun Keys.optioned(): Part? {
     val option = optional("option", Values.words)
-    val part = modifierEffect(GIVEN, "option") ?: return null
+    val part = modifierEffect(GIVEN, "option", "pick")
+    if (part is Part.Guides) return guiding(part, option)
+    if (tells { notPlayed("pick") }) return null
     return when (part) {
         is Part.Lasting -> Part.Lasting(part.modifier, part.lasts, option)
-        is Part.Heal, is Part.FlatHeal, is Part.Cure, is Part.Glows, Part.Stabilize -> part
+        is Part.Guides, is Part.Heal, is Part.FlatHeal, is Part.Cure, is Part.Glows, Part.Stabilize, null -> part
     }
 }
 
-// A bonus of dice to attack rolls or saves, or a flat one to Armor Class or the Hit Point maximum.
+// A bonus to checks with one of the skills listed. One on every check, or under an option, is told.
+private fun Keys.guiding(part: Part.Guides, option: String?): Part? {
+    if (!has("pick")) return tellAt("modifier", "modifier")
+    val skills = required("pick", Values.list(Values.oneOf(Words.skills), atLeastOne = true)) ?: return null
+    if (option != null) return tellAt("option", "option")
+    return if (skills.distinct() == skills) Part.Guides(part.dice, part.lasts, skills) else tellAt("pick", "pick")
+}
+
+// A bonus of dice to attack rolls, saves or checks, or a flat one to Armor Class or the Hit Point maximum.
 private fun Keys.bonus(): ((Lasts) -> Part?)? {
-    val to = required("to", Values.oneOf(ADDED_TO, setOf("checks", "speed", "initiative", "attacksAgainst", "spellDc")))
+    val to = required("to", Values.oneOf(ADDED_TO, setOf("speed", "initiative", "attacksAgainst", "spellDc")))
     val amount = required("amount", Values.checked(AMOUNT))
     val other = tells {
         notPlayed(*KnownKeys.bonusModifier)
         notPlayedWhenTrue(*KnownKeys.bonusModifierWhenTrue)
     }
     val given = if (to != null && amount != null) givenOf(to, amount) ?: tellAt("amount", "amount") else null
-    return given?.takeIf { !other }?.let { modifier -> { lasts -> Part.Lasting(modifier, lasts) } }
+    return given?.takeIf { !other }
 }
 
-private fun givenOf(to: AddedTo, amount: Yaml): Given? = when (to) {
-    AddedTo.Attacks -> SpellAmounts.diceAlone(amount)?.let { Given.Roll(RollBonus(RollBonus.Roll.AttackRolls, it)) }
-    AddedTo.Saves -> SpellAmounts.diceAlone(amount)?.let { Given.Roll(RollBonus(RollBonus.Roll.SavingThrows, it)) }
-    AddedTo.ArmorClass -> AmountShapes.flat(amount)?.let(Given::ArmorBonus)
-    AddedTo.MaxHp -> AmountShapes.flat(amount)?.let(Given::MaxHp)
+private fun givenOf(to: AddedTo, amount: Yaml): ((Lasts) -> Part)? = when (to) {
+    AddedTo.Attacks -> SpellAmounts.diceAlone(amount)?.let { lasting(Given.Roll(RollBonus(RollBonus.Roll.AttackRolls, it))) }
+    AddedTo.Saves -> SpellAmounts.diceAlone(amount)?.let { lasting(Given.Roll(RollBonus(RollBonus.Roll.SavingThrows, it))) }
+    AddedTo.Checks -> SpellAmounts.diceAlone(amount)?.let { dice -> { lasts -> Part.Guides(dice, lasts) } }
+    AddedTo.ArmorClass -> AmountShapes.flat(amount)?.let { lasting(Given.ArmorBonus(it)) }
+    AddedTo.MaxHp -> AmountShapes.flat(amount)?.let { lasting(Given.MaxHp(it)) }
 }
+
+private fun lasting(modifier: Given): (Lasts) -> Part = { lasts -> Part.Lasting(modifier, lasts) }
 
 // A base Armor Class and the Dexterity modifier, while wearing no armour.
 private fun Keys.baseArmor(): ((Lasts) -> Part?)? {

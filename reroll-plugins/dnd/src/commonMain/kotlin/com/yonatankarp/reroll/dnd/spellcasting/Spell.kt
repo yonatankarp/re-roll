@@ -114,7 +114,7 @@ class Spell(
             is Resolution.Automatic -> resolves.moreTargets > 0 || when (val gift = (resolves as? Resolution.Automatic.Gives)?.gift) {
                 is Resolution.Automatic.Healing -> true
                 is Resolution.Automatic.Toughness -> gift.upcast > 0
-                is Resolution.Automatic.Bonuses, is Resolution.Automatic.Ward, is Resolution.Automatic.Cure, is Resolution.Automatic.Mark,
+                is Resolution.Automatic.Bonuses, is Resolution.Automatic.Guidance, is Resolution.Automatic.Ward, is Resolution.Automatic.Cure, is Resolution.Automatic.Mark,
                 is Resolution.Automatic.Favor, is Resolution.Automatic.Revival, is Resolution.Automatic.Glows,
                 Resolution.Automatic.Stabilize, null,
                 -> false
@@ -619,8 +619,8 @@ class Spell(
             }
 
             /**
-             * What a spell landing without a roll gives each creature it strikes: [Bonuses], [Healing], a [Ward],
-             * [Toughness], a [Cure], a [Mark], a [Favor], a [Revival], [Glows] or [Stabilize].
+             * What a spell landing without a roll gives each creature it strikes: [Bonuses], [Guidance], [Healing], a
+             * [Ward], [Toughness], a [Cure], a [Mark], a [Favor], a [Revival], [Glows] or [Stabilize].
              */
             sealed interface Gift {
                 /** Whether it lasts while its caster keeps Concentration. */
@@ -633,6 +633,22 @@ class Spell(
 
                 init {
                     require(this.bonuses.isNotEmpty()) { "A spell's bonuses are at least one" }
+                }
+
+                override val lingers: Boolean get() = true
+            }
+
+            /**
+             * [dice] added to its checks with the one of the [skills] its caster picks as it lands, while its caster
+             * keeps Concentration.
+             */
+            class Guidance(val dice: DiceExpression, skills: List<Skill>) : Gift {
+                /** The skills its caster picks from, in the order written. */
+                val skills: List<Skill> = skills.toList()
+
+                init {
+                    require(this.skills.isNotEmpty()) { "A skill is picked from at least one" }
+                    require(this.skills.distinct() == this.skills) { "Each skill a caster may pick is offered once" }
                 }
 
                 override val lingers: Boolean get() = true

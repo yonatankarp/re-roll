@@ -104,6 +104,7 @@ val SHIPPED_NAMES = mapOf(
     "srd52:spell/acid-arrow" to "Acid Arrow",
     "srd52:spell/aid" to "Aid",
     "srd52:spell/bless" to "Bless",
+    "srd52:spell/guidance" to "Guidance",
     "srd52:spell/cure-wounds" to "Cure Wounds",
     "srd52:spell/entangle" to "Entangle",
     "srd52:spell/fire-bolt" to "Fire Bolt",

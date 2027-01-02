@@ -52,6 +52,10 @@ val EVERY_SET_WRITTEN_BY_NAME: List<List<Enum<*>>> = listOf(
     DndEvent.LeftFight.Way.entries, Deed.entries,
 )
 
+// A bonus of a d4 to every [roll] of its kind, checks with Stealth alone.
+private fun aBonusTo(roll: RollBonus.Roll) =
+    RollBonus(roll, DiceExpression.of("1d4"), skill = Skill.Stealth.takeIf { roll == RollBonus.Roll.Checks })
+
 private fun anEffectOf(what: ActiveEffect.What) =
     ActiveEffect(ActiveEffect.Source.of("named"), THE_ROGUE, what, ActiveEffect.Lasts.UntilEnded)
 
@@ -68,7 +72,7 @@ val EVERY_EVENT_OF_EVERY_NAME: List<DndEvent> =
         DamageType.entries.map { type -> DndEvent.Damaged(ActorId.PLAYER, 1, critical = false, massive = false, type = type) } +
         Tactic.entries.map { tactic -> DndEvent.EffectAdded(THE_GOBLIN, anEffectOf(ActiveEffect.What.Took(tactic))) } +
         RollBonus.Roll.entries.map { roll ->
-            DndEvent.EffectAdded(THE_GOBLIN, anEffectOf(ActiveEffect.What.Changes(Modifier.Adds(RollBonus(roll, DiceExpression.of("1d4"))))))
+            DndEvent.EffectAdded(THE_GOBLIN, anEffectOf(ActiveEffect.What.Changes(Modifier.Adds(aBonusTo(roll)))))
         } +
         CharacterBuild.Answer.Abilities.Cap.entries.map { cap ->
             DndEvent.CharacterAdvanced(THE_ROGUE, level(ROGUE, increase(Ability.Dexterity to 2, cap = cap)), 27)

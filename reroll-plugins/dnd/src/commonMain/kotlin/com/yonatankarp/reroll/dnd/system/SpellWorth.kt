@@ -359,6 +359,9 @@ private fun Judge.worthOn(
             } else {
                 maxOf(threat(target), meanFoeThreat) * (1 + MOST_ROUNDS / horizon)
             }
+            // shortcut: dice on a skill's checks are worth nothing to the tactics, so a companion never casts Guidance;
+            // upgrade when it is cast before a scene's checks (D43).
+            is Spell.Resolution.Automatic.Guidance -> 0.0
             // shortcut: a light or a darkness is worth nothing to the tactics, which never weigh sight; upgrade when they do.
             is Spell.Resolution.Automatic.Glows -> 0.0
             // shortcut: making the dying Stable is worth nothing to the tactics, as Help's is; the turn's finish takes

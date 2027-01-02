@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.system.armorClass
 import com.yonatankarp.reroll.dnd.system.maxHp
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.Names
+import com.yonatankarp.reroll.dnd.view.words.calledBy
 import com.yonatankarp.reroll.dnd.view.words.likenessOf
 import com.yonatankarp.reroll.dnd.view.words.mark
 import com.yonatankarp.reroll.dnd.view.words.reads
@@ -57,9 +58,9 @@ internal class Sheets(private val rulebook: Rulebook, private val names: Names, 
         )
     }
 
-    /** How it stands and the effects on it, each by where it came from. */
+    /** How it stands and the effects on it, each by what it is called. */
     private fun tags(actor: Actor): List<String> =
-        standing(actor) + actor.effects.filter { it.mark == null }.map { names.sourceOf(it.source) }.distinct()
+        standing(actor) + actor.effects.filter { it.mark == null }.map { it.calledBy(names) }.distinct()
 
     /** The conditions the story left it for the next fight, each by its mark. */
     private fun nextFight(actor: Actor, state: DndState): List<String> =

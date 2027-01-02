@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Pick
@@ -39,6 +40,7 @@ class TacticalTest {
             asked(PickTargets(ActorId.PLAYER, Picking.OfSpell(MAGIC_MISSILE.id, null), listOf(PickTargets.Candidate(goblin, 10)), 3, true, emptyList())) to true,
             asked(AimArea(ActorId.PLAYER, SLEEP.id, null, emptyList())) to true,
             asked(CHOOSING_THE_GOBLINS_COMMAND) to true,
+            asked(ChooseGuidedSkill(ActorId.PLAYER, GUIDANCE.id, ActorId.PLAYER, Skill.entries)) to false,
             asked(ChooseHindrance(ActorId.PLAYER, HEXING, goblin, Ability.entries)) to false,
             aRunAs(SRD_FIGHTER).gearAtRestAsked() to true,
             aRunAs(SRD_FIGHTER).shownWares() to false,

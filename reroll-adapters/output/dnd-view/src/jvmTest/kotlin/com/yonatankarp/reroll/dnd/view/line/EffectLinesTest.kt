@@ -1,10 +1,13 @@
 package com.yonatankarp.reroll.dnd.view.line
 
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -50,6 +53,22 @@ class EffectLinesTest {
         // Given
         val event = DndEvent.EffectExtended(ActorId.PLAYER, ActiveEffect.Source.of("feature:srd52:feature/rage:0"))
         val expected = "Hollis Brand keeps up Rage."
+
+        // When
+        val actual = told(event)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `guidance is told with the skill it guides`() {
+        // Given
+        val event = effectOnHollis(
+            "spell:srd52:spell/guidance",
+            ActiveEffect.What.Changes(Modifier.Adds(RollBonus(RollBonus.Roll.Checks, DiceExpression.of("1d4"), skill = Skill.SleightOfHand))),
+        )
+        val expected = "Hollis Brand is affected by Guidance (Sleight of Hand)."
 
         // When
         val actual = told(event)

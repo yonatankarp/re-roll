@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.view.choice
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -11,6 +12,7 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseCondition
+import com.yonatankarp.reroll.dnd.system.ChooseGuidedSkill
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
 import com.yonatankarp.reroll.dnd.system.DndFrame
@@ -110,12 +112,13 @@ class PromptsTest {
     }
 
     @Test
-    fun `the effect a command a condition or a hindrance gives a goblin asks by the goblin's name`() {
+    fun `the effect a command a condition a hindrance or a guidance gives a goblin asks by the goblin's name`() {
         // Given
         val choosing = listOf(
             ChooseCommand(ActorId.PLAYER, spellId("command"), ROADSIDE_GOBLIN_1, listOf(Commanded.Command.Halt, Commanded.Command.Grovel)),
             ChooseCondition(ActorId.PLAYER, spellId("blindness-deafness"), ROADSIDE_GOBLIN_1, listOf(Condition.Blinded, Condition.Deafened)),
             ChooseHindrance(ActorId.PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), ROADSIDE_GOBLIN_1, Ability.entries),
+            ChooseGuidedSkill(ActorId.PLAYER, spellId("guidance"), ROADSIDE_GOBLIN_1, listOf(Skill.Stealth)),
         )
         val expected = choosing.map { "Which effect on Goblin Warrior 1?" }
 

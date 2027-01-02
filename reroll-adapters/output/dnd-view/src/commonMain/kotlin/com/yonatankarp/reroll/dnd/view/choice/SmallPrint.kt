@@ -140,7 +140,7 @@ internal class SmallPrint(
                     is Spell.Resolution.Automatic.Darts -> null
                     is Spell.Resolution.Automatic.Gives -> when (val gift = resolves.gift) {
                         is Spell.Resolution.Automatic.Healing -> "$above ${dice(gift.upcast)} healing."
-                        is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Ward,
+                        is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Guidance, is Spell.Resolution.Automatic.Ward,
                         is Spell.Resolution.Automatic.Toughness, is Spell.Resolution.Automatic.Cure, is Spell.Resolution.Automatic.Mark,
                         is Spell.Resolution.Automatic.Favor, is Spell.Resolution.Automatic.Revival, is Spell.Resolution.Automatic.Glows,
                         Spell.Resolution.Automatic.Stabilize,
