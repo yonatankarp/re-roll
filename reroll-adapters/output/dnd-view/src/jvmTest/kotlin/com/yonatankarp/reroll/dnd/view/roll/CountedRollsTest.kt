@@ -13,7 +13,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A check whose d20 counts as more than it shows, as Reliable Talent makes a 4 a 10: the journal tells the face shown,
-// the face it counts as, and only what was truly added, and the die on the table keeps the face it shows.
+// the face it counts as, and only what was truly added, and the die on the table keeps the face it shows, with no sum.
 
 /** What the journal tells of Hollis Brand's Stealth check showing a 4 that counts as 10, totalling [total]. */
 private fun aRaisedFour(total: Int): Roll? = THE_VIEW.roll(
@@ -62,12 +62,12 @@ class CountedRollsTest {
     }
 
     @Test
-    fun `the bonus of a raised roll is what was added to the face it counts as`() {
+    fun `a raised roll is thrown with no sum beside the die, which would be summed from the 4`() {
         // Given
-        val expected = 7
+        val expected: Pair<Int?, Int?> = null to null
 
         // When
-        val actual = aRaisedFour(total = 17)?.bonus
+        val actual = aRaisedFour(total = 17).let { it?.bonus to it?.total }
 
         // Then
         assertEquals(expected, actual)

@@ -54,6 +54,18 @@ class CheckPassivesReadTest {
     }
 
     @Test
+    fun `a least d20 of 1 is refused, as every d20 shows it`() {
+        // Given
+        val expected = listOf("0.passives.0.modifier.value: must be at least 2")
+
+        // When
+        val actual = toldOfAFeatureWith("passives: [{ kind: modifier, modifier: { kind: checkFloor, value: 1, proficient: true } }]")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a least d20 on every check is told and gives nothing`() {
         // Given
         val expected = emptyList<Passive>() to listOf(THE_MODIFIER)

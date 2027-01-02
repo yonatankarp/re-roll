@@ -62,7 +62,7 @@ internal fun Actor.rollCheck(
  * The chance [this] creature's [check] succeeds, made as [rollCheck] makes it with no tool: a d20 plus its bonus for
  * the check reaching the DC, rolled with the edge the check would have, and certain where the face its d20 counts as at
  * the least ([checkFloor]) reaches it. A feature's rescue of a failed check is not counted, nor the
- * dice an effect adds to it.
+ * dice an effect adds to it, nor a 1 rolled again.
  */
 internal fun Actor.checkChance(check: DndCheck.Rolled, state: DndState, rulebook: Rulebook): Double {
     val terms = termsOf(check, rulebook, null)

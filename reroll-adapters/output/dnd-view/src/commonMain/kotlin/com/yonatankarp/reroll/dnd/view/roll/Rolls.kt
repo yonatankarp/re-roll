@@ -63,7 +63,9 @@ internal class Rolls(private val names: Names) {
         val outcome = event.success.outcome
         val kept = Roll.Kept(Die.D20.sides, event.natural.value)
         val foe = foe(event.actor, before)
-        val bonus = event.total - (event.counted ?: event.natural).value
+        // shortcut: a die that counts as more than it shows is thrown with no sum beside it, as the table sums from the
+        // face shown; upgrade when a shown roll carries the face it counts as.
+        val bonus = if (event.counted == null) event.total - event.natural.value else null
         return when (val against = event.against) {
             is DndEvent.RollReported.Against.Check -> Roll(
                 actor, against.made?.let { "${madeWith(it)} check" } ?: "Check",

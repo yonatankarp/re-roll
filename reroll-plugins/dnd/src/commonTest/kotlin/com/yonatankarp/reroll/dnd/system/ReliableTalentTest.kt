@@ -98,6 +98,19 @@ class ReliableTalentTest {
     }
 
     @Test
+    fun `a check the 10 makes rolls no d10 and spends no use of second wind`() {
+        // Given: the 4 alone would fail by 6, which Tactical Mind's d10 could make good
+        val fighter = aFighterWith(RELIABLE, level = 2)
+        val expected = Checked(SUCCESS, listOf(rolled(PERCEPTION_AT_13, natural = 4, total = 13, counted = 10)), listOf(d20(4)))
+
+        // When
+        val actual = checkedOn(fighter, PERCEPTION_AT_13, 4, 10)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a check the 10 makes is certain`() {
         // Given
         val run = aReliableFighter()
