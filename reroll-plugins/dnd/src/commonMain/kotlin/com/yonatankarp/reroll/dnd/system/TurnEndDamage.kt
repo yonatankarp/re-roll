@@ -13,6 +13,10 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 /**
  * What the effects on [this] creature deal it as its turn in [round] ends, once for each source in the order they came;
  * nothing once it is dead.
+ *
+ * shortcut: of two creatures' damage printed at the same place of their stat blocks one is dealt (weaker where they are
+ * different actions), and damage whose turn is passed over, or whose fight ends first, is never dealt (weaker), upgrade
+ * when this damage's frame names who left it, and when time passes outside a fight turn by turn.
  */
 internal fun Actor.turnEndDamage(round: Int): List<DndFrame.TurnEndDamage> =
     if (isDead) {

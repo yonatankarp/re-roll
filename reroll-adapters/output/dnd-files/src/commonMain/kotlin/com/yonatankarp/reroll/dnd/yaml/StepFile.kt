@@ -45,8 +45,11 @@ internal val STEP: Reads<Step> = Keys.map {
         has("addTargets") -> required("addTargets", Values.whole(least = 0))?.let(Step::AddTargets)
         has("addDice") -> {
             val dice = required("addDice", DICE)
-            val initial = optional("initial", Values.trueOrFalse) == true
-            val other = tells { notPlayed("every", "max", "addBonus", "at", "hitDice") }
+            var initial = false
+            val other = tells {
+                initial = optional("initial", Values.trueOrFalse.toldIfMisread()) == true
+                notPlayed("every", "max", "addBonus", "at", "hitDice")
+            }
             dice?.takeIf { !other }?.let { if (initial) Step.AddInitialDice(it) else Step.AddDice(it) }
         }
         has("doubleRange") -> {

@@ -17697,8 +17697,9 @@ No event, frame, save record or view is new: each piece is an effect the saves a
 - **Slice 6, later damage.** `lingeringDamage` at the end of the target's turn plays as the damage
   Acid Arrow leaves, held until the end of the target's next turn, the one after this where it fails on its own: the adult and ancient black dragons' Vitriolic Sphere, and the spell, whose
   higher slots add dice to the damage dealt at once alone (`initial: true`, `Step.AddInitialDice`). Beside a condition
-  it is told, since one never dealt, its turn passed over, ends with all its source left. Of two creatures' later
-  damage printed at one place, one is dealt, as the same spell cast twice does not add up.
+  it is told, since one never dealt, its turn passed over, ends with all its source left. The creature
+  saves to keep its Concentration through it, or loses it where it drops, as it does for Acid Arrow's now too (owed
+  since D21e).
 - **Slice 9, a lowered maximum.** `drainMaxHp` lowers the target's Hit Point maximum by the damage it took, until a
   Long Rest: the wight's Life Drain, the mummy lord's Harm and the spell Harm. It is a Hit Point maximum bonus below
   zero that lingers (`maxHpLowered`); a second drain of the same source adds to the first. A maximum is never below 1,
@@ -17707,7 +17708,17 @@ No event, frame, save record or view is new: each piece is an effect the saves a
 - **The turn's end.** The saves made again at the end of a turn are applied before the effects that end with that turn
   are looked for (`finishTurn`), since a save that ended or worsened one leaves it nothing to end; without it, a
   paralysis given as the turn ended was ended at once.
+- **What the readers can't play is told.** A piece of a failed save these slices read that is written in a shape they do
+  not know (an unknown key, a missing one, a value of another type) is told whole as not played, as it was before they
+  read it, never refused (`toldIfMisread`): a stat block's action is left out, and a spell plays without the piece. Over
+  4.2 million entries made from srd52's with one thing changed in each, these readers refuse exactly what the earlier
+  ones did.
 - **Weaker than printed:**
+  - Of two creatures' later damage printed at one place of their stat blocks, one is dealt: right for the same spell cast
+    twice, weaker for two different actions. Later damage whose turn is passed over, or whose fight ends first, is never
+    dealt.
+  - A creature whose size the rules do not know takes no condition by size.
+  - A second failure against a worse condition the creature is immune to ends the first one too.
   - Any damage ends a charm, where the SRD prints damage from the caster or its allies: an effect does not keep whose
     damage ends it.
   - The maximum falls to 1 at the least, as the spell Harm prints, where a stat block's drain to 0 would kill: the rules
@@ -17738,11 +17749,12 @@ No event, frame, save record or view is new: each piece is an effect the saves a
 - **Measured.** srd52's spells: 50 play whole (43 before), 10 with a piece told (14) and 279 not at all (282). 2205
   pieces not played (2218). The defeat bands did not move.
 - **Tests.** `SecondFailureTest`, `SaveEdgeTest`, `FailedSaveSizeTest`, `FailedSaveLaterDamageTest`, `MaxHpDrainTest`,
-  `FailedSaveSpellTest`, `FailedSaveRefusalTest`, `MonsterFailureReadTest`, `SpellFailureReadTest`.
-- **Mutation.** 63 defects planted in what plays, all killed. Sixteen lived at first and have a test each: a spell's
+  `FailedSaveSpellTest`, `FailedSaveRefusalTest`, `FailedSaveMisreadTest`, `MonsterFailureReadTest`,
+  `SpellFailureReadTest`.
+- **Mutation.** 76 defects planted in what plays, all killed. Eighteen lived at first and have a test each: a spell's
   condition left to a creature immune to it, a spell's later damage at another time, a Short Rest lifting a lowered
-  maximum, and thirteen three validators planted or asked for (the worse condition counted against any giver, an edge naming a
+  maximum, and fifteen four validators planted or asked for (the worse condition counted against any giver, an edge naming a
   people beside a type, later damage that damage ends, a creature the draining damage kills, Legendary Resistance against
   a lowered maximum, a worse condition of hours, Grappled beside damage, dice a higher slot adds to later damage, a maximum lowered by
   the damage rolled, Legendary Resistance against a stat block's drain, another creature's drain added to, an edge by a
-  score, and a maximum lowered twice).
+  score, a maximum lowered twice, the same worse condition from another action, and an edge by a size).

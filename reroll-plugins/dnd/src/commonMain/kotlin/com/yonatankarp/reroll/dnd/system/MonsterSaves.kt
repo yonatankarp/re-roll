@@ -210,6 +210,9 @@ internal fun DndState.leftBy(giver: Actor, place: Int, save: Monster.Save, targe
 /**
  * Whether [this] creature takes the condition [given] on a failure: one it is not immune to, nor to the condition it is
  * tied to, which it would end with at once, and no larger than the size it prints.
+ *
+ * shortcut: a creature whose size the rules do not know takes no condition that prints one (weaker), upgrade when every
+ * creature in a fight has a size.
  */
 private fun Actor.takes(given: Monster.Afflict, rulebook: Rulebook): Boolean = !immuneTo(given.condition, rulebook) &&
     given.endsWith?.let { root -> immuneTo(root, rulebook) } != true &&
@@ -227,7 +230,8 @@ private fun Actor.worseAlready(given: Monster.Afflict, source: ActiveEffect.Sour
 internal fun Monster.Save.drainFrom(place: Int): ActiveEffect.Source? =
     ActiveEffect.Source.ofPrinted(place).takeIf { Monster.Save.Rider.LowersItsMaxHp in riders }
 
-// What [rider] of [giver]'s save, [source], leaves on [target], which failed it: damage at the end of its next turn. A maximum lowered is the damage's own ([maxHpLowered]).
+// What [rider] of [giver]'s save, [source], leaves on [target], which failed it: damage at the end of its next turn. A
+// maximum lowered is the damage's own ([maxHpLowered]).
 private fun DndState.riderOf(giver: Actor, source: ActiveEffect.Source, rider: Monster.Save.Rider, target: ActorId): ActiveEffect? = when (rider) {
     is Monster.Save.Rider.DamageAtItsTurnEnd -> ActiveEffect(
         source, giver.id, ActiveEffect.What.Changes(Modifier.DamageAtTurnEnd(rider.dice, rider.type)), ActiveEffect.Lasts.UntilEnded,

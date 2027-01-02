@@ -157,6 +157,20 @@ class SecondFailureTest {
     }
 
     @Test
+    fun `a creature paralyzed by another of the breather's actions takes the numbing breath's first condition`() {
+        // Given
+        val paralyzed = ActiveEffect(breathing(BINDING_BREATH), THE_RUIN, ActiveEffect.What.Has(Condition.Paralyzed), ActiveEffect.Lasts.UntilEnded)
+        val held = theBreathing().afterAll(listOf(DndEvent.EffectAdded(ALLY, paralyzed)))
+        val expected = listOf(Condition.Paralyzed, Condition.Incapacitated)
+
+        // When
+        val actual = held.afterAll(held.ruinedBy(NUMBING_BREATH, ALLY, 5)).conditionsOfTheCompanion()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a petrified creature stays so through its last turn of the minute and is free as that turn ends`() {
         // Given
         val petrified = worseOffFrom(STONE_BREATH)
