@@ -9,6 +9,8 @@ import com.yonatankarp.reroll.dnd.state.Actor
  * form's Dexterity modifier and its proficiency bonus for each feature the form keeps that adds it, as Alert; 2 less
  * for each level of Exhaustion.
  */
+// shortcut: a form's printed Initiative, where it is higher than its Dexterity modifier, is left out (weaker than
+// printed; only four srd52 beasts print one, none a form Wild Shape or Polymorph reaches); upgrade when a form can.
 fun Actor.initiativeBonus(build: CharacterBuild, rulebook: Rulebook): Int {
     val initiative = if (form == null) {
         build.initiative

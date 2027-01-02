@@ -17897,3 +17897,27 @@ says which stat block's recharge it counts (`shortcut:` on `Actor.Spent.afterRes
   the form, a Long Rest its own, and the gnoll's Rampage back after a Long Rest and not a Short one. Each was planted:
   a Recharge back on a Long Rest alone, a use a day on either rest, no form's pools or no own pools back, and the rest
   not reading them. Each is caught.
+
+## #238 SH3, the second validator's findings
+
+Its fixes of the plays-stronger findings stood; three rules gaps were left:
+
+- **Check bonuses in a form:** a character in a form that keeps its features and not its proficiencies (Wild Shape)
+  checked with its score alone, so a kept class feature's bonus to a skill (as Magician's Wisdom modifier to Nature)
+  was lost, weaker than printed. `checkBonus` now adds the kept features' bonuses however the proficiencies go.
+- **Initiative in a form:** it is the form's Dexterity modifier, never a form's printed Initiative where that is
+  higher, weaker than printed (`shortcut:` on `initiativeBonus`). No form reaches it now: only four srd52 beasts print
+  one, above Wild Shape's Challenge Rating and outside Polymorph's targets.
+- **Legendary Resistance after a rest:** its uses, so many a day, came back on no rest. A Long Rest now gives them
+  back where the stat block played prints it (`Actor.statBlockPoolsBack`), and a use of it is named "Legendary
+  Resistance" (`Actor.actionSpending`).
+
+- Tests, each for a defect planted that the earlier tests missed, and caught now: `StatBlockRestTest` (a Short Rest
+  keeping the twice-a-day goblin's Scimitar used once spent, a Long Rest giving back both uses of it spent twice, a
+  goblin warrior in an ape's form getting the form's Rock back under the form's pool on a Short Rest, Legendary
+  Resistance used twice back on a Long Rest and not a Short one, and a shape-changer back in its true shape naming the
+  Maul it spent as a bear and getting it back on a Short Rest, its new recharging changer made up for it);
+  `FormKeptFeaturesTest` (Alert's proficiency bonus to Initiative in a form keeping its features and not keeping none,
+  Exhaustion's penalty in a form, a kept class feature's check bonus with no proficiencies kept, and a tiefling's
+  Infernal Legacy never kept); `SpeciesTraitUsedTest` (a species trait used with the Bonus Action offered out of a
+  form and not in one); `LegendaryResistanceTest` (the use named for a goblin that has it and not for one without).

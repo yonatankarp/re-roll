@@ -68,13 +68,13 @@ fun hideOfEmbers(darkvision: Int = 30) = Feature(
     featureId("test-hide-of-embers"), "Hide of Embers", listOf(Passive.Resistance(DamageType.Fire), Passive.Darkvision(darkvision)), null, emptyList(),
 )
 
-/** The dwarf druid of level 5, its class feature seeing [darkvision] feet in the dark. */
-fun aDruid(darkvision: Int = 30): CharacterBuild = buildOf(
+/** The dwarf druid of level 5, its class feature seeing [darkvision] feet in the dark, and its class's [others] too. */
+fun aDruid(darkvision: Int = 30, others: List<Feature> = emptyList()): CharacterBuild = buildOf(
     base = abilityScores(8, 12, 14, 10, 16, 10),
     levels = levels(
         characterClass(
             "srd52:class/druid", savingThrows = setOf(Ability.Intelligence, Ability.Wisdom),
-            grants = mapOf(Level.of(1) to listOf(hideOfEmbers(darkvision))),
+            grants = mapOf(Level.of(1) to listOf(hideOfEmbers(darkvision)) + others),
         ),
         5,
     ),

@@ -149,35 +149,27 @@ internal fun Actor.checksWithAdvantage(ability: Ability, skill: Skill?, toolAndS
  * What [this] creature adds to a check of [ability] with [skill]: a character's ability modifier, proficiency bonus with
  * a skill it has (twice it with expertise) or with the tool it makes the check with, once, and its features' bonuses, a
  * monster's ability modifier, and 2 less for each level of Exhaustion. A character in a form checks with the score it
- * has now, with its own proficiencies where the form keeps them, else with that score's modifier alone.
+ * has now, with its own proficiencies where the form keeps them, and the bonuses of the features it keeps.
  */
 // shortcut: a form's printed skill modifiers are left out, a character in one checking with its own proficiencies
 // (weaker than printed where the form's are higher); upgrade when a stat block's skills are read.
 fun Actor.checkBonus(ability: Ability, skill: Skill?, rulebook: Rulebook, toolProficient: Boolean = false): Int {
     val build = build?.takeIf { form?.let { Kept.Proficiencies in it.keeps } ?: true }
-    val bonus = if (build != null) {
-        checkBonus(build, ability, skill, rulebook, toolProficient)
-    } else {
-        numbers(rulebook).abilities[ability].modifier
-    }
-    return bonus - d20Penalty
+    val proficiency = build?.let { proficiencyOn(it, skill, toolProficient) } ?: 0
+    // What its features add to checks with the skill, as Thaumaturge's Wisdom modifier to Arcana.
+    val added = passives.filterIsInstance<Passive.CheckBonus>()
+        .sumOf { if (it.skill == skill) it.bonus.evaluate(numbers(rulebook)) else 0 }
+    return numbers(rulebook).abilities[ability].modifier + proficiency + added - d20Penalty
 }
 
-/**
- * The ability's modifier, the proficiency bonus with a skill the character has (twice it with expertise) or with the
- * tool the check is made with, and what its features add to checks with the skill, as Thaumaturge's Wisdom modifier to
- * Arcana.
- */
-private fun Actor.checkBonus(build: CharacterBuild, ability: Ability, skill: Skill?, rulebook: Rulebook, toolProficient: Boolean): Int {
+/** The proficiency bonus with a skill the character has (twice it with expertise) or with the tool the check is made with. */
+private fun proficiencyOn(build: CharacterBuild, skill: Skill?, toolProficient: Boolean): Int {
     val skilled = skill != null && skill in build.skills
-    val proficiency = when {
+    return when {
         skilled && skill in build.expertise -> 2 * build.proficiency
         skilled || toolProficient -> build.proficiency
         else -> 0
     }
-    val added = passives.filterIsInstance<Passive.CheckBonus>()
-        .sumOf { if (it.skill == skill) it.bonus.evaluate(numbers(rulebook)) else 0 }
-    return numbers(rulebook).abilities[ability].modifier + proficiency + added
 }
 
 private val UNTRAINED_ARMOUR_HAMPERS = setOf(Ability.Strength, Ability.Dexterity)

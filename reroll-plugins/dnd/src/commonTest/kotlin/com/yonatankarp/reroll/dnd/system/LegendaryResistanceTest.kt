@@ -235,4 +235,16 @@ class LegendaryResistanceTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a use of legendary resistance is named so for a goblin that has it, and nothing for one without`() {
+        // Given
+        val expected = listOf("Legendary Resistance", null)
+
+        // When
+        val actual = listOf(aLegendaryGoblin(), aGoblin()).map { it.actionSpending(LEGENDARY_RESISTANCE, ARENA_RULEBOOK) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

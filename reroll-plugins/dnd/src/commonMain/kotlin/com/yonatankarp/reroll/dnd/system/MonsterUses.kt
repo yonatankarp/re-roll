@@ -49,11 +49,13 @@ internal fun Actor.recharged(rulebook: Rulebook, dice: Dice): List<DndEvent> {
 
 /**
  * The pools of [this] creature's stat blocks whose uses finishing [rest] gives back ([Monster.poolsBackAfter]): its own
- * stat block's, in their own names, and the form's it is in, in the form's ([poolOf]).
+ * stat block's, in their own names, and the form's it is in, in the form's ([poolOf]); and after a Long Rest its
+ * Legendary Resistance's, which it uses so many times a day, where the stat block it plays now prints one.
  */
 internal fun Actor.statBlockPoolsBack(rest: Rest, rulebook: Rulebook): List<Actor.Resource> =
     monster?.let { ownStatBlock(rulebook).poolsBackAfter(rest).map { Actor.Resource.of(it.name) } }.orEmpty() +
-        form?.let { statBlock(rulebook).poolsBackAfter(rest).map { poolOf(it.name) } }.orEmpty()
+        form?.let { statBlock(rulebook).poolsBackAfter(rest).map { poolOf(it.name) } }.orEmpty() +
+        listOfNotNull(LEGENDARY_RESISTANCE.takeIf { rest == Rest.Long && playedStatBlock(rulebook)?.legendaryResistance != null })
 
 /** The attacks one use of [action] makes when it is of limited use: itself, once; null for any other. */
 internal fun Actor.limitedRoutineOf(action: KnownAction.Id, rulebook: Rulebook): List<KnownAction.Id>? =
