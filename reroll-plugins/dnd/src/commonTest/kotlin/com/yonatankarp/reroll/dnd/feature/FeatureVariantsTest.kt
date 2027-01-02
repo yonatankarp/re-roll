@@ -20,6 +20,20 @@ private val A_FEATURE_WITH_VARIANTS = Feature(
     "Ordered", listOf(OWN), null, emptyList(), listOf(FIRST, SECOND, THIRD),
 )
 
+/** A made-up feature that follows the one above, its variants under the same ids. */
+private val LATER_FIRST = Feature.Variant("first", "first, later", listOf(Passive.AdvantageOnChecks(Skill.Insight)))
+private val LATER_SECOND = Feature.Variant("second", "second, later", listOf(Passive.AdvantageOnChecks(Skill.Medicine)))
+private val ONE_THAT_FOLLOWS = aFollower("follower", of = "ordered")
+
+/** A made-up feature that follows the follower. */
+private val LAST_IN_THE_CHAIN = aFollower("last", of = "follower")
+
+private fun aFollower(name: String, of: String) = Feature(
+    Feature.Id(requireNotNull(ContentId.parse("test:feature/$name"))),
+    name, listOf(OWN), null, emptyList(), listOf(LATER_FIRST, LATER_SECOND),
+    follows = Feature.Id(requireNotNull(ContentId.parse("test:feature/$of"))),
+)
+
 class FeatureVariantsTest {
     @Test
     fun `its own passives come before the picked variant's`() {
@@ -27,7 +41,7 @@ class FeatureVariantsTest {
         val expected = listOf(OWN) + SECOND.passives
 
         // When
-        val actual = A_FEATURE_WITH_VARIANTS.passivesWith(listOf(SECOND))
+        val actual = A_FEATURE_WITH_VARIANTS.passivesWith(listOf(SECOND), emptyList())
 
         // Then
         assertEquals(expected, actual)
@@ -39,7 +53,7 @@ class FeatureVariantsTest {
         val expected = listOf(OWN) + FIRST.passives
 
         // When
-        val actual = A_FEATURE_WITH_VARIANTS.passivesWith(listOf(ANOTHER_FEATURES))
+        val actual = A_FEATURE_WITH_VARIANTS.passivesWith(listOf(ANOTHER_FEATURES), emptyList())
 
         // Then
         assertEquals(expected, actual)
@@ -51,7 +65,7 @@ class FeatureVariantsTest {
         val expected = listOf(OWN) + SECOND.passives + THIRD.passives
 
         // When
-        val actual = A_FEATURE_WITH_VARIANTS.passivesWith(listOf(THIRD, ANOTHER_FEATURES, SECOND))
+        val actual = A_FEATURE_WITH_VARIANTS.passivesWith(listOf(THIRD, ANOTHER_FEATURES, SECOND), emptyList())
 
         // Then
         assertEquals(expected, actual)
@@ -63,7 +77,7 @@ class FeatureVariantsTest {
         val expected = listOf(OWN) + THIRD.passives
 
         // When
-        val actual = A_FEATURE_WITH_VARIANTS.passivesWith(listOf(THIRD))
+        val actual = A_FEATURE_WITH_VARIANTS.passivesWith(listOf(THIRD), emptyList())
 
         // Then
         assertEquals(expected, actual)
@@ -79,7 +93,92 @@ class FeatureVariantsTest {
         val expected = listOf(OWN)
 
         // When
-        val actual = plain.passivesWith(listOf(FIRST))
+        val actual = plain.passivesWith(listOf(FIRST), emptyList())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `one that follows another takes the variant picked there`() {
+        // Given
+        val expected = listOf(OWN) + LATER_SECOND.passives
+
+        // When
+        val actual = ONE_THAT_FOLLOWS.passivesWith(listOf(SECOND), listOf(ONE_THAT_FOLLOWS, A_FEATURE_WITH_VARIANTS))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `one that follows another takes the other's first where none was picked there`() {
+        // Given
+        val expected = listOf(OWN) + LATER_FIRST.passives
+
+        // When
+        val actual = ONE_THAT_FOLLOWS.passivesWith(emptyList(), listOf(A_FEATURE_WITH_VARIANTS))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `one that follows another takes no variant where the one picked there has no match`() {
+        // Given
+        val expected = listOf(OWN)
+
+        // When
+        val actual = ONE_THAT_FOLLOWS.passivesWith(listOf(THIRD), listOf(A_FEATURE_WITH_VARIANTS))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `one that follows a feature its bearer lacks takes no variant`() {
+        // Given
+        val expected = listOf(OWN)
+
+        // When
+        val actual = ONE_THAT_FOLLOWS.passivesWith(listOf(FIRST), listOf(ONE_THAT_FOLLOWS))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `one that follows a follower takes the variant picked at the start of the chain`() {
+        // Given
+        val expected = listOf(OWN) + LATER_SECOND.passives
+
+        // When
+        val actual = LAST_IN_THE_CHAIN.passivesWith(listOf(SECOND), listOf(LAST_IN_THE_CHAIN, ONE_THAT_FOLLOWS, A_FEATURE_WITH_VARIANTS))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `one that follows a follower takes no variant where the start of the chain is not had`() {
+        // Given
+        val expected = listOf(OWN)
+
+        // When
+        val actual = LAST_IN_THE_CHAIN.passivesWith(listOf(SECOND), listOf(LAST_IN_THE_CHAIN, ONE_THAT_FOLLOWS))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `features that follow each other take no variant`() {
+        // Given
+        val circle = listOf(aFollower("one", of = "other"), aFollower("other", of = "one"))
+        val expected = listOf(listOf(OWN), listOf(OWN))
+
+        // When
+        val actual = circle.map { it.passivesWith(listOf(FIRST), circle) }
 
         // Then
         assertEquals(expected, actual)

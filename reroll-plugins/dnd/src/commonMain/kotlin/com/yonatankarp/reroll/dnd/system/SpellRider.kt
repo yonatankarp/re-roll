@@ -36,7 +36,7 @@ internal fun DndState.riderOf(
     val effect = when (onHit) {
         OnHit.OpenToTheNextAttack -> untilCastersNextTurnEnds(Modifier.OpenToTheNextAttack)
         is OnHit.DamageAtItsTurnEnd -> {
-            val later = checkNotNull(attack.laterDamageWith(spell.levelsAbove(checkNotNull(slot) { "$action is cast with a slot" })))
+            val later = checkNotNull(attack.laterDamageWith(slot?.let(spell::levelsAbove) ?: 0))
             untilCastersNextTurnEnds(Modifier.DamageAtTurnEnd(later.dice, later.type))
         }
         OnHit.NoHealing -> untilCastersNextTurnEnds(Modifier.NoHealing)

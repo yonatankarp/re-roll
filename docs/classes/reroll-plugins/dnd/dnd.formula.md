@@ -12,12 +12,18 @@ classDiagram
         +bonusFor(numbers: Numbers) Int
         +diceFor(numbers: Numbers) DiceExpression?
         +doubledAverage(numbers: Numbers) Int
+        +growing(growth: Amount.Growth) Amount?
         +roll(numbers: Numbers, dice: Dice, times: Int) Int
+    }
+    class `Amount.Growth` {
+        +dice: DiceExpression
+        ~gained(numbers: Numbers) Int
     }
     class `Amount.Rolled` {
         ~averageAt(numbers: Numbers, times: Int) Double
         ~diceFor(numbers: Numbers) DiceExpression?
         ~doubledAverage(numbers: Numbers) Int
+        ~growing(growth: Amount.Growth) Amount.Rolled?
         ~roll(numbers: Numbers, dice: Dice, times: Int) Int
     }
     class `Formula` {
@@ -61,6 +67,7 @@ classDiagram
         <<interface>>
         +abilities: AbilityScores
         +classLevel(characterClass: ContentId)* Int
+        +level: Int
         +proficiency: Int
         +scaling(key: ScalingKey)* Int?
         +spellSaveDc: Int
@@ -77,6 +84,7 @@ classDiagram
     `Formula.Term` <|.. `Formula.Term.Proficiency`
     `Formula.Term` <|.. `Formula.Term.Scaling`
     `Formula.Term` <|.. `Formula.Term.SpellSaveDc`
+    `Amount.Rolled` --> `Amount.Growth` : growths
     `Amount.Rolled` --> `ScalingKey` : countFrom
     `Amount` *-- `Amount.Rolled` : rolled
     `Amount` --> `Formula` : bonus

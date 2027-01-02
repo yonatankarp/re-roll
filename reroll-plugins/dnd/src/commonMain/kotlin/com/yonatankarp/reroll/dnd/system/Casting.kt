@@ -375,8 +375,8 @@ internal fun DndState.cast(
                 is Automatic.Ward -> warded(casting, known, gift, chosenTargets())
                 is Automatic.Toughness -> chosenTargets().flatMap { toughened(casting, known, gift, slot, it, rulebook) }
                 is Automatic.Cure -> chosenTargets().flatMap { target -> curedOf(gift, target) }
-                is Automatic.Mark -> marked(casting, source, gift, known, chosenTargets())
-                is Automatic.Favor -> favored(casting, source, gift, chosenTargets())
+                is Automatic.Mark -> marked(casting, source, gift.copy(dice = gift.diceAbove(levels)), known, chosenTargets())
+                is Automatic.Favor -> favored(casting, source, gift.copy(dice = gift.diceAbove(levels)), chosenTargets())
                 is Automatic.Bonuses -> blessed(casting, known, gift, chosenTargets())
                 is Automatic.Revival -> chosenTargets().flatMap { revivedBy(gift, it) }
                 is Automatic.Glows -> glowed(casting, known, source, gift, slot ?: known.level)

@@ -13,6 +13,9 @@ interface Numbers {
     /** The DC of the creature's spells' saving throws. */
     val spellSaveDc: Int
 
+    /** The character's level, all its classes counted: 0 for a creature with no levels. */
+    val level: Int
+
     /** The creature's levels in [characterClass]: 0 when it has none. */
     fun classLevel(characterClass: ContentId): Int
 

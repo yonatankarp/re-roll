@@ -21,7 +21,7 @@ private val AUTOMATION =
 /**
  * A feature read from its file: its name, its rules text, whether its content only tells what it does, its passives, the
  * uses its one resource counts, its activations, the variants printed in it by their ids and what each asks once picked,
- * whether it follows another feature's pick, the spells it always gives by level, what a character needs to take it
+ * the feature whose pick it follows, if any, the spells it always gives by level, what a character needs to take it
  * as a class's option, the spells taking it asks for, the pool whose uses cast its spells without a slot, and the
  * character level it starts at. Several resources and every other thing a feature may do (its spells cast without a
  * slot any other way, its table, its familiar, and more) are not played yet.
@@ -33,7 +33,7 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
     val automation = required("automation", Values.oneOf(AUTOMATION))
     val written = optional("passives", PASSIVES).orEmpty()
     val used = optional("activations", Values.list(ACTIVATION)).orEmpty()
-    val activations = used.mapNotNull {
+    val played = used.mapNotNull {
         when (it) {
             is UsedFeature.OnTurn -> it.activation
             UsedFeature.SwapsInitiative, is UsedFeature.RollsAgain, is UsedFeature.StrikesBack, is UsedFeature.Lucky, UsedFeature.ActionStrike -> null
@@ -53,13 +53,14 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
     val variants = optional("variants", Values.list(VARIANT)).orEmpty()
     val prerequisite = optional("prerequisite", PREREQUISITE) ?: Invocation.Prerequisite.NONE
     val asks = optional("choices", Values.list(FEATURE_CHOICE)).orEmpty()
-    val follows = optional("follows", Values.contentId) != null
+    val follows = optional("follows", Values.contentId)
     val freeCasts = freeCastsWith(uses)
     notPlayed(
-        "table", "perTier", "classTiers", "items", "whileActive", "spellAbility", "widens", "freeCastsFrom",
+        "table", "items", "whileActive", "spellAbility", "widens", "freeCastsFrom",
         "spellsBySlot", "preparedWith", "retype", "redice", "addsTo", "castsOnly", "swapCantrip", "hitType",
         "upcast", "overrides", "variantPicks", "variantSwap", "familiar", "companion",
     )
+    val activations = grownWithLevels(played, used.filterIsInstance<UsedFeature.StrikesBack>().map { it.strikes })
     // The character level it starts at, as a goliath's Large Form at 5; anything but a level 1 to 20 is refused, so the
     // feature never plays earlier than written.
     val starts = optional("fromLevel", Values.whole(least = 1, most = 20))?.let(Level::of) ?: Level.of(1)
