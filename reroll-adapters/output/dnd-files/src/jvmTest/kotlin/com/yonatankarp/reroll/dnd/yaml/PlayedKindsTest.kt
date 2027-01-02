@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.dnd.yaml
 
-import com.yonatankarp.reroll.yaml.content.Content
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -11,23 +10,14 @@ private const val A_PROBED_SPELL = "name: X, school: evocation, classes: ['srd52
 /**
  * The kinds of [known] that some place reading them plays: each kind is written at each of [places], one entry of the
  * adventure a's [file] for each, with a key no kind has. A kind played there is read by its keys, which refuses that
- * key or tells it at itself; a kind not played there is told whole and left unread, so its entry is not refused.
+ * key; a kind not played there is told whole and left unread, so its entry is not refused.
  */
 private fun played(known: Set<String>, file: String, vararg places: (place: Int, kind: String) -> String): Set<String> {
     val probes = places.flatMap { place -> known.map { kind -> kind to place } }
     val written = probes.mapIndexed { at, (kind, place) -> place(at, "{ kind: $kind, notAKey: 1 }") }
     val refused = toldOf(file, *written.toTypedArray()).map { it.substringBefore('.').toInt() }.toSet()
-    val kept = written.indices.filterNot { it in refused }
-    val toldAtTheKey = notPlayedOf(file, kept.map { written[it] }).filter { it.piece == "notAKey" }.map { kept[it.at.substringBefore('.').toInt()] }
-    return (refused + toldAtTheKey).map { probes[it].first }.toSet()
+    return refused.map { probes[it].first }.toSet()
 }
-
-// What the adventure a's [file] of [items], none refused, is told as not played yet.
-private fun notPlayedOf(file: String, items: List<String>): List<Content.NotPlayed> =
-    when (val read = aShelf(mapOf(file to items.joinToString("") { "- $it\n" })).content()) {
-        is Content.Read -> read.notPlayed
-        is Content.Refused -> error("Refused: ${read.issues}")
-    }
 
 private fun aFeature(at: Int, passive: String) =
     "{ id: 'a:feature/p$at', name: X, text: T, automation: full, passives: [$passive] }"

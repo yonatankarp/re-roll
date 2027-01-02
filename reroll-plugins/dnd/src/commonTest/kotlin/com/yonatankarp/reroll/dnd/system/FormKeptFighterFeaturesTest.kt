@@ -23,7 +23,7 @@ private val A_STUDIOUS_DWARF = Species(DWARF.id, DWARF.speed, DWARF.traits + STU
 private fun theHeroicDruidKeeping(keeps: Set<Kept>) =
     theDruidIn(WOLF_FORM, keeps = keeps, build = aDruid(others = listOf(HEROIC_WARRIOR))).copy(heroicInspiration = false)
 
-class FormKeptTurnFeaturesTest {
+class FormKeptFighterFeaturesTest {
     @Test
     fun `the druid wild shaped into a wolf gains heroic inspiration from its class's heroic warrior as its turn starts`() {
         // Given
