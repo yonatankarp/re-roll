@@ -13,6 +13,9 @@ import com.yonatankarp.reroll.yaml.system.Keys
 internal class Steps(private val upcast: List<WrittenStep>, private val cantrip: List<WrittenStep>) {
     private val taken = mutableListOf<WrittenStep>()
 
+    // Steps taken by one amount of their die and left by another.
+    private val leftInPart = mutableListOf<WrittenStep>()
+
     /** The dice of [die] each level of a higher slot adds to every amount of that die, taken, for a levelled spell. */
     fun upcastDice(level: Spell.Level, die: Die): DiceExpression? = dice(upcast.takeUnless { level.isCantrip }, die, parts = NO_PART)
 
@@ -37,9 +40,20 @@ internal class Steps(private val upcast: List<WrittenStep>, private val cantrip:
     /** The dice of [die] a cantrip adds to its one damage each time it grows, taken. */
     fun cantripDice(level: Spell.Level, die: Die): DiceExpression? = dice(cantrip.takeIf { level.isCantrip }, die, parts = THE_ONE_DAMAGE)
 
-    /** Each step written and taken by nothing, as a spell that does not play takes none, told at its place as what it adds. */
+    /**
+     * Tells the dice of [die] a cantrip adds to every amount of that die, which what its hit leaves for later does not
+     * gain. shortcut: that damage stays as written at every tier (weaker); upgrade when a hit's later damage grows by tier.
+     */
+    fun leaveCantripLater(level: Spell.Level, die: Die) {
+        leftInPart += cantrip.filter { written -> level.isCantrip && (written.step as? Step.AddDice)?.let { it.dice.die == die && it.part == null } == true }
+    }
+
+    /**
+     * Each step written and taken by nothing, as a spell that does not play takes none, or left by an amount it adds
+     * to, told at its place as what it adds.
+     */
     fun tellUntaken(keys: Keys) =
-        (upcast + cantrip).filter { it !in taken }.forEach { keys.tellAt(it.at, it.step.word) }
+        (upcast + cantrip).filter { it !in taken || it in leftInPart }.forEach { keys.tellAt(it.at, it.step.word) }
 
     private fun dice(steps: List<WrittenStep>?, die: Die, parts: Set<Int?>): DiceExpression? =
         taking<Step.AddDice>(steps) { it.dice.die == die && it.part in parts }
@@ -168,8 +182,11 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
                 steps.upcastDamage(level, resolved.damage.dice.die), resolved.onHit,
                 resolved.halvesOnAMiss, cast.darts ?: 1, if (cast.darts != null) steps.cantripTargets(level) else 0,
                 resolved.damage.types, resolved.leap, if (cast.darts != null) steps.upcastTargets(level) else 0,
-                // What a hit leaves for later grows only by a step that adds to every amount of its die.
-                laterUpcast = (resolved.onHit as? OnHit.DamageAtItsTurnEnd)?.let { steps.upcastDice(level, it.dice.die) },
+                // What a hit leaves for later grows only by a step that adds to every amount of its die, and by no tier.
+                laterUpcast = (resolved.onHit as? OnHit.DamageAtItsTurnEnd)?.let {
+                    steps.leaveCantripLater(level, it.dice.die)
+                    steps.upcastDice(level, it.dice.die)
+                },
             )
         }
         is SpellResolved.SaveDamage -> if ((chosen != null || sphere != null || cube != null) && !darted) {

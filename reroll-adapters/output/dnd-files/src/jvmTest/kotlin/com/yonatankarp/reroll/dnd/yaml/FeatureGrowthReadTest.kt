@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.formula.Amount
@@ -171,18 +173,19 @@ class FeatureGrowthReadTest {
     }
 
     @Test
-    fun `a grown activation keeps its cost, what it spends, the pool it stands in for, its label and its reach`() {
+    fun `a grown activation keeps its cost, what it spends, the pool it stands in for, its label, its reach and its save`() {
         // Given
         val burn = BURNS.replaceFirst("{ cost: [magic]", "{ label: Burn, insteadOf: calm, cost: [magic, { resource: anger, count: 2 }]")
         val expected = listOf(
             Feature.Activation.Cost.Action, true, listOf(Feature.Activation.Spend(Pool.of("anger"), 2)), Pool.of("calm"), "Burn",
-            Feature.Activation.Reach.Foe(30),
+            Feature.Activation.Reach.Foe(30), Ability.Constitution to DamageType.Necrotic,
         ) to listOf("3d6")
 
         // When
         val actual = aFeatureWith("classTiers: { class: srd52:class/druid, at: [7], step: { addDice: 1d6 } }, activations: [$burn]").let { entry ->
             val grown = entry.activations.single()
-            listOf(grown.cost, grown.magic, grown.spends, grown.insteadOf, grown.label, grown.reaches) to entry.diceFor(aCharacter(7))
+            val saved = (grown.effect as? Feature.Activation.Effect.SaveDamage)?.let { it.ability to it.damage.type }
+            listOf(grown.cost, grown.magic, grown.spends, grown.insteadOf, grown.label, grown.reaches, saved) to entry.diceFor(aCharacter(7))
         }
 
         // Then
@@ -190,14 +193,16 @@ class FeatureGrowthReadTest {
     }
 
     @Test
-    fun `healing shared out grows with its bearer's level`() {
+    fun `healing shared out grows with its bearer's level and is shared out still`() {
         // Given
         val shares = "{ cost: [magic], targeting: { creatures: 20, range: 30, side: ally, bloodied: true }, " +
             "resolution: { kind: automatic, effects: [{ kind: heal, amount: { dice: 1d10 }, divided: true, half: true }] } }"
-        val expected = emptyList<NotPlayedYet>() to listOf("2d10")
+        val expected = Triple(emptyList<NotPlayedYet>(), true, listOf("2d10"))
 
         // When
-        val actual = aFeatureWith("perTier: { addDice: 1d10 }, activations: [$shares]").let { it.notPlayed to it.diceFor(aCharacter(5)) }
+        val actual = aFeatureWith("perTier: { addDice: 1d10 }, activations: [$shares]").let {
+            Triple(it.notPlayed, it.activations.single().effect is Feature.Activation.Effect.SharedHeal, it.diceFor(aCharacter(5)))
+        }
 
         // Then
         assertEquals(expected, actual)

@@ -39,6 +39,13 @@ private fun anAcidArrowGrowingBy(step: String, later: String = "2d4") = aSpellWi
         "damage: [{ amount: { dice: $later }, type: acid }], once: true }, duration: { until: yourNextTurnEnd } }] } }",
 )
 
+/** A cantrip of 1d8 Acid on a hit and 1d8 more as its target's turn ends. */
+private fun aLingeringCantripGrowingBy(step: String) = aSpellWith(
+    "level: 0, duration: instantaneous, cantrip: { perTier: $step }, activation: { cost: [action], $ONE_FOE, resolution: { kind: attack, " +
+        "attack: { type: spell }, damage: [{ amount: { dice: 1d8 }, type: acid }], onHit: [{ kind: modifier, modifier: { kind: lingeringDamage, " +
+        "when: turnEnd, damage: [{ amount: { dice: 1d8 }, type: acid }], once: true }, duration: { until: yourNextTurnEnd } }] } }",
+)
+
 private const val THE_MARKING = "targeting: { creatures: 1, range: 90, side: enemy }, resolution: { kind: automatic, damage: [], effects: [{ kind: modifier, " +
     "duration: $A_MINUTE_HELD, modifier: { kind: hitDamage, dealtBy: caster, damage: { amount: { dice: 1d6 }, type: force } } }] }"
 
@@ -327,6 +334,43 @@ class SpellStepListReadTest {
             "level: 0, duration: instantaneous, cantrip: { perTier: [{ doubleRange: true }, { doubleRange: true }] }, " +
                 "activation: { cost: [action], targeting: { creatures: 1, range: 30, side: ally }, resolution: { kind: automatic, effects: [{ kind: stabilize }] } }",
         ).let { read -> CantripTier.entries.map { read.spell?.rangeAt(it) } to read.notPlayed }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `dice a cantrip adds to what its hit leaves are told, its hit growing`() {
+        // Given
+        val expected = listOf(NotPlayedYet("cantrip.perTier", "addDice")) to listOf("1d8", "2d8", "3d8", "4d8")
+
+        // When
+        val actual = aLingeringCantripGrowingBy("{ addDice: 1d8 }").let { read -> read.notPlayed to CantripTier.entries.map { read.attack?.damageAt(it).words } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `dice a cantrip adds to its hit alone leave nothing told of what the hit leaves`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>() to listOf("1d8", "2d8", "3d8", "4d8")
+
+        // When
+        val actual = aLingeringCantripGrowingBy("{ addDice: { dice: 1d8, part: 0 } }")
+            .let { read -> read.notPlayed to CantripTier.entries.map { read.attack?.damageAt(it).words } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `dice added to a save's first damage grow it`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>() to listOf("2d8", "3d8", "10d8")
+
+        // When
+        val actual = aMindSpikeGrowingBy("{ addDice: { dice: 1d8, part: 0 } }").let { it.notPlayed to it.failedDice() }
 
         // Then
         assertEquals(expected, actual)

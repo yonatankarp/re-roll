@@ -32,7 +32,7 @@ internal sealed interface Step {
     }
 }
 
-/** A [step] and the place [at] which the spell writes it. */
+/** A [step] and the place [at] which the spell or the feature writes it. */
 internal class WrittenStep(val at: String, val step: Step)
 
 // The dice a step adds: to every amount of the die, or to the damage at one place alone (`{ dice, part }`).

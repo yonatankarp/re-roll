@@ -854,6 +854,7 @@ classDiagram
         +cantripDice(level: Spell.Level, die: Die) DiceExpression?
         +cantripDoublesRange(level: Spell.Level) Boolean
         +cantripTargets(level: Spell.Level) Int
+        +leaveCantripLater(level: Spell.Level, die: Die) Unit
         +tellUntaken(keys: Keys) Unit
         +upcastBonus(level: Spell.Level) Int
         +upcastDamage(level: Spell.Level, die: Die) DiceExpression?
@@ -1113,6 +1114,6 @@ classDiagram
     `SpellResolved.Automatic` --> `Gift` : gives
     `SpellResolved.SaveAffliction` --> `RoughZone` : roughZone
     `SpellResolved.SaveDamage` --> `DiceDamage` : damage
-    `Steps` --> `WrittenStep` : cantrip, taken, upcast
+    `Steps` --> `WrittenStep` : cantrip, leftInPart, taken, upcast
     `WrittenStep` --> `Step` : step
 ```

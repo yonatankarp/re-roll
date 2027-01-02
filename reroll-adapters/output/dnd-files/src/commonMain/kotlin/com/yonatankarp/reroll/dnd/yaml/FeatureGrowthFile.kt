@@ -12,7 +12,7 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 /** A step a feature takes at some of its bearer's levels, where it is [written], and the [growth] it gives dice. */
 internal class LevelStep(val written: WrittenStep, at: List<Level>, characterClass: ContentId?) {
-    /** Null for a step that adds no dice, or that names the one damage it adds them to, which no feature played has. */
+    /** Null for a step that adds no dice, or that names the one damage it adds them to: it is told, as no srd52 feature writes one. */
     val growth: Amount.Growth? =
         (written.step as? Step.AddDice)?.takeIf { it.part == null }?.let { Amount.Growth(it.dice, at, characterClass) }
 }

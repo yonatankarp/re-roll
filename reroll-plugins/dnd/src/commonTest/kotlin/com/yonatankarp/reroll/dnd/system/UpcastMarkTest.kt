@@ -200,4 +200,32 @@ class UpcastMarkTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `the favor is offered from its own slot and from a level 2 slot`() {
+        // Given
+        val fight = theWizardKnowing(GROWING_FAVOR)
+        val key = KnownAction.Id.Cast(GROWING_FAVOR.id).key
+        val expected = listOf("$key|player", "$key|player|2")
+
+        // When
+        val actual = fight.castingOffered(key).map { it.id.value }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a favor of another spell counts beside the strongest of the first`() {
+        // Given
+        val another = aFavorOf("1d4").copy(source = ActiveEffect.Source.ofSpell(testSpellId("another-favor")))
+        val favored = aWizardOnlyKnowing(GROWING_FAVOR, 3, 24).copy(effects = listOf(aFavorOf("2d4"), another))
+        val expected = listOf("2d4", "1d4")
+
+        // When
+        val actual = favored.favorsOn(KnownAction.Id.Wielded(srdItem("dagger"))).map { "${it.dice.count}d${it.dice.die.sides}" }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

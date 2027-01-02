@@ -87,4 +87,21 @@ class SpellUpcastReadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `bonuses added in two steps add up`() {
+        // Given
+        val expected = Spell.Resolution.Automatic.Toughness(5, upcast = 7)
+
+        // When
+        val actual = aSpellWith(
+            "level: 2, duration: { minutes: 480 }, upcast: { perSlotLevel: [{ addBonus: 5 }, { addBonus: 2 }] }, activation: { cost: [action, slot], " +
+                "targeting: { creatures: 3, range: 30, side: ally }, resolution: { kind: automatic, effects: [" +
+                "{ kind: modifier, modifier: { kind: bonus, to: maxHp, amount: { bonus: { base: 5 } } }, duration: { minutes: 480 } }, " +
+                "{ kind: heal, amount: { bonus: { base: 5 } } }] } }",
+        ).spell?.let { seen(it).resolves[3] }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

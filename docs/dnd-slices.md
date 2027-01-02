@@ -17683,13 +17683,16 @@ did not take yet. No save changes.
 - **Dice for one damage.** `addDice: { dice: 1d4, part: 0 }` adds to the damage at that place of the spell's list alone,
   so what a hit leaves for later stays as written (`Attack.laterUpcast`); `addDice: 1d4` still adds to every amount of
   its die. A spell the rules play deals one damage, so any other part is told.
+  shortcut (weaker, told): what a cantrip's hit leaves for later stays as written at every tier, so a plain `addDice`
+  whose die it deals grows the hit and is told.
 - **Dice of another die are told.** A step whose die is not the amount's own grew nothing and was told nowhere, except
   on healing; it is now told, on healing beside the `upcast` already told.
 - **New shapes that grow.** A mark's and a favor's dice grow by `addDice` (`Mark.upcast`, `Favor.upcast`), stored as
   the dice of the effect they already leave, so no save changes; a mark that moves keeps the dice it was laid with
   (`markCarried`), and a favor cast again from another slot while the first lasts deals the stronger dice of the two
   (`favorsOn`), not the first as other effects of one source do. The small print on a choice says nothing of the dice
-  a higher slot adds to a mark or a favor, though the slot is offered: that is the view's. A save that gives a form
+  a higher slot adds to a mark or a favor, and names the targets alone where a spell grows by both, though the slot is
+  offered: that is the view's. A save that gives a form
   strikes more foes by `addTargets`, the caster picking each one's form. The tactics weigh the grown dice.
 - **No `srd52` spell writes any of these shapes** (a list, a part, or a mark, a favor or a form that grows by a step),
   so the tests' spells are invented and the count of pieces not played stays as it was (2218). 58 `srd52` spells still
@@ -17701,7 +17704,8 @@ did not take yet. No save changes.
   - Targets added to a spell attack at one creature: the rules' extra attack rolls may all go at the same creature,
     more than an extra target gives.
   - Targets added to an area, which catches whom it catches, and dice added to the dice a gift gives rolls.
-  - Healing that grows by targets alone, or not at all: its view always tells the dice a slot adds.
+  - Healing that grows by targets alone, or not at all: the rules' healing always holds the dice a slot
+    adds (`Healing.upcast`), and leaving them out needs the view changed, which words them.
   - `every`, `max`, `at`, `initial`, `addRadius`, `slotOnly` and `durations`.
 - **Not done.** `scaleActivation`, which grows an activation as it is written for the importer's monsters, takes one step
   at a time and no part: the importer's spell schema writes neither, so nothing would read them.
