@@ -17367,3 +17367,36 @@ Lane SH of the burn-down (#238), after SH1. True Polymorph itself waits on a que
 - **Mutants, 9 of 9 killed:** a half-read form offered, no types offering none, every form ending at no Temporary Hit
   Points, a return to true form doing nothing or ending shapes alone, `revertShape` not read, every stat block whole,
   no types read as no form, and a form outlasting its Temporary Hit Points read as ending with them.
+
+## #238 SH2b: a form's pools kept apart from its bearer's
+
+Lane SH, after SH2, the save shape approved by the coordinator (#309, 2027-01-02). It closes `form-pool-names`.
+
+- **The key.** What a creature in a form spends of a stat block's limited-use pool is counted under
+  `form:<the form's stat block>:<pool>`, as `form:srd52:monster/young-black-dragon:recharge:acid-breath`, and its own
+  under the pool's name as before. It holds for every form, Polymorph's, True Polymorph's and Wild Shape's, not only
+  where two names clash. The key is built in one place (`Actor.poolOf`, `system/Forms.kt`) and never taken apart, since a
+  stat block's id holds a colon itself; it reads back as a plain pool. No new record, event or frame.
+- **Where it counts.** A stat block's action of limited use, offered, spent and recharged (`hasUseOf`, `useSpentOn`,
+  `recharged`), and Rampage's use. So a dragon whose own breath is spent, made a smaller dragon whose breath has the same
+  name, breathes the form's (`FormPoolsSavedTest`).
+- **Recharges.** A stat block's recharges roll only as its creature's turn starts while it plays that stat block: in a
+  form, for the form's spent pools alone, and in its true form for its own; a character in a form rolls for the
+  form's. So what a form spent stays spent once the form ends, until the form's own recharge or a rest, and taking the
+  form again does not refresh it.
+- **Weaker than printed, recorded.** Out of a form its spent recharges never roll (`shortcut:` in `MonsterUses.kt`),
+  where a recharge is printed to roll at the start of each of the creature's turns: a form left and taken again keeps
+  what it spent. Upgrade if a form's pools get clocks of their own.
+- **Left shared, recorded.** Legendary Actions, a legendary option's uses and Legendary Resistance stay one pool per
+  creature, whatever stat block it plays: the view's words compare against their fixed names, and sharing them only
+  lowers what a form has left, never raises it.
+- **True Polymorph still waits.** srd52's True Polymorph keeps `forms: {}` and stays told: writing
+  `forms: { maxCr: target }` there changes shipped data and waits on the owner.
+- **The log line, found.** A form's spend reaches the journal through the view's fallback line, which prints a pool's
+  name with its separators as spaces, so a creature in a form reads "… uses form srd52 monster/… recharge …". The view
+  is the UI track's, reported there.
+- Tests: `FormPoolsTest` (7), `RampageTest` (1 new), `FormPoolsSavedTest` (1); `AnyFormTest`'s spell and wizard moved to
+  the shared `character/AnyFormingWizard.kt`.
+- **Mutants, 9 of 9 killed:** the key ignoring the form, the key naming the bearer's stat block, a use looked up, spent,
+  checked before a recharge or restored by the pool's bare name, a character in a form never rolling, Rampage spending
+  the bare pool, and the key's prefix changed.

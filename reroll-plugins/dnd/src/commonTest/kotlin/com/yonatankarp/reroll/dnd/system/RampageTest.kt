@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -301,6 +302,27 @@ class RampageTest {
 
         // When
         val actual = aGnollBeside(hp = 6, gnoll = halted).rendHits(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a gnoll in a gnoll's form, its own Rampage used, rampages with the form's and spends the form's use`() {
+        // Given
+        val form = ActiveEffect(
+            ActiveEffect.Source.of("test:effect"), GNOLL,
+            ActiveEffect.What.Changes(Modifier.Form(Monster.Id(RAMPAGING_GNOLL), emptySet())), ActiveEffect.Lasts.UntilEnded,
+        )
+        val gnoll = fighter(GNOLL, Actor.Side.Enemy, hp = 27, effects = listOf(form), statBlock = RAMPAGING_GNOLL)
+        val used = aGnollBeside(hp = 6, gnoll = gnoll).apply(DndEvent.ResourceSpent(GNOLL, Actor.Resource.of(RAMPAGES.name), 1))
+        val expected = listOf(
+            DndEvent.BudgetSpent(GNOLL, Actor.Budget.Part.BonusAction),
+            DndEvent.ResourceSpent(GNOLL, Actor.Resource.of("form:test:monster/rampaging-gnoll:day:rampage"), 1),
+        ) to listOf(Next.Run(DndFrame.AttackRoll(GNOLL, REND, ALLY)), LOOK)
+
+        // When
+        val actual = used.rendHits(1)
 
         // Then
         assertEquals(expected, actual)

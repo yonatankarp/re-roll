@@ -1,26 +1,13 @@
 package com.yonatankarp.reroll.dnd.system
 
-import com.yonatankarp.reroll.dnd.ability.Ability
-import com.yonatankarp.reroll.dnd.ability.Ability.Strength
-import com.yonatankarp.reroll.dnd.ability.Skill.Arcana
-import com.yonatankarp.reroll.dnd.character.SAGE
-import com.yonatankarp.reroll.dnd.character.WIZARD
-import com.yonatankarp.reroll.dnd.character.buildOf
-import com.yonatankarp.reroll.dnd.character.built
-import com.yonatankarp.reroll.dnd.character.expertise
-import com.yonatankarp.reroll.dnd.character.increase
-import com.yonatankarp.reroll.dnd.character.level
-import com.yonatankarp.reroll.dnd.character.spells
-import com.yonatankarp.reroll.dnd.character.wizardFirstLevelKnowing
-import com.yonatankarp.reroll.dnd.character.wizardIncrease
-import com.yonatankarp.reroll.dnd.character.wizardScores
+import com.yonatankarp.reroll.dnd.character.ANY_FORM
+import com.yonatankarp.reroll.dnd.character.ANY_FORMING
+import com.yonatankarp.reroll.dnd.character.anyFormingBuild
 import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.monster.Monster
-import com.yonatankarp.reroll.dnd.spellcasting.ACID_ARROW
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
-import com.yonatankarp.reroll.dnd.spellcasting.spellId
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -31,33 +18,9 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A spell of any form, as True Polymorph's creature into creature: a level 4 spell here, so the level 7 wizard of
-// PolymorphFixture knows it, whose foe failing a Wisdom save takes the form of a stat block of any creature type at a
-// Challenge Rating no higher than its own, keeping nothing of its own but its Hit Points, with the form's Hit Points as
-// Temporary Hit Points, which vanish as the form ends; the form lasts while the wizard concentrates, once none are
-// left as well. And, against a Polymorph into a Beast, a stat block of which something is left out is never a form.
-
-private val ANY_FORM = Spell(
-    spellId("any-form"), Spell.Level.of(4), 60,
-    Spell.Resolution.Save(Ability.Wisdom, Spell.Resolution.Save.OnFail.Polymorphs(emptySet(), emptySet(), untilNoTempHp = false)),
-    seen = true,
-    concentration = 60,
-)
-
-private val ANY_FORMING = ActiveEffect.Source.ofSpell(ANY_FORM.id)
-
-private val anyFormingBuild = buildOf(
-    wizardScores, SAGE, wizardIncrease,
-    listOf(
-        wizardFirstLevelKnowing(),
-        level(WIZARD, expertise(Arcana)),
-        level(WIZARD, spells(ACID_ARROW)),
-        level(WIZARD, increase(Strength to 2)),
-        level(WIZARD),
-        level(WIZARD),
-        level(WIZARD, spells(ANY_FORM)),
-    ),
-).built()
+// The spell of any form ([ANY_FORM]), cast by the level 7 wizard who knows it at the rated goblin of PolymorphFixture;
+// the Temporary Hit Points it gives vanish as the form ends. And, against a Polymorph into a Beast, a stat block of
+// which something is left out is never a form.
 
 private fun theAnyFormingWizard(concentrating: ActiveEffect.Source? = null): Actor =
     thePlayer(SRD_WIZARD).copy(build = anyFormingBuild, concentratingOn = concentrating)

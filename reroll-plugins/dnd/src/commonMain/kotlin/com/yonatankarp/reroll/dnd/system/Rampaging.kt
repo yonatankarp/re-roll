@@ -35,7 +35,7 @@ internal fun DndState.rampaged(
     val rampaging = actors.getValue(attacker)
     val struck = actors.getValue(target)
     val rampage = rampaging.takeIf { it.build == null }?.statBlock(rulebook)?.rampage ?: return SystemResult()
-    val resource = Actor.Resource.of(rampage.uses.pool.name)
+    val resource = rampaging.poolOf(rampage.uses.pool.name)
     val ready = combat?.current == attacker && rampaging.budget.bonusAction && !rampaging.isHalted &&
         rampaging.spent[resource] < rampage.uses.most && !rampaging.barredFrom(KnownAction.Id.Printed(rampage.attack), rulebook)
     val alreadyBloodied = struck.isBloodied(rulebook)

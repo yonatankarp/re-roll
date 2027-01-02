@@ -20,6 +20,13 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 /** The form [this] creature has taken, if any: a creature has one at a time. */
 internal val Actor.form: Modifier.Form? get() = effects.firstNotNullOfOrNull { it.modifier as? Modifier.Form }
 
+/**
+ * What [this] creature spends of its stat block's [pool]: the pool itself in its own stat block, and in a form, the
+ * form's own, kept apart from its bearer's as `form:<the form's stat block>:<pool>`, so what the form spends is never
+ * its bearer's. The key is built here alone and never taken apart, as a stat block's id holds a colon itself.
+ */
+internal fun Actor.poolOf(pool: String): Actor.Resource = Actor.Resource.of(form?.let { "form:${it.monster}:$pool" } ?: pool)
+
 /** The stat block [this] monster plays by: its form's, or else its own; null for a character. */
 internal val Actor.statBlockId: Monster.Id? get() = monster?.let { form?.monster ?: it }
 
