@@ -52,7 +52,7 @@ internal fun Actor.foesSaving(action: Monster.SaveAction, place: Int, state: Dnd
         // Only a foe it sees where the action prints that; an area is aimed only at a foe it sees.
         .filter { (!action.seen && action.area == null) || state.seesCreature(this, it, rulebook) }
         // An area is aimed at a foe it would catch there.
-        .filter { foe -> action.area == null || state.caughtAiming(this, action, place, foe).any { it.id == foe.id } }
+        .filter { foe -> action.area == null || state.aimedToCatch(this, action, place, foe, rulebook) != null }
         .filter { action.save.damage.isNotEmpty() || action.save.afflicts.any { given -> !it.immuneTo(given.condition, rulebook) } }
         .filterNot { it.sparedFrom(this, place) }
 
@@ -75,8 +75,8 @@ internal fun DndState.forcedSave(actor: ActorId, choice: TurnChoice.Use, ruleboo
  * [actor]'s save action [action] forced on [target], as [forcedSave] says, the target spending a Luck Point on it where
  * its [luck] says, and on as many of its [othersSaving] as it prints besides, all against the same
  * damage, one after another ([savesAgainstAction]); null where [action] is no save action. One with an area,
- * aimed at [target], spends its use and begins its Concentration where it asks for it, rolls its damage once, then
- * lets every creature it catches there ([caughtAiming]) save one after another in a [DndFrame.Burst], [target] first
+ * aimed to catch [target] ([aimedToCatch]), spends its use and begins its Concentration where it asks for it, rolls its damage once, then
+ * lets every creature it catches there save one after another in a [DndFrame.Burst], [target] first
  * with its [luck]. A Legendary Action that makes one forces it so, off its turn.
  */
 internal fun DndState.savedFrom(
@@ -114,8 +114,9 @@ internal fun DndState.savedFrom(
     // An area's creatures save one after another in its burst, the foe it is aimed at first, so the Luck Point it chose
     // before goes on its own save.
     if (saveAction.area != null) {
-        val caught = caughtAiming(monster, saveAction, place, actors.getValue(target)).map { it.id }
-        val burst = DndFrame.Burst(actor, action, target, rolled, caught, released = emptyList(), luck = luck).takeIf { caught.isNotEmpty() }
+        val burst = aimedToCatch(monster, saveAction, place, actors.getValue(target), rulebook)?.let { aimed ->
+            DndFrame.Burst(actor, action, aimed.at.id, rolled, aimed.caught.map { it.id }, released = emptyList(), luck = luck)
+        }
         return SystemResult(events = paid + begun.map { Occurrence.Own(it) }, next = listOfNotNull(burst).map { Next.Run(it) })
     }
     val targets = listOf(target) + monster.othersSaving(saveAction, place, target, this, rulebook)

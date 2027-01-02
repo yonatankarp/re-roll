@@ -46,7 +46,7 @@ private fun Played.savesOf(creature: ActorId): List<DndEvent.RollReported> = eve
 private fun DndState.caughtBy(action: KnownAction.Id.Printed, foe: ActorId): List<ActorId> {
     val breather = actors.getValue(BREATHER)
     val printed = requireNotNull(breather.saveActionOf(action, ARENA_RULEBOOK))
-    return caughtAiming(breather, printed, action.index, actors.getValue(foe)).map { it.id }
+    return aimedToCatch(breather, printed, action.index, actors.getValue(foe), ARENA_RULEBOOK)?.caught.orEmpty().map { it.id }
 }
 
 /** The breather's [action] aimed at [foe], played through on dice showing [faces]. */
@@ -83,12 +83,10 @@ class MonsterAreaSaveTest {
 
     @Test
     fun `a cone catches every creature in it, the foe aimed at first, the breathers own side too, and none past it`() {
-        // Given: aimed east at the fighter two squares off; the party's ally at the cone's far edge on one side, a goblin
-        // at it on the other, a second goblin a square past its end
-        val fight = theBreatherAmong(
-            anAlly() to Square(4, 4), thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin() to Square(4, 2), aGoblin(GOBLIN_2) to Square(5, 3),
-        )
-        val expected = listOf(PLAYER, ALLY, GOBLIN)
+        // Given: aimed east at the fighter two squares off, the only foe; a goblin at the cone's far edge, ahead of the
+        // fighter in the Initiative order, a second goblin a square past its end
+        val fight = theBreatherAmong(aGoblin() to Square(4, 2), thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin(GOBLIN_2) to Square(5, 3))
+        val expected = listOf(PLAYER, GOBLIN)
 
         // When
         val actual = fight.caughtBy(BREATH, PLAYER)
@@ -99,9 +97,9 @@ class MonsterAreaSaveTest {
 
     @Test
     fun `the damage is rolled once, each creature caught taking all of it on a failure and half on a success`() {
-        // Given: the 2d6 shows 3 and 4; the fighter's save shows 1, the ally's 20, the goblin's 1
-        val fight = theBreatherAmong(anAlly() to Square(4, 4), thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin() to Square(4, 2))
-        val expected = listOf(fire(PLAYER, 7), fire(ALLY, 3), fire(GOBLIN, 7))
+        // Given: the 2d6 shows 3 and 4; the fighter's save shows 1, the goblin's 20, the second goblin's 1
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin() to Square(4, 2), aGoblin(GOBLIN_2) to Square(4, 4))
+        val expected = listOf(fire(PLAYER, 7), fire(GOBLIN, 3), fire(GOBLIN_2, 7))
 
         // When
         val actual = fight.breathed(BREATH, PLAYER, 3, 4, 1, 20, 1).damaged()
@@ -429,7 +427,7 @@ class MonsterAreaSaveTest {
         val expected = listOf(PLAYER, BREATHER, GOBLIN)
 
         // When
-        val actual = fight.caughtAiming(fight.actors.getValue(BREATHER), cube, BOX.index, fight.actors.getValue(PLAYER)).map { it.id }
+        val actual = fight.aimedToCatch(fight.actors.getValue(BREATHER), cube, BOX.index, fight.actors.getValue(PLAYER), ARENA_RULEBOOK)?.caught.orEmpty().map { it.id }
 
         // Then
         assertEquals(expected, actual)
@@ -449,7 +447,7 @@ class MonsterAreaSaveTest {
         val expected = listOf(PLAYER)
 
         // When
-        val actual = fight.caughtAiming(fight.actors.getValue(BREATHER), cube, BOX.index, fight.actors.getValue(PLAYER)).map { it.id }
+        val actual = fight.aimedToCatch(fight.actors.getValue(BREATHER), cube, BOX.index, fight.actors.getValue(PLAYER), ARENA_RULEBOOK)?.caught.orEmpty().map { it.id }
 
         // Then
         assertEquals(expected, actual)

@@ -17666,3 +17666,84 @@ spell's level or higher per casting).
   refuses a pick its choice can't offer), is a malformed save.
 - Tests: `GeneralFeatOffersTest`, `LevelFeatAskedTest`, `CompanionFeatPolicyTest`, `LevelIncreasePromptTest`, `LevelIncreaseCardsTest`,
   `ShippedImprovementTest`, `AbilityScoreImprovementSavedTest`, `LevelAnswersTakenUpTest`; the golden save of every kind holds both new choices.
+
+## Z1 (#238 lane Z1): a monster's area aimed to spare its own, and its emanations
+
+Lane Z1 is areas of effect that go off at once. A cone, a line with its `width`, a sphere and a cube already play for a
+stat block's save action (#285 above), and the geometry of every shape is built and tested by hand-drawn grids
+(`grid/area/Area.kt`, #310). What the lane adds is where a monster aims one, and the emanation.
+
+### Slice 2: an area aimed at another foe
+
+- **Played** (`MonsterAreas.kt`, `aimedToCatch`; `MonsterSaves.kt`). Which foe and which action is unchanged: the policy
+  still picks them. Where the area goes is new. The monster may point or centre it at the foe picked, or at any other
+  foe it could aim at (one it may harm, sees, within the action's feet and not behind Total Cover), as long as the foe
+  picked is still caught. Of those aims it takes the one with the fewest of its own side in it, itself included, then
+  the most foes, and the foe picked itself where no other is better. The foe picked still saves first, then the others
+  in the Initiative order, with the cover they have from where the area spreads.
+- A foe is offered now where any such aim catches it, so a sphere whose corner is walled off from a foe may still reach
+  it centred on another.
+- **No save shape moved.** The burst's `target` is the creature the area is aimed at, as it was, and `caught` the list
+  saving in turn. A log replays to the same run: the aim is worked out of the state the frame runs in.
+- **Weaker than printed** (`shortcut:`): an area is never aimed at an empty square. A monster may have to catch one of
+  its own where a hero's free aim would spare it.
+- **Not weighed.** How many creatures an action would catch still does not count when the policy picks the action.
+
+### Slice 3: a stat block's emanation
+
+- **Read** (`MonsterAreaFile`). `shape: emanation` with `range: self` is `Monster.SaveAction.Area.Emanation`, its feet
+  the area's radius. At any other range it is told, as a cone is. A ring and a wall are still told.
+- **Played** (`caughtAiming`). It catches every living creature with at least half its square within that many feet of
+  the monster, of either side, but not the monster itself, none behind Total Cover from everywhere on the monster's
+  square, and none spared from it. It lies the same whichever foe it is meant for. It goes off in the burst every area
+  does, the cover a Dexterity save has reckoned from the monster.
+- **Unlocked, srd52** (5 save actions): `srd52:monster/rakshasa` (Baleful Command), `srd52:monster/sphinx-of-lore`
+  (Mind-Rending Roar), `srd52:monster/sphinx-of-valor` (First Roar), `srd52:monster/vrock` (Stunning
+  Screech) and `srd52:monster/doppelganger` (Unsettling Visage). The rakshasa now plays all its actions: 208 stat blocks
+  do, 207 before.
+- **Only those who see it.** Unsettling Visage is for the creatures that can see its user, which the data leaves out.
+  The reader knows that one action by its name (`printedAs`), since playing it as written would be stronger than
+  printed. Another stat block's emanation whose data leaves such a limit out would play too strong: whoever adds one
+  checks its text.
+- **Weaker than printed** (each a `shortcut:`):
+  - An emanation spreads from the one square a creature stands on, though three of the five are Large, so it reaches less
+    far than printed (the owner's B1).
+  - Where the text says "each enemy" (the rakshasa's and both sphinxes'), the monster's own side saves too, as the data
+    writes that and "each creature" alike.
+  - Demons save against the vrock's Stunning Screech, where they are printed to succeed.
+  - It is used only where the monster sees a foe in it.
+
+### What stays told
+
+- **Slice 1, a hero's cones and lines** (`srd52:spell/burning-hands`, `srd52:spell/cone-of-cold`,
+  `srd52:spell/lightning-bolt`). `Spell.Resolution.Save.Area` is sealed and dnd-view's `Figures.kt` goes through it with an
+  exhaustive `when`, so a new shape does not compile without a branch there, which is not this lane's to add. Asked on
+  #238.
+- **Slice 4, rings and walls.** `srd52:monster/efreeti` (Wall of Fire) and `srd52:monster/ice-devil` (Wall of Ice) leave a
+  wall standing, as the spells `srd52:spell/wall-of-fire`, `srd52:spell/wall-of-ice`, `srd52:spell/wind-wall`,
+  `srd52:spell/wall-of-thorns`, `srd52:spell/blade-barrier` and `srd52:spell/tsunami` do. The wall is a zone, so playing
+  only the save as it appears would drop it. They wait on the zones' lane.
+- **The `area` keys** of `srd52:monster/ice-mephit`, `srd52:monster/cloud-giant` and `srd52:monster/priest`, and the
+  `areas` of `srd52:spell/conjure-animals` and `srd52:spell/conjure-celestial`, are zones too.
+- **Emanations with a piece of another lane:** `srd52:monster/dretch` (Fetid Cloud, a limit on actions),
+  `srd52:monster/vrock` (Spores, damage that lingers), `srd52:monster/cloaker` and `srd52:monster/nalfeshnee` (their cost).
+
+### Tests and mutants
+
+- `MonsterAreaAimTest` (10), `MonsterEmanationSaveTest` (9), `MonsterAreaSaveReadTest` (the emanation's row, and its
+  range, a ring and a wall told), `MonstersTest` (the five srd52 emanations, the areas by shape and the stat blocks that
+  play all). `MonsterAreaSaveTest`'s two scenarios with another foe to aim at were laid out again, so that each still
+  asks only what it names.
+- **Mutants, slice 2** (10, every one killed): an aim that misses the foe picked kept; the monster's own side not spared;
+  the most foes not weighed; the most foes weighed before its own side; aimed at a foe it does not see, past the
+  action's feet, or behind Total Cover; the foe picked weighed last on a tie; the burst kept at the foe picked when
+  aimed at another; the foe picked not first to save.
+- **Mutants, slice 3** (12, every one killed, one after a stronger test): the maker caught; the sight ignored, or asked
+  the other way round; Total Cover ignored; spread from the middle of the maker's square only; its own side left out;
+  laid out as a sphere; the cover reckoned from the foe it is meant for (it lived until the cover test stood that foe
+  where its cover differs); Unsettling Visage without its sight; every emanation asking for sight; an emanation at a
+  range read; a ring read as an emanation.
+- **checkPack**, the shipped plugins (`RE_ROLL_ROOTS=plugins`): 0 issues; 2218 not played yet before the lane and after
+  slice 2, which reads nothing new, and 2209 after slice 3. Five of the nine are the save actions above. The other four
+  (the dretch's, the cloaker's, the nalfeshnee's and the vrock's Spores) lose one finding each and are still told for
+  their other piece.

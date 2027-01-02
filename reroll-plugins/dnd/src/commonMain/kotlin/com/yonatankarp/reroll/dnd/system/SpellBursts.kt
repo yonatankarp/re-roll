@@ -104,8 +104,8 @@ private fun DndState.coverFrom(target: Actor, creature: Actor, corner: Boolean =
  * [frame]'s burst: each creature it caught saves in turn with the burst's ability against its printed DC, a Dexterity
  * save with the cover it has from the target's square, with Magic Resistance as against a spell; a failure takes all
  * the damage rolled and a success none, so Evasion leaves nothing more ([savedAgainst]). A stat block's save action
- * that fills an area goes off so too ([caughtAiming]), its save's own ability and DC, Magic Resistance only where it is
- * a spell, the cover had from the attacker's square for a cone or a line and from the corner it bursts at for a
+ * that fills an area goes off so too ([aimedToCatch]), its save's own ability and DC, Magic Resistance only where it is
+ * a spell, the cover had from the attacker's square for a cone, a line or an emanation and from the corner it bursts at for a
  * sphere, a success keeping half the damage where it says so, a failure leaving its conditions and a success its
  * immunity ([leftBy]). Each saves in the state those
  * before it left; one dead by then makes none. One that may spend a Luck Point on its save is asked before it (the
@@ -122,7 +122,7 @@ internal fun DndState.burstGoesOff(frame: DndFrame.Burst, rulebook: Rulebook, di
     val attacker = actors[frame.attacker] ?: return letPass
     val blast = attacker.blastOf(frame.action, rulebook) ?: return letPass
     val target = actors[frame.target] ?: return letPass
-    // A cone or a line spreads from the one making it, any other burst from the creature it is aimed at.
+    // A cone, a line or an emanation spreads from the one making it, any other burst from the creature it is aimed at.
     val from = if (blast.fromItself) attacker else target
     val events = mutableListOf<Occurrence<DndEvent>>()
     val left = frame.released

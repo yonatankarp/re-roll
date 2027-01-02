@@ -380,7 +380,8 @@ class Monster(
 
         /**
          * The area a save action fills, as its [shape] lies on the grid: from its user toward the point aimed at
-         * ([fromItself]: a cone or a line), or round the point aimed at (a sphere or a cube).
+         * ([fromItself]: a cone or a line), round its user wherever it is aimed ([fromItself] too: an emanation), or round the
+         * point aimed at (a sphere or a cube).
          */
         sealed interface Area {
             val shape: GridShape
@@ -395,6 +396,15 @@ class Monster(
             /** A line [length] feet long and [width] feet wide from its user. */
             data class Line(val length: Int, val width: Int) : Area {
                 override val shape get() = GridShape.Line(length, width)
+                override val fromItself get() = true
+            }
+
+            /**
+             * An emanation [radius] feet out from its user every way, which catches every creature in it but its user,
+             * or where [seeing] only those that see its user.
+             */
+            data class Emanation(val radius: Int, val seeing: Boolean = false) : Area {
+                override val shape get() = GridShape.Emanation(radius)
                 override val fromItself get() = true
             }
 
