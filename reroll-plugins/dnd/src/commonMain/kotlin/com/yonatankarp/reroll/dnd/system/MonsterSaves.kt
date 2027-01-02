@@ -51,7 +51,7 @@ internal fun Actor.foesSaving(action: Monster.SaveAction, place: Int, state: Dnd
         .filter { state.feetBetween(this, it) <= action.feet && state.coverAgainst(this, it) != Cover.Total }
         // Only a foe it sees where the action prints that; an area is aimed only at a foe it sees.
         .filter { (!action.seen && action.area == null) || state.seesCreature(this, it, rulebook) }
-        // An area is aimed at a foe it would catch there.
+        // An area is meant only for a foe some aim of it catches.
         .filter { foe -> action.area == null || state.aimedToCatch(this, action, place, foe, rulebook) != null }
         .filter { action.save.damage.isNotEmpty() || action.save.afflicts.any { given -> !it.immuneTo(given.condition, rulebook) } }
         .filterNot { it.sparedFrom(this, place) }

@@ -22,14 +22,15 @@ internal class AimedArea(val at: Actor, caught: List<Actor>) {
 /**
  * Where [monster] aims its area save [action], printed at [place], to catch [foe]: of [foe] itself and every other foe
  * it may aim at ([aimedAt]), the one whose aim still catches [foe] with the fewest of the monster's own side in it,
- * itself included, then with the most foes, [foe] itself before one no better. Null where no aim catches [foe].
+ * itself included, then with the most foes, [foe] itself before one no better. Never an aim that catches a creature that
+ * has the monster Charmed, which the Charmed can't target. Null where no aim is left.
  */
 // shortcut: an area is aimed only at a foe the monster sees, pointed at it or centred on it, never at an empty square
 // that would catch more (weaker), upgrade when a monster's aim weighs every square as a hero's does.
 internal fun DndState.aimedToCatch(monster: Actor, action: Monster.SaveAction, place: Int, foe: Actor, rulebook: Rulebook): AimedArea? {
     val aims = listOf(foe) + aimedAt(monster, action, rulebook).filter { it.id != foe.id }
     return aims.map { at -> AimedArea(at, caughtAiming(monster, action, place, at, rulebook).sortedBy { it.id != foe.id }) }
-        .filter { aimed -> aimed.caught.any { it.id == foe.id } }
+        .filter { aimed -> aimed.caught.any { it.id == foe.id } && aimed.caught.none(monster::charmedBy) }
         .minWithOrNull(
             compareBy<AimedArea> { aimed -> aimed.caught.count { it.side == monster.side } }
                 .thenByDescending { aimed -> aimed.caught.count { it.side != monster.side } },

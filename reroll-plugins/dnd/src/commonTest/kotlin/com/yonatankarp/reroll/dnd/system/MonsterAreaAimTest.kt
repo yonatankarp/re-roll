@@ -113,6 +113,22 @@ class MonsterAreaAimTest {
     }
 
     @Test
+    fun `an area that would catch the creature that charmed the breather is not used`() {
+        // Given: the ally that has charmed the breather in the line behind the fighter, and no other aim to catch the fighter
+        val fight = anArena(
+            fighter(BREATHER, Actor.Side.Enemy, hp = 40, statBlock = A_BREATHER).copy(effects = listOf(given(Condition.Charmed, by = ALLY))) to Square(1, 3),
+            thePlayer(SRD_FIGHTER) to Square(3, 3), anAlly() to Square(6, 3),
+        )
+        val expected = null
+
+        // When
+        val actual = fight.aimed(BOLT)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an area is offered at a foe that only an aim at another foe catches`() {
         // Given: the cone aimed at the fighter, three squares east and two south, misses its square; the cone aimed at
         // the ally, one square off both ways, catches it

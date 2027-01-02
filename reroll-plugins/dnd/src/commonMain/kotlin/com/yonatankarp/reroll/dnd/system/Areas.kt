@@ -32,7 +32,8 @@ internal class AreaAim(val square: Square, caught: List<Actor>, val score: Int) 
  * against (the caster itself stands outside its own cube). A cube of rough ground is aimed at any square within the
  * spell's range (row by row), catching every creature in it but the caster, scored as a cube from the caster is. A cone
  * or a line from the caster is aimed toward any square but its own within the area's length (row by row), catching every
- * creature in it, scored as a cube from the caster is.
+ * creature in it, scored as a cube from the caster is. None where it would catch a creature its side knows of that has
+ * the caster Charmed, which the Charmed can't target.
  */
 // shortcut: a cone or a line points only toward the middle of a square on the map within its length, though printed to
 // point any way its caster likes (weaker, a way between two squares or toward one off the map may catch one foe more),
@@ -49,8 +50,9 @@ internal fun DndState.aimsFor(caster: Actor, spell: Spell, area: Spell.Resolutio
         is Spell.Resolution.Save.Cone, is Spell.Resolution.Save.Line -> squaresWithin(spell.range, origin) - origin
     }
     // Scored on whom the area would catch there ([caughtBy]), so the aim never weighs a creature the cast spares.
-    val aims = squares.map { square ->
+    val aims = squares.mapNotNull { square ->
         val caught = caughtBy(caster, spell, area, square, rulebook).filter(known)
+        if (caught.any(caster::charmedBy)) return@mapNotNull null
         AreaAim(square, caught, if (area is Spell.Resolution.Save.Sphere && area.chosen) caught.size else scoreOf(caster, caught))
     }
     return aims.sortedByDescending { it.score }
@@ -61,7 +63,7 @@ internal fun DndState.aimsFor(caster: Actor, spell: Spell, area: Spell.Resolutio
  * it, not one behind Total Cover from where it spreads, the one of its [Area.pointsOfOrigin] that catches the best for
  * the caster ([fromTheBest], scored on those its side knows of); of either side (the caster too in a sphere, but a
  * cube of rough ground never its caster), but in a sphere of the caster's choice only its foes, seen or not unless the
- * spell chooses only those its caster sees ([choosableBy]).
+ * spell chooses only those its caster sees ([choosableBy]), and never one that has the caster Charmed.
  */
 internal fun DndState.caughtBy(caster: Actor, spell: Spell, area: Spell.Resolution.Save.Area, square: Square, rulebook: Rulebook): List<Actor> {
     val within = areaOf(caster, area, square)
@@ -76,7 +78,7 @@ internal fun DndState.caughtBy(caster: Actor, spell: Spell, area: Spell.Resoluti
     return fromTheBest(caster, within.pointsOfOrigin, knownBy(caster.side, rulebook)) { point ->
         val caught = everyoneIn().filter { creature -> checkNotNull(squareOf(creature)) in within && unwalled(caster, from, creature, point) }
         when (area) {
-            is Spell.Resolution.Save.Sphere -> caught.filter { creature -> !area.chosen || (creature.side != caster.side && chosen(creature)) }
+            is Spell.Resolution.Save.Sphere -> caught.filter { creature -> !area.chosen || (creature.side != caster.side && chosen(creature) && !caster.charmedBy(creature)) }
             is Spell.Resolution.Save.Cube, is Spell.Resolution.Save.Cone, is Spell.Resolution.Save.Line -> caught
             is Spell.Resolution.Save.RoughCube -> caught.filter { creature -> creature.id != caster.id }
         }

@@ -17749,9 +17749,13 @@ area, and a monster's emanation.
   - It is used only where the monster sees a foe in it.
   - It takes the whole action, where the doppelganger's Unsettling Visage and the sphinx of valor's Roar are printed in
     their Multiattack beside its strikes: Multiattack's routines wait on #337.
-- **A limit from before the lane.** An area is never aimed at the creature that charmed the monster, but may still catch
-  it, as every area on main does. No spell a hero can cast leaves a monster Charmed yet, so nothing shipped meets it;
-  whoever plays the first one must spare the charmer from a damaging area.
+- **The Charmed and their charmer, a change for every area.** The Charmed can't target their charmer with damaging or
+  magical effects, yet every area on main could catch it, a hero's Thunderwave and Fireball among them: a hero the srd52
+  pirate has Charmed could have burned it with the three new spells. Now a hero's spell is offered no aim that would catch
+  a charmer the party knows of (`aimsFor`), an area of the caster's choice leaves it out (`caughtBy`), and a monster uses
+  no aim that catches its own (`aimedToCatch`). A charmer the party knows nothing of, in the fog, can still lie under an
+  aim, since withholding that aim would show where it is; it is left out of the cast (`castInArea`). A monster's
+  burst round its target (Ice Knife's) is as it was: no hero's spell leaves a monster Charmed yet.
 
 ### What stays told
 
@@ -17771,7 +17775,7 @@ area, and a monster's emanation.
 - `ConeAndLineCastTest` (9), `ConeAndLineSpellReadTest` (2), `ShippedSpellsTest` (a row for each of the three spells),
   `SpellCensusTest`, `FightFiguresTest` (a cone's, a line's and a cube's reach in words). Two read tests that used
   Burning Hands as a spell not played use Wall of Ice (`SpellStepsTest`, `SpellsNotPlayedTest`).
-- `MonsterAreaAimTest` (13), `MonsterEmanationSaveTest` (9), `MonsterAreaSaveReadTest` (the emanation's row, and its
+- `CharmedAimTest` (3), `MonsterAreaAimTest` (14), `MonsterEmanationSaveTest` (9), `MonsterAreaSaveReadTest` (the emanation's row, and its
   range, a ring and a wall told), `MonstersTest` (the five srd52 emanations, the areas by shape and the stat blocks that
   play all). `MonsterAreaSaveTest`'s two scenarios with another foe to aim at were laid out again, so that each still
   asks only what it names.
@@ -17793,7 +17797,9 @@ area, and a monster's emanation.
   the creature that charmed it, and a foe that only another aim catches not offered (`MonsterAreaAimTest`); an area from
   the caster for some kinds of creature played on everyone (`ConeAndLineSpellReadTest`). From its fourth: every hero's
   line laid 5 feet wide by the rules (`ConeAndLineCastTest`). From its fifth: an emanation spread from one corner of its
-  maker's square, any of the four (`MonsterEmanationSaveTest`, now with two layouts of walls).
+  maker's square, any of the four (`MonsterEmanationSaveTest`, now with two layouts of walls). From its sixth: an area offered where it
+  catches the caster's charmer, a chosen one that catches it, an unseen charmer struck by a cast, a monster's area used
+  on its charmer (`CharmedAimTest`, `MonsterAreaAimTest`).
 - **Names told again.** Tests and comments that said no cone or line from a caster plays, or that any area from one is
   aimed at a neighbour, say so now of a cube, a sphere or an emanation alone (`AimsTest`, `SeenTargetsReadTest`,
   `ThunderwaveReadTest`).
