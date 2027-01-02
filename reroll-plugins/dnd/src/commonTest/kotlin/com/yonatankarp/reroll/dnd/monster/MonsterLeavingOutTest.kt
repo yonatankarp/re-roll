@@ -42,7 +42,7 @@ private val A_LEGENDARY_WYRMLING = Monster(
     challenge = Challenge(9.0),
     packTactics = true,
     undeadFortitude = true,
-    regeneration = 10,
+    regeneration = Monster.Regeneration(10, emptySet()),
 )
 
 // The wyrmling's Legendary Actions with a Frost Jolt, making its Frost Breath, after or in place of its Tail Swipe.
@@ -104,7 +104,7 @@ class MonsterLeavingOutTest {
     @Test
     fun `a stat block with its save action left out keeps its water traits, magic resistance, challenge, pack tactics, undead fortitude and regeneration`() {
         // Given: the Frost Breath, printed second
-        val expected = listOf(true, 10, true, true, Challenge(9.0), true, true, 10)
+        val expected = listOf(true, 10, true, true, Challenge(9.0), true, true, Monster.Regeneration(10, emptySet()))
 
         // When
         val actual = A_LEGENDARY_WYRMLING.leavingOut(setOf(1)).let {

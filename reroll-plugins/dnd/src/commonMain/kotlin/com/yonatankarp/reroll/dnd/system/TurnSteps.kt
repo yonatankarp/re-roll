@@ -107,7 +107,7 @@ internal fun passTurn(state: DndState, rulebook: Rulebook, dice: Dice): Stepped 
 /**
  * The turn of whoever's turn it is passes on, after the [ended] events of its end: what runs out as it passes ends
  * ([runningOutAsTheTurnPasses]) and what ran out on a turn passed over ends, and last, as the next creature's turn
- * starts, its Regeneration ([regenerated]), the recharges of its actions ([recharged]) and its Legendary Actions given back ([legendaryRestored]); a fight
+ * starts, its Regeneration ([regenerated]) unless damage stopped it before the turn came to it, the recharges of its actions ([recharged]) and its Legendary Actions given back ([legendaryRestored]); a fight
  * with nothing done for long enough, and no monster still to arrive, ends in a stand-off instead, which ends everything
  * and starts no turn.
  */
@@ -129,7 +129,9 @@ private fun DndState.passing(ended: List<Occurrence<DndEvent>>, rulebook: Rulebo
     val ranOut = runningOutAsTheTurnPasses(checkNotNull(joined.combat)).map { Occurrence.Own(it) }
     val after = ranOut.fold(joined) { folded, it -> folded.apply(it.event) }
     val starting = after.actors.getValue(checkNotNull(after.combat).current)
-    val started = (after.passedOverRunOuts() + starting.regenerated(rulebook) + starting.recharged(rulebook, dice) + starting.legendaryRestored(rulebook))
+    // The marks it bore until the turn passed to it, which the turn's passing has cleared.
+    val bore = actors[starting.id]?.usedThisTurn.orEmpty()
+    val started = (after.passedOverRunOuts() + starting.regenerated(rulebook, bore) + starting.recharged(rulebook, dice) + starting.legendaryRestored(rulebook))
         .map { Occurrence.Own(it) }
     return SystemResult(ended + counted + passed + arrived + ranOut + started)
 }

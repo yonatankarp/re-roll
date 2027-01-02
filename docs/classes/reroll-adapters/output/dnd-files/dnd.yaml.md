@@ -529,7 +529,7 @@ classDiagram
     }
     class `MonsterTrait.Regenerates` {
         <<data>>
-        +hp: Int
+        +regeneration: Monster.Regeneration
     }
     class `MonsterTrait.Resists` {
         <<data>>

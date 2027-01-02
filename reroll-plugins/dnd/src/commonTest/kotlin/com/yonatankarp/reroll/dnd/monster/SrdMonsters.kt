@@ -211,7 +211,26 @@ object SrdMonsters {
         bonusTactics = emptySet(),
         creatureType = CreatureType.Fiend,
         saves = setOf(Ability.Dexterity, Ability.Constitution, Ability.Wisdom, Ability.Charisma),
-        regeneration = 10,
+        regeneration = Monster.Regeneration(10, emptySet()),
+    )
+
+    /**
+     * The troll, with Regeneration of 15 that Acid or Fire damage stops on its next turn: its Rend alone of its
+     * actions, and its Loathsome Limbs and Charge left out, as no test here needs them.
+     */
+    val troll = Monster(
+        15, 94, abilityScores(18, 13, 20, 7, 9, 7), 3, 3,
+        listOf(action("Rend", 7, 10, printed("2d6", 4, DamageType.Slashing))),
+        null,
+        initiative = 1,
+        speed = 30,
+        size = Size.Large,
+        damageResponse = DamageResponse(emptyList(), emptySet(), emptySet(), emptySet(), emptySet()),
+        advantageDamage = null,
+        bonusTactics = emptySet(),
+        creatureType = CreatureType.Giant,
+        saves = emptySet(),
+        regeneration = Monster.Regeneration(15, setOf(DamageType.Acid, DamageType.Fire)),
     )
     val guardCaptain = Monster(
         18, 75, abilityScores(18, 14, 16, 12, 14, 13), 2, 2,

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.rulebook.goblinAmbushRulebook
 import com.yonatankarp.reroll.dnd.rulebook.id
@@ -56,7 +57,7 @@ class MonsterRecoveryReadTest {
     @Test
     fun `regeneration that nothing stops is read untold`() {
         // Given
-        val expected = emptyList<NotPlayedYet>() to 7
+        val expected = emptyList<NotPlayedYet>() to Monster.Regeneration(7, emptySet())
 
         // When
         val read = aMonsterWith("passives: [{ kind: regeneration, hp: 7, stoppedBy: [] }]")
@@ -67,10 +68,34 @@ class MonsterRecoveryReadTest {
     }
 
     @Test
+    fun `regeneration that acid or fire stops is read untold with what stops it`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>() to Monster.Regeneration(15, setOf(DamageType.Acid, DamageType.Fire))
+
+        // When
+        val read = aMonsterWith("passives: [{ kind: regeneration, hp: 15, stoppedBy: [acid, fire] }]")
+        val actual = read.notPlayed to read.monster.regeneration
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `regeneration stopped by a type of damage the rules do not know is refused`() {
+        // Given
+        val expected = listOf("0.passives.0.stoppedBy.0")
+
+        // When
+        val actual = toldOfAMonsterWith("passives: [{ kind: regeneration, hp: 15, stoppedBy: [sunlight] }]").map { it.substringBefore(":") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `each piece of regeneration the rules do not play is told and gives nothing`() {
         // Given
         val rows = mapOf(
-            "damage that stops it" to ("passives: [{ kind: regeneration, hp: 15, stoppedBy: [acid, fire] }]" to (listOf(NotPlayedYet("passives.0.stoppedBy", "stoppedBy")) to null)),
             "a condition it ends" to ("passives: [{ kind: regeneration, hp: 5, stoppedBy: [], cures: true }]" to (listOf(NotPlayedYet("passives.0.cures", "cures")) to null)),
             "only while bloodied" to ("passives: [{ kind: regeneration, hp: 5, stoppedBy: [], bloodied: true }]" to (listOf(NotPlayedYet("passives.0.bloodied", "bloodied")) to null)),
         )
@@ -84,9 +109,15 @@ class MonsterRecoveryReadTest {
     }
 
     @Test
-    fun `the shipped oni and shield guardian regenerate 10 and the troll and its limb nothing yet`() {
+    fun `the shipped oni and shield guardian regenerate 10 whatever the damage and the troll 15 and its limb 5 but after acid or fire`() {
         // Given
-        val expected = mapOf("oni" to 10, "shield-guardian" to 10, "troll" to null, "troll-limb" to null)
+        val stops = setOf(DamageType.Acid, DamageType.Fire)
+        val expected = mapOf(
+            "oni" to Monster.Regeneration(10, emptySet()),
+            "shield-guardian" to Monster.Regeneration(10, emptySet()),
+            "troll" to Monster.Regeneration(15, stops),
+            "troll-limb" to Monster.Regeneration(5, stops),
+        )
 
         // When
         val actual = expected.keys.associateWith { name ->
