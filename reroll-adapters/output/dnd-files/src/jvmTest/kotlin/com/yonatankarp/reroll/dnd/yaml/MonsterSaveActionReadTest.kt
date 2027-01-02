@@ -180,7 +180,7 @@ class MonsterSaveActionReadTest {
         val expected = listOf(
             listOf(NotPlayedYet(at("resolution.onSuccessDamage"), "full")),
             listOf(NotPlayedYet(at("resolution.dc.add"), "add")),
-            listOf(NotPlayedYet(at("resolution.edges"), "edges")),
+            listOf(NotPlayedYet(at("resolution.edges.0.roll"), "immune")),
             listOf(NotPlayedYet(at("resolution.advantage"), "advantage")),
             listOf(NotPlayedYet(at("resolution.onFail.0.duration"), "duration")),
             listOf(NotPlayedYet(at("resolution.onSuccess.0"), "applyCondition")),
@@ -199,7 +199,7 @@ class MonsterSaveActionReadTest {
         val actual = listOf(
             aLash(onSuccess = "full"),
             aLash(dc = "{ base: 13, add: [{ kind: proficiency }] }"),
-            aLash(resolution = ", edges: [{ creatureType: undead, edge: immune }]"),
+            aLash(resolution = ", edges: [{ creatureTypes: [undead], roll: immune }]"),
             aLash(resolution = ", advantage: true"),
             aLash().replace("onFail: []", "onFail: [$condition]"),
             aLash().replace("onSuccess: []", "onSuccess: [$onASuccess]"),

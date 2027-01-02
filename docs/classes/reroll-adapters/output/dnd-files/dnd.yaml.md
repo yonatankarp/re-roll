@@ -14,6 +14,7 @@ classDiagram
         +endsWith: Condition?
         +immuneWith: Condition?
         +minutes: Int?
+        +savesAgain: Boolean
         +savesOnDamage: Boolean
         +shaken: Boolean
         +worse: Condition?
@@ -800,6 +801,7 @@ classDiagram
     }
     class `SpellResolved.SaveAffliction` {
         +ability: Ability
+        +advantage: Boolean
         +afflicts: Spell.Resolution.Save.OnFail.Afflicts
         +roughZone: RoughZone?
     }
@@ -810,6 +812,7 @@ classDiagram
     class `SpellResolved.SaveDamage` {
         +ability: Ability
         +damage: DiceDamage
+        +edges: List#lt;SaveEdge#gt;
         +halved: Boolean
         +rider: Spell.Resolution.Save.OnFail.Damages.Rider?
     }
@@ -837,6 +840,10 @@ classDiagram
         +dice: DiceExpression
         +word: String
     }
+    class `Step.AddInitialDice` {
+        +dice: DiceExpression
+        +word: String
+    }
     class `Step.AddTargets` {
         +count: Int
         +word: String
@@ -852,6 +859,7 @@ classDiagram
         +tellUntaken(keys: Keys) Unit
         +upcastBonus(level: Spell.Level) Int
         +upcastDice(level: Spell.Level) DiceExpression?
+        +upcastInitialDice(level: Spell.Level) DiceExpression?
         +upcastTargets(level: Spell.Level) Int
     }
     class `SubclassEntry` {
@@ -1063,6 +1071,7 @@ classDiagram
     `SpellResolved` <|.. `SpellResolved.SavePick`
     `Step` <|.. `Step.AddBonus`
     `Step` <|.. `Step.AddDice`
+    `Step` <|.. `Step.AddInitialDice`
     `Step` <|.. `Step.AddTargets`
     `Step` <|.. `Step.DoubleRange`
     `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;

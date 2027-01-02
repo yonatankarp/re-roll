@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.spellcasting
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.check.SaveEdge
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.creature.size.Size
@@ -241,7 +242,7 @@ class Spell(
                 require(beams >= 1) { "A spell attack makes at least one beam, not $beams" }
                 require(moreBeams >= 0) { "A spell attack grows by no fewer beams, not $moreBeams" }
                 require(this.types.distinct() == this.types) { "Each damage type a caster may pick is offered once" }
-                require(leap == null || beams == 1 && moreBeams == 0 && upcastBeams == 0) { "A spell attack that leaps makes one attack roll" }
+                require(leap == null || (beams == 1 && moreBeams == 0 && upcastBeams == 0)) { "A spell attack that leaps makes one attack roll" }
                 require(upcastBeams >= 0) { "A higher slot adds no fewer beams, not $upcastBeams" }
             }
 
@@ -306,12 +307,16 @@ class Spell(
             val moreTargets: Int = 0,
             val targets: Int = 1,
             val together: Together? = null,
+            edges: List<SaveEdge> = emptyList(),
+            val advantage: Boolean = false,
         ) : Resolution {
+            val edges: List<SaveEdge> = edges.toList()
+
             init {
                 require(moreTargets >= 0) { "A higher slot adds no fewer targets, not $moreTargets" }
                 require(targets >= 1) { "A save strikes at least one foe, not $targets" }
                 require(area == null || moreTargets == 0) { "An area catches whom it catches; a higher slot adds no target to it" }
-                require(area == null || targets == 1 && together == null) { "An area catches whom it catches, not foes chosen" }
+                require(area == null || (targets == 1 && together == null)) { "An area catches whom it catches, not foes chosen" }
             }
 
             /** Whom it strikes cast [levelsAbove] its own level: its [targets] foes, and [moreTargets] more for each level. */
@@ -383,6 +388,22 @@ class Spell(
                          * takes it, its own move, provoking Opportunity Attacks as one does.
                          */
                         data object FleesWithItsReaction : Rider
+
+                        /** It takes [dice] of [type] at the end of its next turn, no more of them from a higher slot, as Vitriolic Sphere's acid. */
+                        data class DamageAtItsTurnEnd(val dice: DiceExpression, val type: DamageType) : Rider
+
+                        /** Its Hit Point maximum is lower by the damage it took until it finishes a Long Rest, as Harm leaves. */
+                        data object LowersItsMaxHp : Rider
+
+                        /**
+                         * It has [condition] for [minutes], without Concentration, making the save again at the end of
+                         * each of its turns, a success ending it, as Sunburst blinds.
+                         */
+                        data class Gives(val condition: Condition, val minutes: Int) : Rider {
+                            init {
+                                require(minutes >= 1) { "A condition lasts a minute or more, not $minutes" }
+                            }
+                        }
                     }
                 }
 
@@ -399,7 +420,8 @@ class Spell(
                  * is not given it. A creature of one of the [sparedTypes], or a character of one of the [sparedPeoples]
                  * (its species, by the name of its id), succeeds on the save without a roll, as does a creature
                  * immune to Exhaustion where the affliction [sparesExhaustionImmune]. With [minutes], they are not held
-                 * with Concentration but last that many minutes, whatever the caster does.
+                 * with Concentration but last that many minutes, whatever the caster does. One that never [savesAgain] is
+                 * ended by nothing but damage, a shake or its time, as Charm Person's is.
                  */
                 class Afflicts(
                     conditions: List<Condition>,
@@ -414,6 +436,7 @@ class Spell(
                     val sparesExhaustionImmune: Boolean = false,
                     endsWith: Map<Condition, Condition> = emptyMap(),
                     val minutes: Int? = null,
+                    val savesAgain: Boolean = true,
                 ) : OnFail {
                     val conditions: List<Condition> = conditions.toList()
 
@@ -428,13 +451,14 @@ class Spell(
                     init {
                         require(this.conditions.isNotEmpty()) { "A failed save afflicts with at least one condition" }
                         require(this.conditions.distinct() == this.conditions) { "A failed save gives each condition once" }
-                        require(breaksFree == null || worse == null && !savesOnDamage) {
+                        require(breaksFree == null || (worse == null && !savesOnDamage)) {
                             "A creature that breaks free of a condition makes no saves against it again"
                         }
                         require(this.immuneWith.keys.all { it in this.conditions }) { "Only a condition the save gives is kept off with another" }
                         require(this.endsWith.all { (tied, root) -> tied in this.conditions && root in this.conditions && tied != root }) {
                             "A condition the save gives ends only with another it gives"
                         }
+                        require(savesAgain || (endsOnDamage && worse == null && !savesOnDamage)) { "A condition never saved against again ends on damage" }
                         require(minutes == null || minutes >= 1) { "A condition held without Concentration lasts a minute or more, not $minutes" }
                     }
 
@@ -442,12 +466,13 @@ class Spell(
                         other.worse == worse && other.endsOnDamage == endsOnDamage && other.shaken == shaken &&
                         other.savesOnDamage == savesOnDamage && other.breaksFree == breaksFree && other.immuneWith == immuneWith &&
                         other.sparedTypes == sparedTypes && other.sparedPeoples == sparedPeoples &&
-                        other.sparesExhaustionImmune == sparesExhaustionImmune && other.endsWith == endsWith && other.minutes == minutes
+                        other.sparesExhaustionImmune == sparesExhaustionImmune && other.endsWith == endsWith && other.minutes == minutes &&
+                        other.savesAgain == savesAgain
 
                     override fun hashCode(): Int =
                         listOf(
                             conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree, immuneWith, sparedTypes, sparedPeoples,
-                            sparesExhaustionImmune, endsWith, minutes,
+                            sparesExhaustionImmune, endsWith, minutes, savesAgain,
                         ).hashCode()
                 }
 

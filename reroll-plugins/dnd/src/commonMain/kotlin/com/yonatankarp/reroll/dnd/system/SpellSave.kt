@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.check.SaveEdge
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -43,7 +44,9 @@ fun Actor.saveDamageOf(damages: Spell.Resolution.Save.OnFail.Damages, levelsAbov
  * conditions a stat block's save gives, and a rolled failure by a margin or more what [onAFailureBy] holds for it, and
  * a success [onASuccess], as the immunity it leaves, after the damage. The save forced on a foe extends what the caster
  * keeps up turn by turn. A save of an area centred elsewhere takes the [cover] it has from there in place of its cover
- * from the caster, and Magic Resistance counts where it is [againstSpell].
+ * from the caster, and Magic Resistance counts where it is [againstSpell]. The save goes worse for the creatures its
+ * [edges] name, and a failure of one that [drains] lowers the target's Hit Point maximum by the damage it took, left by
+ * that source ([maxHpLowered]).
  */
 internal fun DndState.savedAgainst(
     caster: Actor,
@@ -62,6 +65,8 @@ internal fun DndState.savedAgainst(
     cover: Cover? = null,
     againstSpell: Boolean = spell != null,
     onAFailureBy: Map<Int, List<DndEvent>> = emptyMap(),
+    edges: List<SaveEdge> = emptyList(),
+    drains: ActiveEffect.Source? = null,
 ): Stepped {
     val saving = actors.getValue(target)
     val halves = onSuccess == SavedDamage.Half
@@ -71,20 +76,27 @@ internal fun DndState.savedAgainst(
         saving.evaded(ability, halves, saved, amount) ?: if (saved) onSuccess.kept(amount) else amount
     }
     // A failure that leaves a rider puts something lasting at stake; one with none, the damage alone.
-    val stakes = if (spell != null && rider != null || onAFailure.isNotEmpty() || onAFailureBy.isNotEmpty()) Stakes.Lasting else Stakes.Damage(failure = takenOn(false), success = takenOn(true))
-    val thrown = saving.rollSave(ability, dc, this, rulebook, dice, cover ?: coverAgainst(caster, saving), advantage, stakes, againstSpell)
+    val stakes = if ((spell != null && rider != null) || onAFailure.isNotEmpty() || onAFailureBy.isNotEmpty() || drains != null) {
+        Stakes.Lasting
+    } else {
+        Stakes.Damage(failure = takenOn(false), success = takenOn(true))
+    }
+    val thrown = saving.rollSave(ability, dc, this, rulebook, dice, cover ?: coverAgainst(caster, saving), advantage, stakes, againstSpell, edges)
     val reported = (thrown.events + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
     // The damage is dealt with the use spent, so a save it gives again counts it.
     val resisted = thrown.spent?.let { afterOwn(listOf(Occurrence.Own(it))) } ?: this
     val damaged = reported + resisted.dealt(target, takenOn(thrown.saved), critical = false, rulebook, dice)
-    val ridden = spell?.takeIf { !thrown.saved }?.let { riderOnAFailure(caster, it, rider, target, rulebook) } ?: SystemResult()
+    val ridden = spell?.takeIf { !thrown.saved }?.let { riderOnAFailure(caster, it, rider, target, ActiveEffect.RepeatedSave(ability, dc), rulebook) } ?: SystemResult()
     // A failure with no roll (a helpless creature's) fails by no margin, so it gives nothing a margin does (weaker).
     val margin = thrown.rolled?.takeUnless { thrown.saved }?.let { dc.value - it.total }
     val byMargin = onAFailureBy.filterKeys { margin != null && margin >= it }.values.flatten()
     val left = SystemResult(events = (if (thrown.saved) onASuccess else onAFailure + byMargin).map { Occurrence.Own(it) } + ridden.events, next = ridden.next)
+    val drain = drains ?: spell?.takeIf { rider == Spell.Resolution.Save.OnFail.Damages.Rider.LowersItsMaxHp }?.let { ActiveEffect.Source.ofSpell(it) }
+    val drained = drain?.takeIf { !thrown.saved }
+        ?.let { afterOwn(damaged).maxHpLowered(target, damaged.takenBy(target), it, caster.id, rulebook) }.orEmpty().map { Occurrence.Own(it) }
     // Keeping Concentration through the damage comes before what the spell leaves on a failure.
     val kept = listOfNotNull(concentrationTested(target, damaged.takenBy(target))).map { Next.Run(it) }
-    return SystemResult(events = damaged + left.events, next = kept + left.next)
+    return SystemResult(events = damaged + drained + left.events, next = kept + left.next)
 }
 
 /**
@@ -92,13 +104,16 @@ internal fun DndState.savedAgainst(
  * Disadvantage on its next attack lasts until the end of the target's next turn; a push moves it straight away
  * from the caster, if it is no larger than the spell pushes, as far as walls, the map's edge and other living creatures let it, whether or not the damage dropped
  * it. Fleeing is the target's own move with its Reaction, run next ([fledFrom]), so that it is chosen once the damage
- * is dealt and any creature that fled before it has moved. Nothing for a spell without one.
+ * is dealt and any creature that fled before it has moved. Damage at the end of its turn waits until the caster's next
+ * turn ends, and a condition lasts its minutes, ended by the save made [again], for a creature not immune to it. A
+ * maximum lowered is the damage's own ([maxHpLowered]). Nothing for a spell without one.
  */
 private fun DndState.riderOnAFailure(
     caster: Actor,
     spell: Spell.Id,
     rider: Spell.Resolution.Save.OnFail.Damages.Rider?,
     target: ActorId,
+    again: ActiveEffect.RepeatedSave,
     rulebook: Rulebook,
 ): Stepped = when (rider) {
     Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack -> owned(
@@ -118,7 +133,21 @@ private fun DndState.riderOnAFailure(
     }
     Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction ->
         SystemResult(next = listOf(Next.Run(DndFrame.FleeFrom(target, caster.id))))
-    null -> SystemResult()
+    is Spell.Resolution.Save.OnFail.Damages.Rider.DamageAtItsTurnEnd -> {
+        val later = ActiveEffect.What.Changes(Modifier.DamageAtTurnEnd(rider.dice, rider.type))
+        val effect = ActiveEffect(ActiveEffect.Source.ofSpell(spell), caster.id, later, ActiveEffect.Lasts.UntilCastersNextTurnEnds)
+        owned(listOf(DndEvent.EffectAdded(target, effect)))
+    }
+    is Spell.Resolution.Save.OnFail.Damages.Rider.Gives -> if (actors.getValue(target).immuneTo(rider.condition, rulebook)) {
+        SystemResult()
+    } else {
+        val effect = ActiveEffect(
+            ActiveEffect.Source.ofSpell(spell), caster.id, ActiveEffect.What.Has(rider.condition), ActiveEffect.Lasts.UntilEnded,
+            combat?.let { ActiveEffect.RunsOut(caster.id, it.round + ROUNDS_A_MINUTE * rider.minutes) }, repeats = again,
+        )
+        owned(listOf(DndEvent.EffectAdded(target, effect)))
+    }
+    Spell.Resolution.Save.OnFail.Damages.Rider.LowersItsMaxHp, null -> SystemResult()
 }
 
 /**

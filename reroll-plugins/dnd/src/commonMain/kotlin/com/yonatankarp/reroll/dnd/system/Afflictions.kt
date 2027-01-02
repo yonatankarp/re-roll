@@ -26,8 +26,9 @@ internal fun Actor.shakenAwake(): List<Occurrence<DndEvent>> =
 /**
  * [actor]'s saves at the end of its turn: one for each source and caster of the effects on it that it saves against
  * again, in the order they came. A success ends that source's effects on it. A failure leaves them; or, where the save
- * has a worse condition, ends them and leaves it that instead, kept up as before but with no more saves and no end but
- * the caster's Concentration, damage or a shake, or nothing where it is immune to the worse condition.
+ * has a worse condition, ends them and leaves it that instead, with no more saves: a spell's kept up as before with no
+ * end but the caster's Concentration, damage or a shake, a stat block's for as long as it prints
+ * ([DndState.worseOfAStatBlock]); or nothing where it is immune to the worse condition.
  */
 internal fun DndState.savedAgain(actor: Actor, rulebook: Rulebook, dice: Dice): List<DndEvent> =
     actor.effects.filter { it.repeats != null }.distinctBy { it.source to it.caster }.fold(emptyList()) { events, effect ->
@@ -37,10 +38,14 @@ internal fun DndState.savedAgain(actor: Actor, rulebook: Rulebook, dice: Dice): 
         val repeated = checkNotNull(effect.repeats)
         val ended = DndEvent.EffectEnded(actor.id, effect.source, effect.caster)
         val worse = repeated.worse?.takeUnless { saving.immuneTo(it, rulebook) }?.let { condition ->
-            ActiveEffect(
-                effect.source, effect.caster, ActiveEffect.What.Has(condition), effect.lasts,
-                endsOnDamage = effect.endsOnDamage, shaken = effect.shaken,
-            )
+            if (effect.source.printedPlace != null) {
+                now.worseOfAStatBlock(effect, condition, actor.id, rulebook)
+            } else {
+                ActiveEffect(
+                    effect.source, effect.caster, ActiveEffect.What.Has(condition), effect.lasts,
+                    endsOnDamage = effect.endsOnDamage, shaken = effect.shaken,
+                )
+            }
         }
         // A failure that ends the effect for a worse condition it is immune to leaves it as a success would.
         val stakes = if (repeated.worse != null && worse == null) Stakes.Harmless else Stakes.Lasting

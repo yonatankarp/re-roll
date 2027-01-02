@@ -49,8 +49,8 @@ class SaveEdgesReadTest {
     fun `each edge the rules do not play is told and only one hampering the target lets the spell play`() {
         // Given
         val rows = mapOf(
-            "a failure is told and plays" to ("{ creatureTypes: [plant], roll: fail }" to (listOf(NotPlayedYet("activation.resolution.edges.0.roll", "fail")) to true)),
-            "disadvantage is told and plays" to ("{ creatureTypes: [construct], roll: disadvantage }" to (listOf(NotPlayedYet("activation.resolution.edges.0.roll", "disadvantage")) to true)),
+            "a failure is told and plays" to ("{ creatureTypes: [plant], roll: fail }" to (listOf(NotPlayedYet("activation.resolution.edges", "edges")) to true)),
+            "disadvantage is told and plays" to ("{ creatureTypes: [construct], roll: disadvantage }" to (listOf(NotPlayedYet("activation.resolution.edges", "edges")) to true)),
             "advantage is told and does not play" to ("{ minSize: large, roll: advantage }" to (listOf(NotPlayedYet("activation.resolution.edges.0.roll", "advantage"), NotPlayedYet("activation.resolution.edges.0.minSize", "minSize")) to false)),
             "no save at all is told and does not play" to ("{ creatureTypes: [undead], roll: immune }" to (listOf(NotPlayedYet("activation.resolution.edges.0.roll", "immune")) to false)),
             "a success by size is told and does not play" to ("{ creatureTypes: [undead], minSize: large, roll: succeed }" to (listOf(NotPlayedYet("activation.resolution.edges.0.minSize", "minSize")) to false)),

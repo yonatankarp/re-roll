@@ -1,0 +1,129 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// A failed save that lowers the target's Hit Point maximum by the damage it took until a Long Rest, as SRD 5.2.1 prints
+// the wight's Life Drain and Harm's. The ruiner's Life Drain (FailureFixture), 1d8 Necrotic, half on a success, alone at
+// monster:3 and in a 10-foot Sphere at monster:4, on a companion of 30 Hit Points.
+
+private const val LIFE_DRAIN = 3
+private const val WIDE_LIFE_DRAIN = 4
+
+private fun theDrained(tempHp: Int = 0): DndState = theRuinFacing(A_RUINER, aCompanionOf(A_SHRUB).copy(tempHp = tempHp))
+
+private fun necrotic(amount: Int) = DndEvent.Damaged(ALLY, amount, critical = false, massive = false, type = DamageType.Necrotic)
+
+/** The maximum lowered by [by] until a Long Rest by the drain printed at [place]. */
+private fun loweredBy(by: Int, place: Int = LIFE_DRAIN) = ActiveEffect(
+    ActiveEffect.Source.ofPrinted(place), THE_RUIN, ActiveEffect.What.Changes(Modifier.MaxHpBonus(-by)), ActiveEffect.Lasts.UntilEnded,
+    lingers = ActiveEffect.Lingers.Lasting(8),
+)
+
+private val SPENT = DndEvent.BudgetSpent(THE_RUIN, Actor.Budget.Part.Action)
+private val FAILED = aSave(ALLY, Ability.Constitution, 13, 5, 5)
+
+private fun DndState.companion(): Actor = actors.getValue(ALLY)
+
+class MaxHpDrainTest {
+    @Test
+    fun `a failure lowers the maximum by the damage taken`() {
+        // Given
+        val expected = listOf(SPENT, FAILED, necrotic(6), DndEvent.EffectAdded(ALLY, loweredBy(6))) to 24
+
+        // When
+        val events = theDrained().ruinedBy(LIFE_DRAIN, ALLY, 6, 5)
+        val actual = events to theDrained().afterAll(events).companion().maxHp(ARENA_RULEBOOK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a success takes half the damage and keeps its maximum`() {
+        // Given
+        val expected = listOf(SPENT, aSave(ALLY, Ability.Constitution, 13, 13, 13), necrotic(3))
+
+        // When
+        val actual = theDrained().ruinedBy(LIFE_DRAIN, ALLY, 6, 13)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a failure in the drain's area lowers the maximum too`() {
+        // Given
+        val expected = listOf(necrotic(6), DndEvent.EffectAdded(ALLY, loweredBy(6, WIDE_LIFE_DRAIN)))
+
+        // When
+        val actual = theDrained().ruinedBy(WIDE_LIFE_DRAIN, ALLY, 6, 5).takeLast(2)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `damage temporary hit points take lowers the maximum, and the hit points above it`() {
+        // Given: 6 damage all held by temporary Hit Points leaves 30, and a maximum of 24
+        val expected = listOf(DndEvent.EffectAdded(ALLY, loweredBy(6)), DndEvent.HitPointsLowered(ALLY, 24))
+
+        // When
+        val actual = theDrained(tempHp = 10).ruinedBy(LIFE_DRAIN, ALLY, 6, 5).takeLast(2)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a second drain adds to the first`() {
+        // Given
+        val drained = theDrained().let { it.afterAll(it.ruinedBy(LIFE_DRAIN, ALLY, 6, 5)) }.atTurnOf(THE_RUIN, round = 2)
+        val expected = listOf(DndEvent.EffectRanOut(ALLY, loweredBy(6)), DndEvent.EffectAdded(ALLY, loweredBy(10))) to 20
+
+        // When
+        val events = drained.ruinedBy(LIFE_DRAIN, ALLY, 4, 5)
+        val actual = events.takeLast(2) to drained.afterAll(events).companion().maxHp(ARENA_RULEBOOK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the maximum falls no lower than 1`() {
+        // Given
+        val nearly = theDrained().let { it.afterAll(listOf(DndEvent.EffectAdded(ALLY, loweredBy(27)))) }
+        val expected = 1
+
+        // When
+        val actual = nearly.afterAll(nearly.ruinedBy(LIFE_DRAIN, ALLY, 8, 5)).companion().maxHp(ARENA_RULEBOOK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a long rest gives the maximum back and every hit point with it, a short rest neither`() {
+        // Given
+        val drained = aRunAs(SRD_FIGHTER).withPlayer {
+            it.copy(hp = 4, effects = listOf(loweredBy(6)))
+        }
+        val expected = listOf(12 to 12, 6 to 4)
+
+        // When
+        val actual = listOf(Rest.Long, Rest.Short).map { rest ->
+            drained.after(drained.running(DndFrame.FinishRest(rest, drained.restStart())).events).player
+        }.map { it.maxHp(SRD_RULEBOOK) to it.hp }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

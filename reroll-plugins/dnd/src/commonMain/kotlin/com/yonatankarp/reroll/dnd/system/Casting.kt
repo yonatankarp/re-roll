@@ -314,7 +314,9 @@ internal fun DndState.cast(
                 val begun = heldBegun(casting, known, source).map { Occurrence.Own(it) }
                 spellCast(
                     paid + begun + chosenTargets().flatMap { target ->
-                        afflicted(casting, actors.getValue(target), source, resolves.ability, dc, failed, runsOut, rulebook, dice)
+                        afflicted(
+                            casting, actors.getValue(target), source, resolves.ability, dc, failed, runsOut, rulebook, dice, resolves.advantage,
+                        )
                     },
                 )
             }
@@ -642,8 +644,6 @@ internal fun DndState.dartStruck(frame: DndFrame.Dart, rulebook: Rulebook, dice:
     return dealt(target.id, mapOf(damage.type to rolled), critical = false, rulebook, dice)
 }
 
-/** The spell [this] creature knows by [id], which strikes without a roll, and how. */
-
 /**
  * The spell [id] [this] creature knows whose targets it picks one by one: one cast without an attack roll, a saving
  * throw's at foes or one landing without a roll.
@@ -742,7 +742,8 @@ private fun roughGround(
  * the affliction spares it ([sparedBy]): a failure leaves each of the conditions it
  * [afflicts] with that the target is given ([givenOf]), in the order the spell gives them, while the caster keeps Concentration, at most until it [runsOut],
  * each saved against again at the end of the target's turns, or, where the target breaks free of them, escaped with
- * its check against the same DC. One that ends with another of them is given with its tie.
+ * its check against the same DC. One that ends with another of them is given with its tie. The save has [advantage]
+ * where the spell gives a creature it is cast on in a fight that.
  */
 private fun DndState.afflicted(
     caster: Actor,
@@ -754,10 +755,11 @@ private fun DndState.afflicted(
     runsOut: ActiveEffect.RunsOut?,
     rulebook: Rulebook,
     dice: Dice,
+    advantage: Boolean = false,
 ): List<Occurrence<DndEvent>> {
     if (target.sparedBy(afflicts, rulebook)) return emptyList()
     val stakes = if (target.givenOf(afflicts, rulebook).isEmpty()) Stakes.Harmless else Stakes.Lasting
-    val thrown = target.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, target), stakes = stakes, againstSpell = true)
+    val thrown = target.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, target), advantage, stakes, againstSpell = true)
     val saved = thrown.events.map { Occurrence.Own(it) }
     if (thrown.saved) return saved
     return saved + given(caster, target, source, ability, dc, afflicts, runsOut, rulebook)
@@ -767,8 +769,8 @@ private fun DndState.afflicted(
  * What [afflicts] leaves on [target] once it fails its save of [ability] against [caster]'s spell, [source], at [dc]:
  * each of its conditions the target is given ([givenOf]), in the order the spell gives them, while the caster keeps
  * Concentration or, for an affliction of so many minutes, until ended, at most until it [runsOut], each saved against
- * again at the end of the target's turns, or, where the target breaks free of them, escaped with its check against the
- * same DC. One that ends with another of them is given with its tie.
+ * again at the end of the target's turns where it saves again, or, where the target breaks free of them, escaped with
+ * its check against the same DC. One that ends with another of them is given with its tie.
  */
 private fun given(
     caster: Actor,
@@ -781,7 +783,7 @@ private fun given(
     rulebook: Rulebook,
 ): List<Occurrence<DndEvent>> {
     val escape = afflicts.breaksFree?.let { ActiveEffect.Escape(it, dc) }
-    val repeated = ActiveEffect.RepeatedSave(ability, dc, afflicts.worse).takeIf { escape == null }
+    val repeated = ActiveEffect.RepeatedSave(ability, dc, afflicts.worse).takeIf { escape == null && afflicts.savesAgain }
     val lasts = if (afflicts.minutes == null) ActiveEffect.Lasts.WhileConcentrating else ActiveEffect.Lasts.UntilEnded
     return target.givenOf(afflicts, rulebook).map { condition ->
         val effect = ActiveEffect(

@@ -89,8 +89,10 @@ internal fun turnEndDamageDealt(frame: DndFrame.TurnEndDamage, state: DndState, 
 internal fun finishTurn(state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val combat = state.combat ?: return SystemResult()
     val ending = state.actors.getValue(combat.current)
-    val saved = (state.savedAgain(ending, rulebook, dice) + state.haltsEnding() + state.endingWithTheTurn())
-        .map { Occurrence.Own(it) }
+    val again = state.savedAgain(ending, rulebook, dice).map { Occurrence.Own(it) }
+    // What ends with the turn is what its saves left: one that ended or changed an effect leaves it nothing to end.
+    val left = state.afterOwn(again)
+    val saved = again + (left.haltsEnding() + left.endingWithTheTurn()).map { Occurrence.Own(it) }
     val before = saved.fold(state) { folded, it -> folded.apply(it.event) }
     if (!state.holdsALegendaryBesidesTheCurrent(combat, rulebook)) return before.passing(saved, rulebook, dice)
     val ended = before.endingAsItsCastersTurnEnds().map { Occurrence.Own(it) }
