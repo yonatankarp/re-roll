@@ -86,11 +86,11 @@ fun fighterPregenWith(subclass: Subclass, fighterLevels: Int, rogueLevels: Int =
 
 /**
  * The fighter pregen's scores, species and background on a level 1 Barbarian, with Athletics and Intimidation, mastering
- * the longsword and the handaxe.
+ * the longsword and the handaxe; then Barbarian levels up to [count], answering nothing else.
  */
-fun barbarianFromTheFighter() = buildOf(
+fun barbarianFromTheFighter(count: Int = 1) = buildOf(
     abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
-    listOf(level(BARBARIAN, skills(Athletics, Intimidation), weaponMastery("longsword", "handaxe"))),
+    listOf(level(BARBARIAN, skills(Athletics, Intimidation), weaponMastery("longsword", "handaxe"))) + levels(BARBARIAN, count - 1),
 )
 
 /**

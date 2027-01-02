@@ -83,7 +83,7 @@ internal fun attackRolled(
     val lucky = if (again == null) state.luckSpentOn(luck, frame.attacker, rolled.target, rulebook) else emptyList()
     // An attack roll against a foe extends what the attacker keeps up turn by turn.
     val parrying = parry?.spent.orEmpty()
-    val reported = lucky + (reaction + marked + report + parrying + state.extendedBy(frame.attacker, rolled.target)).map { Occurrence.Own(it) }
+    val reported = lucky + (reaction + marked + listOfNotNull(attacker.firstAttackRollMark(state)) + report + parrying + state.extendedBy(frame.attacker, rolled.target)).map { Occurrence.Own(it) }
     val against = when (val against = report.against) {
         is DndEvent.RollReported.Against.Attack -> against
         is DndEvent.RollReported.Against.Check, is DndEvent.RollReported.Against.Save, is DndEvent.RollReported.Against.Object ->

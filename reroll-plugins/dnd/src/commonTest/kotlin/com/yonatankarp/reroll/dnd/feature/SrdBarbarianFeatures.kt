@@ -6,7 +6,7 @@ import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.rest.Rest
 
-// The Barbarian's Rage of plugins/rules/srd52 (features/barbarian.yaml), as far as the rules read it.
+// The Barbarian's Rage and Reckless Attack of plugins/rules/srd52 (features/barbarian.yaml), as far as the rules read them.
 
 private val RAGE_CHANGES = listOf(
     Feature.Activation.Effect.Lasting.Change.Resistance(DamageType.Bludgeoning),
@@ -41,6 +41,32 @@ val RAGE = Feature(
             Feature.Activation.Cost.BonusAction,
             Pool.of("rage"),
             Feature.Activation.Effect.Lasting(RAGE_CHANGES, minutes = 10, endsConcentration = true, extended = true),
+            null,
+            Feature.Activation.Reach.Itself,
+        ),
+    ),
+)
+
+/**
+ * Reckless Attack: decided before the first attack roll of the turn, Advantage on attack rolls with Strength and on
+ * attack rolls against the barbarian, until its next turn starts.
+ */
+val RECKLESS_ATTACK = Feature(
+    featureId("reckless-attack"),
+    "Reckless Attack",
+    emptyList(),
+    null,
+    listOf(
+        Feature.Activation(
+            Feature.Activation.Cost.Free,
+            null,
+            Feature.Activation.Effect.Lasting(
+                listOf(
+                    Feature.Activation.Effect.Lasting.Change.AdvantageOnAttacks(Ability.Strength),
+                    Feature.Activation.Effect.Lasting.Change.OpenToAttacks,
+                ),
+                minutes = null, endsConcentration = false, extended = false,
+            ),
             null,
             Feature.Activation.Reach.Itself,
         ),

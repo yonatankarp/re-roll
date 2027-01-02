@@ -90,6 +90,6 @@ private fun seen(change: Feature.Activation.Effect.Lasting.Change): Any = when (
     is Feature.Activation.Effect.Lasting.Change.SpellSaveDcBonus -> "spell save dc bonus" to change.bonus.evaluate(ACreature)
     is Feature.Activation.Effect.Lasting.Change.Resistance, is Feature.Activation.Effect.Lasting.Change.AdvantageOnChecks,
     is Feature.Activation.Effect.Lasting.Change.AdvantageOnSaves, Feature.Activation.Effect.Lasting.Change.NoSpells,
-    Feature.Activation.Effect.Lasting.Change.AdvantageOnSpellAttacks,
+    Feature.Activation.Effect.Lasting.Change.AdvantageOnSpellAttacks, is Feature.Activation.Effect.Lasting.Change.UntilNextTurn,
     -> change
 }

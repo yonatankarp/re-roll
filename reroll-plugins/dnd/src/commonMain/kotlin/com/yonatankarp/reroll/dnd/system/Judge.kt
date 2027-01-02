@@ -82,6 +82,21 @@ internal class Judge(internal val state: DndState, side: Actor, internal val rul
     }
 
     /**
+     * Attacking recklessly, as [use] decides: what it adds to the best attack [actor] can make now, less what it opens
+     * the actor to: a quarter more damage from each foe that could attack it on its next turn, the party taken to share
+     * those attacks evenly.
+     */
+    fun recklessWorth(actor: Actor, use: TurnChoice.UseFeature): Double {
+        val decided = Judge(state.apply(DndEvent.OncePerTurnUsed(actor.id, use.untilNextTurnMark)), actor, rulebook)
+        val attacks = actor.attacks(state, rulebook)
+        val best = { judge: Judge ->
+            attacks.maxOfOrNull { judge.attackWorth(judge.state.actors.getValue(actor.id), it.action, judge.state.actors.getValue(it.target), it.slot) } ?: 0.0
+        }
+        val coming = foes.filter { canReach(it, actor) }.fold(0.0) { sum, foe -> sum + threat(foe) }
+        return best(decided) - best(this) - keepUpWorth(actor, EXPOSED * coming / party.size)
+    }
+
+    /**
      * What [actor]'s attack with [actionId] at [target] is worth: the damage it likely deals, as a share of the foe's Hit
      * Points, times what the foe deals a round. A bare Unarmed Strike gives up the mastery a mastered weapon would put on
      * the hit; a thrown weapon is out of hand until picked up, the last one most of all. A levelled spell deals its
@@ -186,6 +201,7 @@ internal class Judge(internal val state: DndState, side: Actor, internal val rul
 
     internal companion object {
         const val DODGED = 0.4
+        const val EXPOSED = 0.25
         const val BARE_HANDED = 0.75
         const val THROWN_ONE_OF_MORE = 0.1
         const val THROWN_THE_LAST = 0.5

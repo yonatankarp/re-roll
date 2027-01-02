@@ -17666,3 +17666,20 @@ spell's level or higher per casting).
   refuses a pick its choice can't offer), is a malformed save.
 - Tests: `GeneralFeatOffersTest`, `LevelFeatAskedTest`, `CompanionFeatPolicyTest`, `LevelIncreasePromptTest`, `LevelIncreaseCardsTest`,
   `ShippedImprovementTest`, `AbilityScoreImprovementSavedTest`, `LevelAnswersTakenUpTest`; the golden save of every kind holds both new choices.
+
+## #238 CL-a 1: Reckless Attack
+
+- **Plays:** `srd52:feature/reckless-attack`, decided on the barbarian's own turn before its first attack roll, at no
+  cost and told by no line. From its next attack roll on, its Strength attacks have Advantage and attacks against it
+  have Advantage, until its next turn starts, on others' turns too.
+- **How:** an activation at no cost, once a turn, `beforeAction`, on its user alone, is a `Lasting` with no minutes, and
+  its changes are `Change.UntilNextTurn` (`AdvantageOnAttacks`, `OpenToAttacks`). Nothing is stored but two turn marks,
+  the decision's and the first attack roll's (`attack-rolled`, left only by a creature with such a feature), which the
+  game clears as that creature's next turn starts. So the save has no new record, tag or field.
+- **Decided ahead (weaker, `shortcut:`):** the printed feature is decided as the first attack roll is made. Here it is
+  decided before the attack is chosen, as no attack roll can ask its maker first.
+- **No Strength attack made after deciding:** the decision counts once an attack roll is made with any ability, so a
+  barbarian that decides and never attacks neither gains the Advantage nor gives it.
+- **The tactics** weigh the damage Advantage adds over the turn against a quarter of what the foes' threat is worth.
+- **Told still:** a cost, another target, or another change until the next turn leaves the activation unplayed.
+- Tests: `RecklessAttackTest`, `RecklessPolicyTest`, `FeaturesTest`, `UntilNextTurnReadTest`.
