@@ -17,6 +17,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
@@ -67,6 +69,22 @@ private fun Opening(text: String, body: TextStyle) {
             if (split < after.length) Text(after.drop(split).trimStart(), style = body)
         }
     }
+}
+
+/**
+ * How much taller than a line of [lines]' story type their raised initial makes the first line of their first scene,
+ * measured as [Opening] sets it (the letter and the line standing on one baseline), or nothing where no scene opens them.
+ */
+@Composable
+fun openingRise(lines: List<Line>, phone: Boolean): Dp {
+    val scene = lines.firstOrNull { it.kind == Line.Kind.Scene } ?: return 0.dp
+    val letter = capOf(scene.text)
+    val measurer = rememberTextMeasurer()
+    val raisedLetter = measurer.measure(letter, MaterialTheme.typography.displaySmall)
+    val line = measurer.measure(letter, if (phone) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge)
+    val above = maxOf(raisedLetter.firstBaseline, line.firstBaseline)
+    val below = maxOf(raisedLetter.size.height - raisedLetter.firstBaseline, line.size.height - line.firstBaseline)
+    return with(LocalDensity.current) { (above + below - line.size.height).coerceAtLeast(0f).toDp() }
 }
 
 /**

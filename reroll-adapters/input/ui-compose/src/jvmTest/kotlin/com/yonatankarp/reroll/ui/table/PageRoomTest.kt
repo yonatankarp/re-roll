@@ -191,14 +191,29 @@ class PageRoomTest {
     }
 
     @Test
-    fun `on a phone at the largest text a fight's long scene whose choices scroll opens with no raised first letter`() = onAPhone {
+    fun `on a phone at the largest text a fight's scene opens with a raised first letter and every one of its lines in view`() = onAPhone {
         // Given
-        aFightUnderALongSceneAtTheLargestText()
+        intoTheFight(TextSize.Largest)
         settled()
-        val expected = false
+        val expected = true to true
 
         // When
-        val actual = risesOverItsFirstLine(onNodeWithText(A_LONG_SCENE).captureToImage().toPixelMap())
+        val scene = onNodeWithText(THE_AMBUSH_READS)
+        val actual = risesOverItsFirstLine(scene.captureToImage().toPixelMap()) to wholly(scene.fetchSemanticsNode())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a desktop a fight's scene opens with a raised first letter`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadAt("fight")) }
+        settled()
+        val expected = true
+
+        // When
+        val actual = risesOverItsFirstLine(onNodeWithText(THE_AMBUSH_READS).captureToImage().toPixelMap())
 
         // Then
         assertEquals(expected, actual)
