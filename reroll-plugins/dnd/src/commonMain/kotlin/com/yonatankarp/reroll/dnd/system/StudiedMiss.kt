@@ -11,7 +11,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 // A miss studied, as Studied Attacks: the creature missed is marked for the attacker's next attack roll against it.
 
 /** Whether [this] creature learns from an attack roll that misses. */
-internal val Actor.studiesItsMisses: Boolean get() = Passive.StudiedAttacks in build?.passives.orEmpty()
+internal val Actor.studiesItsMisses: Boolean get() = Passive.StudiedAttacks in passives
 
 /**
  * What [attacker]'s miss at [target] teaches it in a fight: Advantage on its next attack roll against [target], still up,

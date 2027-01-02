@@ -115,7 +115,7 @@ internal fun restFinished(rest: Rest, start: RestStart, state: DndState, ruleboo
     val eased = members.filter { rest == Rest.Long && it.ordeal > 0 }.map { Occurrence.Own(DndEvent.OrdealChanged(it.id, it.ordeal - 1)) }
     // A feature may ease its bearer's Exhaustion as a Short Rest ends; a Long Rest does so for everyone.
     val rallied = members
-        .filter { rest == Rest.Short && it.exhaustion.levels > 0 && Passive.ShortRestEasesExhaustion in it.build?.passives.orEmpty() }
+        .filter { rest == Rest.Short && it.exhaustion.levels > 0 && Passive.ShortRestEasesExhaustion in it.passives }
         .map { Occurrence.Own(DndEvent.ExhaustionChanged(it.id, -1)) }
     val burnedOut = state.burnedOut(rest.hours, rulebook).map { Occurrence.Own(it) }
     return rested + inspired + eased + rallied + Occurrence.Own(DndEvent.RestFinished(rest, rest.hours)) + burnedOut

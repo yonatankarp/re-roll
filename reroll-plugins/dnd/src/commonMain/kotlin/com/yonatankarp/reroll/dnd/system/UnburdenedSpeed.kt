@@ -6,7 +6,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 
 /** The feet of Speed [this] character's features add in what it wears now, as Fast Movement's out of Heavy armour. */
 internal fun Actor.unburdenedSpeed(rulebook: Rulebook): Int =
-    build?.passives.orEmpty().filterIsInstance<Passive.UnburdenedSpeed>()
+    passives.filterIsInstance<Passive.UnburdenedSpeed>()
         .filterNot { loses(it.lostIn, rulebook) }
         .sumOf { it.bonus.evaluate(numbers(rulebook)) }
 

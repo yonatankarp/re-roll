@@ -21,7 +21,7 @@ internal fun Actor.marksBy(marker: Actor): List<Modifier.Marked> =
 
 // The dice [this] creature's features give the mark of the spell [source] names, cast with a slot or without one.
 private fun Actor.markDiceOf(source: ActiveEffect.Source): DiceExpression? =
-    build?.passives.orEmpty().filterIsInstance<Passive.MarkDice>()
+    passives.filterIsInstance<Passive.MarkDice>()
         .firstOrNull { source == ActiveEffect.Source.ofSpell(it.spell) || source == ActiveEffect.Source.ofSpell(it.spell, free = true) }?.dice
 
 /**

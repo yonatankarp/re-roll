@@ -24,7 +24,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  */
 internal fun Actor.deathSaving(state: DndState, dice: Dice, rulebook: Rulebook, advantage: Boolean = false): List<Occurrence<DndEvent>> {
     val bonus = itemBonus(Item.Bonus.To.SavingThrows, rulebook) - d20Penalty + state.auraBonus(this, rulebook)
-    val advantaged = advantage || Passive.DeathSaveAdvantage in build?.passives.orEmpty()
+    val advantaged = advantage || Passive.DeathSaveAdvantage in passives
     val made = rollD20Test(if (advantaged) Edge.Advantage else Edge.None, bonus, RollBonus.Roll.SavingThrows, dice)
     val counts = countsAs(made.natural)
     val total = made.total + counts.value - made.natural.value
@@ -39,6 +39,6 @@ internal fun Actor.deathSaving(state: DndState, dice: Dice, rulebook: Rulebook, 
 
 // What a Death Saving Throw's d20 showing [natural] counts as: a 20 from the lowest face a feature turns into one.
 private fun Actor.countsAs(natural: D20Face): D20Face {
-    val from = build?.passives.orEmpty().filterIsInstance<Passive.DeathSaveTwenty>().minOfOrNull { it.from } ?: return natural
+    val from = passives.filterIsInstance<Passive.DeathSaveTwenty>().minOfOrNull { it.from } ?: return natural
     return if (natural >= from) D20Face.TWENTY else natural
 }

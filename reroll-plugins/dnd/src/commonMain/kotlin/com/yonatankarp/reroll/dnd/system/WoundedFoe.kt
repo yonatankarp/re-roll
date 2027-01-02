@@ -15,7 +15,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
  * attacker's turn began, none but with a weapon, wielded or thrown, and none at a creature missing no Hit Points.
  */
 internal fun woundedFoeDamage(attacker: Actor, action: KnownAction.Id, target: Actor, rulebook: Rulebook): DiceExpression? {
-    val extra = attacker.build?.passives.orEmpty().filterIsInstance<Passive.WoundedFoeDamage>().firstOrNull() ?: return null
+    val extra = attacker.passives.filterIsInstance<Passive.WoundedFoeDamage>().firstOrNull() ?: return null
     val armed = when (action) {
         is KnownAction.Id.Wielded, is KnownAction.Id.Thrown -> true
         KnownAction.Id.UnarmedStrike, is KnownAction.Id.Printed, is KnownAction.Id.Cast -> false

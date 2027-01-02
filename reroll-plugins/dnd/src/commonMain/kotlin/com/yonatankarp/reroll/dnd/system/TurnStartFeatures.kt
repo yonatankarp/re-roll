@@ -13,10 +13,10 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 /**
  * What [this] character's features give it as its turn starts: the Hit Points it regains while Bloodied with at least 1,
  * up to its maximum and where nothing keeps it from regaining them, as Heroic Rally; then Heroic Inspiration where it has
- * none, as Heroic Warrior. Nothing for a monster. It rolls no dice.
+ * none, as Heroic Warrior. In a form, only the features it keeps give them ([passives]). Nothing for a monster. It rolls
+ * no dice.
  */
 internal fun Actor.turnStartFeatures(rulebook: Rulebook): List<DndEvent> {
-    val passives = build?.passives.orEmpty()
     val rallies = hp > 0 && isBloodied(rulebook) && !cannotHeal
     val healed = passives.filterIsInstance<Passive.BloodiedHealing>().filter { rallies }
         .maxOfOrNull { minOf(it.hp.evaluate(numbers(rulebook)), maxHp(rulebook) - hp) } ?: 0
