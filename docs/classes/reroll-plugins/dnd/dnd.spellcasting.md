@@ -206,6 +206,7 @@ classDiagram
     }
     class `Spell.Resolution.Save` {
         value Cube(side: Int)
+        value PlacedCube(side: Int)
         value RoughCube(side: Int)
         +ability: Ability
         +advantage: Boolean
@@ -226,6 +227,7 @@ classDiagram
     class `Spell.Resolution.Save.OnFail.Afflicts` {
         +breaksFree: Skill?
         +conditions: List#lt;Condition#gt;
+        +endsOnCasterSideDamage: Boolean
         +endsOnDamage: Boolean
         +endsWith: Map#lt;Condition, Condition#gt;
         +immuneWith: Map#lt;Condition, Condition#gt;
@@ -285,6 +287,10 @@ classDiagram
     }
     class `Spell.Resolution.Save.OnFail.Modifies` {
         +bonuses: List#lt;RollBonus#gt;
+    }
+    class `Spell.Resolution.Save.OnFail.Outlines` {
+        <<data>>
+        +sheds: Glow.Shining
     }
     class `Spell.Resolution.Save.OnFail.Picked` {
         +of(condition: Condition) Spell.Resolution.Save.OnFail.Afflicts?
@@ -398,6 +404,7 @@ classDiagram
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Commanded`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Modifies`
+    `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Outlines`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Picked`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Polymorphs`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.InACube`

@@ -867,6 +867,7 @@ classDiagram
         UnseenInvisible
         TargetBlinded
         TargetOpen
+        TargetOutlined
         ProneBeside
         PackTactics
         FavouredSpell
@@ -962,6 +963,10 @@ classDiagram
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.TargetOpen` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.TargetOutlined` {
+        +estimate(arg0: EdgeRule.Roll) Boolean
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.TooHeavy` {
@@ -2154,6 +2159,7 @@ classDiagram
     `EdgeRule` <|-- `EdgeRule.TargetInTheDark`
     `EdgeRule` <|-- `EdgeRule.TargetInvisible`
     `EdgeRule` <|-- `EdgeRule.TargetOpen`
+    `EdgeRule` <|-- `EdgeRule.TargetOutlined`
     `EdgeRule` <|-- `EdgeRule.TooHeavy`
     `EdgeRule` <|-- `EdgeRule.Underwater`
     `EdgeRule` <|-- `EdgeRule.UnseenInTheDark`

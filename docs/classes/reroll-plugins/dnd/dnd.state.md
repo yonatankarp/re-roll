@@ -12,6 +12,7 @@ classDiagram
         +burning: Modifier.Lit?
         +caster: ActorId
         +endedBy: Set#lt;Deed#gt;
+        +endsOnCasterSideDamage: Boolean
         +endsOnDamage: Boolean
         +endsWith: Condition?
         +escape: ActiveEffect.Escape?
@@ -51,6 +52,9 @@ classDiagram
     class `ActiveEffect.Lingers.Lasting` {
         <<data>>
         +hours: Int
+    }
+    class `ActiveEffect.Lingers.UntilALongRest` {
+        <<data object>>
     }
     class `ActiveEffect.Lingers.UntilCured` {
         <<data object>>
@@ -135,10 +139,14 @@ classDiagram
         +isDown: Boolean
         +isHamperedInAttacks: Boolean
         +isHeldInPlace: Boolean
+        ~isHidden: Boolean
         +isIncapacitated: Boolean
         +isOpenToAttacks: Boolean
+        ~isOutlined: Boolean
         +isStable: Boolean
         +isUnconscious: Boolean
+        ~leftAfter(part: Actor.Budget.Part) Actor.Budget
+        +mayReact: Boolean
         +monster: Monster.Id?
         +name: String?
         +ordeal: Int
@@ -146,6 +154,7 @@ classDiagram
         +prepared: List#lt;Spell.Id#gt;?
         +side: Actor.Side
         +spent: Actor.Spent
+        ~takesOneOfTheTwo: Boolean
         +tempHp: Int
         +took(tactic: Tactic) Int
         +usedThisTurn: List#lt;Actor.TurnMark#gt;
@@ -886,6 +895,10 @@ classDiagram
         +untilIncapacitated: Boolean
         +untilNoTempHp: Boolean
     }
+    class `Modifier.HalfSpeed` {
+        <<data object>>
+        +summary: ModifierSummary
+    }
     class `Modifier.Halted` {
         <<data object>>
         +summary: ModifierSummary
@@ -938,11 +951,23 @@ classDiagram
         <<data object>>
         +summary: ModifierSummary
     }
+    class `Modifier.NoReactions` {
+        <<data object>>
+        +summary: ModifierSummary
+    }
     class `Modifier.NoSpells` {
         <<data object>>
         +summary: ModifierSummary
     }
+    class `Modifier.OneActionOrBonusAction` {
+        <<data object>>
+        +summary: ModifierSummary
+    }
     class `Modifier.OpenToTheNextAttack` {
+        <<data object>>
+        +summary: ModifierSummary
+    }
+    class `Modifier.Outlined` {
         <<data object>>
         +summary: ModifierSummary
     }
@@ -1003,6 +1028,7 @@ classDiagram
     }
     `ActiveEffect.Lingers` <|.. `ActiveEffect.Lingers.Hours`
     `ActiveEffect.Lingers` <|.. `ActiveEffect.Lingers.Lasting`
+    `ActiveEffect.Lingers` <|.. `ActiveEffect.Lingers.UntilALongRest`
     `ActiveEffect.Lingers` <|.. `ActiveEffect.Lingers.UntilCured`
     `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Entry`
     `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Mastery`
@@ -1120,6 +1146,7 @@ classDiagram
     `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
     `Modifier` <|.. `Modifier.Favored`
     `Modifier` <|.. `Modifier.Form`
+    `Modifier` <|.. `Modifier.HalfSpeed`
     `Modifier` <|.. `Modifier.Halted`
     `Modifier` <|.. `Modifier.ImmuneAfterSave`
     `Modifier` <|.. `Modifier.Lit`
@@ -1127,8 +1154,11 @@ classDiagram
     `Modifier` <|.. `Modifier.MaxHpBonus`
     `Modifier` <|.. `Modifier.NoHealing`
     `Modifier` <|.. `Modifier.NoOpportunityAttacks`
+    `Modifier` <|.. `Modifier.NoReactions`
     `Modifier` <|.. `Modifier.NoSpells`
+    `Modifier` <|.. `Modifier.OneActionOrBonusAction`
     `Modifier` <|.. `Modifier.OpenToTheNextAttack`
+    `Modifier` <|.. `Modifier.Outlined`
     `Modifier` <|.. `Modifier.Resists`
     `Modifier` <|.. `Modifier.RoughGround`
     `Modifier` <|.. `Modifier.Slowed`
@@ -1210,6 +1240,7 @@ classDiagram
     `Modifier.DisadvantageOnItsNextAttack` --> `ModifierSummary` : summary
     `Modifier.Favored` --> `ModifierSummary` : summary
     `Modifier.Form` --> `ModifierSummary` : summary
+    `Modifier.HalfSpeed` --> `ModifierSummary` : summary
     `Modifier.Halted` --> `ModifierSummary` : summary
     `Modifier.ImmuneAfterSave` *-- `Modifier.ImmuneAfterSave.Of` : of
     `Modifier.ImmuneAfterSave` --> `ModifierSummary` : summary
@@ -1218,8 +1249,11 @@ classDiagram
     `Modifier.MaxHpBonus` --> `ModifierSummary` : summary
     `Modifier.NoHealing` --> `ModifierSummary` : summary
     `Modifier.NoOpportunityAttacks` --> `ModifierSummary` : summary
+    `Modifier.NoReactions` --> `ModifierSummary` : summary
     `Modifier.NoSpells` --> `ModifierSummary` : summary
+    `Modifier.OneActionOrBonusAction` --> `ModifierSummary` : summary
     `Modifier.OpenToTheNextAttack` --> `ModifierSummary` : summary
+    `Modifier.Outlined` --> `ModifierSummary` : summary
     `Modifier.Resists` --> `ModifierSummary` : summary
     `Modifier.RoughGround` --> `ModifierSummary` : summary
     `Modifier.Slowed` --> `ModifierSummary` : summary
