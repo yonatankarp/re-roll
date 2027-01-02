@@ -15,7 +15,8 @@ import kotlin.test.assertEquals
 
 // Damage dealt in several parts at once, by type or by what rides a hit, is one instance of damage: what the whole of
 // it leaves over past the Hit Points it found kills a party member outright at its maximum, it fails Death Saving
-// Throws only when it found the hero at 0, once, and the hero is told downed or defeated after the last of it. The
+// Throws only when it found the hero at 0, once, and the hero is told downed or defeated after the last of it, one it
+// kills outright defeated alone. The
 // Avatar of Death's Reaping Scythe deals its d8 face + 3 Slashing, then the face of its next d8 Necrotic. The wizard's
 // maximum is 8 and the fighter's 12.
 
@@ -37,7 +38,7 @@ class OneInstanceTest {
     fun `a two type hit whose total left over is the wizard's maximum kills it outright though neither part alone does`() {
         // Given: 6 Slashing drops the wizard at 1 with 5 left over, and 3 Necrotic leaves 8 over in all
         val expected = Dealt(
-            listOf(damagedBy(PLAYER, 6, DamageType.Slashing), damagedBy(PLAYER, 3, DamageType.Necrotic, massive = true, failures = 3), downed(PLAYER), defeated(PLAYER)),
+            listOf(damagedBy(PLAYER, 6, DamageType.Slashing), damagedBy(PLAYER, 3, DamageType.Necrotic, massive = true, failures = 3), defeated(PLAYER)),
             listOf(3, 3),
         )
 
@@ -61,10 +62,10 @@ class OneInstanceTest {
     }
 
     @Test
-    fun `the wizard downed by a hit's first part and killed outright by its second is told downed then defeated after both`() {
+    fun `the wizard dropped by a hit's first part and killed outright by its second is told defeated alone after both`() {
         // Given: 6 Slashing drops the wizard at 1, then 8 Necrotic, 13 over in all
         val expected = Dealt(
-            listOf(damagedBy(PLAYER, 6, DamageType.Slashing), damagedBy(PLAYER, 8, DamageType.Necrotic, massive = true, failures = 3), downed(PLAYER), defeated(PLAYER)),
+            listOf(damagedBy(PLAYER, 6, DamageType.Slashing), damagedBy(PLAYER, 8, DamageType.Necrotic, massive = true, failures = 3), defeated(PLAYER)),
             listOf(3, 8),
         )
 
@@ -106,7 +107,7 @@ class OneInstanceTest {
     fun `a failed save against two types of damage is one instance that kills the wizard outright at its maximum`() {
         // Given: 6 Fire drops the wizard at 1 with 5 left over, and 3 Radiant leaves 8 over in all; the d20 fails DC 12
         val fight = theAvatarAt(thePlayer(SRD_WIZARD, hp = 1))
-        val expected = listOf(damagedBy(PLAYER, 6, DamageType.Fire), damagedBy(PLAYER, 3, DamageType.Radiant, massive = true, failures = 3), downed(PLAYER), defeated(PLAYER))
+        val expected = listOf(damagedBy(PLAYER, 6, DamageType.Fire), damagedBy(PLAYER, 3, DamageType.Radiant, massive = true, failures = 3), defeated(PLAYER))
 
         // When
         val actual = fight.savedAgainst(

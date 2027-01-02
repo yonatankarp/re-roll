@@ -16726,6 +16726,53 @@ as its first user; Deflect Attacks comes next on the same offer.
   one pool; Deflect Energy ignored at Monk 13, offered as a dodge of its own; the shipped override read as a plain cut).
   Black-box cases and bands: none moved.
 
+### RX5 and RX6: the second validation, and main's Undead Fortitude
+
+- **Merged with main's Undead Fortitude.** Undead Fortitude still weighs an instance once, after all its parts: a hit
+  deals each part alone (`whole` false) and fortifies the total, so a part Fortitude would hold is never held before
+  the later parts are judged. Its held damage counts in the instance's total wherever the damage taken is read
+  (`takenBy`).
+- **What an instance leaves over** is now worked out part by part, as the creature really stood before each
+  (`leftOver` in `Hit.kt`): each part's damage past the Temporary Hit Points and Hit Points it met. A part a party
+  member absorbs heals it first, so a later part is judged on the Hit Points it then has, never on more than remain.
+  Death Saving Throws fail with the first part that gets past the Temporary Hit Points of a hero found at 0, and only
+  that one.
+- **Deflect Attacks and sight.** Only Uncanny Dodge asks that its user see the attacker; the printed Deflect Attacks
+  has no such clause, so a monk who can't see the attacker is offered it (`dodgesFor`). `Passive.CutsAHit`'s KDoc says
+  so.
+- **A dodge's words** read the feature's own kind of dodge: "halve the damage" for a halving, "reduce the damage" for
+  a cut, and the feature's name alone for one the rules hold as neither.
+- **Saves set off by damage, checked per instance.** Main already made a repeated save on damage (`savedOnDamage`)
+  once for each instance, after all its parts, and tested Concentration once for each hit or save, its DC half the
+  instance's total damage (`takenBy`, at least 10), not a part's. Nothing changed there; tests now pin both.
+- **The owner's choice: a hero killed outright is told "defeated" alone.** A hero one instance drops and kills
+  outright, by the total it leaves over, is told defeated only, never "is down!" first (`droppedLast` leaves out the
+  instance's downed line where the instance also tells it defeated). A hero only downed is still told "is down!". The
+  board plays one fall for it (`Cue.Down`), in the same words. Nothing reads the downed line but the view's lines and
+  cues, and the save's record of what was told.
+- **Left as it is.** The early drop was moved past the effects the last part ended; no later part can end an effect
+  an earlier part already ended (the fold removes it), so that step was never taken and is gone. The projectiles of a
+  sure action are each an instance; one that drops its target loses the rest (`MonsterSureActionTest`), so the
+  instance a later one makes always finds its target up, and nothing a test could tell apart is left.
+- **Tests.** `InstanceEdgesTest` (9: Temporary Hit Points taking all of a first part; a first part past them failing
+  a death save and the second none; a second part failing it where the first used them up exactly; a Critical Hit in
+  two parts on a hero at 0 failing two; a part after one that killed outright judged no more, defeated told once; a
+  mark's resisted part counting its halved share toward massive damage, and no more than it; a three-part hit; a part
+  a party member absorbs); `SavesPerInstanceTest` (4: Hideous Laughter's save once for a two-part hit, and once for
+  two types dealt at once; Concentration's DC from a two-part Critical Hit's whole; a party-side zombie's Fortitude
+  once for a two-part hit); `DeflectEnergyTest` (a monk that can't see the goblin still offered Deflect Attacks; a
+  monk with Uncanny Dodge too who deflects taking the cut); `PickedSubclassFeatureTest` (2: a subclass's feature found
+  by the rules and by a save's id); `DodgeChoicesTest` (a feature that neither halves nor cuts offered by its name);
+  `FallenCueTest` (2: one fall, defeated, for a hero killed outright by a two-part hit; one, down, for a hero only
+  downed); `OneInstanceTest`'s three kills now told defeated alone.
+- **Mutants**: 17 planted, 17 killed (Temporary Hit Points left out of what is left over; every part at 0 failing a
+  death save; the exact edge of Temporary Hit Points used up; a killed hero judged again; a save on damage per part of
+  a hit, and per type dealt at once; Concentration's DC from the largest part; a later part's over left out of the
+  instance; the parts not folded as they stood; a part judged on the Hit Points the instance found, not those it met;
+  Deflect Attacks barred by sight; the halving taken though Deflect Attacks was picked; subclasses' features left out
+  of the rules' lookup; a dodge that halves nothing worded as a cut; the downed line kept beside the defeated one; the
+  downed line dropped for a hero only downed).
+
 ## #285: a stat block's Invisibility, ended by its bearer's own deeds
 
 Option A of the Coordinator question on #285, approved with its policy.

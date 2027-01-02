@@ -117,7 +117,7 @@ class InstanceEdgesTest {
     fun `a mark's part the wizard resists counts its halved share toward killing it outright`() {
         // Given: 8 Slashing leaves 7 over the wizard's 1, and the mark's 6 Force, halved to 3, 10 in all, past its 8
         val expected = Dealt(
-            listOf(damagedBy(PLAYER, 8, DamageType.Slashing), damagedBy(PLAYER, 3, DamageType.Force, massive = true, failures = 3), downed(PLAYER), defeated(PLAYER)),
+            listOf(damagedBy(PLAYER, 8, DamageType.Slashing), damagedBy(PLAYER, 3, DamageType.Force, massive = true, failures = 3), defeated(PLAYER)),
             listOf(6, 6),
         )
 
@@ -152,7 +152,7 @@ class InstanceEdgesTest {
         val expected = Dealt(
             listOf(
                 damagedBy(PLAYER, 6, DamageType.Slashing), damagedBy(PLAYER, 1, DamageType.Necrotic),
-                damagedBy(PLAYER, 2, DamageType.Force, massive = true, failures = 3), downed(PLAYER), defeated(PLAYER),
+                damagedBy(PLAYER, 2, DamageType.Force, massive = true, failures = 3), defeated(PLAYER),
             ),
             listOf(3, 1, 2),
         )

@@ -157,15 +157,20 @@ internal fun DndState.hitDealt(frame: DndFrame.ApplyHit, rolled: RolledHit, rule
 /**
  * These events of one instance of damage, from [from] on, with [target] told downed or defeated right after the last of
  * its damage to it and the effects that damage ends: an instance is one however many parts it is dealt in, so a part
- * that drops the target is not told before the rest. Only what is told moves, so the creatures stand as the instance
- * left them either way.
+ * that drops the target is not told before the rest, and a target the instance kills outright is told defeated alone,
+ * never downed first. Only what is told moves or goes, so the creatures stand as the instance left them either way.
  */
 private fun List<Occurrence<DndEvent>>.droppedLast(from: Int, target: ActorId): List<Occurrence<DndEvent>> {
-    val last = indexOfLast { (it as? Occurrence.Own)?.event.let { event -> event is DndEvent.Damaged && event.actor == target } }
-    val early = (from until maxOf(from, last)).filter { this[it].drops(target) }.toSet()
-    if (early.isEmpty()) return this
-    return (0..last).filter { it !in early }.map(::get) + early.map(::get) + drop(last + 1)
+    val killed = drop(from).any { (it as? Occurrence.Told)?.event.let { event -> event is NarrativeEvent.ActorDefeated && event.actor == target } }
+    val told = if (killed) filterIndexed { index, occurrence -> index < from || !occurrence.downs(target) } else this
+    val last = told.indexOfLast { (it as? Occurrence.Own)?.event.let { event -> event is DndEvent.Damaged && event.actor == target } }
+    val early = (from until maxOf(from, last)).filter { told[it].drops(target) }.toSet()
+    if (early.isEmpty()) return told
+    return (0..last).filter { it !in early }.map(told::get) + early.map(told::get) + told.drop(last + 1)
 }
+
+/** Whether this tells of [target] downed. */
+private fun Occurrence<DndEvent>.downs(target: ActorId): Boolean = (this as? Occurrence.Told)?.event.let { it is NarrativeEvent.ActorDowned && it.actor == target }
 
 /** Whether this tells of [target] downed or defeated. */
 private fun Occurrence<DndEvent>.drops(target: ActorId): Boolean = when (this) {
