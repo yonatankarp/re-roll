@@ -209,7 +209,7 @@ private fun Judge.areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Do
     val dc = actor.spellSaveDc(spell, rulebook)
     val roughens = when (area.area) {
         is Spell.Resolution.Save.RoughCube -> true
-        is Spell.Resolution.Save.Sphere, is Spell.Resolution.Save.Cube -> false
+        is Spell.Resolution.Save.Sphere, is Spell.Resolution.Save.Cube, is Spell.Resolution.Save.Cone, is Spell.Resolution.Save.Line -> false
     }
     return caught.sumOf { creature ->
         when (val failed = area.onFail) {

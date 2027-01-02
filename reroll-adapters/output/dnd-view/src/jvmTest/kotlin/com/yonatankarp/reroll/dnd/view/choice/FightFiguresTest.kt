@@ -14,7 +14,10 @@ import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.monster.SrdMonsters
+import com.yonatankarp.reroll.dnd.spellcasting.BURNING_HANDS
+import com.yonatankarp.reroll.dnd.spellcasting.LIGHTNING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.spellcasting.THUNDERWAVE
 import com.yonatankarp.reroll.dnd.spellcasting.spellId
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -76,18 +79,18 @@ private fun aFoeChoosing(statBlock: Monster.Id, place: Int): Pair<TurnChoice, Dn
     return TurnChoice.Use(KnownAction.Id.Printed(place), ActorId.PLAYER, THE_FIGHTER) to state
 }
 
-/** Burning Hands as the SRD prints it: a 15-foot cone from the caster, 3d6 Fire on a failed Dexterity save, half on a success. */
-private val BURNING_HANDS = Spell(
-    spellId("burning-hands"), Spell.Level.of(1), 5,
-    Spell.Resolution.Save(
-        Ability.Dexterity,
-        Spell.Resolution.Save.OnFail.Damages(DiceExpression.of("3d6"), DamageType.Fire, null, upcast = DiceExpression.of("1d6"), halved = true),
-        Spell.Resolution.Save.Cube(15),
+/** Lightning Bolt made up as a level 1 spell, so that a wizard of level 1 may know it. */
+private val A_BOLT = Spell(LIGHTNING_BOLT.id, Spell.Level.of(1), LIGHTNING_BOLT.range, LIGHTNING_BOLT.resolves)
+
+/** The shipped content's words, with the spells that fill an area from their caster named. */
+private val NAMING_THE_AREAS = DndView(
+    SRD_RULEBOOK,
+    WordsOf(
+        SHIPPED_NAMES + mapOf(
+            "srd52:spell/burning-hands" to "Burning Hands", "srd52:spell/lightning-bolt" to "Lightning Bolt", "srd52:spell/thunderwave" to "Thunderwave",
+        ),
     ),
 )
-
-/** The shipped content's words, with Burning Hands named. */
-private val NAMING_BURNING_HANDS = DndView(SRD_RULEBOOK, WordsOf(SHIPPED_NAMES + ("srd52:spell/burning-hands" to "Burning Hands")))
 
 private fun castAtTheGoblin(spell: String, slot: Int? = null) =
     TurnChoice.Use(KnownAction.Id.Cast(spellId(spell)), ROADSIDE_GOBLIN_2, UNHURT_GOBLIN, slot?.let(Spell.Level::of))
@@ -194,14 +197,42 @@ class FightFiguresTest {
     }
 
     @Test
-    fun `an area from the caster reaches its cube from itself and deals half on a save`() {
+    fun `a cone from the caster reaches from itself as far as it is long and deals half on a save`() {
         // Given
         val choice = TurnChoice.Cast(BURNING_HANDS.id, TurnChoice.Cast.Aim.Area)
         val state = corinAtTheRoadside().withBuild(wizardPregen(1, listOf(BURNING_HANDS)).built())
-        val expected = Figures("Burning Hands", "Self, 15-ft cube", Odds.Save(13, "Dex"), "3d6 fire, half on a save")
+        val expected = Figures("Burning Hands", "Self, 15-ft cone", Odds.Save(13, "Dex"), "3d6 fire, half on a save")
 
         // When
-        val actual = figuresOf(choice, state, NAMING_BURNING_HANDS)
+        val actual = figuresOf(choice, state, NAMING_THE_AREAS)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a line from the caster reaches from itself as far as it is long, with its width`() {
+        // Given
+        val choice = TurnChoice.Cast(A_BOLT.id, TurnChoice.Cast.Aim.Area)
+        val state = corinAtTheRoadside().withBuild(wizardPregen(1, listOf(A_BOLT)).built())
+        val expected = Figures("Lightning Bolt", "Self, 100-ft line, 5 ft wide", Odds.Save(13, "Dex"), "8d6 lightning, half on a save")
+
+        // When
+        val actual = figuresOf(choice, state, NAMING_THE_AREAS)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cube from the caster reaches from itself as far as it is across`() {
+        // Given
+        val choice = TurnChoice.Cast(THUNDERWAVE.id, TurnChoice.Cast.Aim.Area)
+        val state = corinAtTheRoadside().withBuild(wizardPregen(1, listOf(THUNDERWAVE)).built())
+        val expected = Figures("Thunderwave", "Self, 15-ft cube", Odds.Save(13, "Con"), "2d8 thunder, half on a save")
+
+        // When
+        val actual = figuresOf(choice, state, NAMING_THE_AREAS)
 
         // Then
         assertEquals(expected, actual)
@@ -212,10 +243,10 @@ class FightFiguresTest {
         // Given
         val choice = TurnChoice.Cast(BURNING_HANDS.id, TurnChoice.Cast.Aim.Area, Spell.Level.of(2))
         val state = corinAtTheRoadside().withBuild(wizardPregen(3, listOf(BURNING_HANDS)).built())
-        val expected = Figures("Burning Hands, level 2", "Self, 15-ft cube", Odds.Save(13, "Dex"), "4d6 fire, half on a save")
+        val expected = Figures("Burning Hands, level 2", "Self, 15-ft cone", Odds.Save(13, "Dex"), "4d6 fire, half on a save")
 
         // When
-        val actual = figuresOf(choice, state, NAMING_BURNING_HANDS)
+        val actual = figuresOf(choice, state, NAMING_THE_AREAS)
 
         // Then
         assertEquals(expected, actual)

@@ -43,12 +43,13 @@ classDiagram
         +side: Spell.Side
         +types: Set#lt;CreatureType#gt;
     }
-    class `Aim.Cube` {
-        +side: Int
-    }
     class `Aim.CubeAt` {
         +feet: Int
         +side: Int
+    }
+    class `Aim.FromItself` {
+        +area: Spell.Resolution.Save.Area
+        +feet: Int
     }
     class `Aim.Itself` {
         <<data object>>
@@ -945,7 +946,7 @@ classDiagram
     `Aim` <|.. `Aim.ChosenInCube`
     `Aim` <|.. `Aim.Creatures`
     `Aim` <|.. `Aim.CubeAt`
-    `Aim` <|.. `Aim.Cube`
+    `Aim` <|.. `Aim.FromItself`
     `Aim` <|.. `Aim.Itself`
     `CastingCost` <|.. `CastingCost.Action`
     `CastingCost` <|.. `CastingCost.BonusAction`

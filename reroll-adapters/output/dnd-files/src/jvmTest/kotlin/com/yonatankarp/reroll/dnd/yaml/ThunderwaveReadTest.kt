@@ -53,10 +53,10 @@ class ThunderwaveReadTest {
     }
 
     @Test
-    fun `any other shape from its caster is told at its shape`() {
+    fun `an emanation or a sphere from its caster is told at its shape`() {
         // Given
         val rows = mapOf(
-            "a cone" to ("cone" to listOf(NotPlayedYet("activation.targeting.area.shape", "cone"))),
+            "an emanation" to ("emanation" to listOf(NotPlayedYet("activation.targeting.area.shape", "emanation"))),
             "a sphere" to ("sphere" to listOf(NotPlayedYet("activation.targeting.area.shape", "sphere"))),
         )
         val expected = rows.mapValues { (_, row) -> row.second to null }

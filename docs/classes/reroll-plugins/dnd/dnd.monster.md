@@ -270,6 +270,13 @@ classDiagram
         +shape: Area.Shape.Cube
         +side: Int
     }
+    class `Monster.SaveAction.Area.Emanation` {
+        <<data>>
+        +fromItself: Boolean
+        +radius: Int
+        +seeing: Boolean
+        +shape: Area.Shape.Emanation
+    }
     class `Monster.SaveAction.Area.Line` {
         <<data>>
         +fromItself: Boolean
@@ -360,6 +367,7 @@ classDiagram
     `Monster.Printed` <|.. `Monster.Told`
     `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Cone`
     `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Cube`
+    `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Emanation`
     `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Line`
     `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Sphere`
     `Monster.SaveAction.Reaction` <|.. `Monster.SaveAction.Reaction.Damaged`

@@ -196,6 +196,8 @@ internal class FightFigures(
             is Spell.Resolution.Save.Sphere -> "$range, ${area.radius}-ft sphere"
             is Spell.Resolution.Save.RoughCube -> "$range, ${area.side}-ft cube"
             is Spell.Resolution.Save.Cube -> "$SELF, ${area.side}-ft cube"
+            is Spell.Resolution.Save.Cone -> "$SELF, ${area.length}-ft cone"
+            is Spell.Resolution.Save.Line -> "$SELF, ${area.length}-ft line, ${area.width} ft wide"
             null -> range
         }
     }
