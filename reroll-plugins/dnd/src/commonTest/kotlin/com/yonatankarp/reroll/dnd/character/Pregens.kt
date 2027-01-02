@@ -292,7 +292,7 @@ val wizardFirstLevel = wizardFirstLevelKnowing()
  * spells named. Level 4 takes the Ability Score Improvement's +2 Strength; its cantrip (Acid Splash, a save) and the
  * spells of levels 4 and 5, none of which plays yet, are left out.
  */
-fun wizardPregen(count: Int, levelled: List<Spell> = WIZARD_LEVELLED) = buildOf(
+fun wizardPregen(count: Int, levelled: List<Spell> = WIZARD_LEVELLED, species: Species = HUMAN) = buildOf(
     wizardScores, SAGE, wizardIncrease,
     upTo(
         count,
@@ -304,6 +304,7 @@ fun wizardPregen(count: Int, levelled: List<Spell> = WIZARD_LEVELLED) = buildOf(
             level(WIZARD),
         ),
     ),
+    species = species,
 )
 
 /** The wizard pregen up to level 5, as [wizardPregen], answering [subclass] at its third level. */

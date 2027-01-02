@@ -93,6 +93,8 @@ internal fun featureUsed(
         } else {
             listOf(Occurrence.Own(DndEvent.Healed(target.id, user.healed(target, effect, rulebook, dice))))
         }
+        // shortcut: used only on a turn of a fight, as every feature that costs an action, weaker than Tireless' text, which
+        // asks for no fight. Upgrade when such a feature can be used between fights.
         is Feature.Activation.Effect.TempHp ->
             listOf(Occurrence.Own(DndEvent.TempHpGained(target.id, maxOf(0, effect.amount.roll(user.numbers(rulebook), dice, 1)))))
         is Feature.Activation.Effect.SaveDamage -> {

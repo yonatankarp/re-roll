@@ -17684,10 +17684,13 @@ spell's level or higher per casting).
 - **No Strength attack made after deciding:** the decision counts once an attack roll is made with any ability, so a
   barbarian that decides and never attacks neither gains the Advantage nor gives it.
 - **The tactics** weigh the damage Advantage adds over the turn against a quarter of what the foes' threat is worth.
+- **When it is over.** A next turn passed over while the barbarian is Stable ends it too: as a turn passes, whoever it
+  passes over loses its turn marks (`DndState.advanced`), as whoever it comes to does. A decision no attack roll followed
+  lapses as the turn ends (`first-attack-lapsed`), so an Opportunity Attack during a Legendary Action doesn't wake it.
 - **Objects.** An attack on an object is an attack roll of the turn too: it leaves the mark, has the Advantage with
   Strength, and opens a barbarian that decided to attacks against it.
 - **Told still:** a cost, another target, or another change until the next turn leaves the activation unplayed.
-- Tests: `RecklessAttackTest`, `RecklessPolicyTest`, `RecklessLineTest`, `RecklessAtObjectsTest`,
+- Tests: `RecklessAttackTest`, `RecklessPolicyTest`, `RecklessLineTest`, `RecklessAtObjectsTest`, `RecklessOverTest`,
   `FeaturesTest`, `UntilNextTurnReadTest`.
 
 ## #238 CL-a 6: speed out of armour

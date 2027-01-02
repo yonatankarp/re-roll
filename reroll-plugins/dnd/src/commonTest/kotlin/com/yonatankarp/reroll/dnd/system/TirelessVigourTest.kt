@@ -39,10 +39,10 @@ class TirelessVigourTest {
     @Test
     fun `a ranger's six on the d8 and wisdom of two give it eight temporary hit points for its action and a use`() {
         // Given
+        val fight = theRangerBesideTheGoblins(aTirelessRanger())
         val expected = listOf(8, 1, false)
 
         // When
-        val fight = theRangerBesideTheGoblins(aTirelessRanger())
         val actual = fight.after(fight.usingTireless(face = 6)).actors.getValue(PLAYER)
             .let { listOf(it.tempHp, it.spent[Actor.Resource.of("tireless")], it.budget.action) }
 

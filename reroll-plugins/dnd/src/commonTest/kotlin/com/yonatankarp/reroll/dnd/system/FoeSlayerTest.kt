@@ -26,10 +26,10 @@ class FoeSlayerTest {
     @Test
     fun `a foe slayer's hit on the goblin it marked deals a d10 of force`() {
         // Given: 5 on the rapier's d8 and 9 on the mark's die
+        val fight = theRangerBesideTheGoblins(A_FOE_SLAYER, aGoblin(hp = 30, effects = listOf(MARKED_BY_THE_RANGER)))
         val expected = listOf(damagedBy(GOBLIN, 8, DamageType.Piercing), damagedBy(GOBLIN, 9, DamageType.Force))
 
         // When
-        val fight = theRangerBesideTheGoblins(A_FOE_SLAYER, aGoblin(hp = 30, effects = listOf(MARKED_BY_THE_RANGER)))
         val actual = fight.running(
             DndFrame.ApplyHit(A_FOE_SLAYER.id, RAPIER, GOBLIN, critical = false, edge = Edge.None),
             ScriptedDice(listOf(5, 9)), rules = RANGER_RULES,

@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -182,6 +184,33 @@ class RecklessAttackTest {
 
         // When
         val actual = rolledIn(fight, PLAYER, SHORTBOW, GOBLIN)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a reckless barbarian's unarmed strike has advantage`() {
+        // Given
+        val fight = aGoblinBesideTheRecklessBarbarian(aRecklessBarbarian(RECKLESS))
+        val expected = listOf(2, 3)
+
+        // When
+        val actual = rolledIn(fight, PLAYER, KnownAction.Id.UnarmedStrike, GOBLIN)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a dagger a reckless barbarian throws by its strength has advantage`() {
+        // Given: the goblin 15 feet off, since a throw with a foe beside the thrower has Disadvantage
+        val barbarian = aRecklessBarbarian(RECKLESS).copy(inventory = Actor.Inventory(listOf(srdItem("dagger")), emptyList()))
+        val fight = anArena(barbarian to Square(5, 5), aGoblin() to Square(5, 2))
+        val expected = listOf(2, 3)
+
+        // When
+        val actual = rolledIn(fight, PLAYER, THROWN_DAGGER, GOBLIN)
 
         // Then
         assertEquals(expected, actual)

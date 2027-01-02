@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.character.HUMAN
 import com.yonatankarp.reroll.dnd.character.Species
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.fighterPregenMastering
+import com.yonatankarp.reroll.dnd.character.wizardPregen
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -34,6 +35,9 @@ private val THE_MISS = DndFrame.MasteryMiss(PLAYER, LONGSWORD, GOBLIN)
 private fun theStudiousFighterBeside(goblin: Actor = aGoblin(), build: CharacterBuild = aFighterKnowing(STUDIED_ATTACKS)): DndState =
     anArena(thePlayer(SRD_FIGHTER).copy(build = build) to Square(5, 5), goblin to Square(5, 4))
 
+/** A human with Studied Attacks besides its own traits. */
+private val A_STUDIOUS_HUMAN = Species(HUMAN.id, 30, HUMAN.traits + STUDIED_ATTACKS, HUMAN.choices)
+
 class StudiedAttacksTest {
     @Test
     fun `a miss with a weapon is followed by what it teaches`() {
@@ -42,6 +46,20 @@ class StudiedAttacksTest {
 
         // When
         val actual = ARENA_RULES.runFrame(DndFrame.AttackRoll(PLAYER, LONGSWORD, GOBLIN), theStudiousFighterBeside(), ScriptedDice(listOf(2))).next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a miss with a spell's attack is followed by what it teaches`() {
+        // Given: a 2 on the d20 misses
+        val wizard = thePlayer(SRD_WIZARD).copy(build = wizardPregen(1, species = A_STUDIOUS_HUMAN).built())
+        val fight = anArena(wizard to Square(5, 5), aGoblin() to Square(5, 1))
+        val expected = listOf(Next.Run(DndFrame.MasteryMiss(PLAYER, CAST_FIRE_BOLT, GOBLIN)))
+
+        // When
+        val actual = ARENA_RULES.runFrame(DndFrame.AttackRoll(PLAYER, CAST_FIRE_BOLT, GOBLIN), fight, ScriptedDice(listOf(2))).next
 
         // Then
         assertEquals(expected, actual)
@@ -100,8 +118,7 @@ class StudiedAttacksTest {
     @Test
     fun `a goblin the same miss drops with its graze is not studied`() {
         // Given: 2 Hit Points left, and the greatsword grazes for 3
-        val studiousHuman = Species(HUMAN.id, 30, HUMAN.traits + STUDIED_ATTACKS, HUMAN.choices)
-        val studious = fighterPregenMastering("greatsword", species = studiousHuman).built()
+        val studious = fighterPregenMastering("greatsword", species = A_STUDIOUS_HUMAN).built()
         val fight = anArena(theFighterMastering("greatsword").copy(build = studious) to Square(5, 5), aGoblin(hp = 2) to Square(5, 4))
         val expected = emptyList<ActiveEffect>()
 

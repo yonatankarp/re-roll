@@ -83,7 +83,8 @@ internal fun turnEndDamageDealt(frame: DndFrame.TurnEndDamage, state: DndState, 
 /**
  * The rest of a turn's end: the saves its creature makes again, the halts and the other effects that end with it, then
  * the turn passes on ([passing]). Where a monster besides that creature prints Legendary Actions that play, what lasts
- * until the end of that creature's turn ends too, as the turn is over, and the turn passes only after the moment its
+ * until the end of that creature's turn ends too, as the turn is over, with what it decided for a first attack roll it
+ * never made ([lapseAsItsTurnEnds]), and the turn passes only after the moment its
  * Legendary Actions are taken in ([DndFrame.LegendaryMoment], then [DndFrame.PassTurn]); otherwise it passes at once.
  */
 internal fun finishTurn(state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
@@ -93,7 +94,7 @@ internal fun finishTurn(state: DndState, rulebook: Rulebook, dice: Dice): Steppe
         .map { Occurrence.Own(it) }
     val before = saved.fold(state) { folded, it -> folded.apply(it.event) }
     if (!state.holdsALegendaryBesidesTheCurrent(combat, rulebook)) return before.passing(saved, rulebook, dice)
-    val ended = before.endingAsItsCastersTurnEnds().map { Occurrence.Own(it) }
+    val ended = (before.endingAsItsCastersTurnEnds() + listOfNotNull(ending.lapseAsItsTurnEnds())).map { Occurrence.Own(it) }
     return SystemResult(
         events = saved + ended,
         next = listOf(Next.Run(DndFrame.LegendaryMoment(ending.id)), Next.Run(DndFrame.PassTurn)),

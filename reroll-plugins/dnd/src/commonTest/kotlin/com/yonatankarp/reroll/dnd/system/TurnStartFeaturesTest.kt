@@ -25,7 +25,7 @@ private val REGAINS_SEVEN: Occurrence<DndEvent> = Occurrence.Own(DndEvent.Healed
 private val INSPIRED: Occurrence<DndEvent> = Occurrence.Own(DndEvent.InspirationGranted(PLAYER))
 
 private val UNHEALABLE = ActiveEffect(
-    ActiveEffect.Source.of("test:x"), GOBLIN, ActiveEffect.What.Changes(Modifier.NoHealing), ActiveEffect.Lasts.UntilEnded,
+    ActiveEffect.Source.of("test:chill-touch"), GOBLIN, ActiveEffect.What.Changes(Modifier.NoHealing), ActiveEffect.Lasts.UntilEnded,
 )
 
 private val A_SURVIVOR = aFighterKnowing(SURVIVOR, level = 2)
