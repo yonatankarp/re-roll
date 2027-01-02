@@ -22,6 +22,9 @@ class Stats internal constructor(
     /** 8 plus the proficiency bonus: no creature these numbers come from casts with an ability yet. */
     override val spellSaveDc: Int get() = SPELL_SAVE_BASE + proficiency
 
+    /** None: these numbers come from no character. */
+    override val level: Int get() = 0
+
     /** None: these numbers come from no class. */
     override fun classLevel(characterClass: ContentId): Int = 0
 

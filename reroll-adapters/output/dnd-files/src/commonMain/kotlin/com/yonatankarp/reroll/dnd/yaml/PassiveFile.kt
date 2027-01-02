@@ -176,19 +176,23 @@ private fun Keys.spellHealing(): List<Passive>? {
 }
 
 /**
- * What a cantrip rider adds to one cantrip of the class its `list` names: a bonus to its damage, and feet of range for
- * each level of a class. Only a cantrip making a spell attack is ridden, so `attackOnly` changes nothing; a flat range,
- * a rider on a hit and effects on the caster are told, and so is a rider adding none of the two, or one kept to no
- * class's cantrips, which would ride a cantrip from any source.
+ * What a cantrip rider adds to one cantrip of the class its `list` names: a bonus to its damage, and feet of range, a
+ * flat `range` or so many for each level of a class. Only a cantrip making a spell attack is ridden, so `attackOnly`
+ * changes nothing; a rider on a hit and effects on the caster are told, and so is a rider adding none of the two, or
+ * one kept to no class's cantrips, which would ride a cantrip from any source.
+ * shortcut: a rider printed for every cantrip of its class, as Improved Elemental Fury's range and Potent
+ * Spellcasting's damage, still rides the one alone (weaker); upgrade when a rider can ride them all.
  */
 private fun Keys.cantripRider(): List<Passive>? {
     val list = optional("list", Values.contentId)
     val damage = optional("damage", FORMULA)
-    val range = optional("rangePerLevel", RANGE_PER_LEVEL)
+    val flat = optional("range", Values.whole(least = 1))?.let { Formula(it, emptyList(), null) }
+    val perLevel = optional("rangePerLevel", RANGE_PER_LEVEL)
+    val range = if (flat != null && perLevel != null) flat.plus(perLevel) else flat ?: perLevel
     optional("attackOnly", Values.trueOrFalse)
-    notPlayed("range", "onHit", "selfEffects")
-    if (damage == null && range == null && !has("damage") && !has("rangePerLevel")) tellWhole("cantripRider")
-    if (!has("list") && (damage != null || range != null)) tellWhole("cantripRider")
+    notPlayed("onHit", "selfEffects")
+    val adds = has("damage") || has("range") || has("rangePerLevel")
+    if (!adds || !has("list")) tellWhole("cantripRider")
     return if (list != null && (damage != null || range != null) && allPlayed) listOf(Passive.CantripRider(list, damage, range)) else null
 }
 

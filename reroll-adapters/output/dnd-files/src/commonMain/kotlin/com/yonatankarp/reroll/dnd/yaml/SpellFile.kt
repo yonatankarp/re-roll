@@ -62,7 +62,7 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     // A spell that takes longer to cast than a fight leaves, or whose activation is kept for outside one.
     val longCast = written("outOfCombat") == Yaml.Text("castingTime")
     if (!has("activation")) tellWhole("spell")
-    val steps = Steps(upcast, cantrip)
+    val steps = Steps(upcast.orEmpty(), cantrip.orEmpty())
     val made = if (id != null && level != null && lasts != null && cast != null && !other && !unpaid) {
         val between = longCast || cast.betweenFights
         val takesAHand = SOMATIC in named || MATERIAL_COMPONENT in named

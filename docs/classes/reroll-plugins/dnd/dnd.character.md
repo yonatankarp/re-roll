@@ -36,6 +36,7 @@ classDiagram
         +armorClassUnarmored(base: Int) Int?
         +attackAbility(action: KnownAction.Id) Ability?
         +classLevel(characterClass: ContentId) Int
+        +level: Int
         +martialArtsBar: MartialArtsBar?
         +proficiency: Int
         +scaling(key: ScalingKey) Int?

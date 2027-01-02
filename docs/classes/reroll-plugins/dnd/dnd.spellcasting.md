@@ -71,6 +71,7 @@ classDiagram
         +damageWith(levelsAbove: Int) Damage
         +halvesOnAMiss: Boolean
         +laterDamageWith(levelsAbove: Int) Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd?
+        +laterUpcast: DiceExpression?
         +leap: Spell.Resolution.Attack.Leap?
         +moreBeams: Int
         +onHit: Spell.Resolution.Attack.OnHit?
@@ -132,9 +133,11 @@ classDiagram
     class `Spell.Resolution.Automatic.Favor` {
         <<data>>
         +dice: DiceExpression
+        +diceAbove(levelsAbove: Int) DiceExpression
         +lingers: Boolean
         +minutes: Int
         +type: DamageType
+        +upcast: DiceExpression?
     }
     class `Spell.Resolution.Automatic.Gift` {
         <<sealed interface>>
@@ -162,11 +165,13 @@ classDiagram
     class `Spell.Resolution.Automatic.Mark` {
         <<data>>
         +dice: DiceExpression
+        +diceAbove(levelsAbove: Int) DiceExpression
         +hinders: List#lt;Ability#gt;
         +laterTurn: Boolean
         +lingers: Boolean
         +moves: Boolean
         +type: DamageType
+        +upcast: DiceExpression?
     }
     class `Spell.Resolution.Automatic.Revival` {
         <<data>>

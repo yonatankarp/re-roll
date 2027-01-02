@@ -82,4 +82,27 @@ class CharacterBuildStartsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a feature that follows one starting at level 5 takes its variant only from then`() {
+        // Given
+        val stride = Feature(
+            featureId("stride"), "Stride", emptyList(), null, emptyList(),
+            listOf(Feature.Variant("long", "Long", listOf(Passive.SpeedBonus(10)))), starts = Level.of(5),
+        )
+        val improvedStride = Feature(
+            featureId("improved-stride"), "Improved Stride", emptyList(), null, emptyList(),
+            listOf(Feature.Variant("long", "Long", listOf(Passive.SpeedBonus(5)))), follows = stride.id,
+        )
+        val strider = Species(srdSpecies("goliath"), 35, listOf(stride, improvedStride))
+        val expected = listOf(35, 50)
+
+        // When
+        val actual = listOf(4, 5).map { level ->
+            buildOf(abilityScores(15, 13, 14, 8, 12, 10), levels = levels(FIGHTER, level), species = strider).built().speedIn(emptyList())
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

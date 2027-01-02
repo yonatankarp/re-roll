@@ -23,6 +23,7 @@ classDiagram
         +actions: List#lt;KnownAction#gt;
         +armorClass: Int
         +classLevel(characterClass: ContentId) Int
+        +level: Int
         +maxHp: Int
         +multiattack: Int
         +proficiency: Int

@@ -10,7 +10,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 /**
  * A feature as its file holds it: its [name], what it does all the time, the [uses] it counts, if any, the ways it can
  * be used on a turn and the variants a character picks one of, by their ids, each in the order written, the spells it
- * always gives from each level, by id, whether it [follows] another feature's pick, so asks for none of its own, its
+ * always gives from each level, by id, the feature whose pick it [follows], if any, so asks for none of its own, its
  * rules [text], how much of it the rules play ([automation]), what a character needs to take it as a class's option,
  * what taking it [asks] besides, what picking each variant asks, by the variant's id, and the pool whose uses cast its
  * spells without a slot ([freeCasts]), as Favored Enemy's Hunter's Mark, if any, and the character level it [starts] at.
@@ -25,7 +25,7 @@ class FeatureEntry(
     activations: List<Feature.Activation>,
     variants: Map<String, Feature.Variant>,
     spells: Map<Level, List<ContentId>>,
-    val follows: Boolean,
+    val follows: ContentId?,
     val text: String,
     val automation: Automation,
     val prerequisite: Invocation.Prerequisite,

@@ -257,7 +257,7 @@ classDiagram
         +activations: List#lt;Feature.Activation#gt;
         +asks: List#lt;SpellChoice#gt;
         +automation: FeatureEntry.Automation
-        +follows: Boolean
+        +follows: ContentId?
         +freeCasts: Pool?
         +id: ContentId
         +library: List#lt;String#gt;
@@ -446,6 +446,10 @@ classDiagram
     class `Leaf.Takes` {
         <<data>>
         +tactic: Tactic
+    }
+    class `LevelStep` {
+        +growth: Amount.Growth?
+        +written: WrittenStep
     }
     class `Line.Fielded` {
         +at: String
@@ -832,6 +836,7 @@ classDiagram
     }
     class `Step.AddDice` {
         +dice: DiceExpression
+        +part: Int?
         +word: String
     }
     class `Step.AddTargets` {
@@ -843,12 +848,14 @@ classDiagram
         +word: String
     }
     class `Steps` {
-        +cantripDice(level: Spell.Level) DiceExpression?
+        +cantripDice(level: Spell.Level, die: Die) DiceExpression?
         +cantripDoublesRange(level: Spell.Level) Boolean
         +cantripTargets(level: Spell.Level) Int
+        +leaveCantripLater(die: Die) Unit
         +tellUntaken(keys: Keys) Unit
         +upcastBonus(level: Spell.Level) Int
-        +upcastDice(level: Spell.Level) DiceExpression?
+        +upcastDamage(level: Spell.Level, die: Die) DiceExpression?
+        +upcastDice(level: Spell.Level, die: Die) DiceExpression?
         +upcastTargets(level: Spell.Level) Int
     }
     class `SubclassEntry` {
@@ -950,6 +957,10 @@ classDiagram
         +unplayedWeaponProperties: Set#lt;String#gt;
         +weaponCategories: Map#lt;String, Weapon.Category#gt;
         +weaponProperties: Map#lt;String, Weapon.Property#gt;
+    }
+    class `WrittenStep` {
+        +at: String
+        +step: Step
     }
     `Aim` <|.. `Aim.Area`
     `Aim` <|.. `Aim.ChosenInCube`
@@ -1101,6 +1112,7 @@ classDiagram
     `FeatureEntry` *-- `FeatureEntry.Automation` : automation
     `FeatureEntry` --> `SpellChoice` : asks
     `FeatureEntry` --> `VariantChoice` : variantAsks
+    `LevelStep` --> `WrittenStep` : written
     `MapRows` *-- `MapRows.Finding` : findings
     `Part.Lasting` --> `Given` : modifier
     `Part.Lasting` --> `Lasts` : lasts
@@ -1114,5 +1126,6 @@ classDiagram
     `SpellResolved.Automatic` --> `Gift` : gives
     `SpellResolved.SaveAffliction` --> `RoughZone` : roughZone
     `SpellResolved.SaveDamage` --> `DiceDamage` : damage
-    `Steps` --> `Step` : cantrip, taken, upcast
+    `Steps` --> `WrittenStep` : cantrip, leftInPart, taken, upcast
+    `WrittenStep` --> `Step` : step
 ```

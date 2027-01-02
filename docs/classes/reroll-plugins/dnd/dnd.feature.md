@@ -36,10 +36,11 @@ classDiagram
     class `Feature` {
         value Id(id: ContentId)
         +activations: List#lt;Feature.Activation#gt;
+        +follows: Feature.Id?
         +id: Feature.Id
         +name: String
         +passives: List#lt;Passive#gt;
-        +passivesWith(picked: Collection#lt;Feature.Variant#gt;) List#lt;Passive#gt;
+        +passivesWith(picked: Collection#lt;Feature.Variant#gt;, among: Collection#lt;Feature#gt;) List#lt;Passive#gt;
         +starts: Level
         +uses: Feature.Uses?
         +variants: List#lt;Feature.Variant#gt;

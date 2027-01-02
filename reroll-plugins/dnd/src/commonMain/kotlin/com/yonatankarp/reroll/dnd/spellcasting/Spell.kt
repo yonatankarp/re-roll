@@ -106,16 +106,18 @@ class Spell(
     /** A cantrip, cast without a spell slot. */
     val isCantrip: Boolean get() = level.isCantrip
 
-    /** Whether a higher slot adds anything to it: dice to its damage or healing, or targets. */
+    /** Whether a higher slot adds anything to it: dice to its damage, its healing or what its mark or favor deals, or targets. */
     val upcasts: Boolean
         get() = when (resolves) {
-            is Resolution.Attack -> resolves.upcast != null || resolves.upcastBeams > 0
+            is Resolution.Attack -> resolves.upcast != null || resolves.laterUpcast != null || resolves.upcastBeams > 0
             is Resolution.Save -> (resolves.onFail as? Resolution.Save.OnFail.Damages)?.upcast != null || resolves.moreTargets > 0
             is Resolution.Automatic -> resolves.moreTargets > 0 || when (val gift = (resolves as? Resolution.Automatic.Gives)?.gift) {
                 is Resolution.Automatic.Healing -> true
                 is Resolution.Automatic.Toughness -> gift.upcast > 0
-                is Resolution.Automatic.Bonuses, is Resolution.Automatic.Ward, is Resolution.Automatic.Cure, is Resolution.Automatic.Mark,
-                is Resolution.Automatic.Favor, is Resolution.Automatic.Revival, is Resolution.Automatic.Glows,
+                is Resolution.Automatic.Mark -> gift.upcast != null
+                is Resolution.Automatic.Favor -> gift.upcast != null
+                is Resolution.Automatic.Bonuses, is Resolution.Automatic.Ward, is Resolution.Automatic.Cure,
+                is Resolution.Automatic.Revival, is Resolution.Automatic.Glows,
                 Resolution.Automatic.Stabilize, null,
                 -> false
             }
@@ -219,7 +221,8 @@ class Spell(
          * [moreBeams] more each time it grows. Where its caster picks the damage's type from [types], a hit deals the
          * one of them its target takes the most from, whatever type it is written with; and where it [leap]s, a hit
          * whose dice show the same number twice goes on to another creature. A levelled spell's beams grow by
-         * [upcastBeams] for each level of a higher slot.
+         * [upcastBeams] for each level of a higher slot. What a higher slot adds to what a hit leaves for later,
+         * [laterUpcast], is what it adds to the hit unless the spell grows one of the two alone.
          */
         class Attack(
             private val dice: DiceExpression,
@@ -233,6 +236,7 @@ class Spell(
             types: List<DamageType> = emptyList(),
             val leap: Leap? = null,
             val upcastBeams: Int = 0,
+            val laterUpcast: DiceExpression? = upcast,
         ) : Resolution {
             /** The damage types its caster picks from, in the order written; none where it deals the one it is written with. */
             val types: List<DamageType> = types.toList()
@@ -241,7 +245,7 @@ class Spell(
                 require(beams >= 1) { "A spell attack makes at least one beam, not $beams" }
                 require(moreBeams >= 0) { "A spell attack grows by no fewer beams, not $moreBeams" }
                 require(this.types.distinct() == this.types) { "Each damage type a caster may pick is offered once" }
-                require(leap == null || beams == 1 && moreBeams == 0 && upcastBeams == 0) { "A spell attack that leaps makes one attack roll" }
+                require(leap == null || (beams == 1 && moreBeams == 0 && upcastBeams == 0)) { "A spell attack that leaps makes one attack roll" }
                 require(upcastBeams >= 0) { "A higher slot adds no fewer beams, not $upcastBeams" }
             }
 
@@ -285,10 +289,11 @@ class Spell(
 
             /**
              * What its hit leaves [onHit] deals at the end of the target's turn, cast [levelsAbove] its own level: the
-             * upcast dice added once for each level when they roll the same die. None for a hit leaving no damage.
+             * dice a higher slot adds to it added once for each level when they roll the same die. None for a hit leaving
+             * no damage.
              */
             fun laterDamageWith(levelsAbove: Int): OnHit.DamageAtItsTurnEnd? = when (val later = onHit) {
-                is OnHit.DamageAtItsTurnEnd -> later.copy(dice = added(later.dice, upcast, levelsAbove))
+                is OnHit.DamageAtItsTurnEnd -> later.copy(dice = added(later.dice, laterUpcast, levelsAbove))
                 OnHit.OpenToTheNextAttack, OnHit.NoHealing, OnHit.NoOpportunityAttacks, is OnHit.Afflicts, null -> null
             }
         }
@@ -311,7 +316,7 @@ class Spell(
                 require(moreTargets >= 0) { "A higher slot adds no fewer targets, not $moreTargets" }
                 require(targets >= 1) { "A save strikes at least one foe, not $targets" }
                 require(area == null || moreTargets == 0) { "An area catches whom it catches; a higher slot adds no target to it" }
-                require(area == null || targets == 1 && together == null) { "An area catches whom it catches, not foes chosen" }
+                require(area == null || (targets == 1 && together == null)) { "An area catches whom it catches, not foes chosen" }
             }
 
             /** Whom it strikes cast [levelsAbove] its own level: its [targets] foes, and [moreTargets] more for each level. */
@@ -695,7 +700,8 @@ class Spell(
              * keeps Concentration. Where the mark [hinders] abilities, the caster picks one of them as it lands, and
              * the creature's checks with that ability have Disadvantage for as long. Where it [moves], the caster may
              * move it with its Bonus Action to another creature in range once no creature still standing bears it; one
-             * that moves on a [laterTurn] only on a turn after the one its bearer dropped on, as Hex's.
+             * that moves on a [laterTurn] only on a turn after the one its bearer dropped on, as Hex's. A higher slot adds
+             * [upcast] dice of the same die for each level.
              */
             data class Mark(
                 val dice: DiceExpression,
@@ -703,25 +709,39 @@ class Spell(
                 val hinders: List<Ability> = emptyList(),
                 val moves: Boolean = false,
                 val laterTurn: Boolean = false,
+                val upcast: DiceExpression? = null,
             ) : Gift {
                 init {
+                    requireSameDie(upcast, dice)
                     require(hinders.distinct() == hinders) { "Each ability a mark may hinder is offered once" }
                     require(moves || !laterTurn) { "Only a mark that moves waits for a later turn to move" }
                 }
 
                 override val lingers: Boolean get() = true
+
+                /** The dice each hit deals more, cast [levelsAbove] its own level. */
+                fun diceAbove(levelsAbove: Int): DiceExpression = added(dice, upcast, levelsAbove)
             }
 
             /**
              * Its attacks with weapons (not its Unarmed Strike) deal [dice] of [type] more on each hit for [minutes],
-             * with no Concentration, as Divine Favor's.
+             * with no Concentration, as Divine Favor's. A higher slot adds [upcast] dice of the same die for each level.
              */
-            data class Favor(val dice: DiceExpression, val type: DamageType, val minutes: Int) : Gift {
+            data class Favor(
+                val dice: DiceExpression,
+                val type: DamageType,
+                val minutes: Int,
+                val upcast: DiceExpression? = null,
+            ) : Gift {
                 init {
+                    requireSameDie(upcast, dice)
                     require(minutes >= 1) { "A favor lasts a minute or more, not $minutes" }
                 }
 
                 override val lingers: Boolean get() = false
+
+                /** The dice each hit deals more, cast [levelsAbove] its own level. */
+                fun diceAbove(levelsAbove: Int): DiceExpression = added(dice, upcast, levelsAbove)
             }
 
             /** A dying creature not yet Stable becomes Stable, with no check, as Spare the Dying makes it. */
@@ -818,6 +838,11 @@ private fun scaled(dice: DiceExpression, more: DiceExpression?, times: Int, type
 /** A higher slot adds no fewer than no targets. */
 private fun requireMoreTargets(moreTargets: Int) {
     require(moreTargets >= 0) { "A higher slot adds no fewer targets, not $moreTargets" }
+}
+
+/** What a higher slot adds to a mark's or a favor's [dice] rolls their die. */
+private fun requireSameDie(upcast: DiceExpression?, dice: DiceExpression) {
+    require(upcast == null || upcast.die == dice.die) { "A higher slot adds dice of the spell's own die, not $upcast to $dice" }
 }
 
 private const val TOUCH = 5

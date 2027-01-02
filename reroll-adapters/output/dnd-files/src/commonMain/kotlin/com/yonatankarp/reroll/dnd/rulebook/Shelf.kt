@@ -127,6 +127,7 @@ internal class Shelf(entries: List<DndEntry>, standsFor: Map<ContentId, ContentI
             listOfNotNull(free.takeIf { prepared.isNotEmpty() }) + entry.passives
         return Feature(
             Feature.Id(entry.id), entry.name, passives, entry.uses, entry.activations, entry.variants.values.toList(), entry.starts,
+            entry.follows?.let(Feature::Id),
         )
     }
 }

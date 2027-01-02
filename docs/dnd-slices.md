@@ -18507,3 +18507,86 @@ Component Pouch (library `0591-components.md`, `1071-spellcasting-focus.md`, eac
 | A focus for an origin's spell | `FreeMaterialComponentTest` (the tiefling) |
 | A class's own features left out, its subclass's kept | `FreeMaterialComponentTest` (the class feature's) |
 | A pouch no longer serves | `FreeMaterialComponentTest` |
+
+## #287 (#238 lane UP, slice 1): slot steps in full
+
+What a higher slot, or a cantrip's tier, adds to a spell, read in the shapes the content format writes and the rules
+did not take yet. No save changes.
+
+- **Several steps at once.** `perSlotLevel` and `perTier` take one step or a list of them, as `[{ addTargets: 1 },
+  { addDice: 1d6 }]`, all taken together (`StepFile`, `Steps`). Targets and flat bonuses of several steps add up, and so
+  do dice of one die. A step of a list that nothing takes is told at its place (`upcast.perSlotLevel.1`) and the others
+  play; a step written alone is told at `upcast.perSlotLevel`, as before. A range is doubled once, a second doubling
+  told. An empty list is refused.
+- **Dice for one damage.** `addDice: { dice: 1d4, part: 0 }` adds to the damage at that place of the spell's list alone,
+  so what a hit leaves for later stays as written (`Attack.laterUpcast`); `addDice: 1d4` still adds to every amount of
+  its die. A spell the rules play deals one damage, so any other part is told.
+  shortcut (weaker, told): what a cantrip's hit leaves for later stays as written at every tier, so a plain `addDice`
+  whose die it deals grows the hit and is told. Such a cantrip, cast at no slot, used to stop the game as its hit landed
+  or as the tactics weighed it; now what it leaves is as written (`riderOf`, `riderWorth`).
+- **Dice of another die are told.** A step whose die is not the amount's own grew nothing and was told nowhere, except
+  on healing; it is now told, on healing beside the `upcast` already told.
+- **New shapes that grow.** A mark's and a favor's dice grow by `addDice` (`Mark.upcast`, `Favor.upcast`), stored as
+  the dice of the effect they already leave, so no save changes; a mark that moves keeps the dice it was laid with
+  (`markCarried`), and a favor cast again from another slot while the first lasts deals the stronger dice of the two
+  (`favorsOn`), not the first as other effects of one source do. The small print on a choice says nothing of the dice
+  a higher slot adds to a mark or a favor, and names the targets alone where a spell grows by both, though the slot is
+  offered: that is the view's. It says nothing either of an attack that grows only in what its hit leaves. A favor cast
+  without a slot and again with one counts once too; it used to count twice, stronger than printed.
+  shortcut (weaker): once the creature bearing a mark has left the fight, fled or surrendered, its mark moves with the
+  spell's own dice, as nothing else tells the slot it was cast with.
+  A save that gives a form
+  strikes more foes by `addTargets`, the caster picking each one's form. The tactics weigh the grown dice.
+- **No `srd52` spell writes any of these shapes** (a list, a part, or a mark, a favor or a form that grows by a step),
+  so the tests' spells are invented and the count of pieces not played stays as it was (2218). 58 `srd52` spells still
+  tell a step. `hex` and `hunter-s-mark` tell it alone, for its longer `durations`, which change nothing in play, as what
+  a fight leaves ends with the fight; each of the other 56 has another piece not played yet, another lane's.
+- **Left told.**
+  - Dice added to darts that strike without a roll (`magic-missile`'s shape): a dart's frame, which a save stores, holds
+    no slot, so its dice cannot grow before the save does.
+  - Targets added to a spell attack at one creature: the rules' extra attack rolls may all go at the same creature,
+    more than an extra target gives.
+  - Targets added to an area, which catches whom it catches, and dice added to the dice a gift gives rolls.
+  - Healing that grows by targets alone, or not at all: the rules' healing always holds the dice a slot
+    adds (`Healing.upcast`), and leaving them out needs the view changed, which words them.
+  - `every`, `max`, `at`, `initial`, `addRadius`, `slotOnly` and `durations`.
+- **Not done.** `scaleActivation`, which grows an activation as it is written for the importer's monsters, takes one step
+  at a time and no part: the importer's spell schema writes neither, so nothing would read them.
+- Tests: `SpellStepListReadTest`, `UpcastMarkTest`, `PolymorphUpcastTest`.
+
+## #287 (#238 lane UP, slice 2): level tiers
+
+What a feature gains at its bearer's levels. No save changes.
+
+- **Dice by level.** A feature's `perTier` adds its dice at character levels 5, 11 and 17, all classes counted, and
+  `classTiers` at each of its `at` levels in its `class` alone (`FeatureGrowthFile`). The dice are added to every
+  healing and damage of the same die among the activations the feature is used by on a turn, and are counted from the
+  bearer as they are rolled (`Amount.Growth`, `Numbers.level`), so a level gained shows at once, in play, in the
+  tactics and in the figures on the sheet. Both take one step or a list of steps, as a spell's do; a level written
+  twice in `at` is refused.
+  shortcut (weaker, told): the damage of a feature's strike back (`Passive.StrikeBack`) stays as written, so a step
+  whose die it deals is told, even where the feature's healing takes it.
+- **Told.** A step no dice take (another die, dice for one damage of a list, targets, a flat bonus) is told at its place
+  and the feature plays without it, weaker. Where the rules play none of a feature's activations that heal or deal
+  damage, `perTier` and `classTiers` are told whole, as before.
+- **The shipped features that grow are still told**, each for another piece: the ten `dragonborn-…-ancestry` breaths
+  for their area and DC, `land-s-aid` for its area and the creature it heals, and `brutal-strike` with
+  `improved-brutal-strike` for their trigger and effects. Their growth plays as soon as those do. Read from their files
+  it is right at each edge: a breath of 1d10 comes to 2d10, 3d10 and 4d10; Land's Aid's 2d6, harming and healing, to 3d6
+  at Druid level 10 and 4d6 at 14; a Brutal Strike's 1d10 to 2d10 at Barbarian level 17.
+- **Only activations grow.** shortcut (weaker): the dice of a feature's passives, as a sneak attack's, stay as written whatever step stands
+  beside them, and nothing is told of it but for a strike back; no `srd52` feature writes dice in a passive beside a step.
+- **A feature that `follows` another takes the variant picked there** (`Feature.follows`, `passivesWith`), by the
+  variant's id, along a chain of them to its start, and none where a feature on the way is not had or they follow each
+  other in a circle. It used to take its first variant whatever was picked, so a
+  Druid who chose Primal Strike would have had Potent Spellcasting's range. `improved-blessed-strikes` and
+  `nature-s-sanctuary` follow too; of their variants the rules play nothing yet, so nothing else changes.
+- **A cantrip rider's flat range plays**: `improved-elemental-fury`'s Potent Spellcasting adds 300 feet to a Druid
+  cantrip beyond a touch. With it 2 pieces fewer of `srd52` are told (2218 before, 2216 after). shortcut (weaker, the
+  riders' own, recorded before): it lengthens the one Druid cantrip that makes a spell attack and deals the most, not
+  every Druid cantrip.
+- **Left told.** `repelling-blast`'s push (`onHit`), which is movement's; `improved-blessed-strikes`' Temporary Hit Points
+  (`selfEffects`), since a rider rides only a cantrip that makes a spell attack and `srd52` gives the Cleric none; and the
+  tiers of `sorcerous-burst` and `produce-flame`, whose other pieces keep the cantrips from playing.
+- Tests: `AmountGrowthTest`, `FeatureGrowthReadTest`, `CantripRiderReadTest`, `FeatureVariantsTest`,
+  `CharacterBuildStartsTest`, `ShippedFollowedPickTest`.

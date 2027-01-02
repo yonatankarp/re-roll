@@ -58,7 +58,7 @@ internal fun choicesOf(entry: ClassEntry, level: ClassEntry.AtLevel, shelf: Shel
         }
         for (grant in level.grants) {
             val feature = shelf.features[grant] ?: continue
-            if (feature.variants.isNotEmpty() && !feature.follows) {
+            if (feature.variants.isNotEmpty() && feature.follows == null) {
                 val made = shelf.feature(grant, entry.id) ?: continue
                 add("variant:$grant" to CharacterClass.Choice.Variant(made, shelf.variantAsks(feature, "variant:$grant", feats)))
             }

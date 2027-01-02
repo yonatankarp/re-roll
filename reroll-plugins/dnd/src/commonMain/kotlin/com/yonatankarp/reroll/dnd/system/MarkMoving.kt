@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.system.Refusal
@@ -33,16 +34,26 @@ internal fun Actor.markMoves(spell: Spell, state: DndState, rulebook: Rulebook):
 
 /**
  * [mover] moves its mark to [move]'s target: the mark lands there from the Concentration it keeps, for the spell's
- * minutes from now; a mark that hinders an ability asks which, as casting it does.
+ * minutes from now, its dice those a higher slot gave it while the creature that bore it is still in the fight
+ * ([markCarried]); a mark that hinders an ability asks which, as casting it does.
  */
 internal fun DndState.markMoved(mover: Actor, move: TurnChoice.MoveMark, rulebook: Rulebook): SystemResult<DndEvent, DndFrame, DndResume> {
     val spell = mover.spells(rulebook).find { it.id == move.spell } ?: throw Refusal("${mover.id.value} knows no spell ${move.spell}")
-    val mark = checkNotNull(spell.mark) { "${move.spell} leaves no mark" }
+    val mark = markCarried(mover, checkNotNull(spell.mark) { "${move.spell} leaves no mark" })
     val source = checkNotNull(mover.concentratingOn) { "${mover.id.value} keeps no mark up" }
     val moved = DndEvent.EffectAdded(move.target, markOf(mover.id, source, mark, runsOutAfter(mover, spell)))
     val asked = if (mark.hinders.isEmpty()) emptyList() else listOf(Next.Ask(hindranceToChoose(mover.id, source, move.target, mark.hinders)))
     return SystemResult(events = listOf(Occurrence.Own(moved)), next = asked)
 }
+
+/**
+ * [mark] as [mover] holds it up now: with the dice it was laid with, which a higher slot may have added to, read off the
+ * creature that bears it. shortcut: once that creature has left the fight, fled or surrendered, nothing tells the slot, so
+ * the mark moves with the spell's own dice (weaker); upgrade when what a caster concentrates on holds its slot.
+ */
+internal fun DndState.markCarried(mover: Actor, mark: Automatic.Mark): Automatic.Mark =
+    actors.values.flatMap { it.effects }.filter { it.source == mover.concentratingOn && it.caster == mover.id }
+        .firstNotNullOfOrNull { it.modifier as? Modifier.Marked }?.let { mark.copy(dice = it.dice) } ?: mark
 
 /** The mark [this] spell gives the creature it strikes, if it gives one. */
 internal val Spell.mark: Automatic.Mark?

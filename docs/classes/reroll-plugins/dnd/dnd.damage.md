@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.dnd.damage`, in `reroll-plugins/dnd`. Gen
 classDiagram
     class `Damage` {
         +amount: Amount
+        +dealing(amount: Amount) Damage
         +type: DamageType
         +types: List#lt;DamageType#gt;
     }
