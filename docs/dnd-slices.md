@@ -17938,3 +17938,12 @@ The code stood; four of its planted defects lived, and a test now kills each:
 
 Weaker than printed, recorded: a monster with Legendary Resistance in a form that prints none gets none back on a Long
 Rest, since only the stat block played is read for it. Nothing reaches it yet.
+
+A fifth survivor, the creature's own stat block read for Legendary Resistance in place of the one it plays, is killed
+by `LegendaryResistanceTest`'s goblin in a legendary goblin's form, which names a use of it "Legendary Resistance".
+
+No srd52 spell puts a character into a form that prints Legendary Resistance, or into any form: Shapechange stays
+told, and True Polymorph, like Polymorph, offers a character no form (`formsFor`, `polymorph-foes-only`). A foe True
+Polymorph turns into a form printing it plays the form's: it resists a failed save with the form's uses
+(`legendaryResistanceLeft` reads the stat block played), a use is named "Legendary Resistance", and a Long Rest gives
+them back.

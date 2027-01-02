@@ -6,9 +6,12 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
@@ -243,6 +246,26 @@ class LegendaryResistanceTest {
 
         // When
         val actual = listOf(aLegendaryGoblin(), aGoblin()).map { it.actionSpending(LEGENDARY_RESISTANCE, ARENA_RULEBOOK) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin in a legendary goblin's form names a use of the form's legendary resistance`() {
+        // Given: its own stat block prints none, the form's prints it once a day
+        val goblin = aGoblin().copy(
+            effects = listOf(
+                ActiveEffect(
+                    ActiveEffect.Source.of("test:effect"), GOBLIN, ActiveEffect.What.Changes(Modifier.Form(Monster.Id(LEGENDARY_GOBLIN), emptySet())),
+                    ActiveEffect.Lasts.UntilEnded,
+                ),
+            ),
+        )
+        val expected = "Legendary Resistance"
+
+        // When
+        val actual = goblin.actionSpending(LEGENDARY_RESISTANCE, ARENA_RULEBOOK)
 
         // Then
         assertEquals(expected, actual)
