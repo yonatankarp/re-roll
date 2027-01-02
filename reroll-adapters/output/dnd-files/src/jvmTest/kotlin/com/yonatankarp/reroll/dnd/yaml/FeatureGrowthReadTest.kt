@@ -44,12 +44,9 @@ private fun aCharacter(level: Int, taken: ContentId = DRUID) = object : Numbers 
 
 /** The dice each of the feature's activations heals or deals for [creature]. */
 private fun FeatureEntry.diceFor(creature: Numbers): List<String?> = activations.map { used ->
-    val amount = when (val effect = used.effect) {
-        is Feature.Activation.Effect.Heal -> effect.amount
-        is Feature.Activation.Effect.SharedHeal -> effect.amount
-        is Feature.Activation.Effect.SaveDamage -> effect.damage.amount
-        else -> null
-    }
+    val amount = (used.effect as? Feature.Activation.Effect.Heal)?.amount
+        ?: (used.effect as? Feature.Activation.Effect.SharedHeal)?.amount
+        ?: (used.effect as? Feature.Activation.Effect.SaveDamage)?.damage?.amount
     amount.diceFor(creature)
 }
 
@@ -60,11 +57,7 @@ private fun <T> shippedPiece(features: String, id: String, vararg path: String, 
     val entry = requireNotNull(readYaml(SRD52.resolve("features/$features.yaml").readText()) as? Yaml.Sequence).items
         .filterIsInstance<Yaml.Mapping>().single { (it["id"] as? Yaml.Text)?.text == "srd52:feature/$id" }
     val piece = path.fold<String, Yaml?>(entry) { at, key ->
-        when (at) {
-            is Yaml.Mapping -> at[key]
-            is Yaml.Sequence -> at.items[key.toInt()]
-            else -> null
-        }
+        (at as? Yaml.Mapping)?.get(key) ?: (at as? Yaml.Sequence)?.items?.get(key.toInt())
     }
     return requireNotNull(reads(piece, path.joinToString("."), Found()))
 }

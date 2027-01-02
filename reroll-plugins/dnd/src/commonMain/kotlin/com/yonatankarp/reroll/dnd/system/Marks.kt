@@ -16,7 +16,8 @@ internal fun Actor.marksBy(marker: ActorId): List<Modifier.Marked> =
 
 /**
  * The favors on [this] creature, one a spell, in the order given, that its hit with [action] carries, the strongest of
- * a spell's where one was cast again, from a higher slot or without one: an attack with a weapon, wielded or thrown; none for its Unarmed Strike, a spell or a stat block's attack.
+ * a spell's where one was cast again, from a higher slot or without one: an attack with a weapon, wielded or thrown;
+ * none for its Unarmed Strike, a spell or a stat block's attack.
  */
 internal fun Actor.favorsOn(action: KnownAction.Id): List<Modifier.Favored> {
     val weapon = when (action) {

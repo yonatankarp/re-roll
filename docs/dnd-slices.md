@@ -17736,8 +17736,11 @@ What a feature gains at its bearer's levels. No save changes.
   `improved-brutal-strike` for their trigger and effects. Their growth plays as soon as those do. Read from their files
   it is right at each edge: a breath of 1d10 comes to 2d10, 3d10 and 4d10; Land's Aid's 2d6, harming and healing, to 3d6
   at Druid level 10 and 4d6 at 14; a Brutal Strike's 1d10 to 2d10 at Barbarian level 17.
+- **Only activations grow.** shortcut (weaker): the dice of a feature's passives, as a sneak attack's, stay as written whatever step stands
+  beside them, and nothing is told of it but for a strike back; no `srd52` feature writes dice in a passive beside a step.
 - **A feature that `follows` another takes the variant picked there** (`Feature.follows`, `passivesWith`), by the
-  variant's id, and none where the other feature is not had. It used to take its first variant whatever was picked, so a
+  variant's id, along a chain of them to its start, and none where a feature on the way is not had or they follow each
+  other in a circle. It used to take its first variant whatever was picked, so a
   Druid who chose Primal Strike would have had Potent Spellcasting's range. `improved-blessed-strikes` and
   `nature-s-sanctuary` follow too; of their variants the rules play nothing yet, so nothing else changes.
 - **A cantrip rider's flat range plays**: `improved-elemental-fury`'s Potent Spellcasting adds 300 feet to a Druid
@@ -17748,4 +17751,4 @@ What a feature gains at its bearer's levels. No save changes.
   (`selfEffects`), since a rider rides only a cantrip that makes a spell attack and `srd52` gives the Cleric none; and the
   tiers of `sorcerous-burst` and `produce-flame`, whose other pieces keep the cantrips from playing.
 - Tests: `AmountGrowthTest`, `FeatureGrowthReadTest`, `CantripRiderReadTest`, `FeatureVariantsTest`,
-  `ShippedFollowedPickTest`.
+  `CharacterBuildStartsTest`, `ShippedFollowedPickTest`.

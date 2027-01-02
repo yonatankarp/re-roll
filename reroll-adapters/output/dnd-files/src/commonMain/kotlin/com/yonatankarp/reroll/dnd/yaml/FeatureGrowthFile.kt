@@ -45,6 +45,8 @@ private val CLASS_LEVEL: Reads<Level> = { value, at, found -> Values.whole(least
  * them heals or deals damage, as when the rules play none of the feature's activations, the two are told whole.
  * shortcut: the damage of one of its [strikesBack] stays as written, so dice it would take are told too, whatever else
  * takes them (weaker); upgrade when what strikes back deals an amount, worked out from its bearer.
+ * shortcut: the dice of its other passives, as a sneak attack's, stay as written and nothing tells it (weaker); upgrade
+ * when a feature writes such dice beside a step.
  */
 internal fun Keys.grownWithLevels(activations: List<Feature.Activation>, strikesBack: List<Passive.StrikeBack>): List<Feature.Activation> {
     if (activations.none { used -> used.effect.changed { it } != null }) return activations.also { notPlayed("perTier", "classTiers") }

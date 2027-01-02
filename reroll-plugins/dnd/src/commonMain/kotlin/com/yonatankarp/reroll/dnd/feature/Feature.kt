@@ -18,8 +18,9 @@ import kotlin.jvm.JvmInline
  * [uses] it counts, if any, the ways it can be used on a turn, in the order its content lists them (Channel
  * Divinity's Divine Spark, then its Radiant and Necrotic sparks), and the [variants] a character picks one of, as Divine
  * Order's Protector or Thaumaturge, and the character level it [starts] at, as a goliath's Large Form at 5: granted
- * earlier, the character has it from then. One that [follows] another asks no pick of its own: it takes the variants whose
- * ids are those the other takes, as Improved Elemental Fury takes Elemental Fury's. A character has a feature once, however many times it is granted.
+ * earlier, the character has it from then. One that [follows] another asks no pick of its own: it takes the variants
+ * whose ids are those the other takes, as Improved Elemental Fury takes Elemental Fury's. A character has a feature
+ * once, however many times it is granted.
  */
 class Feature(
     val id: Id,
@@ -40,20 +41,19 @@ class Feature(
     /**
      * What the feature does all the time with the variants [picked] among its own joined in, or with none of its own
      * picked, its first: its own passives, then each variant's in the order the feature lists them. One that [follows]
-     * another takes the variants that one of [among] takes instead, by their ids, and none where it is not there.
+     * another takes the variants that one of [among] takes instead, by their ids, and none where it is not there. The
+     * other may follow a third in turn; features that follow each other in a circle take none.
      */
-    fun passivesWith(picked: Collection<Variant>, among: Collection<Feature>): List<Passive> {
-        val chosen = if (follows == null) {
-            taken(picked)
-        } else {
-            val ids = among.firstOrNull { it.id == follows }?.taken(picked).orEmpty().map { it.id }
-            variants.filter { it.id in ids }
-        }
-        return passives + chosen.flatMap { it.passives }
-    }
+    fun passivesWith(picked: Collection<Variant>, among: Collection<Feature>): List<Passive> =
+        passives + taken(picked, among).flatMap { it.passives }
 
-    private fun taken(picked: Collection<Variant>): List<Variant> =
-        variants.filter { it in picked }.ifEmpty { variants.take(1) }
+    // Each step along what is followed leaves the feature behind, so a circle runs out of features.
+    private fun taken(picked: Collection<Variant>, among: Collection<Feature>): List<Variant> {
+        if (follows == null) return variants.filter { it in picked }.ifEmpty { variants.take(1) }
+        val others = among.filter { it.id != id }
+        val ids = others.firstOrNull { it.id == follows }?.taken(picked, others).orEmpty().map { it.id }
+        return variants.filter { it.id in ids }
+    }
 
     /**
      * One of the ways a feature can be taken, as Divine Order's Thaumaturge: the [id] its content gives it, its [name]
