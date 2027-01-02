@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.character.spells
 import com.yonatankarp.reroll.dnd.character.wizardIncrease
 import com.yonatankarp.reroll.dnd.character.wizardScores
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.feature.Feat
@@ -20,14 +21,17 @@ import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Next
@@ -364,6 +368,26 @@ class RollAgainTest {
 
         // When
         val actual = ARENA_RULES.runFrame(DndFrame.React(ALLY, ROLLING_AGAIN, Trigger.Hit(thrown, 14, 12)), fight, noDice()).next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the wizard in a wolf's form keeping its features may make the goblin roll again, and keeping none may not`() {
+        // Given
+        val fight = theGoblinBeside()
+        val goblin = fight.actors.getValue(GOBLIN)
+        val expected = listOf(ROLLING_AGAIN, null)
+
+        // When
+        val actual = listOf(setOf(Kept.Features), emptySet()).map { keeps ->
+            val form = ActiveEffect(
+                ActiveEffect.Source.of("test:effect"), PLAYER, ActiveEffect.What.Changes(Modifier.Form(Monster.Id(SRD_WOLF), keeps)),
+                ActiveEffect.Lasts.UntilEnded,
+            )
+            aWizardWithASecondChance().copy(effects = listOf(form)).rollAgainFor(goblin, false, false, fight, ARENA_RULEBOOK)
+        }
 
         // Then
         assertEquals(expected, actual)

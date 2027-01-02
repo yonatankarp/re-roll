@@ -44,7 +44,7 @@ internal fun Actor.foesInReach(action: KnownAction, state: DndState, rulebook: R
  * ([seesCreature]) where the action is a stat block's attack printed only at a creature it can see.
  */
 internal fun Actor.seesToAim(action: KnownAction.Id, target: Actor, state: DndState, rulebook: Rulebook): Boolean {
-    val printed = (action as? KnownAction.Id.Printed)?.let { place -> monster?.let { rulebook.monster(it) }?.action(place.index) }
+    val printed = (action as? KnownAction.Id.Printed)?.let { place -> playedStatBlock(rulebook)?.action(place.index) }
     return printed?.seen != true || state.seesCreature(this, target, rulebook)
 }
 

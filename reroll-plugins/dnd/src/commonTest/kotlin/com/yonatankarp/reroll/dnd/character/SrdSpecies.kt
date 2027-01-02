@@ -106,7 +106,10 @@ val GNOME = Species(
     size = Size.Small,
 )
 
-val FIRE_GIANT_ANCESTRY = trait("goliath-fire-giant-ancestry", "Fire’s Burn")
+val FIRE_GIANT_ANCESTRY = trait(
+    "goliath-fire-giant-ancestry", "Fire’s Burn",
+    Passive.HitRider(Pool.of("giant-ancestry"), listOf(Passive.HitRider.Does.Damage(DiceExpression(1, Die.D10), DamageType.Fire)), null, 120),
+)
 
 /** A goliath, who walks 35 feet and chooses one of six giant ancestries. */
 val GOLIATH = Species(
@@ -118,8 +121,14 @@ val GOLIATH = Species(
             listOf(
                 trait("goliath-cloud-giant-ancestry", "Cloud’s Jaunt"),
                 FIRE_GIANT_ANCESTRY,
-                trait("goliath-frost-giant-ancestry", "Frost’s Chill"),
-                trait("goliath-hill-giant-ancestry", "Hill’s Tumble"),
+                trait(
+                    "goliath-frost-giant-ancestry", "Frost’s Chill",
+                    Passive.HitRider(Pool.of("giant-ancestry"), listOf(Passive.HitRider.Does.Damage(DiceExpression(1, Die.D6), DamageType.Cold), Passive.HitRider.Does.Slowed), null, 120),
+                ),
+                trait(
+                    "goliath-hill-giant-ancestry", "Hill’s Tumble",
+                    Passive.HitRider(Pool.of("giant-ancestry"), listOf(Passive.HitRider.Does.Prone), Size.Large, 120),
+                ),
                 trait("goliath-stone-giant-ancestry", "Stone’s Endurance"),
                 trait(
                     "goliath-storm-giant-ancestry", "Storm’s Thunder",

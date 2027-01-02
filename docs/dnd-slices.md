@@ -16546,6 +16546,242 @@ Riposte prints it.
   guard, the luck ask first, the attacker picked, `perDay` and an ally's riposte not told): 9 killed; the down boss
   survived, as no attack reaches the check, which is removed.
 
+## RX4 (#238 lane 8, #310): a feature used on one's own hit, a goliath's Giant Ancestry
+
+The first of lane RX's party-side triggers: a feature its user may use once its attack roll hits, before the damage is
+rolled (`afterHit: attack`), offered through a new question, `hitOffer`, in the option list (no new screen). Only the
+SRD goliath's Fire's Burn, Frost's Chill and Hill's Tumble play through it here; the class features written
+`afterHit` (Brutal, Stunning, Cunning and Devious Strikes, Open Hand Technique, Quivering Palm, Hurl Through Hell) are
+the class lanes', built on the same offer.
+
+- **Saved** (approved on #310). The `applyHit` frame keeps `riding`, the features used on the hit in the order picked,
+  written only when there are any, and `settled`, written only when true, once the attacker went on with the hit. The
+  question is `hitOffer {attacker, hit, features}`, the features still offered. A save from before reads as it was.
+  Refused as malformed: an offer of no feature, of one twice, of one already riding the hit, to another than the hit's
+  attacker, and a hit ridden by one feature twice or by a feature written as no id.
+- **Read** (`HitRiderFile`). For a use of one pool and nothing else, at the foe hit (`creatures: 1`, `side: enemy`)
+  within the targeting's `range` and no larger than its `maxSize` where written, an automatic resolution's dice of
+  damage, each of one type, Speed 10 feet less until the user's next turn starts, and Prone: a `Passive.HitRider`. Any
+  other cost, reach, resolution kind or effect, or one doing nothing, is told.
+- **Played** (`HitRiders.kt`, `Hit.kt`). Before a hit's damage is rolled, and until the attacker has settled, the
+  features it may still use are worked out: each it has that is not riding the hit already, whose pool has a use left
+  once those riding it have taken theirs (two sharing a pool never spend more than it holds), at a target within its
+  reach and no larger than it says. The player is asked (the prompt names no Armor Class); a companion takes the first
+  at once, and the tactics answer the first offered. Each answer is the hit again, the feature riding it or the hit
+  settled, so the rest are offered again after each. Once nothing is left to offer, the riding features' dice are rolled
+  after the hit's own, favors' and marks', in the order picked, twice over on a Critical Hit as the SRD's Critical Hits
+  say of other damage dice; once the rest has hurt the target, each spends its use and its damage is dealt with the hit
+  as one instance; then Frost's Chill's
+  `Modifier.Slowed` until the attacker's next turn starts and Hill's Tumble's Prone (none on a creature Prone already or
+  immune) are left, but only on a target the hit damaged and did not drop. No die is drawn for a hit nothing rides.
+- **Weaker than printed, recorded here.** Giant Ancestry's "hit a target with an attack roll and deal damage to it" is
+  read as the hit's own damage, favors and marks included, hurting the target: where it deals none, the riding features
+  spend nothing and do nothing, though their dice are rolled. A feature a saved hit names that its attacker no longer
+  has is refused as the saved log is taken up where a hit names it in `riding` (`stands`), as is one it has that rides
+  no hit. A saved `hitOffer` is refused as it is read where it offers a feature the rules don't hold or one used on no
+  hit (`ResumeRecords`, through `Picked.feature`). **Needs work before release** (#314): a waiting `hitOffer` that
+  offers a feature its attacker does not have is still read and its choice passed over in play: the run takes up a
+  waiting decision without asking the rules whether it stands, and asking them is a change of the run's own taking up
+  (`takenUp` checks pushed frames of the rules only). The shipped ancestries' data gives them a
+  range of 120 feet that the printed trait does not have, so a hit from farther off (a longbow's long range) is offered
+  none; the data is kept as it is, and its fix is on the srd52 data list (B25).
+- **Log.** A use of a pool spent by the one feature its user has that uses the pool on a hit names the feature ("Bram
+  uses Fire’s Burn."); with none or several, the pool (`OwnLines.spent`). A hit's damage is one instance however many
+  parts it is dealt in (its own, favors', marks' and riding features'), so a target dropped by an early part is told
+  downed or defeated after the last (`droppedLast` in `Hit.kt`): before, Hex's or a rider's damage on a killing blow
+  was told after "defeated". Only what is told moves; no die and no event of the rules' own does.
+- **Tactics, a line for later.** A companion picks its rider once the hit lands and before the damage is rolled, as the
+  printed trait has it, so it may spend a use on a target its weapon would probably have dropped anyway; the tactics
+  could keep the use where the weapon's average damage alone drops the target.
+- **View** (`AskedWords`, and the draws-nothing lists of `Aims`, `Spots`, `TurnHead`, `Cards`, `Choices`, `Creations`
+  and `Stalls`): each feature offered as "Use Fire’s Burn on Goblin Warrior", then "Go on with the hit".
+- **Tests.** `HitRiderOfferTest` (14), `HitRiderDealtTest` (11), `HitOfferTest` (3); `FeatureOnAHitReadTest` (11, the
+  three shipped ancestries among them); `HitOfferSavedTest` (8); the golden save gains two ridden hits and an offer.
+- **Mutants**: 12 planted, 12 killed (a riding feature offered again, a shared pool overspent, the size limit and the
+  reach dropped, no doubling on a Critical Hit, riders dealt or spent where the hit hurt nothing, effects on a dropped
+  target, a companion asked, Prone given to one immune, `settled` read as true, `riding` not read back).
+
+### RX4: the validator's findings
+
+- Tests added for the gaps it found: what two riders spend (one use of each pool, in the order picked); Hill's Tumble
+  leaving a foe the hit did not hurt standing; the offer's words in the view (`HitOfferChoicesTest`); a hit ridden by
+  Second Wind, which the goliath has but rides no hit, not standing; Second Wind's use told by its pool beside Fire's
+  Burn; a saved offer of a feature the rules don't hold, and of one used on no hit, refused; a Giant Ancestry use back
+  on a Long Rest and not on a Short Rest (`HitRiderRestTest`). The reach tests now hit with a shortbow, which reaches
+  120 feet, where a longsword could not.
+- Fixed: the log order above, pinned by `DefeatedLastTest` for a rider, Hex, and a killing blow of one part.
+
+## RX5 (#238 lane 8, #310): a hit's damage rolled, and a rogue's Uncanny Dodge
+
+The Reaction offered once a hit's damage is rolled and before any of it is dealt (`damageRolled`), with Uncanny Dodge
+as its first user; Deflect Attacks comes next on the same offer.
+
+- **Saved** (approved on #310). The `offerReaction` frame's trigger may be `damageRolled {bearer, source, parts: [{type,
+  amount}], hit}`: the damage rolled, one part for each type in the order it is dealt (the attack's own, then each
+  favor's, mark's and riding feature's), before the bearer's defences, and the hit it comes from. Refused as malformed:
+  no part, a part of less than no damage or of a type the rules don't know, and a bearer or source other than the hit's
+  target and attacker. A save from before reads as it was.
+- **Read** (`DodgeFile`). A feature taken with the Reaction alone, on an attack roll hitting its user
+  (`hitByAttack: true` and nothing else), on itself, with an automatic resolution that halves the damage
+  (`reduceDamage` with `halve: true`): a `Passive.HalvesAHit`. Any other cost, reach, resolution or key is told, so
+  Deflect Attacks (which names the damage types it answers) and Deflect Energy stay told.
+- **Played** (`Dodging.kt`, `Hit.kt` cut into `hitRolled` and `hitDealt`). Once a hit's damage is rolled, its target is
+  offered the dodge where it has the feature, is neither down nor Incapacitated, has its Reaction and sees its attacker
+  (the printed "an attacker that you can see"), and the hit deals some damage. The player is asked (the prompt names
+  no roll or Armor Class); a companion takes it at once, and the tactics answer the first offered. Taking it spends the
+  Reaction, then halves the attack's own damage, rounded down over its parts, and the hit is dealt: defences, then
+  mastery, striking back and Concentration as any hit. Letting it pass, or an offer the bearer can no longer take, deals
+  the damage as rolled. No die is drawn and no frame pushed where the target has no such feature.
+- **Weaker than printed, recorded here.** The damage halved is the attack's own alone: a favor's, a mark's or a riding
+  feature's damage dealt with the hit is dealt whole. A spell attack that leaps (its dice read as they land) offers no
+  dodge.
+- **Heavy Armor Master** is left out of RX: it is not in the SRD, so it waits on a book's rules data, and its play
+  would be a passive cut of the damage taken, not a Reaction.
+- **View** (`AskedWords`, `Choices`, `Spots.strike` draws nothing for it): "Use Uncanny Dodge: halve the damage" (as
+  RX6 words it), then "Take the damage".
+- **Tests.** `UncannyDodgeTest` (17), `DodgeReadTest` (7), `DamageRolledSavedTest` (7), one in `ReactionChoicesTest`;
+  the golden save gains the offer, the reaction taken and let pass, and the question.
+- **Mutants**: 12 planted, 12 killed (the sight, Reaction and Incapacitated checks dropped, no Reaction spent, halving
+  rounded up, each part floored on its own, a mark halved too, a companion asked, letting it pass halving, the offer
+  made without the feature, a trigger read as a hit when it only holds `hitByAttack`, a saved offer's parts cut short).
+  The trigger one survived until a dodge against Slashing alone was tested.
+
+## RX6 (#238 lane 8, #310): a monk's Deflect Attacks
+
+- **Saved.** Nothing new: the cut is offered on the damage rolled (`damageRolled`, RX5), and a `React` names the
+  feature.
+- **Read** (`DodgeFile.kt`). A feature's activation for the Reaction alone, on itself, when an attack roll hits its user
+  (`hitByAttack`, with `damagedBy` the types it is taken against, where it lists any), whose one effect cuts the damage
+  by an amount (`reduceDamage` with `amount`), plays as `Passive.CutsAHit`, read with the stat blocks' damage-cut readers
+  (`RANGED_HIT_TRIGGER`, `CUT_FROM_THE_HIT`). Its label is read: the Reaction is offered by the feature's name. A cut
+  only against ranged attacks, a halving against some types alone, and every other cost, reach, resolution or key is
+  told, and nothing plays.
+- **Played** (`Dodging.kt`). The offer stands where the damage rolled includes, in a part that deals some, a type the
+  cut is taken against; the player is asked as for Uncanny Dodge, a companion takes it at once. Taking it spends the
+  Reaction and rolls the amount (1d10 plus the Dexterity modifier and Monk level in srd52's data) on the bearer's
+  numbers, taken off the attack's total damage in the order the parts are dealt (its own, then favors', marks' and
+  riding features'), none below 0. The d10 is drawn only once the cut is taken, after the damage roll.
+- **Weaker than printed, recorded here.** The throw back, spending a Focus Point once the damage is cut to 0 to make a
+  creature within 5 feet (melee) or 60 feet (ranged) make a Dexterity save against the monk's DC or take two Martial
+  Arts dice plus its Dexterity modifier of the attack's type, is told (`deflect`) and not played: no feature of a hero
+  forces a save outside a spell yet, as only a stat block's do (`MonsterSaves`), and a stat block's Deflect Missile
+  leaves it told the same way.
+- **A mixed hit.** The cut is "the attack's total damage against you": once the damage includes Bludgeoning, Piercing or
+  Slashing, it comes off every part, Fire too, at Monk 12 as at 13.
+- **Deflect Energy** (Monk 13) is folded into Deflect Attacks: a feature whose every activation is a cut of a hit and
+  that writes `overrides` of another gives its cut in place of that one's (`Passive.ReplacesACut`), offered as the
+  overridden feature's Reaction. So a level 13 monk is offered Deflect Attacks once, against any type, and one cut is
+  taken. Its `labels` are read; an override of anything else is told, and the throw back in it is told as above.
+- **One lookup of a feature.** What a character can pick or hold in the content (`HeroOptions`, `Rulebook.heroOptions`)
+  is worked out once in the rules: `Rulebook.feature` finds a feature there, and the save reader's `Picked` reads its
+  lists from it in place of its own.
+- **View.** A dodge is offered by what it does, the feature found in the rulebook (`Rulebook.feature`), never on its
+  bearer: "Use Uncanny Dodge: halve the damage", "Use Deflect Attacks: reduce the damage", then "Take the damage". These
+  words wait on the owner's approval.
+- **Tests.** `DeflectAttacksTest` (7); `DeflectEnergyTest` (5: a Slashing and Fire hit at Monk 12 and 13, a Fire and
+  Slashing hit at 12, the cut off the Fire first, a Fire hit at 12, not offered, and at 13, each asserting the offers,
+  the damage dealt and the dice left); `DodgeReadTest` 12 (the
+  shipped Deflect Attacks and Deflect Energy, a cut against any type, one against ranged attacks alone, one for an ally,
+  an override of a feature used on a turn; a dodge's label now plays, and a dodge that heals is told where the one
+  cutting by dice was); `DodgeChoicesTest` for both dodges' words, over a rulebook whose rogue and monk classes grant
+  them.
+- **Mutants**: 13 planted, 13 killed (the types ignored, a part dealing nothing counted, the cut one short, taken from
+  the last part first, played as a halving; read with the throw back refused, against any type, a ranged-only cut
+  played; Deflect Energy offered as a second dodge at 13, both cuts stacked, the cut taken only off the Bludgeoning,
+  Piercing or Slashing parts, an override read as a cut of its own, the halving and reducing words swapped).
+
+### RX5 and RX6: one instance of damage, the validator's findings
+
+- **A change of behaviour, to the rules as printed.** Damage dealt in several parts at once is one instance of damage:
+  a hit's own types, its favors', marks' and riding features' parts, a save's or a miss's types, whatever deals them
+  (`dealt` in `Hit.kt`, which every caller goes through, with the hit handing it the target as the hit found it and the
+  damage it took before). Until now each part was judged on its own, against the creature as the last part left it:
+  - **Massive damage** was judged on each part, so a two-part hit whose parts were each short of a hero's maximum left
+    over never killed it outright, though their total did. Now what the whole instance leaves over past the Hit Points
+    and Temporary Hit Points it found kills a party member outright at its maximum: the rules' "damage remains" is the
+    instance's, not a part's. This plays stronger than before for the foes, as printed.
+  - **Death Saving Throws** failed once for each part dealt at 0, so a hit that dropped a hero failed one with its
+    later part, and a two-part hit on a hero at 0 failed two. Now only an instance that found the hero at 0 fails one
+    (two on a Critical Hit), with its first part that gets past its Temporary Hit Points. This plays weaker than before
+    for the foes, as printed.
+  - **The log** tells the creature downed or defeated right after the instance's last damage to it and what that
+    damage ended, for every caller, a part that dropped it first told with the rest. A hero the first part downs and
+    the second kills is told downed, then defeated, after both.
+- **Tests.** `OneInstanceTest` (7: a two-part hit whose total, and no part, reaches the wizard's maximum; one short of
+  it failing no death save; downed by the first part and killed by the second, told in that order after both; on the
+  fighter at 0, killed by the total, and failing one death save short of it; a failed save against two types; two
+  types dealt at once, as a miss deals its half); `HitShareTest`'s share on Story fails no death save with the part
+  after the drop. Two tests of `HitDroppingTest` that pinned the parts judged one by one are replaced by these. The
+  dodges' edges (`DodgeEdgesTest`, 5: a leaping attack and one of no damage not offered, a hero at 0 dealt the hit at
+  once, the point over to the first odd part past an even one, a favor dealt whole beside the halved longsword);
+  `HitRiderDealtTest`, two features of one pool spending a use each; `DeflectEnergyTest`, a Fire and Slashing hit cut
+  off the Fire first.
+- **Deflect Energy read from the shipped file** is held in two links: `DodgeReadTest` pins what the shipped
+  `srd52:feature/deflect-energy` plays as (the cut of Deflect Attacks against any type, in its place), and
+  `DeflectEnergyTest` plays that very passive at Monk 13 on a Fire hit alone. The files' tests can't make a Monk 13 of
+  the shipped class, whose levels ask for answers, in a fight the rules' fixtures set up.
+- **Mutants**: 13 planted, 13 killed (the drops told at the very end, none moved inside `dealt`, massive damage judged
+  on each part, a death save failed by every part at 0; a leaping attack offered, a hit of no damage offered, a hero at
+  0 offered; a favor halved with the attack, the point over given to an even part; one use spent for two features of
+  one pool; Deflect Energy ignored at Monk 13, offered as a dodge of its own; the shipped override read as a plain cut).
+  Black-box cases and bands: none moved.
+
+### RX5 and RX6: the second validation, and main's Undead Fortitude
+
+- **Merged with main's Undead Fortitude.** Undead Fortitude still weighs an instance once, after all its parts: a hit
+  deals each part alone (`whole` false) and fortifies the total, so a part Fortitude would hold is never held before
+  the later parts are judged. Its held damage counts in the instance's total wherever the damage taken is read
+  (`takenBy`).
+- **What an instance leaves over** is now worked out part by part, as the creature really stood before each
+  (`leftOver` in `Hit.kt`): each part's damage past the Temporary Hit Points and Hit Points it met. A part a party
+  member absorbs heals it first, so a later part is judged on the Hit Points it then has, never on more than remain.
+  Death Saving Throws fail with the first part that gets past the Temporary Hit Points of a hero found at 0, and only
+  that one.
+- **Deflect Attacks and sight.** Only Uncanny Dodge asks that its user see the attacker; the printed Deflect Attacks
+  has no such clause, so a monk who can't see the attacker is offered it (`dodgesFor`). `Passive.CutsAHit`'s KDoc says
+  so.
+- **A dodge's words** read the feature's own kind of dodge: "halve the damage" for a halving, "reduce the damage" for
+  a cut, and the feature's name alone for one the rules hold as neither.
+- **Saves set off by damage, checked per instance.** Main already made a repeated save on damage (`savedOnDamage`)
+  once for each instance, after all its parts, and tested Concentration once for each hit or save, its DC half the
+  instance's total damage (`takenBy`, at least 10), not a part's. Nothing changed there; tests now pin both.
+- **The owner's choice: a hero killed outright is told "defeated" alone.** A hero one instance drops and kills
+  outright, by the total it leaves over, is told defeated only, never "is down!" first (`droppedLast` leaves out the
+  instance's downed line where the instance also tells it defeated). A hero only downed is still told "is down!". The
+  board plays one fall for it (`Cue.Down`), in the same words. Nothing reads the downed line but the view's lines and
+  cues, and the save's record of what was told.
+- **Left as it is.** The early drop was moved past the effects the last part ended; no later part can end an effect
+  an earlier part already ended (the fold removes it), so that step was never taken and is gone. The projectiles of a
+  sure action are each an instance; one that drops its target loses the rest (`MonsterSureActionTest`), so the
+  instance a later one makes always finds its target up, and nothing a test could tell apart is left.
+- **Tests.** `InstanceEdgesTest` (9: Temporary Hit Points taking all of a first part; a first part past them failing
+  a death save and the second none; a second part failing it where the first used them up exactly; a Critical Hit in
+  two parts on a hero at 0 failing two; a part after one that killed outright judged no more, defeated told once; a
+  mark's resisted part counting its halved share toward massive damage, and no more than it; a three-part hit; a part
+  a party member absorbs); `SavesPerInstanceTest` (4: Hideous Laughter's save once for a two-part hit, and once for
+  two types dealt at once; Concentration's DC from a two-part Critical Hit's whole; a party-side zombie's Fortitude
+  once for a two-part hit); `DeflectEnergyTest` (a monk that can't see the goblin still offered Deflect Attacks; a
+  monk with Uncanny Dodge too who deflects taking the cut); `PickedSubclassFeatureTest` (2: a subclass's feature found
+  by the rules and by a save's id); `DodgeChoicesTest` (a feature that neither halves nor cuts offered by its name);
+  `FallenCueTest` (2: one fall, defeated, for a hero killed outright by a two-part hit; one, down, for a hero only
+  downed); `OneInstanceTest`'s three kills now told defeated alone.
+- **Mutants**: 16 planted, 16 killed (Temporary Hit Points left out of what is left over; every part at 0 failing a
+  death save; the exact edge of Temporary Hit Points used up; a killed hero judged again; a save on damage per part of
+  a hit, and per type dealt at once; Concentration's DC from the largest part; a later part's over left out of the
+  instance; the parts not folded as they stood; a part judged on the Hit Points the instance found, not those it met;
+  Deflect Attacks barred by sight; the halving taken though Deflect Attacks was picked; subclasses' features left out
+  of the rules' lookup; a dodge that halves nothing worded as a cut; the downed line kept beside the defeated one; the
+  downed line dropped for a hero only downed).
+- **The third validation's survivors**, each now pinned, the defect planted again and killed: a hit whose first part
+  drops the wizard exactly to 0 fails no death save with its second (the save read off the state after the part, not
+  as the instance found it); a part that only dents the Temporary Hit Points of a hero at 0 leaves the next part to
+  fail the save, and a part that leaves the wizard standing takes nothing off what a later part leaves over (what is
+  left over never below 0); damage a laughing goblin is immune to sets off no save against the laughter (the guard of
+  no damage); each dart of a bolt is a whole instance, the zombie holding on against each and the laughing goblin
+  saving after each (`InstanceEdgesTest`, `SavesPerInstanceTest`); a feature a feat grants, Alert, is found by the
+  rules (`FeatGrantFoundTest`). `leftOver` no longer adds damage held off: it reads the parts before Undead Fortitude
+  weighs the instance, where none is held.
+
 ## #285: a stat block's Invisibility, ended by its bearer's own deeds
 
 Option A of the Coordinator question on #285, approved with its policy.
@@ -17187,11 +17423,8 @@ next turn; it dies only if it starts its turn with 0 Hit Points and doesn't rege
   it, at 1 Hit Point or more and under nothing that keeps it from regaining Hit Points (`cannotHeal`), regains the
   printed number up to its maximum, told as a `Healed`. A creature at 0 never regenerates: an enemy there is dead and
   its turn passed over, and a party-side one dying takes its turn without it. It rolls no dice.
-- **Weaker than printed.** The troll and the troll limb don't regenerate at all (their passive is told, as before this
-  slice): playing them needs a mark kept from the Acid or Fire damage to the start of the troll's next turn, and a troll
-  at 0 Hit Points that is not dead until its turn starts, which the fight's end, the turn order, the party's targeting,
-  XP, loot and the view all read as dead today. That waits on the coordinator (the save shape and the plain question
-  are in the slice's report). A character in a regenerating form doesn't regenerate (`build != null`), as with Pack
+- **Weaker than printed.** The troll and the troll limb didn't regenerate at all in this slice (their passive was told);
+  they play since the troll slice below. A character in a regenerating form doesn't regenerate (`build != null`), as with Pack
   Tactics; no SRD form a character can take prints it. The creature whose turn opens the fight doesn't regenerate on
   that first turn, as no turn is passed to it (recharges are the same). A monster comes into a fight at its full Hit
   Points, so this loses nothing yet; it would for one hurt before the fight, and its later turns regenerate as printed.
@@ -17240,6 +17473,84 @@ next turn; it dies only if it starts its turn with 0 Hit Points and doesn't rege
   | #8: Regeneration read off the creature's own stat block, not its form's | `a goblin warrior in the oni's form regenerates up to its own maximum` |
   | #9: no regeneration on the party's side | `a party-side oni at 100 hit points regains 10 as its turn starts` |
   | #11: the reader giving 10 whatever the data says | `regeneration that nothing stops is read untold` |
+
+## #314 The troll's Regeneration, stopped by Acid or Fire
+
+Rules text: `plugins/rules/srd52/library/1687-troll.md` and `1688-troll-limb.md`, as the regeneration slice above
+sums them up. Approved by the coordinator as a troll slice after it, on its own branch.
+
+- **Read** (`MonsterPassiveFile`, `MonsterTrait.Regenerates`, `MonsterFile`'s `Defences`). `stoppedBy` is read, a list
+  of damage types (none when left out), and no longer told; a type the rules don't know is refused. The regeneration is
+  `Monster.Regeneration(hp, stoppedBy)` (`hp` at least 1, `stoppedBy` kept as a copy), so the shipped troll regenerates 15 and its limb 5, each
+  stopped by Acid or Fire. `cures` and `bloodied` are still told and leave the passive out whole.
+- **Stopped** (`system/Regeneration.kt`'s `regenerationStoppedBy`, called in `Hit.kt`'s `hurtBy`). A creature with no
+  character that takes damage of a type its stat block's Regeneration (its form's, if it has taken one) is stopped by
+  is marked `Actor.TurnMark.REGENERATION_STOPPED`, named `regenerationStopped`, through `DndEvent.OncePerTurnUsed`,
+  on any creature's turn. Damage its defences cut to 0 hurts it not and marks nothing; Temporary Hit Points taking it
+  all is still damage taken. A creature already bearing the mark takes no second one, so two hits leave one. No new
+  event, record or stored state: the mark is kept in `usedThisTurn` as every turn mark is.
+- **Read at the turn's start** (`TurnSteps`' `passing`). `usedThisTurn` is cleared as its bearer's own turn starts, by
+  the fold of `TurnAdvanced`, and as the fight ends, never as another creature's turn starts, so the marks it bore are read off the state before that fold and handed to
+  `regenerated`, which regains nothing where they hold the mark. The turn's start clears it, so only the next turn is
+  stopped: damage on the troll's own turn stops its next regeneration, never the one that turn began with.
+  `Actor.usedThisTurn`'s KDoc says it may hold a mark set on another creature's turn.
+- **Weaker than printed.** A troll (or troll limb) dropped to 0 Hit Points is defeated at once, as every monster is,
+  where the book has it die only if it starts its turn at 0 and doesn't regenerate; playing that needs a creature at 0
+  that is not dead, which the fight's end, the turn order, the party's targeting, XP, loot and the view all read as
+  dead today. Loathsome Limbs (`kind: severedLimbs`) stays left out and told, so no limb is severed, the troll takes no
+  Exhaustion for one and has none to regrow. Damage dealt by a scene (`SceneDamage`), which comes outside a fight,
+  marks nothing, as it doesn't go through `hurtBy`; the fight's end clears the party's marks, and a monster comes
+  into a fight bearing none.
+- **Tests.** `TrollRegenerationTest` (15, the SRD troll transcribed in `SrdMonsters.troll`, its Rend alone, at 50 Hit
+  Points beside the fighter): bearing the mark as its turn comes it regains nothing, the turn passing to it clearing the
+  mark; Acid marks it; burnt on the fighter's turn it regains nothing as its next turn starts; slashed it regains 15;
+  fire on its own turn stops the next regeneration, not the one its turn began with, and the one after regains 15
+  again; fire and then acid leave one mark; fire its resistance cuts to 0 leaves it regenerating; a goblin warrior in the troll's form, burnt, regains
+  nothing; dropped to 0 it is defeated at once; after the validation, the sorcerer's Fire Bolt hitting it marks it
+  (the part of a hit, `whole = false`); fire its Temporary Hit Points take all of still marks it; a party-side troll
+  burnt is marked and regains nothing, and one dropped by fire and healed before its turn is still marked and regains
+  nothing; bearing another mark (a Sneak Attack's) it regains 15 as its turn comes, and fire still marks it.
+  `MonsterRegenerationTest` (2): regeneration of 0 Hit Points can't be made; what stops it is kept as a copy.
+  `MonsterRecoveryReadTest`: regeneration that Acid or Fire stops read untold with what stops it; a
+  type the rules don't know refused; `stoppedBy` left out read as stopped by nothing; the shipped census now has the troll at 15 and its limb at 5, each stopped by Acid
+  or Fire. `RegenerationStoppedSavedTest`: a creature bearing the mark, in a fight between turns, saved and read back
+  as it was, the mark being `Actor.TurnMark.REGENERATION_STOPPED` (the run's content holds no troll, so the goblin
+  bears it), and written by its name, `regenerationStopped`. `PlayedKindsTest` is unchanged (regeneration
+  already played).
+- **Possible follow-up (tactics).** Companions could prefer Acid or Fire against a regenerating foe.
+- **Mutants** (each planted and run over every test of the rules or of the files):
+
+  | defect | killed by |
+  |---|---|
+  | the marks read after the turn's passing cleared them | `the troll bearing the mark as its turn comes regains nothing, though the turn passing to it clears the mark` and three more |
+  | the mark not read | the same four |
+  | any damage stopping it | `the troll slashed on the fighter's turn regains 15 as its next turn starts`, `the troll dropped to 0 hit points is defeated at once` |
+  | a second mark on a creature bearing one | `fire and then acid leave the troll one mark` |
+  | damage cut to 0 marking it | `fire its resistance cuts to 0 leaves the troll regenerating` |
+  | every creature's marks cleared as any turn starts | `fire on the troll's own turn stops its next regeneration, not the one its turn began with` |
+  | the creature's own stat block read, not its form's | `a goblin warrior in the troll's form, burnt, regains nothing as its next turn starts` |
+  | no mark at all | `fire and then acid leave the troll one mark` and three more |
+  | no guard for a character | four tests of characters taking damage (a stat block read for a character is refused) |
+  | the reader dropping `stoppedBy` | `regeneration that acid or fire stops is read untold with what stops it`, the shipped census |
+
+  After the validation, which judged the code right and 9 of its 13 defects surviving the tests, each planted again
+  and run over the whole of the rules' or the files' tests (each killed):
+
+  | defect | killed by |
+  |---|---|
+  | M6: another mark keeping off the regeneration | `the troll bearing another mark as its turn comes regains 15` |
+  | M2: a party-side creature not marked | `a party-side troll burnt on the fighter's turn is marked and regains nothing as its next turn starts` and one more |
+  | M3: Temporary Hit Points taking it all marking nothing | `fire its temporary hit points take all of still marks the troll` |
+  | M1: another mark keeping off the mark | `the troll bearing another mark is still marked by fire` |
+  | M7: a creature dropped not marked | `a party-side troll dropped by fire and healed before its turn is still marked and regains nothing` |
+  | M8: `stoppedBy` required | `regeneration with what stops it left out is read as stopped by nothing` |
+  | M10: no floor on `Monster.Regeneration`'s Hit Points | `regeneration of no hit points cannot be made` |
+  | M11: the part of a hit losing the mark | `the sorcerer's fire bolt hitting the troll marks it` |
+  | M12: a party-side creature's mark not read | `a party-side troll burnt on the fighter's turn is marked and regains nothing as its next turn starts` and one more |
+  | M13: the mark stored under another name | `the regeneration stopped is written by its name` |
+
+  The test of fire on the troll's own turn now runs its three turns under When. `Monster.Regeneration` keeps a copy of
+  what stops it (rule 2), and the mark is `Actor.TurnMark.REGENERATION_STOPPED`, beside `MARK_DROPPED`.
 
 ## #314 H: older books' backgrounds, and what a Custom Lineage-like species still needs
 
@@ -17754,3 +18065,284 @@ spell's level or higher per casting).
 - **Told:** Stroke of Luck, which needs a question after a failed roll; Superior Hunter's Prey, a choice on a hit,
   which waits for `hitOffer`.
 - Tests: `WoundedFoeTest`, `FoeSlayerTest`, `TirelessTest`, `TirelessVigourTest`, `FightFiguresTest`, `SaveMarksTest`, `SaveProficiencyTest`, `LaterRangerReadTest`.
+
+## #238 SH1: a stat block's shapes as state, and Shape-Shift
+
+Lane SH of the burn-down (#238; design comment D38, the save shape approved by the coordinator, 2027-01-02).
+
+- **What plays.** A stat block keeps every action with the shapes it is printed for, and its shapes, each with its
+  size, speed, speeds and whether it makes its Multiattack. The first shape is where it starts, and there the stat
+  block's own numbers play, so every fight plays as before until a creature shifts. In another shape its actions,
+  size, speeds, Multiattack, Rampage and legendary options are those printed for that shape (`Monster.inShape`); its
+  Hit Point maximum, Challenge Rating, creature type and damage responses stay its own. The rules look a creature's
+  stat block up through its shape everywhere they read it in a fight (`Actor.statBlock`, `playedStatBlock`).
+- **Shape-Shift.** A self sure action whose effect is `shapeShift` is read as `SureAction.Does.ShapeShift`, costing
+  the action or the Bonus Action as printed. Taking it ends the shape the creature is in and, unless the new one is
+  its first, adds the new shape; a creature under Polymorph is offered none. Dying ends a shape as it ends a form
+  (`formsSettled`).
+- **The save** (approved, 2027-01-02): a shape is an effect `{"is":"changes","modifier":{"is":"shape","name":"<key>"}}`
+  from the printed action that shifted it (`printed@<place>`), its caster the creature itself, lasting `UntilEnded`;
+  the first shape is written as no effect. Refused as malformed (`ShapeSavedTest`): an empty or missing name, a shape
+  lasting otherwise, from any source but a printed action, given by another creature (the event and the state), two
+  shapes on one creature. A name its stat block does not print loads, and is refused where the rules first look it up.
+- **The tactics.** A creature shifts with a free Bonus Action when the new shape's best routine averages more damage
+  than the one it is in (`shapeGain`). So the srd52 werebear, wererat, weretiger and werewolf take their hybrid shape
+  on their first turn beside a foe (`ShippedShapesTest`), as their stat blocks let them; the other srd52
+  shape-changers deal no more in another shape or shift only with their action. Neither shipped adventure fights one,
+  so the bands are unchanged.
+- **Weaker than printed, recorded.**
+  - A shape's own passives are told, not played (`shortcut: shape-passives` in the reader): the creature keeps its
+    first shape's. Upgrade when a shape's passives are read as the stat block's are.
+  - A Shape-Shift that costs the action is never taken (`shortcut:` in `MonsterPolicy`): a tactics choice, since
+    giving up the turn's attacks to change numbers rarely pays. Upgrade when the tactics weigh a whole fight.
+  - A Shape-Shift into a shape its stat block does not print is told and left out.
+- **Left where they are, recorded.** `aspect` moves to lane Z2: it is a paladin aura toggle, not a shape. The
+  Shapechange spell stays told, since "must have seen" the form cannot be checked; so does the Deva's Shapechange.
+  True Polymorph's object cases and its permanence stay told. SH4, Wild Shape, waits on the owner's answer on srd52's
+  `proficiencies`, and srd52's Wild Shape data is not touched. SH6, the forms only books print, is a later local slice.
+- **Not played yet.** The srd52 shape-changers' Shape-Shifts and their actions printed for other shapes are no longer
+  told: three stat blocks whose shifts were all they lacked play all their actions (`MonstersTest`, 206/126 to
+  209/123).
+- Tests: `ShapeShiftTest` (on an invented shape-changer), `ShapeSavedTest`, `MonsterShapesReadTest` reworked,
+  `ShippedShapesTest`, `MonsterSureActionReadTest`, `MonstersTest`, `PlayedKindsTest` +1, `ShapeMarkTest`, the golden
+  save's sample of a shape added (additions only; the first golden unchanged).
+- **Mutants, 11 of 11 killed:** the first shape written as an effect, a shape kept on the dead, a shape read lasting
+  otherwise, from any source, two shapes on one creature, a shape another gave in the state and in its event, a shift
+  taken for no gain, a shape's size ignored, a shape's single attack ignored, and a shift into an unprinted shape
+  played.
+
+## #238 SH2: forms of any type, a form's stat block played whole, and a return to true form
+
+Lane SH of the burn-down (#238), after SH1. True Polymorph itself waits on a question, below.
+
+- **Forms of any type.** A `polymorph` whose `forms` name no `types` but cap them at the target's rating
+  (`forms: { maxCr: target }`) offers stat blocks of every creature type (`Polymorphs.types` empty). `forms: {}`, with
+  no cap, is still never any form, and is told at its `maxCr`.
+- **A form that outlasts its Temporary Hit Points.** A `polymorph` written without `untilNoTempHp` now plays: the form
+  gives its Hit Points as Temporary Hit Points, lasts on once they are gone, and makes any left vanish as it ends
+  (`Polymorphs.untilNoTempHp`, the form's `untilNoTempHp` false), as True Polymorph's creature into creature does. One
+  keeping nothing takes the form's creature type too.
+- **A form is a stat block played whole.** A spell offers a form only where its stat block plays wholly: nothing it
+  prints is told (`Monster.wholly`, set by the reader as nothing of the entry is told; 114 of srd52's 332). So a
+  Polymorph no longer gives a Beast whose told parts it would lose (closes `form-told-parts`). Code-built stat blocks
+  are whole.
+- **`revertShape`.** A damaging save's failure that also returns its creature to its true form
+  (`Rider.RevertsShape`): the form or the other shape of its own it is in ends (`EffectEnded`; a form's Temporary Hit
+  Points vanish with it). Its worth to the tactics is nothing, as a push's is. Moonbeam, which reads it, leaves a zone
+  and moves its area besides, and waits on lane Z2; its `revertShape` is no longer told.
+- **True Polymorph waits.** The `form-pool-names` census rerun with forms of any type played whole: a form's
+  limited-use pools share its creature's spent counts by name, and 88 pairs of srd52 stat blocks (a creature and a
+  form at or under its rating) share a pool's name, as `recharge:acid-breath` (the black dragons and the copper ones),
+  `recharge:fire-breath` (the chimera, the hell hound, the red and brass dragons) and `recharge:lightning-breath`. Under
+  True Polymorph such a clash is reachable, so, as the brief says, it is asked before the spell plays: srd52's True
+  Polymorph keeps `forms: {}` and stays told. Once answered, writing `forms: { maxCr: target }` there plays it.
+  Polymorph, into Beasts alone, still reaches no clash.
+- **Left told, recorded.** True Polymorph's object cases (into an object, an object into a creature) and its
+  permanence after a full hour of Concentration; Shapechange and the Deva's Shapechange.
+- Tests: `AnyFormTest` (5), `RevertShapeTest` (3), `PolymorphReadTest` (2 new, 2 rows moved), `RevertShapeReadTest`
+  (2), `MonsterWhollyReadTest` (4).
+- **Mutants, 9 of 9 killed:** a half-read form offered, no types offering none, every form ending at no Temporary Hit
+  Points, a return to true form doing nothing or ending shapes alone, `revertShape` not read, every stat block whole,
+  no types read as no form, and a form outlasting its Temporary Hit Points read as ending with them.
+
+## #238 SH2b: a form's pools kept apart from its bearer's
+
+Lane SH, after SH2, the save shape approved by the coordinator (#309, 2027-01-02). It closes `form-pool-names`.
+
+- **The key.** What a creature in a form spends of a stat block's limited-use pool is counted under
+  `form:<the form's stat block>:<pool>`, as `form:srd52:monster/young-black-dragon:recharge:acid-breath`, and its own
+  under the pool's name as before. It holds for every form, Polymorph's, True Polymorph's and Wild Shape's, not only
+  where two names clash. The key is built in one place (`Actor.poolOf`, `system/Forms.kt`) and never taken apart, since a
+  stat block's id holds a colon itself; it reads back as a plain pool. No new record, event or frame.
+- **Where it counts.** A stat block's action of limited use, offered, spent and recharged (`hasUseOf`, `useSpentOn`,
+  `recharged`), and Rampage's use. So a dragon whose own breath is spent, made a smaller dragon whose breath has the same
+  name, breathes the form's (`FormPoolsSavedTest`).
+- **Recharges.** A stat block's recharges roll only as its creature's turn starts while it plays that stat block: in a
+  form, for the form's spent pools alone, and in its true form for its own; a character in a form rolls for the
+  form's. So what a form spent stays spent once the form ends, until the form's own recharge while it is played or a
+  Long Rest, which gives back every use of every form's stat block (SH3 fixes, `Actor.Spent.afterRest`), and taking
+  the form again does not refresh it. Either rest gives back the Recharge of the form it is in (the section on rests
+  and a stat block's uses below). Weaker than printed: a Short Rest gives back none of a Recharge of a form it has
+  left, where a stat block's Recharge comes back on any rest (`shortcut:` there).
+- **Weaker than printed, recorded.** Out of a form its spent recharges never roll (`shortcut:` in `MonsterUses.kt`),
+  where a recharge is printed to roll at the start of each of the creature's turns: a form left and taken again keeps
+  what it spent. Upgrade if a form's pools get clocks of their own.
+- **Left shared, recorded.** Legendary Actions, a legendary option's uses and Legendary Resistance stay one pool per
+  creature, whatever stat block it plays: the view's words compare against their fixed names, and sharing them only
+  lowers what a form has left, never raises it.
+- **True Polymorph still waits.** srd52's True Polymorph keeps `forms: {}` and stays told: writing
+  `forms: { maxCr: target }` there changes shipped data and waits on the owner.
+- **The log line, found.** A form's spend reaches the journal through the view's fallback line, which prints a pool's
+  name with its separators as spaces, so a creature in a form reads "… uses form srd52 monster/… recharge …". The view
+  is the UI track's, reported there.
+- Tests: `FormPoolsTest` (7), `RampageTest` (1 new), `FormPoolsSavedTest` (1); `AnyFormTest`'s spell and wizard moved to
+  the shared `character/AnyFormingWizard.kt`.
+- **Mutants, 9 of 9 killed:** the key ignoring the form, the key naming the bearer's stat block, a use looked up, spent,
+  checked before a recharge or restored by the pool's bare name, a character in a form never rolling, Rampage spending
+  the bare pool, and the key's prefix changed.
+
+## #238 SH1 and SH2, the validator's findings
+
+- Tests for what no test held: a creature in a Polymorph form is offered no Shape-Shift of its form's; a Grapple's and a
+  Shove's size follow the shape; an attack printed only at a creature it can see is aimed as the form prints it; a
+  shape's reversal ends only the form or the shape, never a condition beside it; a shape outlasts Incapacitation; a
+  Rampage is made only in a shape that prints its attack. No test holds a spell's form whose creature types cannot be
+  read: a word that is no creature type, or an empty list, is refused to the plugin's author and the spell does not
+  play, so no test can see the reader's `types` guard (`PolymorphFile`) give a form of any type.
+- A stat block with something left out at assembly (`Monster.leavingOut`) is no longer played whole (`wholly` false),
+  so no spell offers it as a form.
+- The view names a printed action from the stat block the creature plays (`Actor.playedStatBlock`, now public), in its
+  shape or its form: a werewolf's hybrid Bite is a "bite" in the journal, the cues and the reaction prompt, not a
+  "blow" (`Names.nounOf`, `actionOf`, `printedOf`).
+- A save holding a character in a shape, which no stat block prints, is refused.
+- Gaps, recorded:
+  - The vampire's shape conditions (sunlight and running water, and its mist form taking no actions) are not checked.
+    Latent: the policy never shifts a vampire.
+  - The reversal (`revertShape`) does not stop a creature shifting back while it is in Moonbeam. When Z2 plays
+    Moonbeam this must be built, or a shape-changer in it plays stronger than printed: it could shift again at once.
+
+## #238 SH3: a character's numbers in a form
+
+A character in a form (Wild Shape's or a spell's) plays the form's stat block for its body and keeps its own mind,
+features and proficiencies where the form says so (`Modifier.Form.keeps`).
+
+- **From the form:** Armor Class (the form's, with what effects add; no armour, shield, armour base or item bonus of
+  its own, `itemBonus` is 0 in a form), the actions it knows and their routines (`knownActions`, `routineOf`, through
+  `playsItsCharacter`, a character in no form), Bloodied still measured against its own Hit Point maximum, speeds
+  (`walkingSpeed`, `swimSpeed`; climbing and passing through from its kept features), Strength, Dexterity and
+  Constitution (`numbers`, through `FormNumbers`, the character's numbers with the form's body; the form's mind too
+  where the form keeps none), the long jump by those scores, a Grapple's and a Shove's DC and its size, its damage
+  response, condition immunities (and an affliction that spares the immune to Exhaustion), water breathing, light
+  sensitivity and Bonus Action tactics with those of its kept features added, and senses: the form's printed senses
+  with the farthest Darkvision its kept features give.
+- **Saves:** the higher of the form's printed modifier and its own, the modifier of the score it has now with its own
+  proficiency bonus where it is proficient and the form keeps its proficiencies.
+- **Checks:** its own proficiencies with the score it has now where the form keeps them, else that score's
+  modifier alone (its own mind's where the form keeps it, the validator's findings below). Weaker than printed: a form's printed skill modifiers are not read, so a form whose skill is higher
+  than the character's check is checked lower (a `shortcut:` in `AbilityCheck.kt`).
+- **Kept:** Intelligence, Wisdom and Charisma where the form keeps its mind; Hit Points, Hit Dice and the Hit Point
+  maximum; its creature type where the form keeps it; Concentration; and, where the form keeps its features, the
+  passives of its class features and feats, never its species' traits' (`CharacterBuild.classAndFeatPassives`, read by
+  `Actor.passives` everywhere a character's passives were read, the reaction files aside). Casting stays barred unless
+  the form keeps `spells` (`barredFromSpells`, SH2).
+- `Kept`'s shortcut is gone: mind, features and proficiencies play for a character. A spell's form (`PolymorphFile`)
+  still tells `keep: [mind, features, proficiencies]`: a spell's target may be a monster, which plays its form's stat
+  block whole, and keeping its own mind or features there would need a stat block mixed of two. srd52's Wild Shape and
+  True Polymorph data are unchanged.
+- Left as they were: weapon paths (Mastery, a Heavy weapon's Disadvantage, object attacks) read the character's own scores, and a
+  character in a form wields no weapon. Exposure's Constitution grace and a Hit Die's Constitution modifier read the
+  score it has now, the form's in a form.
+- Tests: `FormNumbersTest` (16), a dwarf druid of level 5 given a form directly: the SRD's wolf (Armor Class, the Bite
+  known, speed, the body and the mind kept or not, the Grapple DC, Resistances kept or not, senses, Wisdom saves with
+  and without proficiencies, a Strength check), the swarm of rats (Bloodied by its own maximum), and goblins made up
+  immune to Poisoned, proficient in Dexterity saves (the form's higher save) and printing Darkvision 60 ft.
+- **Mutants, 13 of 13 killed:** the character's Armor Class, actions, walking speed, Grapple DC or own scores in a check
+  played in a form; Bloodied by the form's maximum; species traits kept with the features, or features kept though the
+  form keeps none; the mind kept though the form keeps none; a save's higher of two dropped, or its proficiency kept
+  though the form keeps none; a character never immune to a condition in a form; and a character's senses ignoring
+  its form's.
+
+## #238 SH3, the validator's findings
+
+Three paths played stronger than printed, and are fixed:
+
+- **Checks with the mind kept and the proficiencies not:** such a check read the form's Intelligence, Wisdom and
+  Charisma. It now reads the score the character has now (`numbers`), as a save does: srd52's Wild Shape keeps the
+  mind and features, so a druid in a wolf's form checks Wisdom with its own.
+- **Features in a form that keeps none:** a feature's Reaction (striking back, making a foe roll again, Alert's swap
+  of Initiative), its uses on a turn, its extensions and the threat it weighs went on in a form that keeps no features.
+  Each now reads `Actor.features`, as `Actor.passives` reads their passives: every feature out of a form; in a form,
+  the class features and feats where the form keeps its features, and none where it keeps none. Species traits never
+  play in a form, kept features or not (`CharacterBuild.classAndFeatFeatures`). This is as printed: srd52's Wild
+  Shape keeps the creature type, Hit Points, the mental scores, "class features; languages; and feats", and no
+  species traits, and Polymorph keeps none at all; srd52's Wild Shape data keeps `mind` and `features`, which
+  `Kept.Features` reads as class features and feats alone.
+- **Initiative in a form:** it read the character's own Dexterity. In a form it is the form's Dexterity modifier and
+  the proficiency bonus of each kept feature that adds it, as Alert (`initiativeBonus`, now handed the rulebook).
+
+And a Long Rest gives back every use of a form's stat block (`Actor.Resource.Pool.ofAForm`, the section on SH2b
+above). The rules name a stat block's pool by the action whose uses it counts, the creature's own or its form's
+(`Actor.actionSpending`, `Monster.actionSpending`): the ape's `recharge:rock` and its ape form's are both "Rock", a
+Rampage's pool "Rampage"; the log's line for it waits on the view.
+
+- Tests: `FormKeptTest` (12) on the druid of `FormFixture.kt` (the fixtures `FormNumbersTest` shares): a Wisdom check
+  with the mind kept and no proficiencies, Athletics without its proficiency bonus, Initiative in the swarm's lower
+  Dexterity, a Constitution save with the wolf's lower score, a Ring of Protection giving nothing in a form, features
+  kept without the mind and the mind without features, the farther of two Darkvisions where the feature's is, a form's
+  printed Resistance and Swim Speed, and the features a form leaves usable; `RollAgainTest`, the wizard's feat in a
+  form keeping its features and keeping none; `FormPoolsTest`, a goblin warrior in an ape's form rolling for the
+  form's rock, a Long Rest, and the rock named; `ShapedNamesTest`, a goblin in the werewolf's form naming its Bite.
+  Each other place that reads a character's features has a test in a wolf's form keeping its features and keeping
+  none: `FeatureStrikeBackTest` (a feat striking back), `InitiativeSwapAskedTest` (Alert's swap),
+  `LaterFeatureOfferedTest` (a feature's use on a turn), `RageExtendedTest` (Rage extended) and `ThreatSparkTest`
+  (Divine Spark's threat, or the wolf's Bite's without the features); `RampageTest`, a gnoll's own Rampage use and a
+  gnoll form's both named "Rampage". Each of those places planted back to the character's whole list of features, a
+  Long Rest keeping a form's uses spent or giving back the creature's own, the pool named from the creature's own
+  stat block alone, by the pool's own name, or with no Rampage: each is caught.
+
+## #238 SH3: rests and a stat block's uses
+
+A gap that came from main, not from this lane: a member of the party playing a stat block, a monster in the party or
+a character in a form, got back none of its stat block's limited uses on any rest. Main's Long Rest kept every pool
+spent but those of features that recharge, and a stat block's pools are no feature's. The SRD's Recharge X–Y also
+comes back when the monster finishes a Short or Long Rest, and X/Day after a Long Rest. Weaker than printed, and now
+played: as a rest ends, each member gets back the pools of the stat blocks it plays now, its own in their own names
+and its form's in the form's, a Recharge on either rest and a use a day on a Long Rest alone
+(`Monster.poolsBackAfter`, `Actor.statBlockPoolsBack`, in `restFinished`). What stays weaker is a form it has
+left: a Long Rest gives back all of that form's uses, but a Short Rest none of its Recharge, as its pool no longer
+says which stat block's recharge it counts (`shortcut:` on `Actor.Spent.afterRest`).
+
+- Tests: `StatBlockRestTest` (4): a Short Rest giving the ape back its own rock, and its own and its ape form's both in
+  the form, a Long Rest its own, and the gnoll's Rampage back after a Long Rest and not a Short one. Each was planted:
+  a Recharge back on a Long Rest alone, a use a day on either rest, no form's pools or no own pools back, and the rest
+  not reading them. Each is caught.
+
+## #238 SH3, the second validator's findings
+
+Its fixes of the plays-stronger findings stood; three rules gaps were left:
+
+- **Check bonuses in a form:** a character in a form that keeps its features and not its proficiencies (Wild Shape)
+  checked with its score alone, so a kept class feature's bonus to a skill (as Magician's Wisdom modifier to Nature)
+  was lost, weaker than printed. `checkBonus` now adds the kept features' bonuses however the proficiencies go.
+- **Initiative in a form:** it is the form's Dexterity modifier, never a form's printed Initiative where that is
+  higher, weaker than printed (`shortcut:` on `initiativeBonus`). No form reaches it now: only four srd52 beasts print
+  one, above Wild Shape's Challenge Rating and outside Polymorph's targets.
+- **Legendary Resistance after a rest:** its uses, so many a day, came back on no rest. A Long Rest now gives them
+  back where the stat block played prints it (`Actor.statBlockPoolsBack`), and a use of it is named "Legendary
+  Resistance" (`Actor.actionSpending`).
+
+- Tests, each for a defect planted that the earlier tests missed, and caught now: `StatBlockRestTest` (a Short Rest
+  keeping the twice-a-day goblin's Scimitar used once spent, a Long Rest giving back both uses of it spent twice, a
+  goblin warrior in an ape's form getting the form's Rock back under the form's pool on a Short Rest, Legendary
+  Resistance used twice back on a Long Rest and not a Short one, and a shape-changer back in its true shape naming the
+  Maul it spent as a bear and getting it back on a Short Rest, its new recharging changer made up for it);
+  `FormKeptFeaturesTest` (Alert's proficiency bonus to Initiative in a form keeping its features and not keeping none,
+  Exhaustion's penalty in a form, a kept class feature's check bonus with no proficiencies kept, and a tiefling's
+  Infernal Legacy never kept); `SpeciesTraitUsedTest` (a species trait used with the Bonus Action offered out of a
+  form and not in one); `LegendaryResistanceTest` (the use named for a goblin that has it and not for one without).
+
+## #238 SH3, the third validator's findings
+
+The code stood; four of its planted defects lived, and a test now kills each:
+
+- A kept feature's check bonus added to every skill: `FormKeptFeaturesTest`'s druid in a wolf's form keeping its
+  features adds its Nature bonus to no Athletics check.
+- The character's own features read in place of what its form keeps: the same druid, of a made-up species whose
+  trait adds 2 to Nature, adds its class feature's bonus and not the species' keeping its features, and neither
+  keeping its proficiencies and not its features.
+- Any pool of a stat block printing Legendary Resistance named for it: `LegendaryResistanceTest`'s legendary goblin
+  made up with its Scimitar used twice a day names a use of it "Scimitar".
+- A stat block's pools given back only to a creature with no character: `StatBlockRestTest`'s druid in an ape's form
+  gets the form's Rock back on a Short Rest; its changer's naming and rest are now two tests.
+
+Weaker than printed, recorded: a monster with Legendary Resistance in a form that prints none gets none back on a Long
+Rest, since only the stat block played is read for it. Nothing reaches it yet.
+
+A fifth survivor, the creature's own stat block read for Legendary Resistance in place of the one it plays, is killed
+by `LegendaryResistanceTest`'s goblin in a legendary goblin's form, which names a use of it "Legendary Resistance".
+
+No srd52 spell puts a character into a form that prints Legendary Resistance, or into any form: Shapechange stays
+told, and True Polymorph, like Polymorph, offers a character no form (`formsFor`, `polymorph-foes-only`). A foe True
+Polymorph turns into a form printing it plays the form's: it resists a failed save with the form's uses
+(`legendaryResistanceLeft` reads the stat block played), a use is named "Legendary Resistance", and a Long Rest gives
+them back.

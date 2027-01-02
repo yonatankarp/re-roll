@@ -69,8 +69,8 @@ class HuntersMarkTest {
     fun `a critical hit doubles the mark's dice as it does the rapier's`() {
         // Given
         val expected = listOf(
-            damaged(GOBLIN, 14, DamageType.Piercing, critical = true), defeated(GOBLIN),
-            damaged(GOBLIN, 7, DamageType.Force, critical = true),
+            damaged(GOBLIN, 14, DamageType.Piercing, critical = true),
+            damaged(GOBLIN, 7, DamageType.Force, critical = true), defeated(GOBLIN),
         )
 
         // When

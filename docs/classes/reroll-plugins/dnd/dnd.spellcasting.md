@@ -267,6 +267,9 @@ classDiagram
         +feet: Int
         +largest: Size?
     }
+    class `Spell.Resolution.Save.OnFail.Damages.Rider.RevertsShape` {
+        <<data object>>
+    }
     class `Spell.Resolution.Save.OnFail.Modifies` {
         +bonuses: List#lt;RollBonus#gt;
     }
@@ -277,6 +280,7 @@ classDiagram
     class `Spell.Resolution.Save.OnFail.Polymorphs` {
         +keeps: Set#lt;Kept#gt;
         +types: Set#lt;CreatureType#gt;
+        +untilNoTempHp: Boolean
     }
     class `Spell.Resolution.Save.Sphere` {
         <<data>>
@@ -375,6 +379,7 @@ classDiagram
     `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack`
     `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction`
     `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway`
+    `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.RevertsShape`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Afflicts`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Commanded`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`

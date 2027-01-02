@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
+import com.yonatankarp.reroll.dnd.system.HitOffer
 import com.yonatankarp.reroll.dnd.system.HitPointsChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
@@ -47,7 +48,7 @@ internal class Cards(private val names: Names) {
             }
             is ChooseCharacter, is LevelChoice, is HitPointsChoice, is MakeHero, is ShopChoice, is TurnOf, is MissedAttack,
             is InitiativeSwap, is CastOn, is ChooseCommand, is ChooseCondition, is ChooseForm, is ChooseHindrance, is MoveTo, is PickTargets, is ShortRestChoice, is AimArea,
-            is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer, is PrepareChoice,
+            is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer, is HitOffer, is PrepareChoice,
             -> null
         }
     }

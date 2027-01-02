@@ -122,7 +122,8 @@ sealed interface DndFrame : SystemFrame {
     /**
      * [attacker]'s hit with its [action] on [target] is dealt: a [critical] one, rolled with [edge] (Advantage only when
      * Disadvantage did not cancel it), a levelled spell's with the [slot] it was cast with, one that [leapt] to it from
-     * the creatures it struck before, of the damage [type] picked for it.
+     * the creatures it struck before, of the damage [type] picked for it, with the features [riding] on it, picked in that
+     * order, once the attacker has [settled] on them.
      */
     data class ApplyHit(
         val attacker: ActorId,
@@ -134,7 +135,13 @@ sealed interface DndFrame : SystemFrame {
         val slot: Spell.Level? = null,
         val leapt: List<ActorId> = emptyList(),
         val type: DamageType? = null,
-    ) : DndFrame
+        val riding: List<Feature.Id> = emptyList(),
+        val settled: Boolean = false,
+    ) : DndFrame {
+        init {
+            require(riding.distinct().size == riding.size) { "A feature rides a hit once" }
+        }
+    }
 
     /**
      * [attacker]'s attack with its [action], a levelled spell's cast with a [slot] of that level, leaps on from [from], the

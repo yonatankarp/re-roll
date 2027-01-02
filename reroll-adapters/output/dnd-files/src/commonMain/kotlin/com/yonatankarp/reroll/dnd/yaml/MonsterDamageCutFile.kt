@@ -70,7 +70,7 @@ internal val REACTION_OR_A_USE: Reads<CostSpent> = { value, at, found ->
 
 // Being hit by an attack roll, whether only by a ranged one, and the types of damage that set it off (empty for any);
 // any other piece of a trigger is told.
-private val RANGED_HIT_TRIGGER: Reads<Pair<Boolean, Set<DamageType>>> = Keys.map {
+internal val RANGED_HIT_TRIGGER: Reads<Pair<Boolean, Set<DamageType>>> = Keys.map {
     val hit = optional("hitByAttack", Values.trueOrFalse) == true
     val ranged = optional("ranged", Values.trueOrFalse) == true
     val against = optional("damagedBy", Values.list(Values.oneOf(Words.damageTypes), atLeastOne = true)).orEmpty().toSet()
@@ -80,10 +80,10 @@ private val RANGED_HIT_TRIGGER: Reads<Pair<Boolean, Set<DamageType>>> = Keys.map
 }
 
 // A cut as read: its amount, and how many throws back beside it were told (0 or 1).
-private class ReadCut(val amount: Amount, val deflects: Int)
+internal class ReadCut(val amount: Amount, val deflects: Int)
 
 // What a damage cut does: no damage, and the one effect cutting the hit's.
-private val CUT_FROM_THE_HIT: Reads<ReadCut> = kinded(
+internal val CUT_FROM_THE_HIT: Reads<ReadCut> = kinded(
     mapOf(
         "automatic" to {
             val cuts = required("effects", Values.list(CUT, atLeastOne = true))

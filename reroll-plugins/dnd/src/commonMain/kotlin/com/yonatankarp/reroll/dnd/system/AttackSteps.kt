@@ -201,7 +201,7 @@ internal fun reacted(frame: DndFrame.React, state: DndState, rulebook: Rulebook,
         when {
             attacker == null || trigger.hit.target !in state.actors -> SystemResult()
             reactor == null || reactor.id != trigger.hit.target || frame.reaction !in reactor.reactionsAt(trigger, attacker, state, rulebook) ->
-                letPass(DndFrame.LetPass(frame.reactor, trigger))
+                letPass(DndFrame.LetPass(frame.reactor, trigger), state, rulebook, dice)
             else -> when (val reaction = frame.reaction) {
                 is Reaction.Cast -> {
                     val warded = reactor.wardCast(reaction, rulebook).map { Occurrence.Own(it) }
@@ -216,12 +216,13 @@ internal fun reacted(frame: DndFrame.React, state: DndState, rulebook: Rulebook,
         val reactor = state.actors[frame.reactor]?.takeIf { it.id == trigger.bearer && trigger.amount > 0 }
         val strikes = reactor?.let { state.strikeBacksFor(it, trigger.source, rulebook) }.orEmpty()
         when (val reaction = frame.reaction) {
-            !in strikes -> letPass(DndFrame.LetPass(frame.reactor, trigger))
+            !in strikes -> letPass(DndFrame.LetPass(frame.reactor, trigger), state, rulebook, dice)
             is Reaction.Cast -> state.struckBack(frame.reactor, reaction, trigger.source, rulebook, dice)
             is Reaction.Feature -> state.featureStruckBack(checkNotNull(reactor), reaction, trigger.source, rulebook, dice)
         }
     }
     is Trigger.Targeted -> state.warded(frame.reactor, frame.reaction, trigger, rulebook)
+    is Trigger.DamageRolled -> state.dodged(frame.reactor, frame.reaction, trigger, rulebook, dice)
 }
 
 /**
@@ -234,10 +235,14 @@ private fun Actor.reactionsAt(trigger: Trigger.Hit, attacker: Actor, state: DndS
     rollAgainFor(attacker, trigger.hit.critical, spentAnything = false, state, rulebook),
 )
 
-/** [frame]'s trigger let pass: a hit is dealt, then its thrown weapon lands; damage taken is taken, a spell lands. */
-internal fun letPass(frame: DndFrame.LetPass): Stepped = when (val trigger = frame.trigger) {
+/**
+ * [frame]'s trigger let pass: a hit is dealt, then its thrown weapon lands; damage taken is taken, a spell lands; damage
+ * rolled lands as it was rolled.
+ */
+internal fun letPass(frame: DndFrame.LetPass, state: DndState, rulebook: Rulebook, dice: Dice): Stepped = when (val trigger = frame.trigger) {
     is Trigger.Hit -> SystemResult(next = listOf(Next.Run(trigger.hit)) + trigger.hit.thrown)
     is Trigger.Damaged, is Trigger.Targeted -> SystemResult()
+    is Trigger.DamageRolled -> state.rolledLanded(trigger, trigger.parts, rulebook, dice)
 }
 
 /** The weapon [this] hit's attack throws landing by its target, dealt with the hit or the miss a Reaction turns it to. */
@@ -278,16 +283,25 @@ internal fun missKept(frame: DndFrame.KeepTheMiss, state: DndState, rulebook: Ru
 }
 
 /**
- * The hit dealt, then the target striking back at the attacker where it may ([strikeBackOffer]), then keeping
- * Concentration through it, which comes before the hit's mastery, then the attack leaping
- * on where it does, keeping the damage type it dealt, then the attacker's Rampage where the hit sets it off ([rampaged]),
- * then a look at the fight.
+ * The hit's damage rolled, then offered to the target to lessen where it may ([dodgeOffer]), then landed ([hitLanded]).
  */
 internal fun hitApplied(frame: DndFrame.ApplyHit, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
-    val struck = state.hit(
-        frame.attacker, frame.action, frame.target, frame.critical, frame.edge, frame.withoutModifier, frame.slot, frame.type,
-        rulebook, dice,
-    )
+    // The attacker settles on the features it uses on the hit before any of its damage is rolled.
+    state.riderOffer(frame, rulebook)?.let { return it }
+    val rolled = state.hitRolled(frame, rulebook, dice)
+    state.dodgeOffer(frame, rolled, rulebook)?.let { return it }
+    return state.hitLanded(frame, rolled, rulebook, dice)
+}
+
+/**
+ * [frame]'s hit dealt with the damage [rolled] for it, then the target striking back at the attacker where it may
+ * ([strikeBackOffer]), then keeping Concentration through it, which comes before the hit's mastery, then the attack
+ * leaping on where it does, keeping the damage type it dealt, then the attacker's Rampage where the hit sets it off
+ * ([rampaged]), then a look at the fight.
+ */
+internal fun DndState.hitLanded(frame: DndFrame.ApplyHit, rolled: RolledHit, rulebook: Rulebook, dice: Dice): Stepped {
+    val state = this
+    val struck = state.hitDealt(frame, rolled, rulebook, dice)
     val dealt = struck.events
     val damage = dealt.takenBy(frame.target)
     val mastered = state.actors.getValue(frame.attacker).masteryOf(frame.action, rulebook) != null

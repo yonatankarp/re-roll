@@ -39,7 +39,7 @@ internal fun DndState.strikeBacksFor(bearer: Actor, source: ActorId, rulebook: R
 
 /** Each feature of [this] creature's that strikes back, with what it does. */
 private fun Actor.strikeBacks(): List<Pair<Feature, Passive.StrikeBack>> =
-    build?.features.orEmpty().mapNotNull { feature -> feature.passives.filterIsInstance<Passive.StrikeBack>().firstOrNull()?.let { feature to it } }
+    features.mapNotNull { feature -> feature.passives.filterIsInstance<Passive.StrikeBack>().firstOrNull()?.let { feature to it } }
 
 /**
  * The features [bearer] may use to strike back at [source]: each that strikes back, with a use of its pool left, while
@@ -106,6 +106,7 @@ internal fun DndState.strikeBackFor(bearer: Actor, source: ActorId, rulebook: Ru
 internal fun reactionOffered(frame: DndFrame.OfferReaction, state: DndState, rulebook: Rulebook, dice: Dice): Stepped = when (val trigger = frame.trigger) {
     is Trigger.Damaged -> strikeBackOffered(trigger, state, rulebook, dice)
     is Trigger.Targeted -> state.wardOffered(trigger, rulebook)
+    is Trigger.DamageRolled -> state.dodgeOffered(trigger, rulebook, dice)
 }
 
 /**

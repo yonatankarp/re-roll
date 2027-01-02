@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.FightPlan
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
@@ -225,7 +226,12 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             )
         },
         "stabilized" to { fields -> DndEvent.Stabilized(fields.actor()) },
-        "effectAdded" to { fields -> DndEvent.EffectAdded(fields.actor(), fields.record("effect") { it.activeEffect() }) },
+        "effectAdded" to { fields ->
+            DndEvent.EffectAdded(fields.actor(), fields.record("effect") { it.activeEffect() }).also {
+                // A creature shifts its own shape.
+                require(it.effect.modifier !is Modifier.Shape || it.effect.caster == it.actor) { "${it.actor.value} takes a shape it didn't shift into" }
+            }
+        },
         "effectEnded" to { fields ->
             DndEvent.EffectEnded(fields.actor(), fields.value("source", ::storedSource), fields.valueOrNull("caster", ::storedActorId))
         },

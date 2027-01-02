@@ -52,6 +52,9 @@ fun seen(passive: Passive): Any = when (passive) {
     is Passive.ToolProficiency -> passive.tools.map(ContentId::toString)
     is Passive.CantripRider -> "cantrip rider of ${passive.list}" to (passive.damage?.evaluate(ACreature) to passive.range?.evaluate(ACreature))
     is Passive.SaveAdvantage -> "save advantage" to (passive.abilities to passive.unlessIncapacitated)
+    is Passive.HitRider -> "hit rider" to listOf(passive.spends, passive.does, passive.largest, passive.feet)
+    is Passive.CutsAHit -> "cuts a hit" to listOf(passive.amount.diceFor(ACreature), passive.amount.bonusFor(ACreature), passive.against)
+    is Passive.ReplacesACut -> "replaces the cut of ${passive.of}" to seen(passive.cut)
     is Passive.SaveAura -> "save aura" to listOf(passive.bonus.evaluate(ACreature), passive.feet, passive.wider?.let { listOf(it.characterClass, it.level, it.feet) })
     is Passive.ArmorClassInArmor, is Passive.UnarmoredDefense, Passive.ProficiencyToInitiative, Passive.SavageAttacker, is Passive.InspirationAfterRest,
     is Passive.CriticalRange, Passive.TwoWeaponFighting, is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus,
@@ -60,6 +63,7 @@ fun seen(passive: Passive): Any = when (passive) {
     is Passive.RollAgain, is Passive.Lucky, is Passive.StrikeBack, Passive.Evasion,
     is Passive.WoundedFoeDamage, is Passive.MarkDice, Passive.ShortRestEasesExhaustion,
     Passive.StudiedAttacks, Passive.TurnInspiration, Passive.DeathSaveAdvantage, is Passive.DeathSaveTwenty, is Passive.MartialArts, is Passive.MagicalAttacks, is Passive.MovesThrough,
+    Passive.HalvesAHit,
     -> passive
 }
 

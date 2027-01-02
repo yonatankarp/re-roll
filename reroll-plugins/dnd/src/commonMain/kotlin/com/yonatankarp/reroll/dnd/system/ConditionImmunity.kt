@@ -7,11 +7,11 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 
 /**
- * Whether [this] creature is immune to [condition], so nothing gives it the condition: a monster whose stat block prints
- * the immunity. A character is immune to none.
+ * Whether [this] creature is immune to [condition], so nothing gives it the condition: a monster, or a character in a
+ * form, whose stat block prints the immunity. A character in no form is immune to none.
  */
 internal fun Actor.immuneTo(condition: Condition, rulebook: Rulebook): Boolean =
-    build == null && statBlock(rulebook).immuneTo(condition)
+    !playsItsCharacter && statBlock(rulebook).immuneTo(condition)
 
 /**
  * The conditions of [afflicts] [this] creature is given, in their order: each but one it is immune to, or immune to the
@@ -30,7 +30,7 @@ internal fun Actor.givenOf(afflicts: Spell.Resolution.Save.OnFail.Afflicts, rule
 internal fun Actor.sparedBy(afflicts: Spell.Resolution.Save.OnFail.Afflicts, rulebook: Rulebook): Boolean =
     creatureType(rulebook) in afflicts.sparedTypes || build?.species?.id?.name in afflicts.sparedPeoples ||
         // shortcut: a character is immune to Exhaustion by nothing the rules play, upgrade when a species or feature gives it.
-        afflicts.sparesExhaustionImmune && build == null && statBlock(rulebook).immuneToExhaustion
+        afflicts.sparesExhaustionImmune && !playsItsCharacter && statBlock(rulebook).immuneToExhaustion
 
 /**
  * The creature type [this] creature is: its character's species', or its stat block's, its own where a form it has taken keeps

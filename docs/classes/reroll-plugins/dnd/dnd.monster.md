@@ -15,6 +15,7 @@ classDiagram
     class `Monster` {
         value Id(id: ContentId)
         +action(place: Int) Monster.Action?
+        +actionSpending(counts: Function1#lt;Pool, Boolean#gt;) String?
         +actions: List#lt;Monster.Action#gt;
         +actionsAt(current: Int, maximum: Int) List#lt;KnownAction#gt;
         +advantageDamage: DiceExpression?
@@ -27,6 +28,7 @@ classDiagram
         +holdBreath: Int?
         +immuneTo(condition: Condition) Boolean
         +immuneToExhaustion: Boolean
+        +inShape(name: String) Monster?
         +initiative: Int
         +isLegendary: Boolean
         +leavingOut(places: Set#lt;Int#gt;) Monster
@@ -39,15 +41,18 @@ classDiagram
         +parries: Map#lt;Int, Monster.Parry#gt;
         +passage: Passage?
         +placeOf(name: String) Int?
+        +poolsBackAfter(rest: Rest) List#lt;Pool#gt;
         +rampage: Rampage?
         +recharges: List#lt;Monster.Action.Uses.Recharge#gt;
         +redirects: Map#lt;Int, Monster.Redirect#gt;
-        +regeneration: Int?
+        +regeneration: Monster.Regeneration?
         +saveAction(place: Int) Monster.SaveAction?
         +saveActions: Map#lt;Int, Monster.SaveAction#gt;
         +saveModifier(ability: Ability) Int
         +saveReactions: Map#lt;Int, Monster.SaveAction#gt;
         +senses() Senses
+        +shape: Monster.Shape?
+        +shapes: List#lt;Monster.Shape#gt;
         +size: Size?
         +speed: Int
         +speeds: Map#lt;Monster.Movement, Int#gt;
@@ -57,6 +62,7 @@ classDiagram
         +undeadFortitude: Boolean
         +usesAt(place: Int) Monster.Action.Uses?
         +waterSusceptible: Boolean
+        +wholly: Boolean
     }
     class `Monster.Action` {
         +attack: Attack
@@ -233,6 +239,10 @@ classDiagram
         <<data>>
         +name: String
     }
+    class `Monster.Regeneration` {
+        +hp: Int
+        +stoppedBy: Set#lt;DamageType#gt;
+    }
     class `Monster.Save` {
         +ability: Ability
         +afflicts: List#lt;Monster.Afflict#gt;
@@ -295,6 +305,13 @@ classDiagram
         <<data>>
         +within: Int
     }
+    class `Monster.Shape` {
+        +multiattack: Boolean
+        +name: String
+        +size: Size?
+        +speed: Int?
+        +speeds: Map#lt;Monster.Movement, Int#gt;?
+    }
     class `Monster.SureAction` {
         +bonusAction: Boolean
         +does: Monster.SureAction.Does
@@ -326,6 +343,10 @@ classDiagram
         +feet: Int
         +heldBy: String
         +pulls: Int
+    }
+    class `Monster.SureAction.Does.ShapeShift` {
+        <<data>>
+        +shape: String
     }
     class `Monster.Told` {
         +attackWithTheAction: Boolean
@@ -368,6 +389,7 @@ classDiagram
     `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Gives`
     `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Heal`
     `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Pull`
+    `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.ShapeShift`
     `Monster.Action.Occasional` *-- `Monster.Action.Occasional.On` : on
     `Monster.Action.OnHit.Afflicted` --> `Monster.Lasting` : lasts
     `Monster.Action.OnHit.HampersItsNextAttack` --> `Monster.Lasting` : lasts
@@ -388,20 +410,23 @@ classDiagram
     `Monster.SaveAction` --> `Monster.Save` : save
     `Monster.Save` --> `Monster.Afflict` : afflicts
     `Monster.Save` --> `Monster.Immunity` : immunity
+    `Monster.Shape` --> `Monster.Movement` : speeds
     `Monster.SureAction` *-- `Monster.SureAction.Does` : does
     `Monster.SureAction` --> `Monster.Action.Uses` : uses
     `Monster` *-- `Monster.Action.Uses.Recharge` : recharges
     `Monster` *-- `Monster.Action` : actions
     `Monster` *-- `Monster.DamageCut` : damageCuts
     `Monster` *-- `Monster.LegendaryResistance` : legendaryResistance
-    `Monster` *-- `Monster.Legendary` : legendary
-    `Monster` *-- `Monster.Movement` : speeds
+    `Monster` *-- `Monster.Legendary` : legendary, ownLegendary
+    `Monster` *-- `Monster.Movement` : ownSpeeds, speeds
     `Monster` *-- `Monster.Parry` : parries
-    `Monster` *-- `Monster.Printed` : printed
+    `Monster` *-- `Monster.Printed` : printed, whole
     `Monster` *-- `Monster.Redirect` : redirects
+    `Monster` *-- `Monster.Regeneration` : regeneration
     `Monster` *-- `Monster.SaveAction` : saveActions, saveReactions
+    `Monster` *-- `Monster.Shape` : other, shape, shapes
     `Monster` *-- `Monster.SureAction` : sureActions
     `Monster` --> `Challenge` : challenge
-    `Monster` --> `Rampage` : rampage
+    `Monster` --> `Rampage` : ownRampage, rampage
     `Rampage` --> `Monster.Action.Uses.PerDay` : uses
 ```

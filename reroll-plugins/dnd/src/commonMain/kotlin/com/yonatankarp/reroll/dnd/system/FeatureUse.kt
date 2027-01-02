@@ -32,7 +32,7 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * reach, and for one of creatures it must see, at each in reach it sees itself, whatever its allies see.
  */
 internal fun Actor.featureUses(state: DndState, rulebook: Rulebook): List<TurnChoice.UseFeature> =
-    build?.features.orEmpty().flatMap { feature ->
+    features.flatMap { feature ->
         feature.activations.withIndex().filter { (_, activation) -> canUse(activation, state, rulebook) }
             .filterNot { (index, _) -> TurnChoice.UseFeature(id, feature.id, index, feature.name).untilNextTurnMark in usedThisTurn }
             .flatMap { (index, activation) ->

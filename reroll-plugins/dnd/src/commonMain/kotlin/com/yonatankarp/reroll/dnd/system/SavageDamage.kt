@@ -20,7 +20,7 @@ internal object SavageDamage {
      * Strike's (no weapon), once a turn.
      */
     fun strikes(attacker: Actor, action: KnownAction.Id): Boolean =
-        !action.isSpell && action != KnownAction.Id.UnarmedStrike && attacker.build?.passives.orEmpty().contains(Passive.SavageAttacker) && used !in attacker.usedThisTurn
+        !action.isSpell && action != KnownAction.Id.UnarmedStrike && attacker.passives.contains(Passive.SavageAttacker) && used !in attacker.usedThisTurn
 
     /** The higher of two rolls, one after the other. */
     fun exact(roll: () -> Int): Int = maxOf(roll(), roll())

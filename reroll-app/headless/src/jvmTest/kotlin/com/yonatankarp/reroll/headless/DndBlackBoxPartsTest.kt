@@ -130,8 +130,9 @@ class DndBlackBoxPartsTest {
             "goblin-ambush/random-normal-bot-21" to null,
             "goblin-ambush/answer-forms" to null,
             "goblin-ambush/not-a-choice" to null,
-            "goblin-ambush/map-move" to 7, // after the log differs
-            "goblin-ambush/save-load-in-combat" to 9, // after the log differs
+            // after the log differs: Bram, a fire giant's goliath, burns the Goblin Chief with his hit in round 1
+            "goblin-ambush/map-move" to 5,
+            "goblin-ambush/save-load-in-combat" to 5,
             "goblin-ambush/rest-and-sheet" to null,
             "haunted-house/smart-normal-bot-0" to null,
             "haunted-house/random-story-bot-1" to null,

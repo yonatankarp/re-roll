@@ -38,7 +38,7 @@ private fun DndState.exposedTo(exposure: Exposure, periods: Int, rulebook: Ruleb
     actors.values.filter { it.side == Actor.Side.Party && it.monster == null && !it.isDead }.flatMap { member ->
         val resisted = exposure.resisted
         if (resisted != null && member.damageResponse(rulebook).resistsOrIsImmuneTo(resisted)) return@flatMap emptyList()
-        val grace = if (exposure.constitutionGrace) member.constitutionScore else 0
+        val grace = if (exposure.constitutionGrace) member.constitutionScore(rulebook) else 0
         val events = mutableListOf<Occurrence<DndEvent>>()
         var now = member
         for (period in grace until periods) {
@@ -54,5 +54,6 @@ private fun DndState.exposedTo(exposure: Exposure, periods: Int, rulebook: Ruleb
         events
     }
 
-// A character's Constitution score; a creature with no character has none to count.
-private val Actor.constitutionScore: Int get() = build?.abilities?.get(Ability.Constitution)?.value ?: 0
+// A character's Constitution score, its form's in a form; a creature with no character has none to count.
+private fun Actor.constitutionScore(rulebook: Rulebook): Int =
+    if (build == null) 0 else numbers(rulebook).abilities[Ability.Constitution].value

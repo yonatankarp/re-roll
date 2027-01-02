@@ -24,7 +24,7 @@ import kotlin.test.assertEquals
 // The player asked whether to use its Reaction on a goblin's hit at the roadside: Shield named with its slot, then
 // taking the hit; and on the goblin's damage: Hellish Rebuke named with the goblin it strikes and its slot, then letting
 // it pass; on the goblin's Magic Missile, Shield named with its slot, then letting it pass; and on a hit, Shield and then
-// a feature making the goblin roll again, then taking the hit. Asked of the hero,
+// a feature making the goblin roll again, then taking the hit (the damage rolled is DodgeChoicesTest's). Asked of the hero,
 // the options stand under no heading; asked about a hit on anyone else, under that one's name.
 
 private val SHIELD = spellId("shield")

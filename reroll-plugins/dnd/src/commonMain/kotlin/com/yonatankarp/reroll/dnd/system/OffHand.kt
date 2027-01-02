@@ -75,7 +75,7 @@ internal fun Actor.offHandAttacks(state: DndState, rulebook: Rulebook): List<Tur
  */
 internal fun Actor.offHand(choice: TurnChoice.OffHand): SystemResult<DndEvent, DndFrame, DndResume> {
     val nicked = listOfNotNull(DndEvent.OncePerTurnUsed(id, NICK_USED).takeIf { choice.nick })
-    val styled = build?.passives.orEmpty().contains(Passive.TwoWeaponFighting)
+    val styled = passives.contains(Passive.TwoWeaponFighting)
     val attack = DndFrame.AttackRoll(id, choice.action, choice.target, withoutModifier = !styled)
     return SystemResult(
         events = (nicked + DndEvent.OncePerTurnUsed(id, OFF_HAND_USED)).map { Occurrence.Own(it) },
@@ -88,7 +88,7 @@ internal fun Actor.offHand(choice: TurnChoice.OffHand): SystemResult<DndEvent, D
  * none for an attacker who fights with Two-Weapon Fighting.
  */
 fun Actor.offHandLeftOut(action: KnownAction.Id, rulebook: Rulebook): Int =
-    if (build?.passives.orEmpty().contains(Passive.TwoWeaponFighting)) 0 else maxOf(0, weaponModifier(action, rulebook))
+    if (passives.contains(Passive.TwoWeaponFighting)) 0 else maxOf(0, weaponModifier(action, rulebook))
 
 /** The action of this mark's attack with a Light weapon; null for any other mark. */
 private val Actor.TurnMark.lightAttack: KnownAction.Id?

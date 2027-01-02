@@ -269,6 +269,11 @@ classDiagram
         +from: D20Face
         +summary: PassiveSummary
     }
+    class `Passive.CutsAHit` {
+        +against: Set#lt;DamageType#gt;
+        +amount: Amount
+        +summary: PassiveSummary
+    }
     class `Passive.Darkvision` {
         <<data>>
         +feet: Int
@@ -292,9 +297,34 @@ classDiagram
         +spells: Set#lt;Spell.Id#gt;
         +summary: PassiveSummary
     }
+    class `Passive.HalvesAHit` {
+        <<data object>>
+        +summary: PassiveSummary
+    }
     class `Passive.HitPointPerLevel` {
         <<data object>>
         +summary: PassiveSummary
+    }
+    class `Passive.HitRider` {
+        +does: List#lt;Passive.HitRider.Does#gt;
+        +feet: Int
+        +largest: Size?
+        +spends: Pool
+        +summary: PassiveSummary
+    }
+    class `Passive.HitRider.Does` {
+        <<sealed interface>>
+    }
+    class `Passive.HitRider.Does.Damage` {
+        <<data>>
+        +dice: DiceExpression
+        +type: DamageType
+    }
+    class `Passive.HitRider.Does.Prone` {
+        <<data object>>
+    }
+    class `Passive.HitRider.Does.Slowed` {
+        <<data object>>
     }
     class `Passive.InitiativeAdvantage` {
         <<data object>>
@@ -374,6 +404,11 @@ classDiagram
     }
     class `Passive.ProficiencyToInitiative` {
         <<data object>>
+        +summary: PassiveSummary
+    }
+    class `Passive.ReplacesACut` {
+        +cut: Passive.CutsAHit
+        +of: Feature.Id
         +summary: PassiveSummary
     }
     class `Passive.RescuedCheck` {
@@ -558,6 +593,9 @@ classDiagram
     `OriginChoice` <|.. `OriginChoice.Lineage`
     `OriginChoice` <|.. `OriginChoice.Skills`
     `OriginChoice` <|.. `OriginChoice.SpellAbility`
+    `Passive.HitRider.Does` <|.. `Passive.HitRider.Does.Damage`
+    `Passive.HitRider.Does` <|.. `Passive.HitRider.Does.Prone`
+    `Passive.HitRider.Does` <|.. `Passive.HitRider.Does.Slowed`
     `Passive.StrikeBack.Does` <|.. `Passive.StrikeBack.Does.Attack`
     `Passive.StrikeBack.Does` <|.. `Passive.StrikeBack.Does.Damage`
     `Passive` <|.. `Passive.AdvantageOnChecks`
@@ -569,12 +607,15 @@ classDiagram
     `Passive` <|.. `Passive.CheckBonus`
     `Passive` <|.. `Passive.ClimbSpeed`
     `Passive` <|.. `Passive.CriticalRange`
+    `Passive` <|.. `Passive.CutsAHit`
     `Passive` <|.. `Passive.Darkvision`
     `Passive` <|.. `Passive.DeathSaveAdvantage`
     `Passive` <|.. `Passive.DeathSaveTwenty`
     `Passive` <|.. `Passive.Evasion`
     `Passive` <|.. `Passive.FreeCasts`
+    `Passive` <|.. `Passive.HalvesAHit`
     `Passive` <|.. `Passive.HitPointPerLevel`
+    `Passive` <|.. `Passive.HitRider`
     `Passive` <|.. `Passive.InitiativeAdvantage`
     `Passive` <|.. `Passive.InitiativeSwap`
     `Passive` <|.. `Passive.InspirationAfterRest`
@@ -589,6 +630,7 @@ classDiagram
     `Passive` <|.. `Passive.PotentCantrip`
     `Passive` <|.. `Passive.PreparedSpells`
     `Passive` <|.. `Passive.ProficiencyToInitiative`
+    `Passive` <|.. `Passive.ReplacesACut`
     `Passive` <|.. `Passive.RescuedCheck`
     `Passive` <|.. `Passive.Resistance`
     `Passive` <|.. `Passive.RollAgain`
@@ -643,13 +685,18 @@ classDiagram
     `Passive.CheckBonus` --> `PassiveSummary` : summary
     `Passive.ClimbSpeed` --> `PassiveSummary` : summary
     `Passive.CriticalRange` --> `PassiveSummary` : summary
+    `Passive.CutsAHit` --> `PassiveSummary` : summary
     `Passive.Darkvision` --> `PassiveSummary` : summary
     `Passive.DeathSaveAdvantage` --> `PassiveSummary` : summary
     `Passive.DeathSaveTwenty` --> `PassiveSummary` : summary
     `Passive.Evasion` --> `PassiveSummary` : summary
     `Passive.FreeCasts` --> `PassiveSummary` : summary
     `Passive.FreeCasts` --> `Pool` : pool
+    `Passive.HalvesAHit` --> `PassiveSummary` : summary
     `Passive.HitPointPerLevel` --> `PassiveSummary` : summary
+    `Passive.HitRider` *-- `Passive.HitRider.Does` : does
+    `Passive.HitRider` --> `PassiveSummary` : summary
+    `Passive.HitRider` --> `Pool` : spends
     `Passive.InitiativeAdvantage` --> `PassiveSummary` : summary
     `Passive.InitiativeSwap` --> `PassiveSummary` : summary
     `Passive.InspirationAfterRest` --> `PassiveSummary` : summary
@@ -667,6 +714,9 @@ classDiagram
     `Passive.PotentCantrip` --> `PassiveSummary` : summary
     `Passive.PreparedSpells` --> `PassiveSummary` : summary
     `Passive.ProficiencyToInitiative` --> `PassiveSummary` : summary
+    `Passive.ReplacesACut` --> `Passive.CutsAHit` : cut
+    `Passive.ReplacesACut` --> `PassiveSummary` : summary
+    `Passive.ReplacesACut` ..> `Feature` : of
     `Passive.RescuedCheck` --> `PassiveSummary` : summary
     `Passive.RescuedCheck` --> `Pool` : pool
     `Passive.Resistance` --> `PassiveSummary` : summary

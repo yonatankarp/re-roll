@@ -73,7 +73,12 @@ class Actor(
      */
     val prepared: List<Spell.Id>? = prepared?.toList()
 
-    /** What it has done this turn that it may do only once a turn, in the order it did it, each time it did it. */
+    /**
+     * What it has done this turn that it may do only once a turn, in the order it did it, each time it did it. It is
+     * cleared as its own turn starts and as the fight ends, never as another creature's turn starts, so it may also hold
+     * a mark set on another creature's turn, as its Regeneration stopped by the Acid or Fire damage it took then
+     * ([TurnMark.REGENERATION_STOPPED]), which its next turn reads as it starts.
+     */
     val usedThisTurn: List<TurnMark> = usedThisTurn.toList()
 
     /** The whole hours of fuel left in each light it carries that burns fuel, as a lamp burns Oil, while it is out. */
@@ -208,8 +213,9 @@ class Actor(
     }
 
     /**
-     * Something a creature may do only once a turn, as making the Attack action or a once-a-turn feature: one known by
-     * its name, or an attack with a Light weapon, which an off-hand attack waits on.
+     * Something a creature may do only once a turn, as making the Attack action or a once-a-turn feature, or what befell
+     * it that its next turn reads, as its Regeneration stopped: one known by its name, or an attack with a Light weapon,
+     * which an off-hand attack waits on.
      */
     sealed interface TurnMark {
         /** A once-a-turn thing known by its name. */
@@ -234,6 +240,9 @@ class Actor(
 
             /** A creature bearing the mark of the creature whose turn it is dropped this turn. */
             val MARK_DROPPED: TurnMark = Named.of("markDropped")
+
+            /** Damage that stops its Regeneration was taken since its own turn last started. */
+            val REGENERATION_STOPPED: TurnMark = Named.of("regenerationStopped")
         }
     }
 
@@ -263,9 +272,15 @@ class Actor(
             override fun hashCode(): Int = name.hashCode()
 
             override fun toString(): String = name
+
+            /** Whether it is a pool of a form's stat block, kept apart from its bearer's own under the form's name. */
+            internal val ofAForm: Boolean get() = name.startsWith(FORM)
         }
 
         companion object {
+            /** What a form's pool's name starts with, before the form's stat block and the pool's own name. */
+            internal const val FORM = "form:"
+
             /** The resource [name] names; null for a blank name. */
             fun parse(name: String): Resource? {
                 val level = name.removePrefix(SLOT).takeIf { name.startsWith(SLOT) }?.toIntOrNull()
@@ -312,8 +327,12 @@ class Actor(
         }
 
         /**
-         * What is still spent once [rest] is over: a Long Rest gives back every Hit Die and spell slot, and either rest
-         * what it recharges of each of the features' [uses].
+         * What is still spent once [rest] is over: a Long Rest gives back every Hit Die and spell slot and every use of
+         * a form's stat block, one it has left among them, as a stat block's uses come back on one, and either rest what
+         * it recharges of each of the features' [uses]. The stat blocks it plays now give back theirs as the rest ends
+         * (`statBlockPoolsBack`).
+         * shortcut: a Short Rest gives back none of a Recharge of a form it has left, where a stat block's Recharge comes
+         * back on any rest (weaker); upgrade when a form's pool keeps its recharge.
          */
         internal fun afterRest(rest: Rest, uses: List<Feature.Uses>): Spent {
             val kept = when (rest) {
@@ -322,7 +341,7 @@ class Actor(
                     counts.filterKeys {
                         when (it) {
                             Resource.HitDice, is Resource.SpellSlot -> false
-                            is Resource.Pool -> true
+                            is Resource.Pool -> !it.ofAForm
                         }
                     },
                 )

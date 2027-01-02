@@ -326,7 +326,7 @@ internal class FrameRecords(
             DndFrame.React(fields.actor("reactor"), fields.record("reaction") { it.reaction() }, fields.record("trigger") { it.trigger() })
         },
         "letPass" to { fields -> DndFrame.LetPass(fields.actor("reactor"), fields.record("trigger") { it.trigger() }) },
-        "offerReaction" to { fields -> DndFrame.OfferReaction(fields.record("trigger") { it.oneOf(DAMAGED + targetedTriggers) }) },
+        "offerReaction" to { fields -> DndFrame.OfferReaction(fields.record("trigger") { it.oneOf(damagedTriggers + queuedTriggers) }) },
         "sureDone" to { fields ->
             val action = fields.record("action") { it.knownAction() }
             require(action is KnownAction.Id.Printed) { "A sure action is one a stat block prints: $action" }
@@ -381,7 +381,7 @@ internal class FrameRecords(
         is DndFrame.GearAtRest -> tagged("gearAtRest", "step" to step.step.stored)
     }
 
-    fun Fields.choosingGear(): DndFrame.ChoosingGear = oneOf(CHOOSING_GEAR)
+    fun Fields.choosingGear(): DndFrame.ChoosingGear = oneOf(choosingGears)
 
     fun shopStep(step: DndFrame.ShopStep): Stored.Record = fieldsOf(*shopStepFields(step))
 
@@ -445,9 +445,14 @@ internal class FrameRecords(
         is Trigger.Targeted -> tagged(
             "targeted", "target" to trigger.target.stored, "source" to trigger.source.stored, "spell" to trigger.spell.toString().stored,
         )
+        is Trigger.DamageRolled -> tagged(
+            "damageRolled", "bearer" to trigger.bearer.stored, "source" to trigger.source.stored,
+            "parts" to objects(trigger.parts) { fieldsOf("type" to it.type.name.stored, "amount" to it.amount.stored) },
+            "hit" to fieldsOf(*applyHitFields(trigger.hit)),
+        )
     }
 
-    fun Fields.trigger(): Trigger = oneOf(TRIGGERS)
+    fun Fields.trigger(): Trigger = oneOf(triggers)
 
     /** A Reaction taken or offered, under its own name. */
     fun reaction(reaction: Reaction): Stored.Record = when (reaction) {
@@ -455,14 +460,14 @@ internal class FrameRecords(
         is Reaction.Feature -> tagged("feature", "feature" to reaction.feature.toString().stored)
     }
 
-    fun Fields.reaction(): Reaction = oneOf(REACTIONS)
+    fun Fields.reaction(): Reaction = oneOf(reactions)
 
     /** A roll's step as a Luck Point is asked before it: one of those that roll a D20 Test a point may go on. */
     fun lucked(frame: DndFrame.Lucked): Stored.Record = nested(frame)
 
-    fun Fields.lucked(): DndFrame.Lucked = value(IS) { LUCKED[it] }(this)
+    fun Fields.lucked(): DndFrame.Lucked = value(IS) { luckedSteps[it] }(this)
 
-    private val LUCKED: Map<String, (Fields) -> DndFrame.Lucked> = mapOf(
+    private val luckedSteps: Map<String, (Fields) -> DndFrame.Lucked> = mapOf(
         "takeAction" to { fields -> DndFrame.TakeAction(fields.actor("actor"), fields.record("choice", choices::read), fields.luck()) },
         "concentrationSave" to { fields -> DndFrame.ConcentrationSave(fields.actor("actor"), fields.dc("dc"), fields.luck()) },
         "savesAgainst" to { fields -> fields.savesAgainst() },
@@ -472,7 +477,7 @@ internal class FrameRecords(
         "legendaryMoment" to { fields -> DndFrame.LegendaryMoment(fields.actor("after"), fields.luck()) },
     )
 
-    private val DAMAGED: Map<String, (Fields) -> Trigger.Damaged> = mapOf(
+    private val damagedTriggers: Map<String, (Fields) -> Trigger.Damaged> = mapOf(
         // Damage taken that sets off a Reaction is at least 1.
         "damaged" to { fields ->
             val amount = fields.whole("amount").also { require(it >= 1) { "Damage taken is at least 1: $it" } }
@@ -480,30 +485,40 @@ internal class FrameRecords(
         },
     )
 
-    private val targetedTriggers: Map<String, (Fields) -> Trigger.Targeted> = mapOf(
+    private val queuedTriggers: Map<String, (Fields) -> Trigger.Queued> = mapOf(
         "targeted" to { fields -> Trigger.Targeted(fields.actor("target"), fields.actor("source"), fields.value("spell", ::spellId)) },
+        "damageRolled" to { fields ->
+            val parts = fields.list(
+                "parts",
+                Item.record { part -> Trigger.DamageRolled.Part(part.value("type") { named(DamageType.entries, it) }, part.whole("amount")) },
+            )
+            Trigger.DamageRolled(fields.actor("bearer"), fields.actor("source"), parts, fields.record("hit") { it.applyHit() })
+        },
     )
 
-    private val TRIGGERS: Map<String, (Fields) -> Trigger> = DAMAGED + targetedTriggers + mapOf(
+    private val triggers: Map<String, (Fields) -> Trigger> = damagedTriggers + queuedTriggers + mapOf(
         "hit" to { fields -> Trigger.Hit(fields.record("hit") { it.applyHit() }, fields.whole("total"), fields.whole("armorClass")) },
     )
 
-    private val REACTIONS: Map<String, (Fields) -> Reaction> = mapOf(
+    private val reactions: Map<String, (Fields) -> Reaction> = mapOf(
         "cast" to { fields -> Reaction.Cast(fields.value("spell", ::spellId), Spell.Level.of(fields.whole("slot"))) },
         "feature" to { fields -> Reaction.Feature(fields.value("feature", ::featureId)) },
     )
 
-    private fun applyHitFields(hit: DndFrame.ApplyHit) = arrayOf(
+    internal fun applyHitFields(hit: DndFrame.ApplyHit) = arrayOf(
         "attacker" to hit.attacker.stored, "action" to hit.action.stored, "target" to hit.target.stored,
         "critical" to hit.critical.stored, "edge" to hit.edge.name.stored,
         "withoutModifier" to hit.withoutModifier.stored, "slot" to hit.slot?.stored, "leapt" to leapt(hit.leapt),
         "type" to hit.type?.name?.stored,
+        // Written only once the attacker has used a feature on the hit, or settled on those it used.
+        "riding" to hit.riding.takeIf { it.isNotEmpty() }?.let { riding -> texts(riding.map { it.toString() }) },
+        "settled" to hit.settled.takeIf { it }?.stored,
     )
 
-    private fun Fields.applyHit() = DndFrame.ApplyHit(
+    internal fun Fields.applyHit() = DndFrame.ApplyHit(
         actor("attacker"), record("action") { it.knownAction() }, actor("target"),
         truth("critical"), value("edge") { named(Edge.entries, it) }, truth("withoutModifier"),
-        slot(), leapt(), damageType(),
+        slot(), leapt(), damageType(), listOrNull("riding", Item.value(::featureId)).orEmpty(), truthOrNull("settled") ?: false,
     )
 
     private fun spellPicked(actor: ActorId, spell: Spell.Id, slot: Spell.Level?, picked: List<ActorId>) = arrayOf(
@@ -526,7 +541,7 @@ internal class FrameRecords(
 
     private fun Fields.gearStep() = DndFrame.GearStep(whole("step"), coins("gold"), list("items", Item.value(item)))
 
-    private val CHOOSING_GEAR: Map<String, (Fields) -> DndFrame.ChoosingGear> = mapOf(
+    private val choosingGears: Map<String, (Fields) -> DndFrame.ChoosingGear> = mapOf(
         "gearStep" to { fields -> fields.gearStep() },
         "gearAtRest" to { fields -> DndFrame.GearAtRest(fields.whole("step")) },
     )
