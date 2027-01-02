@@ -17747,6 +17747,11 @@ area, and a monster's emanation.
     writes that and "each creature" alike.
   - Demons save against the vrock's Stunning Screech, where they are printed to succeed.
   - It is used only where the monster sees a foe in it.
+  - It takes the whole action, where the doppelganger's Unsettling Visage and the sphinx of valor's Roar are printed in
+    their Multiattack beside its strikes: Multiattack's routines wait on #337.
+- **A limit from before the lane.** An area is never aimed at the creature that charmed the monster, but may still catch
+  it, as every area on main does. No spell a hero can cast leaves a monster Charmed yet, so nothing shipped meets it;
+  whoever plays the first one must spare the charmer from a damaging area.
 
 ### What stays told
 
@@ -17787,7 +17792,8 @@ area, and a monster's emanation.
 - **From the validator's first round**, each now killed: the monster not counted among its own side, an area aimed at
   the creature that charmed it, and a foe that only another aim catches not offered (`MonsterAreaAimTest`); an area from
   the caster for some kinds of creature played on everyone (`ConeAndLineSpellReadTest`). From its fourth: every hero's
-  line laid 5 feet wide by the rules (`ConeAndLineCastTest`).
+  line laid 5 feet wide by the rules (`ConeAndLineCastTest`). From its fifth: an emanation spread from one corner of its
+  maker's square, any of the four (`MonsterEmanationSaveTest`, now with two layouts of walls).
 - **Names told again.** Tests and comments that said no cone or line from a caster plays, or that any area from one is
   aimed at a neighbour, say so now of a cube, a sphere or an emanation alone (`AimsTest`, `SeenTargetsReadTest`,
   `ThunderwaveReadTest`).

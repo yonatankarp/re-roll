@@ -66,6 +66,9 @@ private fun DndState.aimedAt(monster: Actor, action: Monster.SaveAction, ruleboo
 // vrock, whose side alone has demons), upgrade when the data writes whom a save spares.
 // shortcut: a sphinx of valor roars once a day with its First Roar, though printed to roar three times, the Second and
 // the Third worse (weaker), as the data writes the First alone, upgrade when it writes the other two.
+// shortcut: an emanation takes the whole action, though a doppelganger's Unsettling Visage and a sphinx of valor's Roar
+// are printed as a part of their Multiattack beside its strikes (weaker), upgrade when a Multiattack plays as the
+// routine it prints (#337).
 internal fun DndState.caughtAiming(monster: Actor, action: Monster.SaveAction, place: Int, foe: Actor, rulebook: Rulebook): List<Actor> {
     val area = areaAiming(monster, action, foe) ?: return emptyList()
     val from = spreadsFrom(monster, action, foe) ?: return emptyList()

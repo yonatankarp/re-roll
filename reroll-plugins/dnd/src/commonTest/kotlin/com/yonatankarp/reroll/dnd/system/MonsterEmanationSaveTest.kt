@@ -113,14 +113,19 @@ class MonsterEmanationSaveTest {
 
     @Test
     fun `an emanation spreads from anywhere on its maker's square, so a line along a wall's face reaches a creature past it`() {
-        // Given: a wall on 12,10 between the howler and a goblin on 13,10, with a line from the howler's north-east
-        // corner along the wall's top edge to the goblin's north-west corner
-        val walled = groundWith(walls = setOf(Square(12, 10)))
-        val fight = theHowlerAmong(thePlayer(SRD_FIGHTER) to Square(11, 10), aGoblin() to Square(13, 10), terrain = walled)
-        val expected = listOf(PLAYER, GOBLIN)
+        // Given: walls two squares long between the howler and a goblin on 13,10, one leaving open only the line along
+        // the top of their row, from the howler's northern corners, the other only the line along its foot, from its
+        // southern corners, so no one corner reaches the goblin past both
+        val walls = mapOf(
+            "open along the top" to setOf(Square(12, 10), Square(12, 11)),
+            "open along the foot" to setOf(Square(12, 9), Square(12, 10)),
+        )
+        val expected = walls.mapValues { listOf(PLAYER, GOBLIN) }
 
         // When
-        val actual = fight.caughtBy(HOWL, PLAYER)
+        val actual = walls.mapValues { (_, squares) ->
+            theHowlerAmong(thePlayer(SRD_FIGHTER) to Square(11, 10), aGoblin() to Square(13, 10), terrain = groundWith(walls = squares)).caughtBy(HOWL, PLAYER)
+        }
 
         // Then
         assertEquals(expected, actual)
