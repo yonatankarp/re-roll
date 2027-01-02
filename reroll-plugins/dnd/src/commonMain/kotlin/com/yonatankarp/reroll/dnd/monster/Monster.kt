@@ -575,9 +575,6 @@ class Monster(
             require(this.riders.none { it is Rider.DamageAtItsTurnEnd } || (this.riders.size == 1 && this.afflicts.isEmpty())) {
                 "A failed save that deals damage later leaves nothing else"
             }
-            require(
-                this.riders.filterIsInstance<Rider.HeldStill>().all { held -> this.afflicts.any { it.condition == held.whileIt && it.failedBy == null } },
-            ) { "A failed save holds a creature still only with a condition it gives on every failure" }
         }
 
         /** What a failure leaves on the target besides its damage and its conditions. */
@@ -587,9 +584,6 @@ class Monster(
 
             /** Its Hit Point maximum is lower by the damage the save dealt it until it finishes a Long Rest, as a wight's Life Drain leaves. */
             data object LowersItsMaxHp : Rider
-
-            /** Its Speed is 0 for as long as it has the condition [whileIt] from the same save, as Hypnotic Pattern leaves. */
-            data class HeldStill(val whileIt: Condition) : Rider
         }
     }
 

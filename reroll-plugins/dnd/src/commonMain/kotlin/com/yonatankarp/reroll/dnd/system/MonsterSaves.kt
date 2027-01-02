@@ -201,7 +201,7 @@ internal fun DndState.leftBy(giver: Actor, place: Int, save: Monster.Save, targe
     // A condition tied to another is not given to a creature immune to that other, which it would end with at once.
     val afflicts = save.afflicts.filter { saving.takes(it, rulebook) }.filterNot { saving.worseAlready(it, source, giver) }
     val conditions = afflicts.groupBy({ it.failedBy }, { DndEvent.EffectAdded(target, afflictionOf(giver, source, save, it, target)) })
-    val riders = save.riders.mapNotNull { riderOf(giver, source, save, it, afflicts, target) }.map { DndEvent.EffectAdded(target, it) }
+    val riders = save.riders.mapNotNull { riderOf(giver, source, it) }.map { DndEvent.EffectAdded(target, it) }
     val given = if (riders.isEmpty()) conditions else conditions + (null to conditions[null].orEmpty() + riders)
     val spared = listOfNotNull(save.immunity?.let { DndEvent.EffectAdded(target, immunityOf(giver, place, it)) })
     return given to spared
@@ -225,24 +225,12 @@ private fun Actor.worseAlready(given: Monster.Afflict, source: ActiveEffect.Sour
 internal fun Monster.Save.drainFrom(place: Int): ActiveEffect.Source? =
     ActiveEffect.Source.ofPrinted(place).takeIf { Monster.Save.Rider.LowersItsMaxHp in riders }
 
-// What [rider] of [giver]'s [save], [source], leaves on [target] that failed it, given the conditions it [afflicts] the
-// target with: damage at the end of the target's turn until the end of the giver's next one, or a Speed of 0 lasting
-// and ending as the condition it is held with does, where the target has that. A maximum lowered is the damage's own
-// ([maxHpLowered]).
-private fun DndState.riderOf(
-    giver: Actor,
-    source: ActiveEffect.Source,
-    save: Monster.Save,
-    rider: Monster.Save.Rider,
-    afflicts: List<Monster.Afflict>,
-    target: ActorId,
-): ActiveEffect? = when (rider) {
+// What [rider] of [giver]'s save, [source], leaves on a target that failed it: damage at the end of the target's turn
+// until the end of the giver's next one. A maximum lowered is the damage's own ([maxHpLowered]).
+private fun riderOf(giver: Actor, source: ActiveEffect.Source, rider: Monster.Save.Rider): ActiveEffect? = when (rider) {
     is Monster.Save.Rider.DamageAtItsTurnEnd -> ActiveEffect(
         source, giver.id, ActiveEffect.What.Changes(Modifier.DamageAtTurnEnd(rider.dice, rider.type)), ActiveEffect.Lasts.UntilCastersNextTurnEnds,
     )
-    is Monster.Save.Rider.HeldStill -> afflicts.find { it.condition == rider.whileIt }?.let {
-        afflictionOf(giver, source, save, it, target).copy(what = ActiveEffect.What.Changes(Modifier.CannotMove), endsWith = rider.whileIt)
-    }
     Monster.Save.Rider.LowersItsMaxHp -> null
 }
 
@@ -273,7 +261,7 @@ private fun DndState.immunityOf(giver: Actor, place: Int, immunity: Monster.Immu
     val of = if (immunity.kin) Modifier.ImmuneAfterSave.Of.Kin(checkNotNull(giver.statBlockId) { "Only a stat block forces a printed save" }, place) else Modifier.ImmuneAfterSave.Of.Giver(place)
     val hours = immunity.minutes / MINUTES_AN_HOUR
     // shortcut: an immunity under an hour ends with its fight, upgrade when time between fights counts minutes.
-    val runsOut = if (hours >= 1) null else ActiveEffect.RunsOut(giver.id, checkNotNull(combat) { "A stat block forces a save in a fight" }.round + ROUNDS_A_MINUTE * immunity.minutes)
+    val runsOut = if (hours >= 1) null else ActiveEffect.RunsOut(giver.id, roundNow() + ROUNDS_A_MINUTE * immunity.minutes)
     return ActiveEffect(
         ActiveEffect.Source.ofPrinted(place), giver.id, ActiveEffect.What.Changes(Modifier.ImmuneAfterSave(of)),
         ActiveEffect.Lasts.UntilEnded, runsOut, lingers = if (hours >= 1) ActiveEffect.Lingers.Lasting(hours) else null,
@@ -288,7 +276,7 @@ private fun DndState.immunityOf(giver: Actor, place: Int, immunity: Monster.Immu
  * turns where it repeats, ended by damage or a shake where it says so, and with the condition it is tied to.
  */
 private fun DndState.afflictionOf(giver: Actor, source: ActiveEffect.Source, save: Monster.Save, afflict: Monster.Afflict, target: ActorId): ActiveEffect {
-    val kept = keptFor(afflict.lasts, giver.id, target, afflict.shaken)
+    val kept = keptFor(afflict.lasts, ActiveEffect.RunsOut(giver.id, roundNow()), target, afflict.shaken)
     return ActiveEffect(
         source, giver.id, ActiveEffect.What.Has(afflict.condition), kept.lasts, kept.runsOut,
         endsOnDamage = afflict.endsOnDamage,
@@ -312,7 +300,8 @@ internal fun DndState.worseOfAStatBlock(first: ActiveEffect, condition: Conditio
     val giver = actors[first.caster] ?: return null
     val worse = giver.saveActionOf(KnownAction.Id.Printed(place), rulebook)?.save?.afflicts
         ?.find { first.what == ActiveEffect.What.Has(it.condition) }?.worse?.takeIf { it.condition == condition } ?: return null
-    val kept = keptFor(worse.lasts, giver.id, target, first.shaken)
+    // The save made again ends the target's turn, so its minutes are counted from the end of that turn.
+    val kept = keptFor(worse.lasts, ActiveEffect.RunsOut(target, roundNow(), atItsTurnEnd = true), target, first.shaken)
     return ActiveEffect(
         first.source, giver.id, ActiveEffect.What.Has(condition), kept.lasts, kept.runsOut,
         endsOnDamage = worse.endsOnDamage, shaken = first.shaken, lingers = kept.lingers,
@@ -323,10 +312,12 @@ internal fun DndState.worseOfAStatBlock(first: ActiveEffect, condition: Conditio
 // lingers, if it does.
 private class Keeping(val lasts: ActiveEffect.Lasts, val runsOut: ActiveEffect.RunsOut?, val lingers: ActiveEffect.Lingers?)
 
-// How long what [giver]'s stat block leaves on [target] is kept, where it lasts as [lasting] says, one that can be
-// [shaken] off or not.
-private fun DndState.keptFor(lasting: Monster.Lasting, giver: ActorId, target: ActorId, shaken: Boolean): Keeping {
-    val round = checkNotNull(combat) { "A stat block forces a save in a fight" }.round
+// The round of the fight a stat block forces its save in.
+private fun DndState.roundNow(): Int = checkNotNull(combat) { "A stat block forces a save in a fight" }.round
+
+// How long what a stat block leaves on [target] is kept, where it lasts as [lasting] says, its minutes counted from the
+// moment of the fight it is [givenAt], one that can be [shaken] off or not.
+private fun DndState.keptFor(lasting: Monster.Lasting, givenAt: ActiveEffect.RunsOut, target: ActorId, shaken: Boolean): Keeping {
     val moment = untilAMoment(lasting, target)
     return when (lasting) {
         Monster.Lasting.UntilItsNextTurnStarts, Monster.Lasting.UntilItsNextTurnEnds, Monster.Lasting.UntilTheTargetsNextTurnEnds,
@@ -335,7 +326,7 @@ private fun DndState.keptFor(lasting: Monster.Lasting, giver: ActorId, target: A
             Keeping(checkNotNull(moment).first, moment.second, null)
         is Monster.Lasting.Minutes -> Keeping(
             if (lasting.concentration) ActiveEffect.Lasts.WhileConcentrating else ActiveEffect.Lasts.UntilEnded,
-            ActiveEffect.RunsOut(giver, round + ROUNDS_A_MINUTE * lasting.minutes),
+            givenAt.copy(round = givenAt.round + ROUNDS_A_MINUTE * lasting.minutes),
             // shortcut: an hour's condition counts whole hours past the fight, rounded down, and one under an hour ends with
             // the fight (weaker), upgrade when time between fights counts minutes.
             // shortcut: a condition another creature can shake off ends with the fight (weaker), upgrade when the time

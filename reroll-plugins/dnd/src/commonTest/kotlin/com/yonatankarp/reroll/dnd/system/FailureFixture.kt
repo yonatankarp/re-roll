@@ -36,8 +36,7 @@ val A_BREATHER_OF_STONE: ContentId = requireNotNull(ContentId.parse("test:monste
  * The id of the stat block whose failures leave more than conditions: a Blast (Constitution, 1d8 Thunder, half on a
  * success, a Construct's with Disadvantage) and the same Blast in a 10-foot Sphere, an Acid Ball (Dexterity, 1d4 Acid,
  * half on a success, 2d4 more at the end of its turn), a Life Drain (Constitution, 1d8 Necrotic, half on a success, and as much off its
- * maximum), the same Life Drain in a 10-foot Sphere, and a Pattern (Wisdom, Charmed for 1 minute while it concentrates, ended by damage
- * or a shake, Incapacitated and with a Speed of 0 while Charmed).
+ * maximum), and the same Life Drain in a 10-foot Sphere.
  */
 val A_RUINER: ContentId = requireNotNull(ContentId.parse("test:monster/ruiner"))
 
@@ -49,14 +48,6 @@ val A_SHRUB: ContentId = requireNotNull(ContentId.parse("test:monster/shrub"))
 
 /** A creature immune to the Charmed condition. */
 val THE_UNCHARMED: ContentId = requireNotNull(ContentId.parse("test:monster/uncharmed"))
-
-private val CHARMED = Monster.Afflict(Condition.Charmed, Monster.Lasting.Minutes(1, concentration = true), endsOnDamage = true, shaken = true)
-
-private val THE_PATTERN = Monster.Save(
-    Ability.Wisdom, Dc.of(13), emptyList(), halved = false,
-    listOf(CHARMED, CHARMED.copy(condition = Condition.Incapacitated, endsWith = Condition.Charmed)),
-    riders = listOf(Monster.Save.Rider.HeldStill(Condition.Charmed)),
-)
 
 /** The stat blocks made up for what a failed save does, and those made up to fail one, by their ids. */
 val FAILURE_MAKERS: Map<Monster.Id, Monster> = mapOf(
@@ -90,7 +81,6 @@ val FAILURE_MAKERS: Map<Monster.Id, Monster> = mapOf(
         ),
         aLifeDrain(area = null),
         aLifeDrain(area = Monster.SaveAction.Area.Sphere(10)),
-        Monster.SaveAction("Pattern", 60, THE_PATTERN),
     ),
     Monster.Id(A_LARGE_CONSTRUCT) to aFailureMaker(type = CreatureType.Construct, size = Size.Large),
     Monster.Id(A_SHRUB) to aFailureMaker(type = CreatureType.Plant),

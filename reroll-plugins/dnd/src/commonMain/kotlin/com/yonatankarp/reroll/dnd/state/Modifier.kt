@@ -107,7 +107,10 @@ sealed interface Modifier {
         override val summary: ModifierSummary get() = ModifierSummary(armorClassBonus = bonus)
     }
 
-    /** Its Hit Point maximum is [bonus] higher while the effect lasts, once however many such effects one source leaves. */
+    /**
+     * Its Hit Point maximum is [bonus] higher while the effect lasts, or lower where [bonus] is below zero, once however
+     * many such effects one source leaves.
+     */
     data class MaxHpBonus(val bonus: Int) : Modifier {
         override val summary: ModifierSummary get() = ModifierSummary(maxHpBonus = bonus)
     }

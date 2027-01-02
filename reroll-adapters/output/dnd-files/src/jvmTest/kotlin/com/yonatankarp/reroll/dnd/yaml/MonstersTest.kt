@@ -239,9 +239,9 @@ class MonstersTest {
     }
 
     @Test
-    fun `the area save actions the srd ships play by their shapes, 42 cones, 25 lines, 18 spheres and a cube`() {
+    fun `the area save actions the srd ships play by their shapes, 42 cones, 25 lines and 18 spheres`() {
         // Given
-        val expected = mapOf("Cone" to 42, "Line" to 25, "Sphere" to 18, "Cube" to 1)
+        val expected = mapOf("Cone" to 42, "Line" to 25, "Sphere" to 18)
 
         // When
         val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }

@@ -259,10 +259,6 @@ classDiagram
         +dice: DiceExpression
         +type: DamageType
     }
-    class `Monster.Save.Rider.HeldStill` {
-        <<data>>
-        +whileIt: Condition
-    }
     class `Monster.Save.Rider.LowersItsMaxHp` {
         <<data object>>
     }
@@ -384,7 +380,6 @@ classDiagram
     `Monster.Printed` <|.. `Monster.SureAction`
     `Monster.Printed` <|.. `Monster.Told`
     `Monster.Save.Rider` <|.. `Monster.Save.Rider.DamageAtItsTurnEnd`
-    `Monster.Save.Rider` <|.. `Monster.Save.Rider.HeldStill`
     `Monster.Save.Rider` <|.. `Monster.Save.Rider.LowersItsMaxHp`
     `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Cone`
     `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Cube`

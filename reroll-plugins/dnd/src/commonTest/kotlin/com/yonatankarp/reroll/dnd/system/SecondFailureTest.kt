@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
@@ -8,6 +9,7 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -64,7 +66,7 @@ class SecondFailureTest {
         // Given
         val petrified = ActiveEffect(
             breathing(STONE_BREATH), THE_RUIN, ActiveEffect.What.Has(Condition.Petrified), ActiveEffect.Lasts.UntilEnded,
-            ActiveEffect.RunsOut(THE_RUIN, 12),
+            ActiveEffect.RunsOut(ALLY, 12, atItsTurnEnd = true),
         )
         val expected = listOf(
             aSaveAgainstTheBreath(12), DndEvent.EffectEnded(ALLY, breathing(STONE_BREATH), THE_RUIN),
@@ -97,7 +99,7 @@ class SecondFailureTest {
         // Given
         val asleep = ActiveEffect(
             breathing(SLEEP_BREATH), THE_RUIN, ActiveEffect.What.Has(Condition.Unconscious), ActiveEffect.Lasts.UntilEnded,
-            ActiveEffect.RunsOut(THE_RUIN, 11), endsOnDamage = true, shaken = true,
+            ActiveEffect.RunsOut(ALLY, 11, atItsTurnEnd = true), endsOnDamage = true, shaken = true,
         )
         val expected = listOf(
             aSaveAgainstTheBreath(5), DndEvent.EffectEnded(ALLY, breathing(SLEEP_BREATH), THE_RUIN),
@@ -132,6 +134,37 @@ class SecondFailureTest {
 
         // When
         val actual = petrified.ruinedBy(STONE_BREATH, ALLY, 5)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a creature petrified by one breather is restrained by the breath of another`() {
+        // Given
+        val petrified = worseOffFrom(STONE_BREATH)
+        val another = fighter(ActorId("another"), Actor.Side.Enemy, hp = 30, statBlock = A_BREATHER_OF_STONE)
+        val save = checkNotNull(another.saveActionOf(KnownAction.Id.Printed(STONE_BREATH), ARENA_RULEBOOK)).save
+        val expected = listOf(ActorId("another") to Condition.Restrained)
+
+        // When
+        val actual = petrified.leftBy(another, STONE_BREATH, save, ALLY, ARENA_RULEBOOK).first.values.flatten()
+            .filterIsInstance<DndEvent.EffectAdded>().map { it.effect.caster to (it.effect.what as? ActiveEffect.What.Has)?.condition }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a petrified creature stays so through its last turn of the minute and is free as that turn ends`() {
+        // Given
+        val petrified = worseOffFrom(STONE_BREATH)
+        val expected = listOf(listOf(Condition.Petrified), emptyList())
+
+        // When
+        val actual = listOf(10, 11).map { round ->
+            petrified.atTurnOf(ALLY, round).let { it.afterAll(it.endingTheTurn()) }.conditionsOfTheCompanion()
+        }
 
         // Then
         assertEquals(expected, actual)

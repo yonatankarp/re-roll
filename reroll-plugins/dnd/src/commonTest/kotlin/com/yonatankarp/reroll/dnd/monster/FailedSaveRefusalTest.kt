@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 // What a stat block's failed save may leave together: a maximum is lowered by damage the save deals, later damage comes
-// alone, a Speed of 0 is held with a condition every failure gives, and a second failure needs a save made again.
+// alone, and a second failure needs a save made again.
 
 private val NECROTIC = listOf(printed("1d8", null, DamageType.Necrotic))
 private val LATER = Monster.Save.Rider.DamageAtItsTurnEnd(DiceExpression.of("2d4"), DamageType.Acid)
@@ -44,21 +44,6 @@ class FailedSaveRefusalTest {
         val actual = listOf(
             refusalOf(NECROTIC, listOf(CHARMED), LATER),
             refusalOf(NECROTIC, emptyList(), LATER, Monster.Save.Rider.LowersItsMaxHp),
-        )
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a speed of 0 held with a condition not given, or given only on some failures, is refused`() {
-        // Given
-        val expected = List(2) { "A failed save holds a creature still only with a condition it gives on every failure" }
-
-        // When
-        val actual = listOf(
-            refusalOf(NECROTIC, emptyList(), Monster.Save.Rider.HeldStill(Condition.Charmed)),
-            refusalOf(NECROTIC, listOf(CHARMED.copy(failedBy = 5)), Monster.Save.Rider.HeldStill(Condition.Charmed)),
         )
 
         // Then

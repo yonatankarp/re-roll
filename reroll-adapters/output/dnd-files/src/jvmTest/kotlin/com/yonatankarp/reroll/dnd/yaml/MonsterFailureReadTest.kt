@@ -14,9 +14,9 @@ import kotlin.test.assertEquals
 // What a failure against a stat block's save action leaves beside its damage and plain conditions, as SRD 5.2.1 prints
 // it: a worse condition on a second failure (the gorgon's and the brass and silver dragons' breaths), a condition only
 // for a creature no larger than a size (the gladiator's Shield Bash), damage at the end of the target's next turn (the
-// black dragons' Vitriolic Sphere), a lowered Hit Point maximum (the wight's Life Drain) and a Speed of 0 while it has a
-// condition (the incubus's Hypnotic Pattern); and the types of creature whose save goes worse (the blue dragons'
-// Shatter). Whatever of it the rules do not play is told and leaves the action out.
+// black dragons' Vitriolic Sphere) and a lowered Hit Point maximum (the wight's Life Drain); and the types of creature
+// whose save goes worse (the blue dragons' Shatter). Whatever of it the rules do not play is told and leaves the action
+// out, as the incubus's Hypnotic Pattern is, which only a creature that can see it saves against.
 
 private fun aBreath(onFail: String, damage: String = "[]", edges: String = "") =
     "{ name: Breath, activation: { cost: [action], targeting: { creatures: 1, range: 60, side: enemy }, resolution: { kind: save, " +
@@ -31,8 +31,8 @@ private const val ACID_LATER =
 private fun restrained(rest: String) =
     "{ kind: applyCondition, condition: restrained, duration: { minutes: 1 }, repeatSave: true, $rest }"
 
-private fun stopped(limit: String = "speed: none", rest: String = ", endsWith: charmed") =
-    "{ kind: modifier, modifier: { kind: actionLimit, $limit }, duration: { minutes: 1 }$rest }"
+private const val HELD_STILL =
+    "{ kind: modifier, modifier: { kind: actionLimit, speed: none }, duration: { minutes: 1 }, endsWith: charmed }"
 
 private fun readWith(breath: String) = aMonsterWith("actions: [$A_CLAW, $breath]")
 
@@ -133,12 +133,12 @@ class MonsterFailureReadTest {
     }
 
     @Test
-    fun `the incubus's pattern stops its target while it is charmed`() {
+    fun `the incubus casts no pattern, which creatures that can't see it would save against too`() {
         // Given
-        val expected = listOf<Monster.Save.Rider>(Monster.Save.Rider.HeldStill(Condition.Charmed))
+        val expected = emptySet<Int>()
 
         // When
-        val actual = shippedSave("incubus", 1).riders
+        val actual = shipped<MonsterEntry>("srd52:monster/incubus").monster.saveActions.keys
 
         // Then
         assertEquals(expected, actual)
@@ -179,15 +179,17 @@ class MonsterFailureReadTest {
                 aBreath(ACID_LATER.replace("yourNextTurnEnd", "yourNextTurnStart"), SOME_DAMAGE) to
                     listOf(NotPlayedYet(at("onFail.0.duration"), "duration"))
                 ),
-            "a halved speed" to (aBreath("$CHARMED, ${stopped("speed: half")}") to listOf(NotPlayedYet(at("onFail.1.modifier.speed"), "half"))),
-            "a stop with no reactions" to (
-                aBreath("$CHARMED, ${stopped("speed: none, noReactions: true")}") to
-                    listOf(NotPlayedYet(at("onFail.1.modifier.noReactions"), "noReactions"))
+            "later damage that damage ends" to (
+                aBreath(ACID_LATER.replace("yourNextTurnEnd }", "yourNextTurnEnd }, endsOnDamage: true"), SOME_DAMAGE) to
+                    listOf(NotPlayedYet(at("onFail.0.endsOnDamage"), "endsOnDamage"))
                 ),
-            "a stop held with nothing" to (aBreath("$CHARMED, ${stopped(rest = "")}") to listOf(NotPlayedYet(at("onFail.1.modifier"), "actionLimit"))),
-            "a stop held with a condition not given" to (aBreath("{ kind: applyCondition, condition: frightened, duration: { minutes: 1 } }, ${stopped()}") to listOf(NotPlayedYet(at("onFail"), "onFail"))),
+            "a speed of 0 while charmed" to (aBreath("$CHARMED, $HELD_STILL") to listOf(NotPlayedYet(at("onFail.1"), "actionLimit"))),
             "a people's save" to (
                 aBreath("", SOME_DAMAGE, ", edges: [{ creatureTypes: [elf], roll: disadvantage }]") to
+                    listOf(NotPlayedYet(at("edges.0.creatureTypes"), "creatureTypes"))
+                ),
+            "a people's save beside a type's" to (
+                aBreath("", SOME_DAMAGE, ", edges: [{ creatureTypes: [undead, elf], roll: disadvantage }]") to
                     listOf(NotPlayedYet(at("edges.0.creatureTypes"), "creatureTypes"))
                 ),
             "a type's save that succeeds" to (

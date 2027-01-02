@@ -17675,9 +17675,7 @@ spell's level or higher per casting).
 What a failed save leaves besides its damage and its plain conditions, for stat blocks' save actions and for spells.
 No event, frame, save record or view is new: each piece is an effect the saves already hold. AC and DC stay hidden.
 
-- **Slices 1 and 3, a Speed of 0 and a charm's end.** A stat block's `actionLimit` of `speed: none` alone, tied to a
-  condition the same failure gives (`endsWith`), leaves `CannotMove`, lasting, ended by damage or a shake and ended with
-  that condition as the condition itself is (`Monster.Save.Rider.HeldStill`): the incubus's Hypnotic Pattern. A spell's
+- **Slice 3, a charm's end.** A spell's
   condition that no save ends but damage does (`endsOnDamage` without `repeatSave`) plays as `Afflicts.savesAgain =
   false`, and a save's `advantage` for a creature its caster is fighting plays where the failure gives one condition
   alone, since every foe a fight's spell strikes is fought: Animal Friendship, Charm Person and Charm Monster. An area's
@@ -17689,7 +17687,7 @@ No event, frame, save record or view is new: each piece is an effect the saves a
   Blinded (its `disperse` stays told). One kept or ended any other way, Prone and Grappled are told.
 - **Slice 5, second failures and edges.** `secondFailure` beside `repeatSave` gives a worse condition in place of the
   first when the save made again fails (`Afflict.Worse`), for its own time and ended by its own damage flag, a shake
-  ending it where one ended the first, with no more saves: the gorgon's Petrifying Breath, the brass dragons' Sleep
+  ending it where one ended the first, its minutes counted from the end of the turn it is given in, with no more saves: the gorgon's Petrifying Breath, the brass dragons' Sleep
   Breath and the silver dragons' Paralyzing Breath. How long it lasts is read off the giver's stat block when the save
   fails, so nothing more is saved. A creature that has the worse condition is not given the first again, which a later
   success would end both with. `edges` of types of creature that save with Disadvantage or fail unrolled play
@@ -17717,7 +17715,10 @@ No event, frame, save record or view is new: each piece is an effect the saves a
     for up to a minute; a Petrified one lasts the minute srd52 writes, where the text gives no end.
   - A second failure once the giver is gone from the fight leaves nothing, as its stat block says how long.
   - The tactics weigh a spell's new riders at nothing, so they never cast for them.
-- **Stays told.** Slow's, a copper dragon's, a stone golem's, a dretch's and Gaseous Form's other limits (one action, no
+- **Stays told.** Slice 1, a Speed of 0 held with a condition: only the incubus's Hypnotic Pattern has it alone, and
+  only a creature that can see the pattern saves against it, which srd52's data does not write. Played as written there,
+  a Blinded creature would save too (stronger), so the action is told (`shortcut:`) until the data writes the sight.
+  Slow's, a copper dragon's, a stone golem's, a dretch's and Gaseous Form's other limits (one action, no
   Reactions, half Speed) and the cultist fanatic's Command need modifiers no save record holds, or are Command's. So do
   `outlined`, `mark`, a bonus or Disadvantage kept, and Warding Bond's end when its caster is Incapacitated or the two
   are apart. `saveOnDamage` without Advantage comes only beside `controlled` (lane CC). `hpAtMost` and a cure of
@@ -17728,7 +17729,8 @@ No event, frame, save record or view is new: each piece is an effect the saves a
 - **Measured.** srd52's spells: 50 play whole (43 before), 10 with a piece told (14) and 279 not at all (282). 2217
   pieces not played (2218): an `actionLimit`'s pieces are now told one by one. The defeat bands did not move.
 - **Tests.** `SecondFailureTest`, `SaveEdgeTest`, `FailedSaveSizeTest`, `FailedSaveLaterDamageTest`, `MaxHpDrainTest`,
-  `HeldStillTest`, `FailedSaveSpellTest`, `FailedSaveRefusalTest`, `MonsterFailureReadTest`, `SpellFailureReadTest`.
-- **Mutation.** 44 defects planted, all killed; four lived at first (a Speed of 0 left to a creature immune to the charm,
-  a spell's condition left to one immune to it, a spell's later damage at another time, a Short Rest lifting a lowered
-  maximum) and have a test each.
+  `FailedSaveSpellTest`, `FailedSaveRefusalTest`, `MonsterFailureReadTest`, `SpellFailureReadTest`.
+- **Mutation.** 45 defects planted in what plays, all killed. Six lived at first and have a test each: a spell's
+  condition left to a creature immune to it, a spell's later damage at another time, a Short Rest lifting a lowered
+  maximum, and three a validator planted or asked for (the worse condition counted against any giver, an edge naming a
+  people beside a type, later damage that damage ends).

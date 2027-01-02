@@ -298,7 +298,8 @@ class Spell(
          * A saving throw of [ability] against the caster's spell save DC, made by up to [targets] foes, and by
          * [moreTargets] more for each level of a higher slot, each chosen by the caster and kept [together] where it
          * says so; or by every creature an [area] catches: a failure does what [onFail] says, a success nothing unless
-         * the failure's damage is [OnFail.Damages.halved].
+         * the failure's damage is [OnFail.Damages.halved]. It is made with [advantage] where it says so, and goes worse for
+         * the creatures its [edges] name.
          */
         class Save(
             val ability: Ability,

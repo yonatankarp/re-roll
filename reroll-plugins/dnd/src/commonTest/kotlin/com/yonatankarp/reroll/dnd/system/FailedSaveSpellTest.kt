@@ -159,10 +159,7 @@ class FailedSaveSpellTest {
         val expected = listOf(saving(Ability.Wisdom, 9, setAside = 5), DndEvent.EffectAdded(THE_RUIN, charmed))
 
         // When
-        val actual = theWizardFacing(A_CHARM).cast(A_CHARM, 9, 5).map { event ->
-            // What the hour leaves past the fight is the lingering of every spell lasting one, not this charm's own.
-            if (event is DndEvent.EffectAdded) event.copy(effect = event.effect.copy(lingers = null)) else event
-        }
+        val actual = theWizardFacing(A_CHARM).cast(A_CHARM, 9, 5)
 
         // Then
         assertEquals(expected, actual)

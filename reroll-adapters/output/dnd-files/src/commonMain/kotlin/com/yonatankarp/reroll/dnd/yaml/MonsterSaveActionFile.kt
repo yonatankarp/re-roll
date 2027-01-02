@@ -103,13 +103,11 @@ private fun tiedWithin(afflicts: List<Monster.Afflict>): Boolean = afflicts.all 
 }
 
 // Whether what a failure leaves besides its conditions fits with the rest: each thing once, a maximum lowered by damage
-// the save deals, a Speed of 0 held with a condition every failure gives, and damage dealt later alone, as it ends all
-// that its source left.
+// the save deals, and damage dealt later alone, as it ends all that its source left.
 private fun leftWith(riders: List<Rider>, afflicts: List<Monster.Afflict>, damage: List<Damage>): Boolean =
     riders.distinct().size == riders.size && riders.all { rider ->
         when (rider) {
             is Rider.DamageAtItsTurnEnd -> riders.size == 1 && afflicts.isEmpty()
-            is Rider.HeldStill -> afflicts.any { it.condition == rider.whileIt && it.failedBy == null }
             Rider.LowersItsMaxHp -> damage.isNotEmpty()
         }
     }
@@ -163,14 +161,15 @@ private fun kindOf(effect: Yaml): String? {
 private class Left(val afflict: Monster.Afflict? = null, val rider: Rider? = null)
 
 // What a failure does besides the damage: each condition it gives read as [AFFLICTED] reads it, a Hit Point maximum
-// lowered by the damage (`drainMaxHp`), each modifier read as [LEFT_MODIFIER] does, and every other effect told at its
-// place by its kind, a modifier by its modifier's kind.
+// lowered by the damage (`drainMaxHp`), damage dealt later as [LATER_DAMAGE] reads it, and every other effect told at
+// its place by its kind, a modifier by its modifier's kind.
+// shortcut: a Speed of 0 while Charmed is told, and the incubus's Hypnotic Pattern with it, upgrade when the data writes
+// that only a creature that can see the pattern saves against it.
 private val FAILURES: Reads<List<Left>> = effects(
     mapOf(
         "applyCondition" to { effect, at, found -> AFFLICTED(effect, at, found)?.let { Left(afflict = it) } },
         "drainMaxHp" to Keys.map { required("kind", Values.text)?.let { Left(rider = Rider.LowersItsMaxHp) }?.takeIf { allPlayed } },
-        "lingeringDamage" to { effect, at, found -> LEFT_MODIFIER(effect, at, found)?.let { Left(rider = it) } },
-        "actionLimit" to { effect, at, found -> LEFT_MODIFIER(effect, at, found)?.let { Left(rider = it) } },
+        "lingeringDamage" to { effect, at, found -> LATER_DAMAGE(effect, at, found)?.let { Left(rider = it) } },
     ),
 )
 
