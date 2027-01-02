@@ -106,6 +106,18 @@ class WeaponMagicTest {
     }
 
     @Test
+    fun `a plus one blowgun adds one to its attack roll`() {
+        // Given
+        val expected = 1
+
+        // When
+        val actual = aBlowgunPlusOne.attack(nimbleRogue, proficient = true, twoHanded = false).plus
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a plus one blowgun adds one to its flat damage`() {
         // Given
         val expected = AttackRead(

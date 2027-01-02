@@ -51,19 +51,32 @@ private val MAGIC_RULEBOOK: Rulebook =
 
 private val MAGIC_RULES = DndSystem(MAGIC_RULEBOOK)
 
-// The same rules, the magic longsword needing attunement.
-private val ATTUNED_RULES = DndSystem(
-    when (
-        val result = Rulebook.of(
-            listOf(SRD_FIGHTER), SRD_ARMOUR, SRD_WEAPONS + (MAGIC_LONGSWORD_ID to magical(SrdEquipment.longsword)),
-            SRD_SHIELDS, SRD_MONSTERS + MADE_UP_GOBLINS,
-            items = mapOf(MAGIC_LONGSWORD_ID to Item("Humming Longsword", null, null, attunement = true)),
-        )
-    ) {
-        is Rulebook.Result.Built -> result.rulebook
-        is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
-    },
+private val MAGIC_DAGGER_ID = requireNotNull(ContentId.parse("test:item/magic-dagger"))
+
+// A dagger whose attacks are magical: 1d4 Piercing, Finesse, Light, Thrown (20/60), Nick.
+private val A_MAGIC_DAGGER = Weapon(
+    Weapon.Category.Simple, Weapon.BaseDamage.Rolled(DiceExpression.of("1d4"), DamageType.Piercing),
+    setOf(Weapon.Property.Finesse, Weapon.Property.Light, Weapon.Property.Thrown), Weapon.Range(20, 60), Weapon.Mastery.Nick,
+    magical = true,
 )
+
+// The same rules, the magic longsword and a magic dagger needing attunement.
+private val ATTUNED_RULEBOOK: Rulebook = when (
+    val result = Rulebook.of(
+        listOf(SRD_FIGHTER), SRD_ARMOUR,
+        SRD_WEAPONS + (MAGIC_LONGSWORD_ID to magical(SrdEquipment.longsword)) + (MAGIC_DAGGER_ID to A_MAGIC_DAGGER),
+        SRD_SHIELDS, SRD_MONSTERS + MADE_UP_GOBLINS,
+        items = mapOf(
+            MAGIC_LONGSWORD_ID to Item("Humming Longsword", null, null, attunement = true),
+            MAGIC_DAGGER_ID to Item("Humming Dagger", null, null, attunement = true),
+        ),
+    )
+) {
+    is Rulebook.Result.Built -> result.rulebook
+    is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
+}
+
+private val ATTUNED_RULES = DndSystem(ATTUNED_RULEBOOK)
 
 // The rules holding the SRD weapons of these [names], as the fixture copies them from the content.
 private fun rulebookWithWeapons(names: List<String>): Rulebook =
@@ -180,6 +193,19 @@ class NonmagicalAttackTest {
 
         // When
         val actual = swingWith(MAGIC_LONGSWORD_ID, MAGIC_LONGSWORD, 4, rules = ATTUNED_RULES)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a magic dagger that needs attunement thrown by a fighter not attuned to it is a nonmagical attack`() {
+        // Given
+        val fighter = thePlayer(SRD_FIGHTER).copy(inventory = Actor.Inventory(listOf(MAGIC_DAGGER_ID), emptyList()))
+        val expected = true
+
+        // When
+        val actual = fighter.attacksNonmagically(KnownAction.Id.Thrown(MAGIC_DAGGER_ID), ATTUNED_RULEBOOK)
 
         // Then
         assertEquals(expected, actual)

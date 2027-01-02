@@ -75,4 +75,17 @@ class FlaskThrownWordsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a goblin's vial thrown at hollis hides its save dc`() {
+        // Given
+        val choice = TurnChoice.UseItem(ROADSIDE_GOBLIN_1, A_STINGING_VIAL, "Stinging Vial", TurnChoice.Cast.Aim.At(ActorId.PLAYER, UNHURT_GOBLIN))
+        val expected = ChoiceGroup.Choice.Figures("Use Stinging Vial", "20 ft", null, "2d6 acid")
+
+        // When
+        val actual = figuresOf(choice, view = THE_VIAL_VIEW, actor = ROADSIDE_GOBLIN_1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

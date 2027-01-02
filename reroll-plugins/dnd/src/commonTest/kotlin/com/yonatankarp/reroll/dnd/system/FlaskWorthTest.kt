@@ -49,6 +49,21 @@ class FlaskWorthTest {
     }
 
     @Test
+    fun `a vial's worth is the goblin's share of the seven it fails to save against two times in five, less the vial`() {
+        // Given: the goblin's +2 fails DC 11 on a d20 of 1 to 8, and 2d6 deals 7 on average
+        val fight = facing(GOBLIN_WARRIOR)
+        val fighter = fight.actors.getValue(PLAYER)
+        val judge = Judge(fight, fighter, FLASK_RULEBOOK)
+        val expected = judge.hurtWorth(fight.actors.getValue(GOBLIN), 8.0 / 20 * 7.0) - Judge.AN_ITEM * judge.reference(fighter)
+
+        // When
+        val actual = fight.worthOfTheThrow()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a vial thrown at a goblin proficient in dexterity saves is a long shot`() {
         // Given
         val fight = facing(testMonster("dexterity-saving"))

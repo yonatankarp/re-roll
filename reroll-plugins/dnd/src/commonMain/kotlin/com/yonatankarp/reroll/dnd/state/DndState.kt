@@ -576,12 +576,13 @@ class DndState(
             is DndEvent.OncePerTurnUsed -> actor.copy(usedThisTurn = actor.usedThisTurn + event.mark)
             is DndEvent.ResourceSpent -> actor.copy(spent = actor.spent.plus(event.resource, event.amount))
             is DndEvent.ResourceRestored -> actor.copy(spent = actor.spent.restored(event.resource, event.restoring))
-            is DndEvent.TreasureFound -> actor.copy(
+            is DndEvent.TreasureFound -> event.stowed.fold(actor) { it, item -> it.stowedFresh(item) }.copy(
                 inventory = Actor.Inventory(actor.inventory.items + event.items, actor.inventory.stowed + event.stowed),
             )
             is DndEvent.GearChanged ->
                 actor.copy(inventory = Actor.Inventory(actor.inventory.items, event.stowed), attuned = event.attuned)
             is DndEvent.Traded -> actor.copyLeaves(event.item, 0.takeUnless { event.bought })
+                .let { if (event.stowed) it.stowedFresh(event.item) else it }
                 .copy(inventory = actor.inventory.traded(event)).fuelKeptOnlyCarried()
             is DndEvent.Rested -> actor.rested(event)
             is DndEvent.ItemUsed -> actor.copyLeaves(event.item, event.copy).copy(
@@ -719,6 +720,14 @@ private fun Actor.copyLeaves(item: ContentId, copy: Int?): Actor {
     val spent = spentFrom(item)
     if (copy > 0 && copy >= spent.size) throw Refusal("${id.value} carries no copy $copy of $item")
     return if (item in chargesSpent) spending(item, spent.filterIndexed { index, _ -> index != copy }) else this
+}
+
+// A fresh copy of [item] going into its pack, its charges placed after those of the copies stowed already: what is
+// stowed is the first copies it carries, so the count kept for each copy stays with it.
+private fun Actor.stowedFresh(item: ContentId): Actor {
+    val spent = chargesSpent[item] ?: return this
+    val stowed = inventory.stowed.count { it == item }
+    return copy(chargesSpent = chargesSpent + (item to spent.take(stowed) + 0 + spent.drop(stowed)))
 }
 
 // It with [spent] the charges spent from each copy of [item], keeping no entry where none has spent any.

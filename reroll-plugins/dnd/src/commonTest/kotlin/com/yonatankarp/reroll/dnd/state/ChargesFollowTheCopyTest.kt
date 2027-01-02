@@ -29,6 +29,11 @@ private fun carryingTwoWands(first: Int, second: Int): DndState = aRunAs(SRD_FIG
     )
 }
 
+// A run as the fighter with one humming wand at hand, having spent [spent] charges.
+private fun carryingAWandAtHand(spent: Int): DndState = aRunAs(SRD_FIGHTER).withPlayer {
+    it.copy(inventory = Actor.Inventory(listOf(A_HUMMING_WAND), emptyList()), chargesSpent = mapOf(A_HUMMING_WAND to listOf(spent)))
+}
+
 private fun DndState.wandsLeft(): List<Int> = actors.getValue(PLAYER).chargesLeft(A_HUMMING_WAND, WAND_RULEBOOK)
 
 private fun selling(bought: Boolean = false) =
@@ -54,6 +59,32 @@ class ChargesFollowTheCopyTest {
 
         // When
         val actual = carryingTwoWands(3, 1).apply(selling(bought = true)).wandsLeft()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a wand bought for the pack goes before the one at hand, which keeps its charges`() {
+        // Given: the copies stowed are the first carried
+        val expected = listOf(7, 2)
+
+        // When
+        val actual = carryingAWandAtHand(spent = 5)
+            .apply(DndEvent.Traded(PLAYER, A_PEDDLER, A_HUMMING_WAND, Coins.None, bought = true, stowed = true)).wandsLeft()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a wand found for the pack goes before the one at hand, which keeps its charges`() {
+        // Given: the copies stowed are the first carried
+        val expected = listOf(7, 2)
+
+        // When
+        val actual = carryingAWandAtHand(spent = 5)
+            .apply(DndEvent.TreasureFound(PLAYER, Coins.None, listOf(A_HUMMING_WAND), listOf(A_HUMMING_WAND))).wandsLeft()
 
         // Then
         assertEquals(expected, actual)

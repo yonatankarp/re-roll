@@ -125,6 +125,19 @@ class ScrollUseMagicDeviceTest {
     }
 
     @Test
+    fun `a level 3 cleric with use magic device and level 2 slots checks arcana for a level 2 scroll off its list`() {
+        // Given
+        val fight = facingTwoGoblins(carrying(aCleric(3).readingAnyScroll(), A_LEVEL_2_SCROLL), hurtGoblin = 4)
+        val expected = listOf(ARCANA_AGAINST_12, DndEvent.ItemUsed(PLAYER, A_LEVEL_2_SCROLL))
+
+        // When
+        val actual = fight.played(reading(AT_THE_GOBLIN, A_LEVEL_2_SCROLL, MADE_UP_MISSILE), 2, rules = SCROLL_RULES).told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a level 3 wizard with use magic device reads the level 2 scroll of its own list with no check`() {
         // Given
         val fight = facingTwoGoblins(carrying(aWizard(3).readingAnyScroll(), A_LEVEL_2_SCROLL), hurtGoblin = 4)

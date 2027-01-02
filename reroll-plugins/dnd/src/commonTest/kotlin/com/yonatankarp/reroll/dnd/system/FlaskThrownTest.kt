@@ -8,8 +8,10 @@ import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.Refusal
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 // A flask thrown in a fight: the fighter pregen (Dexterity 13, Proficiency Bonus +2, so the throw's DC is 11) on 5,5
 // beside goblin warriors (Dexterity 15, +2 to the save) of 20 Hit Points on 5,4 and 6,4. The damage is rolled first,
@@ -35,6 +37,35 @@ private fun Played.told(): List<Any> = events.filterIsInstance<Occurrence.Own<Dn
 }
 
 class FlaskThrownTest {
+    @Test
+    fun `a goblin hidden from the fighter is not offered, the other is`() {
+        // Given
+        val fight = anArena(
+            theFighterCarrying(A_STINGING_VIAL) to Square(5, 5),
+            aGoblin(hp = 20, effects = hiding(GOBLIN)) to Square(5, 4), aGoblin(GOBLIN_2, hp = 20) to Square(6, 4),
+        )
+        val expected = listOf("item:$A_STINGING_VIAL|${GOBLIN_2.value}")
+
+        // When
+        val actual = fight.throwsOffered()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a mace used as a flask is refused, as it is not thrown so`() {
+        // Given
+        val fight = inAFight(theFighterCarrying(SrdItems.mace))
+        val expected = "${SrdItems.mace} is not thrown"
+
+        // When
+        val actual = assertFailsWith<Refusal> { fight.played(throwing(SrdItems.mace, "Mace"), rules = FLASK_RULES) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a fighter with a vial at hand is offered to throw it at each goblin it sees`() {
         // Given

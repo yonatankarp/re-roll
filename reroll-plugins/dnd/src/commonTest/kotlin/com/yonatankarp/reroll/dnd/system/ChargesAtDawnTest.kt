@@ -40,6 +40,18 @@ class ChargesAtDawnTest {
     }
 
     @Test
+    fun `each copy rolls its own die, a 1 regaining two and a 4 five`() {
+        // Given
+        val expected = listOf(DndEvent.ChargesRegained(PLAYER, A_HUMMING_WAND, 0, 2), DndEvent.ChargesRegained(PLAYER, A_HUMMING_WAND, 1, 5))
+
+        // When
+        val actual = carryingWands(6, 6).chargesRegainedAtDawn(WAND_RULEBOOK, ScriptedDice(listOf(1, 4))).owned()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a copy that spent none rolls no die`() {
         // Given
         val expected = listOf(DndEvent.ChargesRegained(PLAYER, A_HUMMING_WAND, 1, 3))

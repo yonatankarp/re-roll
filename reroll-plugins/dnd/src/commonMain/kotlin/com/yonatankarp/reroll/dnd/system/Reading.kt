@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.SystemResult
 
 // Reading a Spell Scroll in a fight: the spell it holds cast without a slot, and the scroll used up once it is done.
@@ -33,7 +34,7 @@ internal fun Actor.scrollsToRead(rulebook: Rulebook): List<Pair<ContentId, Spell
         val charged = rulebook.item(scroll)?.charges != null
         rulebook.item(scroll)?.spell
             ?.takeIf { it.resolves is Spell.Resolution.Automatic.Darts }
-            ?.takeIf { if (charged) chargesLeft(scroll, rulebook).any { it > 0 } else readsAnyScroll || lists(it) }
+            ?.takeIf { if (charged) copiesToRead(scroll, rulebook).isNotEmpty() else readsAnyScroll || lists(it) }
             ?.let { scroll to it }
     }
 }
@@ -47,13 +48,15 @@ fun Actor.chargesLeft(item: ContentId, rulebook: Rulebook): List<Int> {
     return (chargesSpent[item] ?: List(inventory.items.count { it == item }) { 0 }).map { most - it }
 }
 
-// The copies to cast a charged [item]'s spell from, one for each count of charges left, the first copy with it: a
-// scroll has only its first.
+// The copies at hand to cast a charged [item]'s spell from, one for each count of charges left, the first copy with
+// it: a scroll has only its first. The copies stowed are the first it carries, as [atHand] leaves them.
 private fun Actor.copiesToRead(item: ContentId, rulebook: Rulebook): List<Int> {
     val left = chargesLeft(item, rulebook)
     if (left.isEmpty()) return listOf(0)
-    return left.withIndex().filter { it.value > 0 }.distinctBy { it.value }.map { it.index }
+    return left.withIndex().filter { it.index >= stowedCopies(item) && it.value > 0 }.distinctBy { it.value }.map { it.index }
 }
+
+private fun Actor.stowedCopies(item: ContentId): Int = inventory.stowed.count { it == item }
 
 private val Actor.readsAnyScroll: Boolean get() = build?.passives.orEmpty().any { it is Passive.AnyScroll }
 
@@ -155,7 +158,8 @@ private fun DndState.castFromCharges(
     dice: Dice,
     aimed: (Int) -> List<DndFrame.Dart.Aimed>,
 ): SystemResult<DndEvent, DndFrame, DndResume> {
-    val left = reader.chargesLeft(item, rulebook)[copy]
+    val left = reader.chargesLeft(item, rulebook).getOrNull(copy)?.takeIf { copy >= reader.stowedCopies(item) }
+        ?: throw Refusal("${reader.id.value} holds no copy $copy of $item at hand")
     val destroyed = left == 1 && charges.lastCharge == Item.Charges.LastCharge.Destroys && dice.roll(Die.D20.sides) == 1
     val spent = listOf(DndEvent.ChargesSpent(reader.id, item, copy, 1)) + listOfNotNull(DndEvent.ItemUsed(reader.id, item, copy).takeIf { destroyed })
     val aims = aimed(spell.targetsAbove(0).count)

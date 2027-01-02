@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.SystemResult
 
 /**
@@ -41,7 +42,7 @@ fun Item.Thrown.dcOf(thrower: Actor, rulebook: Rulebook): Dc = Dc.of(dc.evaluate
  */
 internal fun DndState.thrownAt(use: TurnChoice.UseItem, rulebook: Rulebook, dice: Dice): Stepped {
     val thrower = actors.getValue(use.user)
-    val thrown = checkNotNull(rulebook.item(use.item)?.thrown) { "${use.item} is not thrown" }
+    val thrown = rulebook.item(use.item)?.thrown ?: throw Refusal("${use.item} is not thrown")
     val spent = (listOf(DndEvent.ItemUsed(thrower.id, use.item)) + thrower.givenAway()).map { Occurrence.Own(it) }
     val rolled = mapOf(thrown.damage.type to thrown.damage.amount.roll(thrower.numbers(rulebook), dice, 1))
     val saved = afterOwn(spent).savedAgainst(

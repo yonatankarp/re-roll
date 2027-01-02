@@ -17991,3 +17991,71 @@ and the two new events' no-line branches in `line/OwnLines.kt`, `roll/Rolls.kt` 
   | A Long Rest regains no charges | the end of a long rest regains a wand's charges |
   | A dead member's wand regains | a dead fighter's wand regains none |
   | A copy used up takes the first copy's charges | a wand used up by its copy takes that copy's charges |
+
+#### Lane IT: the validator's findings fixed (#238, as built 2027-01-02)
+
+The validator failed lane IT at e9a01b24. What changed, in `system/Reading.kt`, `system/Throwing.kt`,
+`system/DndSystem.kt` (`applyEvent`) and `state/DndState.kt`:
+
+- **A wand in the pack was cast from (stronger than printed).** A charged item is now cast only from a copy at hand.
+  The copies stowed are the first ones carried, as `atHand` leaves them. A copy bought or found for the pack goes in
+  after those already stowed, so each count stays with its copy. Casting from a copy in the pack, or from one not
+  carried, is refused.
+- shortcut: stowing takes the first copy at hand and drawing takes the last one stowed, never a copy the player picks
+  (weaker where the player would keep the fuller wand at hand); upgrade when a change of gear names the copy.
+- shortcut: selling always takes the first copy carried, with its charges, never the one the player would pick (weaker
+  where the player would keep the fuller one); upgrade when a sale names the copy.
+- shortcut: Acid and Alchemist's Fire are thrown only at a creature, never at an object as printed (weaker); upgrade
+  when a throw can aim at an object on the fight's map.
+- **Refused, never an exception:**
+  - a `useItem` naming an item with no throw;
+  - a `read` naming a copy not carried or in the pack;
+  - a `chargesSpent` from an item that holds no charges. The fold has no rulebook, so `applyEvent` refuses it.
+  - A `chargesRegained` by such an item already was refused, as regaining more than was spent.
+- Tests:
+  - `WandAtHandTest`:
+    - with a full wand in its pack and an empty one at hand the fighter is offered no wand;
+    - the full wand drawn from the pack is offered by its own copy, the first;
+    - casting from the wand in the pack is refused;
+    - casting from a copy it does not carry is refused;
+    - the second wand destroyed by its last charge is the one taken, leaving the full first;
+    - casting from a full second wand beside one with a charge left rolls no d20 for a last charge;
+    - casting from a wand gives the hidden fighter away;
+    - a charge spent from a longsword, which holds none, is refused;
+    - a charge regained by a longsword, which spent none, is refused.
+  - `ChargesFollowTheCopyTest`:
+    - a wand bought for the pack goes before the one at hand, which keeps its charges;
+    - a wand found for the pack goes before the one at hand, which keeps its charges.
+  - `FlaskThrownTest`:
+    - a goblin hidden from the fighter is not offered, the other is;
+    - a mace used as a flask is refused, as it is not thrown so.
+  - `FlaskWorthTest`: a vial's worth is the goblin's share of the seven it fails to save against two times in five,
+    less the vial.
+  - `ChargesAtDawnTest`: each copy rolls its own die, a 1 regaining two and a 4 five.
+  - `ScrollUseMagicDeviceTest`: a level 3 cleric with use magic device and level 2 slots checks arcana for a level 2
+    scroll off its list.
+  - `NonmagicalAttackTest`: a magic dagger that needs attunement thrown by a fighter not attuned to it is a nonmagical
+    attack.
+  - `WeaponMagicTest`: a plus one blowgun adds one to its attack roll.
+  - `MagicGearBonusReadTest`: a weapons bonuses to the same roll written twice are added together.
+  - `FlaskThrownWordsTest`: a goblin's vial thrown at hollis hides its save dc.
+- Defects planted, each killed:
+
+  | Defect | Killed by |
+  |---|---|
+  | Stowed copies cast from | with a full wand in its pack and an empty one at hand the fighter is offered no wand; casting from the wand in the pack is refused |
+  | A copy not carried read by index | casting from a copy it does not carry is refused |
+  | A copy bought or found for the pack put last | a wand bought / found for the pack goes before the one at hand |
+  | A non-throw `useItem` taken | a mace used as a flask is refused |
+  | Charges spent from an item with none | a charge spent from a longsword, which holds none, is refused |
+  | `lists(spell) &&` dropped from the reading check | a level 3 cleric … checks arcana for a level 2 scroll off its list |
+  | A thrown weapon's attunement not read | a magic dagger that needs attunement thrown by a fighter not attuned to it is a nonmagical attack |
+  | Sight not read for a throw | a goblin hidden from the fighter is not offered |
+  | A foe's throw DC shown | a goblin's vial thrown at hollis hides its save dc |
+  | The first copy removed for a later one destroyed | the second wand destroyed by its last charge is the one taken |
+  | One roll at dawn for every copy | each copy rolls its own die |
+  | Hiding kept when casting from a wand | casting from a wand gives the hidden fighter away |
+  | A fired weapon's plus left off its attack roll | a plus one blowgun adds one to its attack roll |
+  | A weapon's bonuses not added up | a weapons bonuses to the same roll written twice are added together |
+  | The throw's worth halved again | a vial's worth is the goblin's share … less the vial |
+  | The last charge read from the first copy | casting from a full second wand … rolls no d20 for a last charge |

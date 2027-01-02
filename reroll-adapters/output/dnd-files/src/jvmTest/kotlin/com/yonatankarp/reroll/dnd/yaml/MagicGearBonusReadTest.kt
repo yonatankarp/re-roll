@@ -38,6 +38,18 @@ class MagicGearBonusReadTest {
     }
 
     @Test
+    fun `a weapons bonuses to the same roll written twice are added together`() {
+        // Given
+        val expected = 3 to 0
+
+        // When
+        val actual = aWeapon(", bonuses: [{ to: attack, amount: 1 }, { to: attack, amount: 2 }]").gear.plusSwung()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a weapons bonus to armor class is told at its place and its bonus to attack still plays`() {
         // Given
         val expected = Pair(1 to 0, listOf(NotPlayedYet("bonuses.1.to", "ac")))
