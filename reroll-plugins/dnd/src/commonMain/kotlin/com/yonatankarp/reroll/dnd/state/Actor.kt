@@ -319,10 +319,11 @@ class Actor(
 
         /**
          * What is still spent once [rest] is over: a Long Rest gives back every Hit Die and spell slot and every use of
-         * a form's stat block, as a stat block's uses come back on one, and either rest what it recharges of each of
-         * the features' [uses].
-         * shortcut: a Short Rest gives a form's Recharge back none, where a stat block's Recharge comes back on any rest
-         * (weaker); upgrade when a rest reads the form's recharges.
+         * a form's stat block, one it has left among them, as a stat block's uses come back on one, and either rest what
+         * it recharges of each of the features' [uses]. The stat blocks it plays now give back theirs as the rest ends
+         * (`statBlockPoolsBack`).
+         * shortcut: a Short Rest gives back none of a Recharge of a form it has left, where a stat block's Recharge comes
+         * back on any rest (weaker); upgrade when a form's pool keeps its recharge.
          */
         internal fun afterRest(rest: Rest, uses: List<Feature.Uses>): Spent {
             val kept = when (rest) {

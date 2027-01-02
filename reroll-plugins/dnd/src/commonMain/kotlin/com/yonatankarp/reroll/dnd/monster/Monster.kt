@@ -22,6 +22,7 @@ import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.dnd.grid.ground.Passage
 import com.yonatankarp.reroll.dnd.health.bloodiedAt
+import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
@@ -240,6 +241,19 @@ class Monster(
     fun actionSpending(counts: (Pool) -> Boolean): String? =
         whole.firstOrNull { printed -> usesOf(printed)?.pool?.let(counts) == true }?.name
             ?: RAMPAGE.takeIf { ownRampage?.uses?.pool?.let(counts) == true }
+
+    /**
+     * The pools of its actions of limited use, in whichever of its shapes each is printed, that finishing [rest] gives
+     * back: one that recharges after either rest, one used so many times a day after a Long Rest alone.
+     */
+    fun poolsBackAfter(rest: Rest): List<Pool> = (whole.mapNotNull(::usesOf) + listOfNotNull(ownRampage?.uses))
+        .filter { uses ->
+            when (uses) {
+                is Action.Uses.Recharge -> true
+                is Action.Uses.PerDay -> rest == Rest.Long
+            }
+        }
+        .map { it.pool }
 
     /** What its action printed at [place] is called, whether it plays or is told; null where none is printed there. */
     fun nameAt(place: Int): String? = printed.getOrNull(place)?.name

@@ -17384,8 +17384,9 @@ Lane SH, after SH2, the save shape approved by the coordinator (#309, 2027-01-02
   form, for the form's spent pools alone, and in its true form for its own; a character in a form rolls for the
   form's. So what a form spent stays spent once the form ends, until the form's own recharge while it is played or a
   Long Rest, which gives back every use of every form's stat block (SH3 fixes, `Actor.Spent.afterRest`), and taking
-  the form again does not refresh it. Weaker than printed: a Short Rest gives a form's Recharge back none, where a stat
-  block's Recharge comes back on any rest (`shortcut:` there).
+  the form again does not refresh it. Either rest gives back the Recharge of the form it is in (the section on rests
+  and a stat block's uses below). Weaker than printed: a Short Rest gives back none of a Recharge of a form it has
+  left, where a stat block's Recharge comes back on any rest (`shortcut:` there).
 - **Weaker than printed, recorded.** Out of a form its spent recharges never roll (`shortcut:` in `MonsterUses.kt`),
   where a recharge is printed to roll at the start of each of the creature's turns: a form left and taken again keeps
   what it spent. Upgrade if a form's pools get clocks of their own.
@@ -17501,3 +17502,20 @@ Rampage's pool "Rampage"; the log's line for it waits on the view.
   gnoll form's both named "Rampage". Each of those places planted back to the character's whole list of features, a
   Long Rest keeping a form's uses spent or giving back the creature's own, the pool named from the creature's own
   stat block alone, by the pool's own name, or with no Rampage: each is caught.
+
+## #238 SH3: rests and a stat block's uses
+
+A gap that came from main, not from this lane: a member of the party playing a stat block, a monster in the party or
+a character in a form, got back none of its stat block's limited uses on any rest. Main's Long Rest kept every pool
+spent but those of features that recharge, and a stat block's pools are no feature's. The SRD's Recharge X–Y also
+comes back when the monster finishes a Short or Long Rest, and X/Day after a Long Rest. Weaker than printed, and now
+played: as a rest ends, each member gets back the pools of the stat blocks it plays now, its own in their own names
+and its form's in the form's, a Recharge on either rest and a use a day on a Long Rest alone
+(`Monster.poolsBackAfter`, `Actor.statBlockPoolsBack`, in `restFinished`). What stays weaker is a form it has
+left: a Long Rest gives back all of that form's uses, but a Short Rest none of its Recharge, as its pool no longer
+says which stat block's recharge it counts (`shortcut:` on `Actor.Spent.afterRest`).
+
+- Tests: `StatBlockRestTest` (4): a Short Rest giving the ape back its own rock, and its own and its ape form's both in
+  the form, a Long Rest its own, and the gnoll's Rampage back after a Long Rest and not a Short one. Each was planted:
+  a Recharge back on a Long Rest alone, a use a day on either rest, no form's pools or no own pools back, and the rest
+  not reading them. Each is caught.

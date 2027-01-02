@@ -41,6 +41,7 @@ classDiagram
         +parries: Map#lt;Int, Monster.Parry#gt;
         +passage: Passage?
         +placeOf(name: String) Int?
+        +poolsBackAfter(rest: Rest) List#lt;Pool#gt;
         +rampage: Rampage?
         +recharges: List#lt;Monster.Action.Uses.Recharge#gt;
         +saveAction(place: Int) Monster.SaveAction?

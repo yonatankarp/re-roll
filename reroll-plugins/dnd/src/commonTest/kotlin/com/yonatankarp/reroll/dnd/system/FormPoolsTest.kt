@@ -157,7 +157,7 @@ class FormPoolsTest {
     }
 
     @Test
-    fun `a long rest gives back the form's spent rock and keeps the ape's own spent`() {
+    fun `a long rest's count of what is spent gives back a form's rock, left or not, and leaves the ape's own to its stat block`() {
         // Given
         val spent = Actor.Spent(mapOf(ITS_OWN_ROCK to 1, THE_FORMS_ROCK to 1))
         val expected = Actor.Spent(mapOf(ITS_OWN_ROCK to 1))

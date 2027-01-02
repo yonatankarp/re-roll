@@ -92,7 +92,9 @@ internal fun restFinished(rest: Rest, start: RestStart, state: DndState, ruleboo
     val members = state.resting(start)
     val rested = members.map { member ->
         val uses = member.build?.features.orEmpty().mapNotNull { it.uses }
-        val recharged = member.spent.afterRest(rest, uses)
+        val recharged = member.statBlockPoolsBack(rest, rulebook).fold(member.spent.afterRest(rest, uses)) { spent, pool ->
+            spent.restored(pool, DndEvent.ResourceRestored.Restoring.All)
+        }
         val spent = when (rest) {
             Rest.Short -> member.slotsRecovered(recharged, rulebook)
             Rest.Long -> recharged

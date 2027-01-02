@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.kernel.dice.Dice
@@ -45,6 +46,14 @@ internal fun Actor.recharged(rulebook: Rulebook, dice: Dice): List<DndEvent> {
         listOfNotNull(DndEvent.ResourceRestored(id, pool, DndEvent.ResourceRestored.Restoring.All).takeIf { back })
     }
 }
+
+/**
+ * The pools of [this] creature's stat blocks whose uses finishing [rest] gives back ([Monster.poolsBackAfter]): its own
+ * stat block's, in their own names, and the form's it is in, in the form's ([poolOf]).
+ */
+internal fun Actor.statBlockPoolsBack(rest: Rest, rulebook: Rulebook): List<Actor.Resource> =
+    monster?.let { ownStatBlock(rulebook).poolsBackAfter(rest).map { Actor.Resource.of(it.name) } }.orEmpty() +
+        form?.let { statBlock(rulebook).poolsBackAfter(rest).map { poolOf(it.name) } }.orEmpty()
 
 /** The attacks one use of [action] makes when it is of limited use: itself, once; null for any other. */
 internal fun Actor.limitedRoutineOf(action: KnownAction.Id, rulebook: Rulebook): List<KnownAction.Id>? =
