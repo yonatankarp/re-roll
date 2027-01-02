@@ -17669,3 +17669,37 @@ spell's level or higher per casting).
   refuses a pick its choice can't offer), is a malformed save.
 - Tests: `GeneralFeatOffersTest`, `LevelFeatAskedTest`, `CompanionFeatPolicyTest`, `LevelIncreasePromptTest`, `LevelIncreaseCardsTest`,
   `ShippedImprovementTest`, `AbilityScoreImprovementSavedTest`, `LevelAnswersTakenUpTest`; the golden save of every kind holds both new choices.
+
+## Gap fix: an item replaced plays as the item replacing it
+
+- **The crash.** Loot, a merchant's stock, a pregen's gear or anything else that names an item another entry
+  `replaces` threw `No item … in the content` when play looked it up: the content's library plays the replacing entry
+  for the replaced id, but the rulebook was built from the playing entries alone, each under its own id. A pregen whose
+  gear was replaced was refused as not played.
+- **The fix, at assembly.** `assembled` is handed the entry that plays for an id (the run's `Library.entry`). Each id
+  the adventure or an entry names that no entry read is declared under is mapped onto the id of the entry playing for
+  it (`standingFor`), and the shelf holds that entry under the replaced id too, after the rest (`Shelf`). The rulebook's
+  items, armour, weapons and shields are keyed by the shelf's ids, so they find it by either; no lookup in play knows
+  anything was replaced. An item found by the replaced id plays as the replacing one (its name, healing, weapon, armour
+  or shield); the id held stays the one named, so a log and a save keep what the story wrote. On a tie (starting gear,
+  the first focus) the replacing entry's own id wins, as it comes first.
+- **Left as it was.** Only items are mapped: a replaced stat block, spell, feature or class named elsewhere is looked up
+  as before. The same item held under both ids counts as two items.
+- Tests: `ReplacedItemsAssembledTest`, `ReplacedLootPlayedTest`.
+
+## Gap fix: Incapacitated ends Concentration
+
+- **The rule.** The Rules Glossary's Concentration entry ends it when the creature has the Incapacitated condition, and
+  the Incapacitated condition says Concentration is broken. The rules kept a creature concentrating through it, which
+  played stronger than printed.
+- **The fix.** Every step a fight runs, and the start of a fight, is walked event by event as it lands
+  (`concentrationBroken`, as `formsSettled` walks forms): a creature concentrating that its events leave Incapacitated,
+  by the condition itself or by Paralyzed, Petrified, Stunned or Unconscious, has its Concentration ended right after the
+  event, through the one way Concentration ends (`ConcentrationEnded`), so what it kept up ends with it. The step of a
+  fight covers a spell's failed save, a monster's affliction, a hit's rider, a worse condition at a repeated save and
+  the rest; the fight's start covers a condition the story left taking hold.
+- **0 Hit Points.** Damage that leaves a concentrating creature at 0 Hit Points ends its Concentration without a roll
+  where the damage asks a Concentration save: an attack's hit, a spell's save and damage struck back. Other damage (a
+  stat block's sure action, an object's burst, a fit of laughter, a scene's damage) asks none; that gap is the
+  Concentration saves lane's, not this fix's.
+- Tests: `IncapacitatedConcentrationTest`.
