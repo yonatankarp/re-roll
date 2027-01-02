@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.view.line
 
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -184,9 +185,17 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
             "${name(actor)} takes a Legendary Action."
         } else {
             before.actors[actor]?.legendaryOptionNamed(resource, rulebook)?.let { "${name(actor)} uses $it." }
+                ?: riderSpending(actor, resource)?.let { "${name(actor)} uses $it." }
                 ?: "${name(actor)} uses ${resource.toString().replace(SEPARATORS, " ")}."
         }
     }
+
+    // The name of the one feature [actor] uses on its hit that spends [resource]; none where it has no such feature or
+    // several share it.
+    private fun riderSpending(actor: ActorId, resource: Actor.Resource): String? =
+        before.actors[actor]?.build?.features.orEmpty().filter { feature ->
+            feature.passives.filterIsInstance<Passive.HitRider>().any { Actor.Resource.of(it.spends.name) == resource }
+        }.singleOrNull()?.name
 
     /** What an effect leaves the creature: a tactic's or a condition's word, or affected by where it came from. */
     private fun effect(event: DndEvent.EffectAdded): String = event.effect.reads(names)

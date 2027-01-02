@@ -16577,9 +16577,14 @@ the class lanes', built on the same offer.
 - **Weaker than printed, recorded here.** Giant Ancestry's "hit a target with an attack roll and deal damage to it" is
   read as the hit's own damage, favors and marks included, hurting the target: where it deals none, the riding features
   spend nothing and do nothing, though their dice are rolled. A feature a saved hit names that its attacker no longer
-  has is passed over in play, not refused by the save, which reads no build. The shipped ancestries' data gives them a
+  has is refused as the saved log is taken up where a hit names it in `riding` (`stands`). **Needs work before release:**
+  a waiting `hitOffer` that offers a feature its attacker does not have is still read and its choice passed over in
+  play: the run takes up a waiting decision without asking the rules whether it stands, and asking them is a change of
+  the run's own taking up (`takenUp` checks pushed frames of the rules only). The shipped ancestries' data gives them a
   range of 120 feet that the printed trait does not have, so a hit from farther off (a longbow's long range) is offered
-  none; the data is kept as it is.
+  none; the data is kept as it is, and its fix is on the srd52 data list (B25).
+- **Log.** A use of a pool spent by the one feature its user has that uses the pool on a hit names the feature ("Bram
+  uses Fire’s Burn."); with none or several, the pool (`OwnLines.spent`).
 - **View** (`AskedWords`, and the draws-nothing lists of `Aims`, `Spots`, `TurnHead`, `Cards`, `Choices`, `Creations`
   and `Stalls`): each feature offered as "Use Fire’s Burn on Goblin Warrior", then "Go on with the hit".
 - **Tests.** `HitRiderOfferTest` (14), `HitRiderDealtTest` (11), `HitOfferTest` (3); `FeatureOnAHitReadTest` (11, the
