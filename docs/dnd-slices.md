@@ -17739,14 +17739,16 @@ with `proficient: true` plays as `Passive.CheckFloor`, the least face a d20 coun
 - **Saved.** `RollReported` keeps `counted`, the face the d20 counts as, written only where the feature raised it. A
   save holding one no higher than the die shown is refused (`SaveFlaw`). Approved as A9.
 - **Shown.** The story says "rolled 4 (counts as 10), total 17" and the journal "4 (counts as 10) + 7 = 17". The die
-  thrown on the table keeps the 4 it shows.
+  thrown on the table keeps the 4 it shows, with no sum beside it: the table sums from the face shown, which would read
+  "4 + 7 = 11" (`shortcut:` in `Rolls.kt`; it waits for a shown roll to carry the face it counts as).
 - **Told.** A `checkFloor` on every check, as Glibness's (`srd52:spell/glibness`) is, or on one ability's stays
   `NotPlayedYet`: Glibness is cast in a scene, which waits on B2.
 - **Weaker than printed.** A creature picking the skill it escapes a grapple with weighs its bonuses alone, not this
   floor. The roll itself has it.
-- **Tests.** `ReliableTalentTest` (8), `ToolBonusTest` (+1), `CheckPassivesReadTest` (+3), `CountedSavedTest` (5),
+- **Tests.** `ReliableTalentTest` (9), `ToolBonusTest` (+1), `CheckPassivesReadTest` (+4), `CountedSavedTest` (5),
   `CountedRollsTest` (5), `RolledLinesTest` (+1), `PlayedKindsTest` (16 of 104 modifier kinds).
-- **Mutation pass.** 17 defects and a control: all 17 killed, the control survived.
+- **Mutation pass.** 20 defects and a control: all 20 killed, the control survived. Three came with the validator's
+  findings: a sum thrown beside a raised die, Tactical Mind weighing the die shown, and a floor of 1 read.
 - **Checks.** checkPack over the shipped plugins: 0 issues, 2215 not played yet (2216 before). The six defeat bands
   hold, unchanged. No recorded case moved.
 
@@ -17767,10 +17769,11 @@ Rules text: `srd52:spell/guidance` and `sources/srd52/text/01-playing-the-game.t
   as its tests require, with every line it had unchanged. The first golden save is untouched.
 - **Shown.** An effect on a creature is called "Guidance (Stealth)", in its tags and in the story.
 - **Weaker than printed.** Guidance is cast in a fight only, as a spell that does nothing between fights, so it is no
-  help with a scene's checks until spells are cast before them (D43). Companions never cast it, and a check's odds
+  help with a scene's checks until spells are cast before them (D43;
+  `shortcut:` in `CastingBetweenFights.kt`). Companions never cast it, and a check's odds
   don't count its d4.
 - **Told.** A bonus to every check, or one under an option, stays `NotPlayedYet`.
-- **Tests.** `GuidanceRollTest` (8), `GuidanceCastTest` (10), `RollBonusTest` (2), `TacticalTest` (+1 row),
+- **Tests.** `GuidanceRollTest` (8), `GuidanceCastTest` (9), `RollBonusTest` (2), `TacticalTest` (+1 row),
   `SpellGuidanceReadTest` (3), `GuidanceSavedTest` (4), `GuidedSkillChoicesTest` (1), `PromptsTest` (+1 row),
   `EffectSourceTagsTest` (+1), `EffectLinesTest` (+1), `SpellCensusTest` (44 of 339 spells play as written).
 - **Recorded cases.** Making a hero no longer calls Guidance "story only" among the cantrips. Two random D&D runs show
