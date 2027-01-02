@@ -382,9 +382,14 @@ class CharacterBuild private constructor(
      * The spells of [characterClass]: those answered at its levels, and those the features its levels grant keep
      * prepared, as a Draconic Sorcerer's Draconic Spells are sorcerer spells.
      */
-    fun spellsOf(characterClass: CharacterClass.Id): Set<Spell.Id> = spellsAnsweredAt(characterClass) +
-        features.filter { classGranting(it.id) == characterClass }
-            .flatMap { it.passives }.flatMap { it.summary.preparedSpells }.map { it.id }
+    fun spellsOf(characterClass: CharacterClass.Id): Set<Spell.Id> = spellsAnsweredAt(characterClass) + spellsKeptBy(characterClass)
+
+    /**
+     * The spells the features [characterClass]'s levels grant keep prepared, its subclass's among them: they count as
+     * that class's spells, on its spell list or off it.
+     */
+    fun spellsKeptBy(characterClass: CharacterClass.Id): Set<Spell.Id> = features.filter { classGranting(it.id) == characterClass }
+        .flatMap { it.passives }.flatMap { it.summary.preparedSpells }.map { it.id }.toSet()
 
     /**
      * The class whose levels grant [feature], with its subclass and the invocations picked at them; null for one the

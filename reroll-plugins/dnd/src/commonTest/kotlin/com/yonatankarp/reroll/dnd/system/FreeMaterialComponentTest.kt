@@ -1,11 +1,22 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.abilityScores
+import com.yonatankarp.reroll.dnd.character.CLERIC
+import com.yonatankarp.reroll.dnd.character.Subclass
 import com.yonatankarp.reroll.dnd.character.TIEFLING
 import com.yonatankarp.reroll.dnd.character.WIZARD
+import com.yonatankarp.reroll.dnd.character.buildOf
 import com.yonatankarp.reroll.dnd.character.built
+import com.yonatankarp.reroll.dnd.character.level
+import com.yonatankarp.reroll.dnd.character.levels
+import com.yonatankarp.reroll.dnd.character.subclass
 import com.yonatankarp.reroll.dnd.character.wizardPregen
 import com.yonatankarp.reroll.dnd.equipment.Item
+import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.feature.featureId
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.HELLISH_REBUKE
@@ -24,7 +35,9 @@ import kotlin.test.assertEquals
 
 // A spell's Material components that have no cost: a character fetches them from a Component Pouch at hand, or casts
 // the spell with a Spellcasting Focus at hand of the kind its class casts with, the class's list holding the spell; the
-// Cleric with a Holy Symbol, the Wizard with an Arcane Focus. A spell its species gives is fetched from a pouch alone.
+// Cleric with a Holy Symbol, the Wizard with an Arcane Focus. A spell a subclass keeps prepared counts as its class's
+// though it is off the class's list (0191, 0394), so the class's focus serves for it. A spell its species gives is
+// fetched from a pouch alone.
 // Cure Wounds, Magic Missile, Shield and Hellish Rebuke stand in, given a Material component with no cost. The cleric
 // stands on 5,5, its ally of 4 Hit Points on 6,5, a goblin warrior on 5,4.
 
@@ -81,6 +94,12 @@ private fun theClericBetweenFights(spell: Spell, carried: List<ContentId>): DndS
     val fight = theClericKnowing(spell, carried)
     return DndState(fight.actors.values.toList(), Coins.None, fight.difficulty, null)
 }
+
+/** An invented domain that keeps [spell] prepared from Cleric level 3. */
+private fun aDomainKeeping(spell: Spell) = Subclass(
+    Subclass.Id(requireNotNull(ContentId.parse("test:subclass/spark-domain"))), "Spark Domain",
+    mapOf(Level.of(3) to listOf(Feature(featureId("spark-domain-spells"), "Spark Domain Spells", listOf(Passive.PreparedSpells(listOf(spell))), null, emptyList()))),
+)
 
 /** Whether the cleric knowing [spell] and carrying [carried] has what its Material components ask. */
 private fun theClericHasMaterialFor(spell: Spell, vararg carried: ContentId): Boolean {
@@ -164,6 +183,55 @@ class FreeMaterialComponentTest {
 
         // When
         val actual = listOf(SYMBOL, POUCH).map { theClericHasMaterialFor(missile, it) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell off the cleric's list its domain keeps prepared is cast with its holy symbol, no other class's focus`() {
+        // Given: an invented domain keeping Magic Missile, a wizard's spell, prepared from Cleric level 3
+        val missile = MAGIC_MISSILE.withAMaterialComponent()
+        val cleric = theClericAt(3, aDomainKeeping(missile))
+        val expected = mapOf(SYMBOL to true, ORB to false, POUCH to true, ROPE to false)
+
+        // When
+        val actual = expected.mapValues { (item, _) -> cleric.carrying(listOf(item)).hasFreeMaterialFor(missile, RULEBOOK) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell one class's domain keeps prepared is not cast with another class's focus`() {
+        // Given: a cleric of 3 levels and a wizard of 1 whose domain keeps Hellish Rebuke, on neither class's list
+        val rebuke = HELLISH_REBUKE.withAMaterialComponent()
+        val levels = levels(CLERIC, 2) + level(CLERIC, subclass(aDomainKeeping(rebuke))) + level(WIZARD)
+        val build = buildOf(abilityScores(13, 10, 14, 15, 15, 8), levels = levels).built()
+        val hero = thePlayer(SRD_CLERIC).copy(build = build)
+        val expected = mapOf(SYMBOL to true, ORB to false)
+
+        // When
+        val actual = expected.mapValues { (item, _) -> hero.carrying(listOf(item)).hasFreeMaterialFor(rebuke, RULEBOOK) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a holy symbol does not stand in for a costly component of a spell its domain keeps prepared`() {
+        // Given
+        val costly = Spell(
+            MAGIC_MISSILE.id, MAGIC_MISSILE.level, MAGIC_MISSILE.range, MAGIC_MISSILE.resolves,
+            material = Spell.Material(Coins.of(30_000), Coins.None), materialComponent = true,
+        )
+        val cleric = theClericAt(3, aDomainKeeping(costly)).carrying(listOf(SYMBOL))
+        val fight = anArena(cleric to Square(5, 5), aGoblin() to Square(5, 4))
+        val broke = DndState(fight.actors.values.toList(), Coins.None, fight.difficulty, fight.combat)
+        val expected = false
+
+        // When
+        val actual = broke.hasMaterialFor(cleric, costly, RULEBOOK)
 
         // Then
         assertEquals(expected, actual)
