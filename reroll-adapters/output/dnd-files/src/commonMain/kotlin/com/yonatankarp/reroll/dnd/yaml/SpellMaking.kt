@@ -59,8 +59,9 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
  * cube from the caster, a save whose failure afflicts in a cube of rough ground
  * round a point ([roughCubeOf]), darts at a foe,
  * or a gift to creatures of a side or the caster, as a light or a darkness it sheds. A levelled spell spends a slot and a cantrip none; healing grows by its own dice with each
- * higher slot; a spell is held with Concentration exactly when what it leaves lasts. Whatever does not fit is told, and
- * no spell is made. A step nothing takes is left for its reader to tell. A mark [moved] with the Bonus Action, at no
+ * higher slot; a spell is held with Concentration exactly when what it leaves lasts, and a condition it gives for some
+ * minutes lasts no longer than the minutes the spell does. Whatever does not fit is told, and no spell is made. A step
+ * nothing takes is left for its reader to tell. A mark [moved] with the Bonus Action, at no
  * slot, to whom the spell reaches, leaving the same mark, moves; any other move is told, and the spell plays without it.
  * Creatures it aims at are ones its caster must see where its targeting says so (`seen`). Its costly [material]
  * components go with it, whether it [takesAHand] and has a [materialComponent], and whether it is cast
@@ -88,7 +89,8 @@ internal fun Keys.spellOf(
         Lasts.Instant, is Lasts.Minutes, is Lasts.Until, Lasts.Described -> null
     }
     val held = minutes?.let { wholeMinutes(it) ?: tellAt("duration.minutes", "minutes") }
-    val fits = resolves != null && (minutes == null || held != null) && ((held != null) == lingers(resolves))
+    val fits = resolves != null && (minutes == null || held != null) && ((held != null) == lingers(resolves)) &&
+        !outlasts(resolves, lasts)
     if (resolves != null && (minutes == null || held != null) && !fits) tellAt("duration", "duration")
     val feet = when (val aim = cast.aim) {
         Aim.Itself -> TOUCH
@@ -309,6 +311,17 @@ private fun lingers(resolves: Spell.Resolution): Boolean = when (resolves) {
         is Save.OnFail.Damages, is Save.OnFail.Commanded -> false
     }
     is Automatic -> resolves.lingers
+}
+
+// Whether a failed save's condition is written for more minutes than the spell that gives it lasts.
+private fun outlasts(resolves: Spell.Resolution, lasts: Lasts): Boolean {
+    val spells = (lasts as? Lasts.Minutes)?.minutes ?: return false
+    val given = when (val failed = (resolves as? Save)?.onFail) {
+        is Save.OnFail.Afflicts -> failed.minutes
+        is Save.OnFail.Picked -> failed.options.first().minutes
+        is Save.OnFail.Modifies, is Save.OnFail.Polymorphs, is Save.OnFail.Damages, is Save.OnFail.Commanded, null -> null
+    }
+    return given != null && given > spells
 }
 
 // The spell's resolution, its mark moving where [moved] moves it as the cast leaves it; else as it is, the move told.
