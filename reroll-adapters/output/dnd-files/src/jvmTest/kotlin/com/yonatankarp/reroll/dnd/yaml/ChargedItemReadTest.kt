@@ -117,13 +117,13 @@ class ChargedItemReadTest {
         // Given
         val written = listOf(
             "$SEVEN_CHARGES, casts: [{ spell: Humming Bolt }]",
-            "$SEVEN_CHARGES, casts: [{ spell: 'srd52:spell/magic-missile', glimmer: 2 }]",
+            "$SEVEN_CHARGES, casts: [{ spell: 'srd52:spell/magic-missile', edges: 2 }]",
             "resources: [{ id: charges, max: 7, recharge: [] }], $ITS_MISSILE",
             "resources: [{ id: charges, max: 7, recharge: [{ on: dawn, amount: 1, roll: a handful }] }], $ITS_MISSILE",
         )
         val expected = listOf(
             NotPlayedYet("casts.0.spell", "spell"),
-            NotPlayedYet("casts.0.glimmer", "glimmer"),
+            NotPlayedYet("casts.0.edges", "edges"),
             NotPlayedYet("resources.0.recharge", "recharge"),
             NotPlayedYet("resources.0.recharge.0.roll", "roll"),
         ).map { null to listOf(it) }
@@ -144,6 +144,7 @@ class ChargedItemReadTest {
             "resources: [charges], $ITS_MISSILE" to "resources.0",
             "resources: [{ id: charges, maxx: 7, recharge: [{ on: dawn, amount: 1 }] }], $ITS_MISSILE" to "resources.0",
             "$SEVEN_CHARGES, casts: [{ spell: 3 }]" to "casts.0.spell",
+            "$SEVEN_CHARGES, casts: [{ spell: 'srd52:spell/magic-missile', chargez: 1 }]" to "casts.0",
             "resources: [{ id: charges, max: 7, recharge: [{ on: dawn, amount: 1, roll: 6 }] }], $ITS_MISSILE" to "resources.0.recharge.0.roll",
         )
         val expected = written.map { true }

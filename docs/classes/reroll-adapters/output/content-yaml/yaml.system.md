@@ -29,7 +29,6 @@ classDiagram
         +tellWhole(piece: String) Nothing?
         +told: Int
         +written(key: String) Yaml?
-        +writtenKeys: List#lt;String#gt;
         +writtenNumber(key: String) Double?
         +writtenText(key: String) String?
     }

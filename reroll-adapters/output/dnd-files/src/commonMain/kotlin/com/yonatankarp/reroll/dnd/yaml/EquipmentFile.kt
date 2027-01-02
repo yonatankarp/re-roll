@@ -349,13 +349,9 @@ private val DAWN_RECHARGE: Reads<Amount> = Keys.map {
     }
 }
 
-// The keys of a cast read, and those told as not played.
-private val CAST_READ = setOf("spell", "charges", "level", "upTo")
-private val CAST_UNPLAYED =
-    arrayOf("resource", "dc", "attack", "gold", "self", "radius", "creatureTypes", "swimmers", "userEffects", "bonusAction")
-
 // A spell cast for one charge, as a Wand of Magic Missiles' level 1 Magic Missile; more charges for a higher level
-// (`upTo`) are read and cast at level 1. Numbers of the item's own (`dc`, `attack`) and limits on the cast are told.
+// (`upTo`) are read and cast at level 1. Numbers of the item's own (`dc`, `attack`), limits on the cast and what else
+// it does (`doom`, `edges`, `tears`) are told; any other key is a flaw.
 private val CHARGE_CAST: Reads<ContentId> = Keys.map {
     // A spell named in words rather than by its id is told; one of another type is refused.
     val spellInWords = writtenText("spell")?.let { ContentId.parse(it) == null } == true
@@ -363,9 +359,10 @@ private val CHARGE_CAST: Reads<ContentId> = Keys.map {
     val charges = optional("charges", Values.whole(least = 0)) ?: 1
     val level = optional("level", Values.whole(least = 0, most = 9))
     optional("upTo", Values.whole(least = 2))
-    notPlayed(*CAST_UNPLAYED)
-    // A key of the cast's own beside those is told at itself.
-    notPlayed(*writtenKeys.filterNot { it in CAST_READ || it in CAST_UNPLAYED }.toTypedArray())
+    notPlayed(
+        "resource", "dc", "attack", "gold", "self", "radius", "creatureTypes", "swimmers", "userEffects", "bonusAction",
+        "doom", "edges", "tears",
+    )
     if (charges != 1) tellWhole("charges")
     if (level != null && level != 1) tellWhole("level")
     spell?.takeIf { allPlayed }

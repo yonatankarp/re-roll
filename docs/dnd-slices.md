@@ -18395,8 +18395,8 @@ The validator failed lane IT at e9a01b24. What changed, in `system/Reading.kt`, 
   that is no dice. Before lane IT every charged item's charges were told as not played, so those items loaded; the
   refusals cost the books' check over five hundred findings, most of them items named elsewhere that no longer loaded.
 - Now those four shapes, which the rules could one day read, are each told at their own key, and the item loads with
-  no charges: a cast's `spell` written as words that are no id, a key of a cast's own beside those it reads or tells
-  (`Keys.writtenKeys`), an empty `recharge`, and a `roll` written as words that are no dice. What is malformed still
+  no charges: a cast's `spell` written as words that are no id, a key of a cast's own that the rules could one day
+  play, each named (`doom`, `edges`, `tears`; any other key of a cast is a flaw, a misspelt one refused), an empty `recharge`, and a `roll` written as words that are no dice. What is malformed still
   refuses the item: a number out of range (a `max` below 1), a value of the wrong type (`resources` as a map, a pool as
   words, a spell or a roll as a number), and an unknown key in a pool, which is read strictly. A flaw elsewhere in the
   item refuses it too, even where its charges are told.
