@@ -187,13 +187,16 @@ classDiagram
     }
     class `Actor.Resource` {
         <<sealed interface>>
+        ~FORM: String$
         +of(name: String)$ Actor.Resource
         +parse(name: String)$ Actor.Resource?
     }
     class `Actor.Resource.HitDice` {
         <<data object>>
     }
-    class `Actor.Resource.Pool`
+    class `Actor.Resource.Pool` {
+        ~ofAForm: Boolean
+    }
     class `Actor.Resource.SpellSlot` {
         <<data>>
         +level: Int
@@ -958,6 +961,11 @@ classDiagram
         +side: Int
         +summary: ModifierSummary
     }
+    class `Modifier.Shape` {
+        <<data>>
+        +name: String
+        +summary: ModifierSummary
+    }
     class `Modifier.Slowed` {
         <<data object>>
         +summary: ModifierSummary
@@ -1132,6 +1140,7 @@ classDiagram
     `Modifier` <|.. `Modifier.OpenToTheNextAttack`
     `Modifier` <|.. `Modifier.Resists`
     `Modifier` <|.. `Modifier.RoughGround`
+    `Modifier` <|.. `Modifier.Shape`
     `Modifier` <|.. `Modifier.Slowed`
     `Modifier` <|.. `Modifier.SpellSaveDcBonusFor`
     `Modifier` <|.. `Modifier.Vexed`
@@ -1223,6 +1232,7 @@ classDiagram
     `Modifier.OpenToTheNextAttack` --> `ModifierSummary` : summary
     `Modifier.Resists` --> `ModifierSummary` : summary
     `Modifier.RoughGround` --> `ModifierSummary` : summary
+    `Modifier.Shape` --> `ModifierSummary` : summary
     `Modifier.Slowed` --> `ModifierSummary` : summary
     `Modifier.SpellSaveDcBonusFor` --> `ModifierSummary` : summary
     `Modifier.Vexed` --> `ModifierSummary` : summary

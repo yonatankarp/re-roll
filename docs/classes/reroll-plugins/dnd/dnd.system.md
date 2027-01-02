@@ -988,6 +988,13 @@ classDiagram
         +seenNow(state: DndState)* Set#lt;Square#gt;
         +squaresToMove(state: DndState, actor: Actor)* List#lt;Walk#gt;
     }
+    class `FormNumbers` {
+        +abilities: AbilityScores
+        +classLevel(characterClass: ContentId) Int
+        +proficiency: Int
+        +scaling(key: ScalingKey) Int?
+        +spellSaveDc: Int
+    }
     class `GearChoice` {
         ~CARRY_ON: Option$
         ~DONE: Option$
@@ -2168,6 +2175,7 @@ classDiagram
     `InitiativeSwap.Place` <|.. `InitiativeSwap.Place.SwapWith`
     `MoveTo.Step` <|.. `MoveTo.Step.Stay`
     `MoveTo.Step` <|.. `MoveTo.Step.Walking`
+    `Numbers` <|.. `FormNumbers`
     `PickTargets.Offered` <|.. `PickTargets.Offered.Add`
     `PickTargets.Offered` <|.. `PickTargets.Offered.Back`
     `PickTargets.Offered` <|.. `PickTargets.Offered.Done`

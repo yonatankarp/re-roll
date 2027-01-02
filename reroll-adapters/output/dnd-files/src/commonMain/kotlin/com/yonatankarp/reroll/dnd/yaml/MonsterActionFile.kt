@@ -39,8 +39,8 @@ private const val LOWEST_RECHARGE = 2
  * both, whose pool would both recharge and count down. A rider on a hit or a miss that only adds to what the attack
  * does is told and left off, and the attack plays without it, as it does without keeping those riders on one creature
  * at a time; one that may soften it, and does not play, is told by its kind and leaves the action out, which would
- * otherwise play stronger than printed. An action printed for some shapes is played only where its stat block's [Shapes] put it in reach, and
- * otherwise told by its `shapes` and left out. One set off by damage (`trigger.afterDamage`) is read as a Rampage
+ * otherwise play stronger than printed. An action printed for some shapes keeps their names, and plays only while its
+ * stat block is in one of them. A Shape-Shift into a shape named [shapes] does not print is told by its shape. One set off by damage (`trigger.afterDamage`) is read as a Rampage
  * ([RAMPAGE_ACTIVATION]) and keeps its place as an action left out of the attacks; one set off by a kill
  * (`trigger.afterKill`) is told by it and left out at its place, whatever else it writes. A Reaction that adds to its
  * monster's Armor Class against a hit is read as a Parry ([parryActivation]), with the attack back it makes among its
@@ -54,7 +54,7 @@ private const val LOWEST_RECHARGE = 2
  * sure action does, and `spell` beside any other action, or written the other way beside either, is told and leaves it
  * out. Its name, and the name of each shape it is printed for, may be anything but empty.
  */
-internal fun printedAction(shapes: Shapes, attacks: Map<String, Int> = emptyMap()): Reads<PrintedRead> = Keys.map {
+internal fun printedAction(shapes: List<String>, attacks: Map<String, Int> = emptyMap()): Reads<PrintedRead> = Keys.map {
     val toldBefore = told
     val name = required("name", PRINTED_NAME)
     // A sure action names the spell it casts; every other action says only whether it casts one.
@@ -64,20 +64,20 @@ internal fun printedAction(shapes: Shapes, attacks: Map<String, Int> = emptyMap(
     val recharge = optional("recharge", Values.whole(least = LOWEST_RECHARGE, most = Die.D6.sides))
     val perDay = optional("perDay", Values.whole(least = 1))
     val printedFor = optional("shapes", Values.list(PRINTED_NAME, atLeastOne = true))
-    if (printedFor != null && !shapes.reach(printedFor)) tellAt("shapes", "shapes")
+    fun printedRead(printed: Monster.Printed, rampage: ReadRampage?, unmarked: Boolean = false) = PrintedRead(printed, rampage, unmarked, printedFor)
     notPlayed("rolled")
     if (setOffByAKill(written("activation"))) {
         // shortcut: a Rampage set off by the monster's kill (`trigger.afterKill`) is told and left out, weaker than
         // printed; upgrade when it plays (owed by #336).
         tellAt("activation.trigger.afterKill", "afterKill")
         leaveTheRest()
-        return@map name?.let { PrintedRead(Monster.Told(it, attackWithTheAction = false), rampage = null) }
+        return@map name?.let { printedRead(Monster.Told(it, attackWithTheAction = false), rampage = null) }
     }
     if (setOffByDamage(written("activation"))) {
         val rampage = required("activation", RAMPAGE_ACTIVATION)
         if (recharge != null) tellAt("recharge", "recharge")
         val played = rampage?.takeIf { told == toldBefore }?.let { ReadRampage(Monster.Action.Uses.PerDay(it.pool, perDay ?: 1), it.makes) }
-        return@map name?.let { PrintedRead(Monster.Told(it, attackWithTheAction = false), played) }
+        return@map name?.let { printedRead(Monster.Told(it, attackWithTheAction = false), played) }
     }
     if (parries(written("activation"))) {
         val parry = required("activation", parryActivation(attacks))
@@ -85,7 +85,7 @@ internal fun printedAction(shapes: Shapes, attacks: Map<String, Int> = emptyMap(
         val uses = usesOf(parry?.pool, recharge, perDay)
         val plays = parry?.takeIf { told == toldBefore }
         return@map name?.let {
-            PrintedRead(
+            printedRead(
                 plays?.let { Monster.Parry(name, it.bonus, it.melee, it.lasts, uses, it.strikesWith) } ?: Monster.Told(name, attackWithTheAction = false),
                 rampage = null,
             )
@@ -97,7 +97,7 @@ internal fun printedAction(shapes: Shapes, attacks: Map<String, Int> = emptyMap(
         if (recharge != null) tellAt("recharge", "recharge")
         if (perDay != null) tellAt("perDay", "perDay")
         return@map name?.let {
-            PrintedRead(if (plays && told == toldBefore) Monster.Redirect(name) else Monster.Told(name, attackWithTheAction = false), rampage = null)
+            printedRead(if (plays && told == toldBefore) Monster.Redirect(name) else Monster.Told(name, attackWithTheAction = false), rampage = null)
         }
     }
     if (reactsBySave(written("activation"))) {
@@ -105,7 +105,7 @@ internal fun printedAction(shapes: Shapes, attacks: Map<String, Int> = emptyMap(
         val uses = usesOf(reaction?.pool, recharge, perDay)
         val plays = reaction?.takeIf { told == toldBefore }
         return@map name?.let {
-            PrintedRead(
+            printedRead(
                 plays?.let { Monster.SaveAction(name, it.feet, it.save, uses, spell = spell == true, seen = it.seen, reaction = it.reaction) }
                     ?: Monster.Told(name, attackWithTheAction = false),
                 rampage = null,
@@ -119,7 +119,7 @@ internal fun printedAction(shapes: Shapes, attacks: Map<String, Int> = emptyMap(
         val uses = usesOf(cut?.pool, recharge, perDay)
         val plays = cut?.takeIf { told - toldBefore == it.leftOff }
         return@map name?.let {
-            PrintedRead(
+            printedRead(
                 plays?.let { Monster.DamageCut(name, it.amount, it.ranged, it.against, uses) } ?: Monster.Told(name, attackWithTheAction = false),
                 rampage = null,
             )
@@ -130,7 +130,7 @@ internal fun printedAction(shapes: Shapes, attacks: Map<String, Int> = emptyMap(
         val uses = usesOf(save?.pool, recharge, perDay)
         val plays = save?.takeIf { told == toldBefore }
         return@map name?.let {
-            PrintedRead(
+            printedRead(
                 plays?.let { Monster.SaveAction(name, it.feet, it.save, uses, spell = spell == true, count = it.count, within = it.within, area = it.area, seen = it.seen) } ?: Monster.Told(name, attackWithTheAction = false),
                 rampage = null,
                 unmarked = plays != null && spell == null,
@@ -141,9 +141,11 @@ internal fun printedAction(shapes: Shapes, attacks: Map<String, Int> = emptyMap(
         if (spell == true) tellAt("spell", "spell")
         val sure = required("activation", SURE_ACTIVATION)
         val uses = usesOf(sure?.pool, recharge, perDay)
+        val shift = sure?.does as? Monster.SureAction.Does.ShapeShift
+        if (shift != null && shift.shape !in shapes) tellAt("activation.resolution.effects.0.shape", "shapeShift")
         val plays = sure?.takeIf { told == toldBefore }
         return@map name?.let {
-            PrintedRead(
+            printedRead(
                 plays?.let { Monster.SureAction(name, it.does, it.bonusAction, uses, spell = castsSpell) } ?: Monster.Told(name, attackWithTheAction = false),
                 rampage = null,
                 unmarked = plays != null && spell == null && castsSpell == null,
@@ -156,7 +158,7 @@ internal fun printedAction(shapes: Shapes, attacks: Map<String, Int> = emptyMap(
     val uses = usesOf(attack?.pool, recharge, perDay)
     val plays = attack?.takeIf { told - toldBefore == it.ridersLeftOff }
     name?.let {
-        PrintedRead(
+        printedRead(
             plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled, it.grapple, it.spell, it.projectiles, it.burst, it.occasional, it.seen, it.onHit) } ?: Monster.Told(name, withTheAction),
             rampage = null,
         )
@@ -178,9 +180,10 @@ private fun Keys.usesOf(pool: Pool?, recharge: Int?, perDay: Int?): Monster.Acti
 
 /**
  * A printed action as read: what it plays as at its place, the [rampage] it is where it is one that plays, and whether
- * it is a save or sure action that plays with no `spell` key written ([unmarked]), which may yet be a spell it casts.
+ * it is a save or sure action that plays with no `spell` key written ([unmarked]), which may yet be a spell it casts,
+ * and the [shapes] it is printed for, where it names any.
  */
-internal class PrintedRead(val printed: Monster.Printed, val rampage: ReadRampage?, val unmarked: Boolean = false)
+internal class PrintedRead(val printed: Monster.Printed, val rampage: ReadRampage?, val unmarked: Boolean = false, val shapes: List<String>? = null)
 
 // An attack as read, with how many riders it plays without, each told, the pool a use of it spends, if any, the
 // damage it deals while its monster is not Bloodied, where it prints more then, whether its hit stabilizes, whether

@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.monster.action
 import com.yonatankarp.reroll.dnd.monster.printed
@@ -16,7 +17,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
 // Goblin warriors made up with Legendary Resistance (1/Day), one each immune to Prone, Grappled, Incapacitated or Blinded, one
-// immune to Fire damage, one with it twice and one three times a day, and one with it twice in its lair. Their numbers
+// immune to Fire damage, one with it twice and one three times a day, one with it twice in its lair, and one with its
+// Scimitar used twice a day. Their numbers
 // are a goblin warrior's: 10 Hit Points, Strength -1, Dexterity +2, Constitution +0, Wisdom -1. No value here is made
 // from another fixture file's, so the rulebooks that hold them may be built in any order, and the view's tests share it.
 
@@ -32,6 +34,12 @@ val THRICE_LEGENDARY_GOBLIN: ContentId = legendaryId("legendary-thrice")
 /** The goblin warrior made up with Legendary Resistance once a day, and twice in its lair. */
 val LAIR_LEGENDARY_GOBLIN: ContentId = legendaryId("legendary-in-lair")
 
+/** The goblin warrior made up with Legendary Resistance once a day and its Scimitar used twice a day. */
+val LIMITED_LEGENDARY_GOBLIN: ContentId = legendaryId("legendary-limited")
+
+/** The pool of the limited legendary goblin's Scimitar. */
+val LEGENDARY_SCIMITARS: Pool = Pool.of("day:scimitar")
+
 /** The goblin warrior made up with Legendary Resistance once a day and immune to Fire damage. */
 val FIREPROOF_LEGENDARY_GOBLIN: ContentId = legendaryId("legendary-fireproof")
 
@@ -46,10 +54,11 @@ private fun aLegendaryGoblinWarrior(
     immunities: Set<Condition> = emptySet(),
     damageResponse: DamageResponse = DamageResponse.None,
     inLair: Int? = null,
+    scimitarUses: Monster.Action.Uses? = null,
 ) = Monster(
     15, 10, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,
     listOf(
-        action("Scimitar", 4, 5, printed("1d6", 2, DamageType.Slashing)),
+        Monster.Action("Scimitar", action("Scimitar", 4, 5, printed("1d6", 2, DamageType.Slashing)).attack, scimitarUses),
         action("Shortbow", 4, 80, printed("1d6", 2, DamageType.Piercing)),
     ),
     null,
@@ -69,6 +78,7 @@ val LEGENDARY_GOBLINS: Map<Monster.Id, Monster> = mapOf(
     Monster.Id(TWICE_LEGENDARY_GOBLIN) to aLegendaryGoblinWarrior(2),
     Monster.Id(THRICE_LEGENDARY_GOBLIN) to aLegendaryGoblinWarrior(3),
     Monster.Id(LAIR_LEGENDARY_GOBLIN) to aLegendaryGoblinWarrior(1, inLair = 2),
+    Monster.Id(LIMITED_LEGENDARY_GOBLIN) to aLegendaryGoblinWarrior(1, scimitarUses = Monster.Action.Uses.PerDay(LEGENDARY_SCIMITARS, 2)),
     Monster.Id(legendaryImmuneTo(Condition.Prone)) to aLegendaryGoblinWarrior(1, setOf(Condition.Prone)),
     Monster.Id(legendaryImmuneTo(Condition.Grappled)) to aLegendaryGoblinWarrior(1, setOf(Condition.Grappled)),
     Monster.Id(legendaryImmuneTo(Condition.Incapacitated)) to aLegendaryGoblinWarrior(1, setOf(Condition.Incapacitated)),

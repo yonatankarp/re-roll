@@ -14,7 +14,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /** The first of [this] creature's features that lets it spend a Luck Point on a [test], with a point left; none otherwise. */
 internal fun Actor.luckyAt(test: Passive.Lucky.Test, rulebook: Rulebook): Passive.Lucky? =
-    build?.passives.orEmpty().filterIsInstance<Passive.Lucky>().firstOrNull { test in it.tests && hasUseLeft(it.spends, rulebook) }
+    passives.filterIsInstance<Passive.Lucky>().firstOrNull { test in it.tests && hasUseLeft(it.spends, rulebook) }
 
 /**
  * What comes before [bearer]'s [test] that [roll] makes, where the roll [matters] (a point would change its edge, and it
@@ -165,7 +165,7 @@ internal fun DndState.luckOn(luck: Luck?, attacker: ActorId, target: ActorId, re
         Luck.Declined, null -> return luck
     }
     val holds = if (rerolled) {
-        bearer?.build?.passives.orEmpty().filterIsInstance<Passive.Lucky>().any { test in it.tests }
+        bearer?.passives.orEmpty().filterIsInstance<Passive.Lucky>().any { test in it.tests }
     } else {
         bearer?.spendsLuck(luck, test, rulebook) == true
     }

@@ -22,6 +22,7 @@ import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.dnd.grid.ground.Passage
 import com.yonatankarp.reroll.dnd.health.bloodiedAt
+import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
@@ -48,6 +49,7 @@ import com.yonatankarp.reroll.dnd.grid.area.Area.Shape as GridShape
  * spells, and with [packTactics] on attack rolls against a creature one of its allies stands beside. Its [parries] raise its Armor Class with its Reaction against an attack that hits it, and its [damageCuts]
  * cut the damage of one. Its [challenge] rating, null where it prints none, is kept to be read, and plays nothing yet.
  * Its [passage], where it prints one, lets it move through other creatures' spaces, as an air elemental's Air Form.
+ * It plays [wholly] where nothing it prints is left out, which a form a spell gives must.
  * With [undeadFortitude] damage that drops it to 0 Hit Points may leave it at 1 instead, as a zombie's, and it regains
  * its [regeneration], where it prints one, as each of its turns starts while it has at least 1 Hit Point, but the turn
  * after it takes damage that stops it.
@@ -61,7 +63,7 @@ class Monster(
     printed: List<Printed>,
     private val text: String?,
     val initiative: Int,
-    val speed: Int,
+    speed: Int,
     val damageResponse: DamageResponse,
     val advantageDamage: DiceExpression?,
     bonusTactics: Set<Tactic>,
@@ -69,25 +71,66 @@ class Monster(
     saves: Set<Ability> = emptySet(),
     conditionImmunities: Set<Condition> = emptySet(),
     val lightSensitivity: LightSensitivity? = null,
-    val rampage: Rampage? = null,
+    rampage: Rampage? = null,
     val immuneToExhaustion: Boolean = false,
     speeds: Map<Movement, Int> = emptyMap(),
-    val size: Size? = null,
+    size: Size? = null,
     val breathesWater: Boolean = false,
     val holdBreath: Int? = null,
     val waterSusceptible: Boolean = false,
     val legendaryResistance: LegendaryResistance? = null,
-    val legendary: Legendary? = null,
+    legendary: Legendary? = null,
     val magicResistance: Boolean = false,
     val challenge: Challenge? = null,
     val passage: Passage? = null,
     val packTactics: Boolean = false,
+    shapes: List<Shape> = emptyList(),
+    printedFor: Map<Int, List<String>> = emptyMap(),
+    taken: String? = null,
+    val wholly: Boolean = true,
     val undeadFortitude: Boolean = false,
     val regeneration: Regeneration? = null,
 ) {
-    val speeds: Map<Movement, Int> = speeds.toMap()
+    private val ownSpeed = speed
+    private val ownSpeeds: Map<Movement, Int> = speeds.toMap()
+    private val ownSize = size
+    private val ownRampage = rampage
+    private val ownLegendary = legendary
+    private val whole: List<Printed> = printed.toList()
+    private val printedFor: Map<Int, List<String>> = printedFor.mapValues { (_, it) -> it.toList() }
 
-    private val printed: List<Printed> = printed.toList()
+    /** The shapes it prints, the one it starts in first; none for a stat block that never changes its shape. */
+    val shapes: List<Shape> = shapes.toList()
+
+    /** The shape it is in: the one [taken], else the first it prints; null for one printing none. */
+    val shape: Shape? = taken?.let { name -> this.shapes.find { it.name == name } } ?: this.shapes.firstOrNull()
+
+    // Another shape than the one it starts in, whose own numbers it plays; in the first, its stat block's are the shape's.
+    private val other: Shape? = shape?.takeIf { it != this.shapes.first() }
+
+    // The places of the actions printed for other shapes than the one it is in, each then out of its reach.
+    private val outOfShape: Set<Int> = shape?.let { now -> this.printedFor.filterValues { now.name !in it }.keys }.orEmpty()
+
+    private val printed: List<Printed> =
+        whole.mapIndexed { place, it -> if (place in outOfShape) Told(it.name, attackWithTheAction = it.inARoutine) else it }
+
+    /** Its walking speed in feet, in the shape it is in. */
+    val speed: Int = other?.speed ?: ownSpeed
+
+    /** Its other speeds in feet, in the shape it is in. */
+    val speeds: Map<Movement, Int> = other?.speeds ?: ownSpeeds
+
+    /** Its size in the shape it is in, null where it prints none. */
+    val size: Size? = other?.size ?: ownSize
+
+    /** The Rampage it makes in the shape it is in, where it prints one and its attack is in reach. */
+    val rampage: Rampage? = ownRampage?.takeIf { it.attack !in outOfShape }
+
+    /** Its Legendary Actions in the shape it is in, each option making an action out of its reach told. */
+    val legendary: Legendary? = ownLegendary?.leavingOut(outOfShape)
+
+    // How many attacks its Multiattack makes in the shape it is in: one in a shape that makes none.
+    private val attacks: Int = if (other?.multiattack == false) 1 else multiattack
 
     /** The printed actions it plays, in the order printed. */
     val actions: List<Action> = this.printed.filterIsInstance<Action>()
@@ -126,9 +169,12 @@ class Monster(
     private val conditionImmunities: Set<Condition> = conditionImmunities.toSet()
 
     init {
+        require(taken == null || this.shapes.any { it.name == taken }) { "A monster takes only a shape it prints, not $taken" }
         require(hp >= 1) { "A monster has at least 1 Hit Point, not $hp" }
         require(multiattack >= 1) { "A Multiattack makes at least 1 attack, not $multiattack" }
         require(holdBreath == null || holdBreath >= 1) { "A creature holds its breath a minute or more, not $holdBreath" }
+        val rampage = this.rampage
+        val legendary = this.legendary
         require(rampage == null || (action(rampage.attack)?.uses == null && action(rampage.attack) != null)) {
             "A Rampage makes an attack the stat block plays every turn"
         }
@@ -152,15 +198,11 @@ class Monster(
         // A Multiattack routine is read against every attack printed with the action alone, played or not, the attacks
         // of limited use left out; a step that names one left out is skipped, never refilled.
         val routineAttacks = printed.mapIndexedNotNull { place, action ->
-            val routine = when (action) {
-                is Action -> action.uses == null
-                is Told -> action.attackWithTheAction
-                is SaveAction, is SureAction, is Parry, is DamageCut, is Redirect -> false
-            }
-            (KnownAction.Id.Printed(place) to action.name).takeIf { routine }
+            (KnownAction.Id.Printed(place) to action.name).takeIf { action.inARoutine }
         }
         val played = known.map { it.id }.toSet()
-        val routines = multiattackRoutines(text, multiattack, routineAttacks)
+        // A shape that makes no Multiattack makes no routine.
+        val routines = multiattackRoutines(text, multiattack, routineAttacks)?.takeIf { attacks == multiattack }
             ?.filterKeys { it in played }
             ?.mapValues { (_, steps) -> steps.filter { it in played } }
         return Stats(
@@ -169,7 +211,7 @@ class Monster(
             maxHp = hp,
             armorClass = maxOf(armorClass, UNARMORED + abilities[Ability.Dexterity].modifier),
             actions = known,
-            multiattack = multiattack,
+            multiattack = attacks,
             routines = routines,
         )
     }
@@ -178,13 +220,26 @@ class Monster(
      * This stat block with its save and sure actions at [places] left out, each told by its name, and each legendary option
      * making one of them told with it; itself where none is.
      */
-    fun leavingOut(places: Set<Int>): Monster = if (places.none { it in saveActions || it in saveReactions || it in sureActions }) this else Monster(
-        armorClass, hp, abilities, proficiency, multiattack,
-        printed.mapIndexed { place, it -> if ((it is SaveAction || it is SureAction) && place in places) Told(it.name, attackWithTheAction = false) else it },
-        text, initiative, speed, damageResponse, advantageDamage, bonusTactics, creatureType, saves, conditionImmunities,
-        lightSensitivity, rampage, immuneToExhaustion, speeds, size, breathesWater, holdBreath, waterSusceptible,
-        legendaryResistance, legendary?.leavingOut(places), magicResistance = magicResistance, challenge = challenge, passage = passage,
-        packTactics = packTactics, undeadFortitude = undeadFortitude, regeneration = regeneration,
+    fun leavingOut(places: Set<Int>): Monster =
+        if (places.none { it in saveActions || it in saveReactions || it in sureActions }) {
+            this
+        } else {
+            rebuilt(
+                whole.mapIndexed { place, it -> if ((it is SaveAction || it is SureAction) && place in places) Told(it.name, attackWithTheAction = false) else it },
+                ownLegendary?.leavingOut(places), shape?.name, wholly = false,
+            )
+        }
+
+    /** This stat block in its shape named [name]; null where it prints no shape so named. */
+    fun inShape(name: String): Monster? = if (shapes.none { it.name == name }) null else rebuilt(whole, ownLegendary, name)
+
+    // This stat block with [printed] actions and [legendary] actions, in the shape [taken], played [wholly] or not.
+    private fun rebuilt(printed: List<Printed>, legendary: Legendary?, taken: String?, wholly: Boolean = this.wholly) = Monster(
+        armorClass, hp, abilities, proficiency, multiattack, printed, text, initiative, ownSpeed, damageResponse, advantageDamage, bonusTactics,
+        creatureType, saves, conditionImmunities, lightSensitivity, ownRampage, immuneToExhaustion, ownSpeeds, ownSize, breathesWater,
+        holdBreath, waterSusceptible, legendaryResistance, legendary, magicResistance = magicResistance, challenge = challenge,
+        passage = passage, packTactics = packTactics, shapes = shapes, printedFor = printedFor, taken = taken, wholly = wholly,
+        undeadFortitude = undeadFortitude, regeneration = regeneration,
     )
 
     /** Whether it is legendary: it prints Legendary Resistance or Legendary Actions. */
@@ -192,6 +247,27 @@ class Monster(
 
     /** Its action printed at [place], the first being 0; null where none is printed there or it is left out. */
     fun action(place: Int): Action? = printed.getOrNull(place) as? Action
+
+    /**
+     * What its action whose uses are counted in a pool [counts] is called, in whichever of its shapes it is printed,
+     * its Rampage as "Rampage"; null where none is.
+     */
+    fun actionSpending(counts: (Pool) -> Boolean): String? =
+        whole.firstOrNull { printed -> usesOf(printed)?.pool?.let(counts) == true }?.name
+            ?: RAMPAGE.takeIf { ownRampage?.uses?.pool?.let(counts) == true }
+
+    /**
+     * The pools of its actions of limited use, in whichever of its shapes each is printed, that finishing [rest] gives
+     * back: one that recharges after either rest, one used so many times a day after a Long Rest alone.
+     */
+    fun poolsBackAfter(rest: Rest): List<Pool> = (whole.mapNotNull(::usesOf) + listOfNotNull(ownRampage?.uses))
+        .filter { uses ->
+            when (uses) {
+                is Action.Uses.Recharge -> true
+                is Action.Uses.PerDay -> rest == Rest.Long
+            }
+        }
+        .map { it.pool }
 
     /** What its action printed at [place] is called, whether it plays or is told; null where none is printed there. */
     fun nameAt(place: Int): String? = printed.getOrNull(place)?.name
@@ -321,6 +397,26 @@ class Monster(
                 }
             }
         }
+    }
+
+    /**
+     * A shape a shape-changer prints, as a werewolf's wolf, known by its [name]: in it, its [size] and walking [speed]
+     * where it prints them, its other [speeds] where it prints them, and no Multiattack where it makes none
+     * ([multiattack]); its stat block's own otherwise.
+     */
+    class Shape(val name: String, val size: Size? = null, val speed: Int? = null, speeds: Map<Movement, Int>? = null, val multiattack: Boolean = true) {
+        val speeds: Map<Movement, Int>? = speeds?.toMap()
+
+        init {
+            require(name.isNotEmpty()) { "A shape has a name" }
+        }
+
+        override fun equals(other: Any?): Boolean = other is Shape && other.name == name && other.size == size &&
+            other.speed == speed && other.speeds == speeds && other.multiattack == multiattack
+
+        override fun hashCode(): Int = listOf(name, size, speed, speeds, multiattack).hashCode()
+
+        override fun toString(): String = "Shape(name=$name, size=$size, speed=$speed, speeds=$speeds, multiattack=$multiattack)"
     }
 
     /** A way a stat block moves besides walking, at a speed of its own. */
@@ -495,6 +591,13 @@ class Monster(
                 init {
                     require(feet == null || feet >= 1) { "A sure action reaches at least 1 foot, not $feet" }
                     require(minutes >= 1) { "A condition lasts at least a minute, not $minutes" }
+                }
+            }
+
+            /** The monster itself takes its shape named [shape], as a werewolf's Shape-Shift into its wolf. */
+            data class ShapeShift(val shape: String) : Does {
+                init {
+                    require(shape.isNotEmpty()) { "A shift names the shape it takes" }
                 }
             }
         }
@@ -806,6 +909,14 @@ class Monster(
 
 private const val UNARMORED = 10
 
+// Whether a Multiattack routine may name a printed action: an attack that costs the action alone, played or not.
+private val Monster.Printed.inARoutine: Boolean
+    get() = when (this) {
+        is Monster.Action -> uses == null
+        is Monster.Told -> attackWithTheAction
+        is Monster.SaveAction, is Monster.SureAction, is Monster.Parry, is Monster.DamageCut, is Monster.Redirect -> false
+    }
+
 // How often a printed action can be used, where that is limited.
 private fun usesOf(printed: Monster.Printed): Monster.Action.Uses? = when (printed) {
     is Monster.Action -> printed.uses
@@ -817,3 +928,5 @@ private fun usesOf(printed: Monster.Printed): Monster.Action.Uses? = when (print
 }
 
 private const val LOWEST_RECHARGE = 2
+
+private const val RAMPAGE = "Rampage"

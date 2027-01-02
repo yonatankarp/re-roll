@@ -36,7 +36,7 @@ internal fun DndState.healedBy(
 /** What [this] caster's features add to healing cast with [slot], as Disciple of Life's 2 and the slot's level. */
 fun Actor.slotHealing(slot: Spell.Level?, rulebook: Rulebook): Int {
     if (slot == null) return 0
-    return build?.passives.orEmpty().filterIsInstance<Passive.SlotHealing>()
+    return passives.filterIsInstance<Passive.SlotHealing>()
         .sumOf { it.bonus.evaluate(numbers(rulebook)) + slot.value }
 }
 

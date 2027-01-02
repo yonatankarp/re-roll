@@ -101,9 +101,9 @@
         <error line="98" column="39" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/system/SavingThrow.kt">
-        <error line="54" column="24" source="standard:mixed-condition-operators" />
-        <error line="87" column="5" source="standard:mixed-condition-operators" />
-        <error line="118" column="9" source="standard:mixed-condition-operators" />
+        <error line="55" column="24" source="standard:mixed-condition-operators" />
+        <error line="88" column="5" source="standard:mixed-condition-operators" />
+        <error line="124" column="9" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/system/SpellSave.kt">
         <error line="74" column="22" source="standard:mixed-condition-operators" />

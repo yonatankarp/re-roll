@@ -184,12 +184,12 @@ class MonsterSureActionReadTest {
     @Test
     fun `an effect the rules do not play is told by its kind and the action keeps its place left out`() {
         // Given
-        val expected = listOf(NotPlayedYet(at("resolution.effects.0"), "shapeShift")) to listOf("Claw", "Bolt")
+        val expected = listOf(NotPlayedYet(at("resolution.effects.0"), "teleport")) to listOf("Claw", "Bolt")
 
         // When
         val read = readWith(
             "{ name: Bolt, activation: { cost: [bonusAction], targeting: { self: true }, resolution: { kind: automatic, damage: [], " +
-                "effects: [{ kind: shapeShift, shape: 'true' }] } } }",
+                "effects: [{ kind: teleport, feet: 30 }] } } }",
         )
         val actual = read.notPlayed to listOf(read.monster.action(0)?.name, read.monster.sureAction(1)?.name ?: "Bolt")
 
@@ -277,7 +277,15 @@ class MonsterSureActionReadTest {
             listOf(
                 "adult-blue-dragon", "ancient-blue-dragon", "archmage", "djinni", "efreeti", "green-hag", "imp", "lich", "mage", "oni",
                 "planetar", "quasit", "rakshasa", "sprite",
-            ).map { Triple(it, "Invisibility", SPELLS_CAST["Invisibility"]) }
+            ).map { Triple(it, "Invisibility", SPELLS_CAST["Invisibility"]) } +
+            mapOf(
+                "doppelganger" to listOf("humanoid", "true"), "imp" to listOf("rat", "raven", "spider", "true"),
+                "mimic" to listOf("blob", "object"), "night-hag" to listOf("humanoid", "true"), "oni" to listOf("giant", "humanoid", "true"),
+                "quasit" to listOf("bat", "centipede", "toad", "true"), "succubus" to listOf("humanoid", "true"),
+                "vampire" to listOf("bat", "mist", "vampire"), "werebear" to listOf("bear", "humanoid", "hybrid"),
+                "wereboar" to listOf("boar", "humanoid", "hybrid"), "wererat" to listOf("humanoid", "hybrid", "rat"),
+                "weretiger" to listOf("humanoid", "hybrid", "tiger"), "werewolf" to listOf("humanoid", "hybrid", "wolf"),
+            ).flatMap { (monster, shapes) -> shapes.map { Triple(monster, "Shape-Shift ($it)", null) } }
 
         // When
         val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }.flatMap { entry ->

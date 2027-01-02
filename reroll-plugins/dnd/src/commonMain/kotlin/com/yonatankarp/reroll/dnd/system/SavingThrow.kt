@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.equipment.Item
@@ -90,11 +91,16 @@ internal fun Actor.savesWithAdvantage(ability: Ability, rulebook: Rulebook): Boo
 /**
  * What [this] creature adds to a saving throw of [ability]: the ability's modifier, the proficiency bonus with a save
  * its character is proficient in or its stat block prints, 2 less for each level of Exhaustion, and what its magic items add to saves.
+ * A character in a form takes the higher of the form's and its own: the modifier of the score it has now, with its own
+ * proficiency bonus where it is proficient in the save and the form keeps its proficiencies.
  */
 fun Actor.saveBonus(ability: Ability, rulebook: Rulebook): Int {
     val build = build
+    val form = form
     val bonus = if (build != null) {
-        build.abilities[ability].modifier + if (ability in build.savingThrows) build.proficiency else 0
+        val proficient = ability in build.savingThrows && (form == null || Kept.Proficiencies in form.keeps)
+        val own = numbers(rulebook).abilities[ability].modifier + if (proficient) build.proficiency else 0
+        if (form == null) own else maxOf(own, statBlock(rulebook).saveModifier(ability))
     } else {
         statBlock(rulebook).saveModifier(ability)
     }
@@ -102,7 +108,7 @@ fun Actor.saveBonus(ability: Ability, rulebook: Rulebook): Int {
 }
 
 // Whether a passive of [this] creature's own gives Advantage on a save of [ability], as Danger Sense does Dexterity.
-private fun Actor.passivelyFavours(ability: Ability): Boolean = build?.passives.orEmpty().filterIsInstance<Passive.SaveAdvantage>()
+private fun Actor.passivelyFavours(ability: Ability): Boolean = passives.filterIsInstance<Passive.SaveAdvantage>()
     .any { ability in it.abilities && !(it.unlessIncapacitated && incapacitated) }
 
 /**
@@ -113,7 +119,7 @@ private fun Actor.passivelyFavours(ability: Ability): Boolean = build?.passives.
  */
 internal fun DndState.auraBonus(saving: Actor, rulebook: Rulebook): Int = actors.values
     .filter { it.side == saving.side && !it.incapacitated }
-    .flatMap { owner -> owner.build?.passives.orEmpty().filterIsInstance<Passive.SaveAura>().map { owner to it } }
+    .flatMap { owner -> owner.passives.filterIsInstance<Passive.SaveAura>().map { owner to it } }
     .filter { (owner, aura) ->
         owner.id == saving.id || withinFeet(owner, saving, aura.feetOf(owner)) && coverAgainst(owner, saving) != Cover.Total
     }
@@ -140,7 +146,7 @@ private fun Passive.SaveAura.feetOf(owner: Actor): Int {
  * apply, so the damage is taken as the save leaves it.
  */
 internal fun Actor.evaded(ability: Ability, halved: Boolean, saved: Boolean, rolled: Int): Int? =
-    if (ability == Ability.Dexterity && halved && !incapacitated && Passive.Evasion in build?.passives.orEmpty()) {
+    if (ability == Ability.Dexterity && halved && !incapacitated && Passive.Evasion in passives) {
         if (saved) 0 else rolled / 2
     } else {
         null

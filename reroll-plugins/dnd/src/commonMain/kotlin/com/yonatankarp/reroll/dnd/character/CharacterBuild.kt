@@ -250,6 +250,20 @@ class CharacterBuild private constructor(
         get() = (species.traits + levels.flatMap { entry -> entry.answers.mapNotNull { it.summary.lineage } })
             .flatMap { it.passives }.flatMap { it.summary.preparedSpells }.map { it.id }.toSet()
 
+    /**
+     * What its class features and feats do all the time, as a form that keeps its features leaves them: [passives]
+     * but those of its species' traits and its lineage.
+     */
+    internal val classAndFeatPassives: List<Passive>
+        get() = classAndFeatFeatures.flatMap { it.passivesWith(pickedVariants) }
+
+    /** Its class features and feats, as a form that keeps its features leaves them: [features] but its species' traits and its lineage. */
+    internal val classAndFeatFeatures: List<Feature>
+        get() {
+            val origin = (species.traits + levels.flatMap { entry -> entry.answers.mapNotNull { it.summary.lineage } }).map { it.id }.toSet()
+            return features.filter { it.id !in origin }
+        }
+
     /** The weapons whose mastery property the character can use, answered at any level. */
     val masteredWeapons: Set<ContentId> = levels.flatMap { entry -> entry.answers.flatMap { it.summary.weapons } }.toSet()
 

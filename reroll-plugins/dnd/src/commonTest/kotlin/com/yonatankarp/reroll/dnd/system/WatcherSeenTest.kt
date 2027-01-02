@@ -3,8 +3,11 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -57,6 +60,26 @@ class WatcherSeenTest {
         // When
         val fight = theWatcherFacing(invisible = true)
         val actual = listOf(GAZE, SLAM).map { fight.aimOf(WATCHER, it, ActorId.PLAYER, ARENA_RULEBOOK) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin in the watcher's form aims its gaze only at a foe it sees, as the form prints it`() {
+        // Given
+        val form = ActiveEffect(
+            ActiveEffect.Source.of("test:effect"), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.Form(Monster.Id(A_WATCHER), emptySet())),
+            ActiveEffect.Lasts.UntilEnded,
+        )
+        val fight = anArena(
+            aGoblin(effects = listOf(form)) to Square(5, 1),
+            thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Invisible, by = ActorId.PLAYER))) to Square(5, 2),
+        )
+        val expected = listOf("monster:1|player")
+
+        // When
+        val actual = fight.attacksOffered()
 
         // Then
         assertEquals(expected, actual)

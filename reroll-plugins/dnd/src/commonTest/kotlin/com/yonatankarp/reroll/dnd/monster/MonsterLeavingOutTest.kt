@@ -116,6 +116,18 @@ class MonsterLeavingOutTest {
     }
 
     @Test
+    fun `a stat block with its save action left out is not played whole`() {
+        // Given: the Frost Breath, printed second
+        val expected = false
+
+        // When
+        val actual = A_LEGENDARY_WYRMLING.leavingOut(setOf(1)).wholly
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `legendary actions with an option left out keep their higher count in the lair`() {
         // Given: three uses, four in its lair, the Frost Jolt making the Frost Breath left out
         val legendary = Monster.Legendary(3, LEGENDARY_ACTIONS.options + FROST_JOLT, usesInLair = 4)

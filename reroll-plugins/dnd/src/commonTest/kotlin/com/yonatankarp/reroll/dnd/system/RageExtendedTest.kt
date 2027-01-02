@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.feature.RAGE
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -33,6 +34,18 @@ private fun beside(barbarian: Actor) = aGoblinBesideTheBarbarian(barbarian).inRo
 private fun DndState.offersExtending(): Boolean = EXTEND_OPTION in offeredTurn()
 
 class RageExtendedTest {
+    @Test
+    fun `a barbarian whose rage would end this turn may extend it in a wolf's form keeping its features, and not keeping none`() {
+        // Given
+        val expected = listOf(listOf(EXTENDING), emptyList())
+
+        // When
+        val actual = listOf(setOf(Kept.Features), emptySet()).map { aBarbarianDueToEnd().inAWolfsForm(it).extensions() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a barbarian whose rage would end this turn may extend it`() {
         // Given

@@ -655,6 +655,7 @@ classDiagram
     class `PrintedRead` {
         +printed: Monster.Printed
         +rampage: ReadRampage?
+        +shapes: List#lt;String#gt;?
         +unmarked: Boolean
     }
     class `RampageActivation` {
@@ -725,18 +726,6 @@ classDiagram
         +count: Int
         +reach: Feature.Activation.Reach
         +within: Int?
-    }
-    class `Shapes` {
-        <<sealed interface>>
-        +of(written: Yaml?)$ Shapes
-        +reach(printedFor: List#lt;String#gt;)* Boolean
-    }
-    class `Shapes.None` {
-        <<data object>>
-        +reach(printedFor: List#lt;String#gt;) Boolean
-    }
-    class `Shapes.StartingIn` {
-        +reach(printedFor: List#lt;String#gt;) Boolean
     }
     class `Spared` {
         +exhaustionImmune: Boolean
@@ -883,6 +872,9 @@ classDiagram
     }
     class `SureDoes.Pull` {
         +feet: Int
+    }
+    class `SureDoes.Shift` {
+        +shape: String
     }
     class `UnplayedEntry` {
         +id: ContentId
@@ -1051,8 +1043,6 @@ classDiagram
     `RulesRead` <|.. `RulesRead.Read`
     `RulesRead` <|.. `RulesRead.Refused`
     `RulesRead` <|.. `RulesRead.Unchosen`
-    `Shapes` <|.. `Shapes.None`
-    `Shapes` <|.. `Shapes.StartingIn`
     `SpellResolved` <|.. `SpellResolved.Attack`
     `SpellResolved` <|.. `SpellResolved.Automatic`
     `SpellResolved` <|.. `SpellResolved.SaveAffliction`
@@ -1070,6 +1060,7 @@ classDiagram
     `SureDoes` <|.. `SureDoes.Gives`
     `SureDoes` <|.. `SureDoes.Heal`
     `SureDoes` <|.. `SureDoes.Pull`
+    `SureDoes` <|.. `SureDoes.Shift`
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
     `UsedFeature` <|.. `UsedFeature.ActionStrike`
     `UsedFeature` <|.. `UsedFeature.Lucky`

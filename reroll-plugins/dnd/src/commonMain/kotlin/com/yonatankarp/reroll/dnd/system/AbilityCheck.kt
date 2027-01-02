@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
@@ -101,7 +102,7 @@ private class Rescue(val bonus: Int, val spent: DndEvent.ResourceSpent?)
  */
 private fun Actor.rescued(rolled: Int, dc: Int, rulebook: Rulebook, dice: Dice): Rescue {
     if (rolled >= dc) return Rescue(0, null)
-    val rescue = build?.passives.orEmpty().filterIsInstance<Passive.RescuedCheck>()
+    val rescue = passives.filterIsInstance<Passive.RescuedCheck>()
         .firstOrNull { hasUseLeft(it.pool, rulebook) && rolled + it.dice.count * it.dice.die.sides >= dc }
         ?: return Rescue(0, null)
     val bonus = rescue.dice.roll(dice, 1)
@@ -142,38 +143,33 @@ internal fun Actor.helpSpent(): List<Occurrence<DndEvent>> {
 internal fun Actor.checksWithAdvantage(ability: Ability, skill: Skill?, toolAndSkill: Boolean = false): Boolean =
     effects.any { it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks) } ||
         effects.any { it.modifier == Modifier.AdvantageOnChecksWith(ability) } ||
-        (skill != null && Passive.AdvantageOnChecks(skill) in build?.passives.orEmpty()) || toolAndSkill
+        (skill != null && Passive.AdvantageOnChecks(skill) in passives) || toolAndSkill
 
 /**
  * What [this] creature adds to a check of [ability] with [skill]: a character's ability modifier, proficiency bonus with
  * a skill it has (twice it with expertise) or with the tool it makes the check with, once, and its features' bonuses, a
- * monster's ability modifier, and 2 less for each level of Exhaustion.
+ * monster's ability modifier, and 2 less for each level of Exhaustion. A character in a form checks with the score it
+ * has now, with its own proficiencies where the form keeps them, and the bonuses of the features it keeps.
  */
+// shortcut: a form's printed skill modifiers are left out, a character in one checking with its own proficiencies
+// (weaker than printed where the form's are higher); upgrade when a stat block's skills are read.
 fun Actor.checkBonus(ability: Ability, skill: Skill?, rulebook: Rulebook, toolProficient: Boolean = false): Int {
-    val build = build
-    val bonus = if (build != null) {
-        checkBonus(build, ability, skill, rulebook, toolProficient)
-    } else {
-        statBlock(rulebook).stats().abilities[ability].modifier
-    }
-    return bonus - d20Penalty
+    val build = build?.takeIf { form?.let { Kept.Proficiencies in it.keeps } ?: true }
+    val proficiency = build?.let { proficiencyOn(it, skill, toolProficient) } ?: 0
+    // What its features add to checks with the skill, as Thaumaturge's Wisdom modifier to Arcana.
+    val added = passives.filterIsInstance<Passive.CheckBonus>()
+        .sumOf { if (it.skill == skill) it.bonus.evaluate(numbers(rulebook)) else 0 }
+    return numbers(rulebook).abilities[ability].modifier + proficiency + added - d20Penalty
 }
 
-/**
- * The ability's modifier, the proficiency bonus with a skill the character has (twice it with expertise) or with the
- * tool the check is made with, and what its features add to checks with the skill, as Thaumaturge's Wisdom modifier to
- * Arcana.
- */
-private fun Actor.checkBonus(build: CharacterBuild, ability: Ability, skill: Skill?, rulebook: Rulebook, toolProficient: Boolean): Int {
+/** The proficiency bonus with a skill the character has (twice it with expertise) or with the tool the check is made with. */
+private fun proficiencyOn(build: CharacterBuild, skill: Skill?, toolProficient: Boolean): Int {
     val skilled = skill != null && skill in build.skills
-    val proficiency = when {
+    return when {
         skilled && skill in build.expertise -> 2 * build.proficiency
         skilled || toolProficient -> build.proficiency
         else -> 0
     }
-    val added = build.passives.filterIsInstance<Passive.CheckBonus>()
-        .sumOf { if (it.skill == skill) it.bonus.evaluate(numbers(rulebook)) else 0 }
-    return build.abilities[ability].modifier + proficiency + added
 }
 
 private val UNTRAINED_ARMOUR_HAMPERS = setOf(Ability.Strength, Ability.Dexterity)

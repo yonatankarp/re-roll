@@ -17744,3 +17744,284 @@ spell's level or higher per casting).
   refuses a pick its choice can't offer), is a malformed save.
 - Tests: `GeneralFeatOffersTest`, `LevelFeatAskedTest`, `CompanionFeatPolicyTest`, `LevelIncreasePromptTest`, `LevelIncreaseCardsTest`,
   `ShippedImprovementTest`, `AbilityScoreImprovementSavedTest`, `LevelAnswersTakenUpTest`; the golden save of every kind holds both new choices.
+
+## #238 SH1: a stat block's shapes as state, and Shape-Shift
+
+Lane SH of the burn-down (#238; design comment D38, the save shape approved by the coordinator, 2027-01-02).
+
+- **What plays.** A stat block keeps every action with the shapes it is printed for, and its shapes, each with its
+  size, speed, speeds and whether it makes its Multiattack. The first shape is where it starts, and there the stat
+  block's own numbers play, so every fight plays as before until a creature shifts. In another shape its actions,
+  size, speeds, Multiattack, Rampage and legendary options are those printed for that shape (`Monster.inShape`); its
+  Hit Point maximum, Challenge Rating, creature type and damage responses stay its own. The rules look a creature's
+  stat block up through its shape everywhere they read it in a fight (`Actor.statBlock`, `playedStatBlock`).
+- **Shape-Shift.** A self sure action whose effect is `shapeShift` is read as `SureAction.Does.ShapeShift`, costing
+  the action or the Bonus Action as printed. Taking it ends the shape the creature is in and, unless the new one is
+  its first, adds the new shape; a creature under Polymorph is offered none. Dying ends a shape as it ends a form
+  (`formsSettled`).
+- **The save** (approved, 2027-01-02): a shape is an effect `{"is":"changes","modifier":{"is":"shape","name":"<key>"}}`
+  from the printed action that shifted it (`printed@<place>`), its caster the creature itself, lasting `UntilEnded`;
+  the first shape is written as no effect. Refused as malformed (`ShapeSavedTest`): an empty or missing name, a shape
+  lasting otherwise, from any source but a printed action, given by another creature (the event and the state), two
+  shapes on one creature. A name its stat block does not print loads, and is refused where the rules first look it up.
+- **The tactics.** A creature shifts with a free Bonus Action when the new shape's best routine averages more damage
+  than the one it is in (`shapeGain`). So the srd52 werebear, wererat, weretiger and werewolf take their hybrid shape
+  on their first turn beside a foe (`ShippedShapesTest`), as their stat blocks let them; the other srd52
+  shape-changers deal no more in another shape or shift only with their action. Neither shipped adventure fights one,
+  so the bands are unchanged.
+- **Weaker than printed, recorded.**
+  - A shape's own passives are told, not played (`shortcut: shape-passives` in the reader): the creature keeps its
+    first shape's. Upgrade when a shape's passives are read as the stat block's are.
+  - A Shape-Shift that costs the action is never taken (`shortcut:` in `MonsterPolicy`): a tactics choice, since
+    giving up the turn's attacks to change numbers rarely pays. Upgrade when the tactics weigh a whole fight.
+  - A Shape-Shift into a shape its stat block does not print is told and left out.
+- **Left where they are, recorded.** `aspect` moves to lane Z2: it is a paladin aura toggle, not a shape. The
+  Shapechange spell stays told, since "must have seen" the form cannot be checked; so does the Deva's Shapechange.
+  True Polymorph's object cases and its permanence stay told. SH4, Wild Shape, waits on the owner's answer on srd52's
+  `proficiencies`, and srd52's Wild Shape data is not touched. SH6, the forms only books print, is a later local slice.
+- **Not played yet.** The srd52 shape-changers' Shape-Shifts and their actions printed for other shapes are no longer
+  told: three stat blocks whose shifts were all they lacked play all their actions (`MonstersTest`, 206/126 to
+  209/123).
+- Tests: `ShapeShiftTest` (on an invented shape-changer), `ShapeSavedTest`, `MonsterShapesReadTest` reworked,
+  `ShippedShapesTest`, `MonsterSureActionReadTest`, `MonstersTest`, `PlayedKindsTest` +1, `ShapeMarkTest`, the golden
+  save's sample of a shape added (additions only; the first golden unchanged).
+- **Mutants, 11 of 11 killed:** the first shape written as an effect, a shape kept on the dead, a shape read lasting
+  otherwise, from any source, two shapes on one creature, a shape another gave in the state and in its event, a shift
+  taken for no gain, a shape's size ignored, a shape's single attack ignored, and a shift into an unprinted shape
+  played.
+
+## #238 SH2: forms of any type, a form's stat block played whole, and a return to true form
+
+Lane SH of the burn-down (#238), after SH1. True Polymorph itself waits on a question, below.
+
+- **Forms of any type.** A `polymorph` whose `forms` name no `types` but cap them at the target's rating
+  (`forms: { maxCr: target }`) offers stat blocks of every creature type (`Polymorphs.types` empty). `forms: {}`, with
+  no cap, is still never any form, and is told at its `maxCr`.
+- **A form that outlasts its Temporary Hit Points.** A `polymorph` written without `untilNoTempHp` now plays: the form
+  gives its Hit Points as Temporary Hit Points, lasts on once they are gone, and makes any left vanish as it ends
+  (`Polymorphs.untilNoTempHp`, the form's `untilNoTempHp` false), as True Polymorph's creature into creature does. One
+  keeping nothing takes the form's creature type too.
+- **A form is a stat block played whole.** A spell offers a form only where its stat block plays wholly: nothing it
+  prints is told (`Monster.wholly`, set by the reader as nothing of the entry is told; 114 of srd52's 332). So a
+  Polymorph no longer gives a Beast whose told parts it would lose (closes `form-told-parts`). Code-built stat blocks
+  are whole.
+- **`revertShape`.** A damaging save's failure that also returns its creature to its true form
+  (`Rider.RevertsShape`): the form or the other shape of its own it is in ends (`EffectEnded`; a form's Temporary Hit
+  Points vanish with it). Its worth to the tactics is nothing, as a push's is. Moonbeam, which reads it, leaves a zone
+  and moves its area besides, and waits on lane Z2; its `revertShape` is no longer told.
+- **True Polymorph waits.** The `form-pool-names` census rerun with forms of any type played whole: a form's
+  limited-use pools share its creature's spent counts by name, and 88 pairs of srd52 stat blocks (a creature and a
+  form at or under its rating) share a pool's name, as `recharge:acid-breath` (the black dragons and the copper ones),
+  `recharge:fire-breath` (the chimera, the hell hound, the red and brass dragons) and `recharge:lightning-breath`. Under
+  True Polymorph such a clash is reachable, so, as the brief says, it is asked before the spell plays: srd52's True
+  Polymorph keeps `forms: {}` and stays told. Once answered, writing `forms: { maxCr: target }` there plays it.
+  Polymorph, into Beasts alone, still reaches no clash.
+- **Left told, recorded.** True Polymorph's object cases (into an object, an object into a creature) and its
+  permanence after a full hour of Concentration; Shapechange and the Deva's Shapechange.
+- Tests: `AnyFormTest` (5), `RevertShapeTest` (3), `PolymorphReadTest` (2 new, 2 rows moved), `RevertShapeReadTest`
+  (2), `MonsterWhollyReadTest` (4).
+- **Mutants, 9 of 9 killed:** a half-read form offered, no types offering none, every form ending at no Temporary Hit
+  Points, a return to true form doing nothing or ending shapes alone, `revertShape` not read, every stat block whole,
+  no types read as no form, and a form outlasting its Temporary Hit Points read as ending with them.
+
+## #238 SH2b: a form's pools kept apart from its bearer's
+
+Lane SH, after SH2, the save shape approved by the coordinator (#309, 2027-01-02). It closes `form-pool-names`.
+
+- **The key.** What a creature in a form spends of a stat block's limited-use pool is counted under
+  `form:<the form's stat block>:<pool>`, as `form:srd52:monster/young-black-dragon:recharge:acid-breath`, and its own
+  under the pool's name as before. It holds for every form, Polymorph's, True Polymorph's and Wild Shape's, not only
+  where two names clash. The key is built in one place (`Actor.poolOf`, `system/Forms.kt`) and never taken apart, since a
+  stat block's id holds a colon itself; it reads back as a plain pool. No new record, event or frame.
+- **Where it counts.** A stat block's action of limited use, offered, spent and recharged (`hasUseOf`, `useSpentOn`,
+  `recharged`), and Rampage's use. So a dragon whose own breath is spent, made a smaller dragon whose breath has the same
+  name, breathes the form's (`FormPoolsSavedTest`).
+- **Recharges.** A stat block's recharges roll only as its creature's turn starts while it plays that stat block: in a
+  form, for the form's spent pools alone, and in its true form for its own; a character in a form rolls for the
+  form's. So what a form spent stays spent once the form ends, until the form's own recharge while it is played or a
+  Long Rest, which gives back every use of every form's stat block (SH3 fixes, `Actor.Spent.afterRest`), and taking
+  the form again does not refresh it. Either rest gives back the Recharge of the form it is in (the section on rests
+  and a stat block's uses below). Weaker than printed: a Short Rest gives back none of a Recharge of a form it has
+  left, where a stat block's Recharge comes back on any rest (`shortcut:` there).
+- **Weaker than printed, recorded.** Out of a form its spent recharges never roll (`shortcut:` in `MonsterUses.kt`),
+  where a recharge is printed to roll at the start of each of the creature's turns: a form left and taken again keeps
+  what it spent. Upgrade if a form's pools get clocks of their own.
+- **Left shared, recorded.** Legendary Actions, a legendary option's uses and Legendary Resistance stay one pool per
+  creature, whatever stat block it plays: the view's words compare against their fixed names, and sharing them only
+  lowers what a form has left, never raises it.
+- **True Polymorph still waits.** srd52's True Polymorph keeps `forms: {}` and stays told: writing
+  `forms: { maxCr: target }` there changes shipped data and waits on the owner.
+- **The log line, found.** A form's spend reaches the journal through the view's fallback line, which prints a pool's
+  name with its separators as spaces, so a creature in a form reads "… uses form srd52 monster/… recharge …". The view
+  is the UI track's, reported there.
+- Tests: `FormPoolsTest` (7), `RampageTest` (1 new), `FormPoolsSavedTest` (1); `AnyFormTest`'s spell and wizard moved to
+  the shared `character/AnyFormingWizard.kt`.
+- **Mutants, 9 of 9 killed:** the key ignoring the form, the key naming the bearer's stat block, a use looked up, spent,
+  checked before a recharge or restored by the pool's bare name, a character in a form never rolling, Rampage spending
+  the bare pool, and the key's prefix changed.
+
+## #238 SH1 and SH2, the validator's findings
+
+- Tests for what no test held: a creature in a Polymorph form is offered no Shape-Shift of its form's; a Grapple's and a
+  Shove's size follow the shape; an attack printed only at a creature it can see is aimed as the form prints it; a
+  shape's reversal ends only the form or the shape, never a condition beside it; a shape outlasts Incapacitation; a
+  Rampage is made only in a shape that prints its attack. No test holds a spell's form whose creature types cannot be
+  read: a word that is no creature type, or an empty list, is refused to the plugin's author and the spell does not
+  play, so no test can see the reader's `types` guard (`PolymorphFile`) give a form of any type.
+- A stat block with something left out at assembly (`Monster.leavingOut`) is no longer played whole (`wholly` false),
+  so no spell offers it as a form.
+- The view names a printed action from the stat block the creature plays (`Actor.playedStatBlock`, now public), in its
+  shape or its form: a werewolf's hybrid Bite is a "bite" in the journal, the cues and the reaction prompt, not a
+  "blow" (`Names.nounOf`, `actionOf`, `printedOf`).
+- A save holding a character in a shape, which no stat block prints, is refused.
+- Gaps, recorded:
+  - The vampire's shape conditions (sunlight and running water, and its mist form taking no actions) are not checked.
+    Latent: the policy never shifts a vampire.
+  - The reversal (`revertShape`) does not stop a creature shifting back while it is in Moonbeam. When Z2 plays
+    Moonbeam this must be built, or a shape-changer in it plays stronger than printed: it could shift again at once.
+
+## #238 SH3: a character's numbers in a form
+
+A character in a form (Wild Shape's or a spell's) plays the form's stat block for its body and keeps its own mind,
+features and proficiencies where the form says so (`Modifier.Form.keeps`).
+
+- **From the form:** Armor Class (the form's, with what effects add; no armour, shield, armour base or item bonus of
+  its own, `itemBonus` is 0 in a form), the actions it knows and their routines (`knownActions`, `routineOf`, through
+  `playsItsCharacter`, a character in no form), Bloodied still measured against its own Hit Point maximum, speeds
+  (`walkingSpeed`, `swimSpeed`; climbing and passing through from its kept features), Strength, Dexterity and
+  Constitution (`numbers`, through `FormNumbers`, the character's numbers with the form's body; the form's mind too
+  where the form keeps none), the long jump by those scores, a Grapple's and a Shove's DC and its size, its damage
+  response, condition immunities (and an affliction that spares the immune to Exhaustion), water breathing, light
+  sensitivity and Bonus Action tactics with those of its kept features added, and senses: the form's printed senses
+  with the farthest Darkvision its kept features give.
+- **Saves:** the higher of the form's printed modifier and its own, the modifier of the score it has now with its own
+  proficiency bonus where it is proficient and the form keeps its proficiencies.
+- **Checks:** its own proficiencies with the score it has now where the form keeps them, else that score's
+  modifier alone (its own mind's where the form keeps it, the validator's findings below). Weaker than printed: a form's printed skill modifiers are not read, so a form whose skill is higher
+  than the character's check is checked lower (a `shortcut:` in `AbilityCheck.kt`).
+- **Kept:** Intelligence, Wisdom and Charisma where the form keeps its mind; Hit Points, Hit Dice and the Hit Point
+  maximum; its creature type where the form keeps it; Concentration; and, where the form keeps its features, the
+  passives of its class features and feats, never its species' traits' (`CharacterBuild.classAndFeatPassives`, read by
+  `Actor.passives` everywhere a character's passives were read, the reaction files aside). Casting stays barred unless
+  the form keeps `spells` (`barredFromSpells`, SH2).
+- `Kept`'s shortcut is gone: mind, features and proficiencies play for a character. A spell's form (`PolymorphFile`)
+  still tells `keep: [mind, features, proficiencies]`: a spell's target may be a monster, which plays its form's stat
+  block whole, and keeping its own mind or features there would need a stat block mixed of two. srd52's Wild Shape and
+  True Polymorph data are unchanged.
+- Left as they were: weapon paths (Mastery, a Heavy weapon's Disadvantage, object attacks) read the character's own scores, and a
+  character in a form wields no weapon. Exposure's Constitution grace and a Hit Die's Constitution modifier read the
+  score it has now, the form's in a form.
+- Tests: `FormNumbersTest` (16), a dwarf druid of level 5 given a form directly: the SRD's wolf (Armor Class, the Bite
+  known, speed, the body and the mind kept or not, the Grapple DC, Resistances kept or not, senses, Wisdom saves with
+  and without proficiencies, a Strength check), the swarm of rats (Bloodied by its own maximum), and goblins made up
+  immune to Poisoned, proficient in Dexterity saves (the form's higher save) and printing Darkvision 60 ft.
+- **Mutants, 13 of 13 killed:** the character's Armor Class, actions, walking speed, Grapple DC or own scores in a check
+  played in a form; Bloodied by the form's maximum; species traits kept with the features, or features kept though the
+  form keeps none; the mind kept though the form keeps none; a save's higher of two dropped, or its proficiency kept
+  though the form keeps none; a character never immune to a condition in a form; and a character's senses ignoring
+  its form's.
+
+## #238 SH3, the validator's findings
+
+Three paths played stronger than printed, and are fixed:
+
+- **Checks with the mind kept and the proficiencies not:** such a check read the form's Intelligence, Wisdom and
+  Charisma. It now reads the score the character has now (`numbers`), as a save does: srd52's Wild Shape keeps the
+  mind and features, so a druid in a wolf's form checks Wisdom with its own.
+- **Features in a form that keeps none:** a feature's Reaction (striking back, making a foe roll again, Alert's swap
+  of Initiative), its uses on a turn, its extensions and the threat it weighs went on in a form that keeps no features.
+  Each now reads `Actor.features`, as `Actor.passives` reads their passives: every feature out of a form; in a form,
+  the class features and feats where the form keeps its features, and none where it keeps none. Species traits never
+  play in a form, kept features or not (`CharacterBuild.classAndFeatFeatures`). This is as printed: srd52's Wild
+  Shape keeps the creature type, Hit Points, the mental scores, "class features; languages; and feats", and no
+  species traits, and Polymorph keeps none at all; srd52's Wild Shape data keeps `mind` and `features`, which
+  `Kept.Features` reads as class features and feats alone.
+- **Initiative in a form:** it read the character's own Dexterity. In a form it is the form's Dexterity modifier and
+  the proficiency bonus of each kept feature that adds it, as Alert (`initiativeBonus`, now handed the rulebook).
+
+And a Long Rest gives back every use of a form's stat block (`Actor.Resource.Pool.ofAForm`, the section on SH2b
+above). The rules name a stat block's pool by the action whose uses it counts, the creature's own or its form's
+(`Actor.actionSpending`, `Monster.actionSpending`): the ape's `recharge:rock` and its ape form's are both "Rock", a
+Rampage's pool "Rampage"; the log's line for it waits on the view.
+
+- Tests: `FormKeptTest` (12) on the druid of `FormFixture.kt` (the fixtures `FormNumbersTest` shares): a Wisdom check
+  with the mind kept and no proficiencies, Athletics without its proficiency bonus, Initiative in the swarm's lower
+  Dexterity, a Constitution save with the wolf's lower score, a Ring of Protection giving nothing in a form, features
+  kept without the mind and the mind without features, the farther of two Darkvisions where the feature's is, a form's
+  printed Resistance and Swim Speed, and the features a form leaves usable; `RollAgainTest`, the wizard's feat in a
+  form keeping its features and keeping none; `FormPoolsTest`, a goblin warrior in an ape's form rolling for the
+  form's rock, a Long Rest, and the rock named; `ShapedNamesTest`, a goblin in the werewolf's form naming its Bite.
+  Each other place that reads a character's features has a test in a wolf's form keeping its features and keeping
+  none: `FeatureStrikeBackTest` (a feat striking back), `InitiativeSwapAskedTest` (Alert's swap),
+  `LaterFeatureOfferedTest` (a feature's use on a turn), `RageExtendedTest` (Rage extended) and `ThreatSparkTest`
+  (Divine Spark's threat, or the wolf's Bite's without the features); `RampageTest`, a gnoll's own Rampage use and a
+  gnoll form's both named "Rampage". Each of those places planted back to the character's whole list of features, a
+  Long Rest keeping a form's uses spent or giving back the creature's own, the pool named from the creature's own
+  stat block alone, by the pool's own name, or with no Rampage: each is caught.
+
+## #238 SH3: rests and a stat block's uses
+
+A gap that came from main, not from this lane: a member of the party playing a stat block, a monster in the party or
+a character in a form, got back none of its stat block's limited uses on any rest. Main's Long Rest kept every pool
+spent but those of features that recharge, and a stat block's pools are no feature's. The SRD's Recharge X–Y also
+comes back when the monster finishes a Short or Long Rest, and X/Day after a Long Rest. Weaker than printed, and now
+played: as a rest ends, each member gets back the pools of the stat blocks it plays now, its own in their own names
+and its form's in the form's, a Recharge on either rest and a use a day on a Long Rest alone
+(`Monster.poolsBackAfter`, `Actor.statBlockPoolsBack`, in `restFinished`). What stays weaker is a form it has
+left: a Long Rest gives back all of that form's uses, but a Short Rest none of its Recharge, as its pool no longer
+says which stat block's recharge it counts (`shortcut:` on `Actor.Spent.afterRest`).
+
+- Tests: `StatBlockRestTest` (4): a Short Rest giving the ape back its own rock, and its own and its ape form's both in
+  the form, a Long Rest its own, and the gnoll's Rampage back after a Long Rest and not a Short one. Each was planted:
+  a Recharge back on a Long Rest alone, a use a day on either rest, no form's pools or no own pools back, and the rest
+  not reading them. Each is caught.
+
+## #238 SH3, the second validator's findings
+
+Its fixes of the plays-stronger findings stood; three rules gaps were left:
+
+- **Check bonuses in a form:** a character in a form that keeps its features and not its proficiencies (Wild Shape)
+  checked with its score alone, so a kept class feature's bonus to a skill (as Magician's Wisdom modifier to Nature)
+  was lost, weaker than printed. `checkBonus` now adds the kept features' bonuses however the proficiencies go.
+- **Initiative in a form:** it is the form's Dexterity modifier, never a form's printed Initiative where that is
+  higher, weaker than printed (`shortcut:` on `initiativeBonus`). No form reaches it now: only four srd52 beasts print
+  one, above Wild Shape's Challenge Rating and outside Polymorph's targets.
+- **Legendary Resistance after a rest:** its uses, so many a day, came back on no rest. A Long Rest now gives them
+  back where the stat block played prints it (`Actor.statBlockPoolsBack`), and a use of it is named "Legendary
+  Resistance" (`Actor.actionSpending`).
+
+- Tests, each for a defect planted that the earlier tests missed, and caught now: `StatBlockRestTest` (a Short Rest
+  keeping the twice-a-day goblin's Scimitar used once spent, a Long Rest giving back both uses of it spent twice, a
+  goblin warrior in an ape's form getting the form's Rock back under the form's pool on a Short Rest, Legendary
+  Resistance used twice back on a Long Rest and not a Short one, and a shape-changer back in its true shape naming the
+  Maul it spent as a bear and getting it back on a Short Rest, its new recharging changer made up for it);
+  `FormKeptFeaturesTest` (Alert's proficiency bonus to Initiative in a form keeping its features and not keeping none,
+  Exhaustion's penalty in a form, a kept class feature's check bonus with no proficiencies kept, and a tiefling's
+  Infernal Legacy never kept); `SpeciesTraitUsedTest` (a species trait used with the Bonus Action offered out of a
+  form and not in one); `LegendaryResistanceTest` (the use named for a goblin that has it and not for one without).
+
+## #238 SH3, the third validator's findings
+
+The code stood; four of its planted defects lived, and a test now kills each:
+
+- A kept feature's check bonus added to every skill: `FormKeptFeaturesTest`'s druid in a wolf's form keeping its
+  features adds its Nature bonus to no Athletics check.
+- The character's own features read in place of what its form keeps: the same druid, of a made-up species whose
+  trait adds 2 to Nature, adds its class feature's bonus and not the species' keeping its features, and neither
+  keeping its proficiencies and not its features.
+- Any pool of a stat block printing Legendary Resistance named for it: `LegendaryResistanceTest`'s legendary goblin
+  made up with its Scimitar used twice a day names a use of it "Scimitar".
+- A stat block's pools given back only to a creature with no character: `StatBlockRestTest`'s druid in an ape's form
+  gets the form's Rock back on a Short Rest; its changer's naming and rest are now two tests.
+
+Weaker than printed, recorded: a monster with Legendary Resistance in a form that prints none gets none back on a Long
+Rest, since only the stat block played is read for it. Nothing reaches it yet.
+
+A fifth survivor, the creature's own stat block read for Legendary Resistance in place of the one it plays, is killed
+by `LegendaryResistanceTest`'s goblin in a legendary goblin's form, which names a use of it "Legendary Resistance".
+
+No srd52 spell puts a character into a form that prints Legendary Resistance, or into any form: Shapechange stays
+told, and True Polymorph, like Polymorph, offers a character no form (`formsFor`, `polymorph-foes-only`). A foe True
+Polymorph turns into a form printing it plays the form's: it resists a failed save with the form's uses
+(`legendaryResistanceLeft` reads the stat block played), a use is named "Legendary Resistance", and a Long Rest gives
+them back.

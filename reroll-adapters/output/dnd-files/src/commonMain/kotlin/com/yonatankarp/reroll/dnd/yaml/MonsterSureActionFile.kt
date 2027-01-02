@@ -25,7 +25,8 @@ internal fun resolvesWithoutARoll(activation: Yaml?): Boolean {
  * side within a number of feet or touch (`notSelf` keeping the user out); or a pull straight toward the user (`forcedMove`
  * of `feet`, `direction: toward`), at one foe within a number of feet that the user's action it names holds Restrained
  * (`targetConditions: [restrained]` and `afflicted`); or the Invisible condition (`applyCondition`, as [given] reads
- * it) given to the user itself (`self`) or to one creature of its side within a number of feet or touch. Anything else,
+ * it) given to the user itself (`self`) or to one creature of its side within a number of feet or touch; or a shift of
+ * the user itself (`self`) into one of its shapes (`shapeShift`, its `shape` by name). Anything else,
  * and any piece the rules do not play, is told and leaves the action out.
  */
 internal val SURE_ACTIVATION: Reads<ReadSure> = Keys.map {
@@ -35,7 +36,7 @@ internal val SURE_ACTIVATION: Reads<ReadSure> = Keys.map {
     var notSelf = false
     val feet = when (does) {
         is SureDoes.Pull -> required("targeting", PULLED)?.let { (feet, heldBy) -> Reached(feet, heldBy) }
-        is SureDoes.Deals, is SureDoes.Heal, is SureDoes.Gives, null -> required("targeting", FEATURE_REACH)?.let { reach ->
+        is SureDoes.Deals, is SureDoes.Heal, is SureDoes.Gives, is SureDoes.Shift, null -> required("targeting", FEATURE_REACH)?.let { reach ->
             when (reach) {
                 is Feature.Activation.Reach.Foe -> if (reach.seen) tellAt("targeting.seen", "seen") else Reached(reach.feet).takeIf { does is SureDoes.Deals }
                 is Feature.Activation.Reach.Ally -> if (reach.seen) {
@@ -44,7 +45,7 @@ internal val SURE_ACTIVATION: Reads<ReadSure> = Keys.map {
                     // A condition given to another creature of its side, never to itself, is told by its targeting.
                     Reached(reach.feet).takeIf { does is SureDoes.Heal || (does is SureDoes.Gives && !reach.notSelf) }.also { notSelf = reach.notSelf }
                 }
-                Feature.Activation.Reach.Itself -> Reached(null).takeIf { does is SureDoes.Gives }
+                Feature.Activation.Reach.Itself -> Reached(null).takeIf { does is SureDoes.Gives || does is SureDoes.Shift }
                 is Feature.Activation.Reach.BloodiedAllies -> null
             } ?: if (does != null) tellAt("targeting", "targeting") else null
         }
@@ -64,6 +65,7 @@ internal val SURE_ACTIVATION: Reads<ReadSure> = Keys.map {
             is SureDoes.Heal -> Monster.SureAction.Does.Heal(checkNotNull(reach) { "A heal reaches a creature" }, does.amount, notSelf)
             is SureDoes.Pull -> Monster.SureAction.Does.Pull(checkNotNull(reach) { "A pull reaches a foe" }, does.feet, checkNotNull(heldBy) { "A pull names its holding action" })
             is SureDoes.Gives -> Monster.SureAction.Does.Gives(reach, does.condition, does.minutes, does.endedBy)
+            is SureDoes.Shift -> Monster.SureAction.Does.ShapeShift(does.shape)
         },
         bonusAction = turn == Feature.Activation.Cost.BonusAction,
         pool = pools.singleOrNull(),
@@ -88,6 +90,8 @@ private sealed interface SureDoes {
     class Pull(val feet: Int) : SureDoes
 
     class Gives(val condition: Condition, val minutes: Int, val endedBy: Set<Deed>) : SureDoes
+
+    class Shift(val shape: String) : SureDoes
 }
 
 // A resolution of kind `automatic`: its damage alone, or one effect, a heal, a pull or a condition, and no damage. Every other effect,
@@ -119,6 +123,7 @@ private val SURE_EFFECT: Reads<SureDoes> = kinded(
             heal
         },
         "applyCondition" to { given() },
+        "shapeShift" to { required("shape", PRINTED_NAME)?.let(SureDoes::Shift) },
         "forcedMove" to {
             val feet = required("feet", Values.whole(least = PULL_LEAST))
             val toward = required("direction", Values.oneOf(mapOf("toward" to Unit), setOf("away", "random")))

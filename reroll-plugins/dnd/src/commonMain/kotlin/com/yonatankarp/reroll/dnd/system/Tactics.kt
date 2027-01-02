@@ -86,10 +86,14 @@ internal fun took(actor: ActorId, tactic: Tactic, spending: TurnChoice.Spending)
 internal fun Actor.dodging(rulebook: Rulebook): Boolean = took(Tactic.Dodge) > 0 && !has(Condition.Grappled) &&
     !has(Condition.Restrained) && !isIncapacitated && walkSpeed(rulebook) > 0
 
-/** The tactics this creature can take with its Bonus Action: its stat block's, or its features', as Cunning Action's. */
-internal fun Actor.bonusTactics(rulebook: Rulebook): Set<Tactic> = build?.let { build ->
-    build.passives.flatMap { it.summary.bonusTactics }.toSet()
-} ?: statBlock(rulebook).bonusTactics
+/**
+ * The tactics this creature can take with its Bonus Action: its stat block's, or its features', as Cunning Action's;
+ * in a form, the form's with those of the features it keeps.
+ */
+internal fun Actor.bonusTactics(rulebook: Rulebook): Set<Tactic> {
+    val own = passives.flatMap { it.summary.bonusTactics }.toSet()
+    return if (playsItsCharacter) own else own + statBlock(rulebook).bonusTactics
+}
 
 private const val SQUARE = 5
 
