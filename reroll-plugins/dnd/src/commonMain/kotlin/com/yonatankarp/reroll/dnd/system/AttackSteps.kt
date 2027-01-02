@@ -348,16 +348,16 @@ internal fun masteryHitPlayed(frame: DndFrame.MasteryHit, state: DndState, ruleb
     return SystemResult(events = played.events.map { Occurrence.Own(it) }, next = played.next.map { Next.Run(it) })
 }
 
-/** The damage a miss deals, then a look at the fight. */
-internal fun missApplied(frame: DndFrame.ApplyMiss, state: DndState, rulebook: Rulebook, dice: Dice): Stepped = SystemResult(
-    events = state.missDealt(frame.attacker, frame.action, frame.target, frame.slot, frame.type, rulebook, dice),
-    next = listOf(Next.Run(DndFrame.CheckCombatEnd)),
-)
+/** The damage a miss deals, then keeping Concentration through it, then a look at the fight. */
+internal fun missApplied(frame: DndFrame.ApplyMiss, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
+    val dealt = state.missDealt(frame.attacker, frame.action, frame.target, frame.slot, frame.type, rulebook, dice)
+    return SystemResult(events = dealt, next = state.concentrationSaves(dealt) + Next.Run(DndFrame.CheckCombatEnd))
+}
 
-/** A mastered weapon's mastery on the miss [frame] tells of, and a look at the fight when it grazed. */
+/** A mastered weapon's mastery on the miss [frame] tells of, then keeping Concentration through a graze, and a look at the fight when it grazed. */
 internal fun masteryMissPlayed(frame: DndFrame.MasteryMiss, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val grazed = state.masteryMiss(frame.attacker, frame.action, frame.target, rulebook, dice)
-    return if (grazed.isEmpty()) SystemResult() else SystemResult(events = grazed, next = listOf(Next.Run(DndFrame.CheckCombatEnd)))
+    return if (grazed.isEmpty()) SystemResult() else SystemResult(events = grazed, next = state.concentrationSaves(grazed) + Next.Run(DndFrame.CheckCombatEnd))
 }
 
 /** [frame]'s thrown weapon landing, nothing when its thrower is gone. */

@@ -159,8 +159,11 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
         TurnChoice.Door.How.Force ->
             SystemResult(events = state.doorUsed(frame.actor, frame.choice, rulebook, dice), next = doneActing(frame.actor))
     }
-    is TurnChoice.Smash ->
-        SystemResult(events = state.smashed(frame.actor, frame.choice, rulebook, dice), next = doneActing(frame.actor))
+    is TurnChoice.Smash -> {
+        // Everyone a burst hurts keeps Concentration through it once it has gone off.
+        val smashed = state.smashed(frame.actor, frame.choice, rulebook, dice)
+        SystemResult(events = smashed, next = state.concentrationSaves(smashed) + doneActing(frame.actor))
+    }
     is TurnChoice.Use -> state.forcedSave(frame.actor, frame.choice, rulebook, dice, frame.luck) ?: state.sureActed(frame.actor, frame.choice, rulebook, dice) ?: run {
         val (action, target) = frame.choice.action to frame.choice.target
         val attacker = state.actors.getValue(frame.actor)
