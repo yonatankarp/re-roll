@@ -147,6 +147,22 @@ class MonsterLegendaryReadTest {
     }
 
     @Test
+    fun `an option making a save reaction, set off by its trigger alone, is told`() {
+        // Given
+        val expected = listOf(NotPlayedYet("legendary.actions.1.makes", "makes"))
+
+        // When
+        val gaze = "{ name: Gaze, activation: { cost: [reaction], trigger: { turnStart: true, within: 30 }, " +
+            "targeting: { creatures: 1, range: 30, side: enemy }, resolution: { kind: save, ability: wis, " +
+            "dc: { base: 15, add: [] }, damage: [], onSuccessDamage: none, onFail: [{ kind: applyCondition, " +
+            "condition: frightened, duration: { until: turnEnd } }], onSuccess: [] } } }"
+        val actual = aLegendaryClawer(aTailSwipe(), aTailSwipe("makes: [Gaze]"), actions = "$A_CLAW, $gaze").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an option making an attack the rules leave out is told, and the attack with it`() {
         // Given: the Bite's to-hit is worked out from an ability, which is not played
         val unplayedBite = "{ name: Bite, activation: { cost: [action], targeting: { creatures: 1, range: 5, side: enemy }, " +

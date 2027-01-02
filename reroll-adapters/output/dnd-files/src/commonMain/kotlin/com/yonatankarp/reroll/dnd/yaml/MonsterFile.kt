@@ -52,7 +52,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     notPlayed("features")
     val traits = optional("passives", Values.list(MONSTER_PASSIVE)).orEmpty()
     val multiattack = optional("multiattack", Values.whole(least = 1)) ?: 1
-    val printed = optional("actions", Values.list(printedAction(Shapes.of(written("shapes"))))).orEmpty()
+    val printed = optional("actions", Values.list(printedAction(Shapes.of(written("shapes")), attacksOf(written("actions"))))).orEmpty()
     val actions = printed.map { it.printed }
     val rampage = rampageOf(printed)
     optional("shapes", Values.list(SHAPE, atLeastOne = true))?.let { tellAt("shapes", "shapes") }
@@ -177,3 +177,12 @@ private class Defences {
 
     fun response() = DamageResponse(emptyList(), resistances, vulnerabilities, immunities, absorbs, nonmagicalResistances, nonmagicalImmunities)
 }
+
+// The places of the actions written as attacks, by their names, so a Reaction may make one of them by name.
+private fun attacksOf(actions: Yaml?): Map<String, Int> =
+    (actions as? Yaml.Sequence)?.items.orEmpty().withIndex().mapNotNull { (place, action) ->
+        val written = action as? Yaml.Mapping
+        val resolution = (written?.get("activation") as? Yaml.Mapping)?.get("resolution") as? Yaml.Mapping
+        val name = (written?.get("name") as? Yaml.Text)?.text
+        name?.takeIf { (resolution?.get("kind") as? Yaml.Text)?.text == "attack" }?.let { it to place }
+    }.toMap()

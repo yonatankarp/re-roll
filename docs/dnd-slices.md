@@ -16415,6 +16415,137 @@ book shows its shape.
   place; a throw back keeping the cut from playing; halving read as a cut; every cut read as against any attack; the
   line not told; the place left out of the save).
 
+## RX1 (#238 lane 8): a stat block's triggered Reactions that save or last
+
+The first slice of lane RX on the burn-down (#238): stat-block Reactions with a trigger (`trigger`, `reaction` pieces)
+that the rules can play with hooks they already have. No new frame, event, saved field or wording: each is taken at
+once, never asked, and told by the existing "<monster> uses <action>." line through `BudgetSpent`'s place.
+
+- **Read** (`MonsterSaveReactionFile`, `MonsterActionFile`). An action costing the Reaction (and at most one use of a
+  pool) that resolves by a save (`reactsBySave`) is read as a `Monster.SaveAction` with its `reaction`: set off by a
+  creature starting its turn within some feet (`trigger: { turnStart: true, within: N }`, `Reaction.TurnStart`) or by
+  one within some feet damaging the monster (`trigger: { damaged: true, within: N }`, `Reaction.Damaged`), at one foe
+  (its targeting's range, `seen` kept), its save read as a save action's (`MONSTER_SAVE`), its uses as an attack's. Any
+  other trigger piece (`melee`, `damagedBy`, `bloodied`, …), both or neither of the two, no `within`, more than one
+  target, an area and two pools are told and the action left out. Such a save is kept apart from the turn's
+  (`Monster.saveReactions`; `saveActions` now holds only those taken on a turn), so no turn offers it.
+- **A condition until the end of the turn it is given in** (`until: turnEnd`, `Monster.Lasting.UntilTheTurnEnds`): it
+  runs out as the current creature's turn ends. Only the chain devil's gaze writes it in the shipped plugins.
+- **Played, turn start** (`SaveReactions.kt`, `TurnSteps.passing`). As a creature's turn starts, after its recharges
+  and Legendary Actions given back, each creature in the Initiative order whose stat block prints a `TurnStart` save
+  Reaction takes it when the starting creature is up, within its feet, sees it and is seen by it (the importer writes
+  `turnStart` only for "a creature the monster can see … and can see the monster"), and the save may be forced on it as
+  a save action's (`foesSaving`: a foe in reach, not behind Total Cover, not spared by an immunity), while the monster
+  is up, not Incapacitated, has its Reaction, a use left and is not barred from spells where it is one. Every Reaction
+  and use is spent and every damage rolled first, in that order, then the saves run one after another as queued
+  `SavesAgainstAction` frames, so a Luck Point or a strike-back asked in one still lets the next go on.
+- **Played, damage** (`StrikingBack.strikeBackOffer`, `strikeBackOffered`). A stat block that prints a `Damaged` save
+  Reaction is offered one after damage exactly where a strike-back is (an attack's hit, a save spell's or action's
+  damage), and takes it at once at the source when it is within the trigger's feet and the same conditions hold.
+  `reactionOffered` now takes the dice, for the save's damage.
+- **A Parry that lasts** (`MonsterParryFile`, `Parrying.kt`), as the SRD mage's, archmage's and lich's Shield: a
+  Reaction whose one effect is a bonus to Armor Class until the start of its next turn (`modifier: { kind: bonus, to:
+  ac }`, `until: yourNextTurnStart`) is a `Monster.Parry` with `lasts`; taken as a Parry is (only where it turns the
+  hit), it also keeps `ArmorClassBonus` on the monster until its next turn starts (`UntilCastersNextTurn`). A Parry now
+  spends a use where it costs one (`perDay` with a pool, the mage's and archmage's 3 a day of `day:protective-magic`),
+  and is not taken with none left. A `note` beside a lasting one is read as nothing; beside any other, and any effect
+  but the one raise, it is told (`effects`).
+- **Weaker than printed, recorded here** (no `shortcut:` needed, per the lane brief):
+  - A Shield's answer to Magic Missile (`targetedBySpell`) is read and never taken (in `MonsterParryFile.kt`, with a
+    `shortcut:` comment); the Shield still plays against hits.
+  - A `Damaged` save Reaction is set off only where a hero's strike-back is: an attack's hit and a save's damage. Other
+    damage (a zone, a fall, a feature's own save) sets off nothing.
+  - The first turn of a fight starts without `passing`, so it sets off no `TurnStart` Reaction.
+  - A save Reaction is left out where any piece of its trigger is told, as damage only from a melee attack.
+- **Not stronger.** A Shield written without `spell: true` (the SRD writes none) is not barred from spells; nothing in
+  play bars a monster's spells but its own form, whose stat block then holds its reactions.
+- **Tests.** Engine: `TurnStartReactionTest` (9: the gaze set off 10 feet away, a failure frightening until that turn's
+  end, the save at the printed DC, none 40 feet off, none with the Reaction spent, a blinded fighter, an invisible one,
+  one immune after a success, two devils in the Initiative order with every Reaction spent before the saves),
+  `DamagedReactionTest` (5: Spite set off beside it with the Reaction and use spent and 2d6 rolled first, the save at
+  the printed DC after the fire, none 10 feet off, none with the use spent, a longsword hit offering it),
+  `LastingParryTest` (4: the Shield's miss with its use and bonus kept, Armor Class 17 after it, none with three uses
+  spent, one with a use left). Read: `MonsterSaveReactionReadTest` (9, the shipped chain devil's gaze among them),
+  `LastingParryReadTest` (6, the shipped archmage, lich and mage census), `MonsterParryReadTest`'s census now of the
+  Parries that do not last.
+- **Mutants** (23, every one killed): the trigger's feet, the use left, the Reaction's budget, either creature's sight,
+  the Reaction spent with no place, no use spent, no save Reaction offered on damage, a turn-end condition lasting a round
+  more, no Reaction at a turn's start, a lasting Parry keeping no bonus, every Parry lasting, a Parry spending no use or
+  taken with none left; read: both triggers taken as a turn's start, two targets, two pools and another trigger piece
+  untold, a note or a spell answered beside any Parry, any `until` read as lasting, `turnEnd` unread, a Parry's pool
+  dropped.
+
+## RX2 (#238 lane 8): a stat block's Redirect Attack
+
+The second slice of lane RX: `redirect`, as the SRD goblin boss prints it. The other keys this slice was named for
+wait on a save shape or already play elsewhere (below).
+
+- **Read** (`MonsterRedirectFile`, `MonsterActionFile`). A Reaction with a `redirect` effect, costing the Reaction alone,
+  set off by an attack roll against the monster (`trigger: { attacked: true }`), targeting itself, is a
+  `Monster.Redirect`. A swap only with a creature it Charmed (`charmed: true`), another effect beside it, another trigger,
+  a pool, a recharge or uses a day are told and the action left out.
+- **Played** (`Redirecting.kt`, `attackRolled`). Before an attack roll at it is drawn (and before a Luck Point is asked
+  about), a monster printing a Redirect that is up, not Incapacitated, has its Reaction and sees the attacker spends
+  its Reaction on it, swaps squares with the first ally in the Initiative order that is up, Small or Medium and within 5
+  feet (two `Moved` of 0 feet), and the attack is made at that ally instead: the same attack frame, run again at it, so
+  an ally that also redirects may hand it on again with its own Reaction. Taken at once, never asked; told by the
+  existing "uses Redirect Attack" line through `BudgetSpent`'s place.
+- **Weaker than printed, recorded here.** An Opportunity Attack is not redirected, since the swap would move the monster
+  while it is leaving the attacker's reach. A redirect that the rules would let the monster decline is always taken
+  where it can be: this is the monster's choice, not stronger than printed.
+- **Not this slice.** `retaliate` (Fire Shield's and Holy Aura's) is an effect modifier, and a modifier kept on a
+  creature is stored in the save, so it waits on a save shape. The black pudding's is a passive, in the monster-passives
+  slice. `afterAction` (Boon of Dimensional Travel's teleport after the Attack or Magic action) needs a turn option and a
+  teleport, neither of which plays yet, and a turn option is stored. `afterHit` is a feature trigger, in the party-side
+  slice.
+- **Tests.** `RedirectTest` (8: the swap and the attack going on at the guard, the roll at a guard with no Reaction
+  where the boss stood, an ally 15 feet off, a Large ally passed over for the Small one past it, a creature of the
+  other side, no Reaction left, an invisible attacker, an Opportunity Attack). `MonsterRedirectReadTest` (7, the
+  shipped goblin boss among them).
+- The SRD stat blocks that play all their actions go from 206 to 207 (`MonstersTest`).
+- **Mutants** (12, every one killed): no sight check, any size, any side, any distance, no Reaction needed, an
+  Opportunity Attack redirected, the ally not moved, the attack left at the boss; read: `charmed`, two effects, a pool
+  and a recharge untold.
+
+## RX3 (#238 lane 8): a Reaction's attack back, a pirate captain's Riposte
+
+The third slice of lane RX: a Parry that strikes back (`strike` beside `acAgainstHit`), as the SRD pirate captain's
+Riposte prints it.
+
+- **Read** (`MonsterParryFile`, `MonsterFile`). A Parry may make one of its monster's own attacks back, named among the
+  stat block's actions written as attacks (`kind: strike`, `action: Rapier`), with no Advantage (`advantage: false`) and
+  no approach (`approach: false`), targeting the one foe that set it off (`creatures: 1`, `side: enemy`; the `range` is
+  the importer's and not read as the attack's). It is a `Monster.Parry` with `strikesWith`, the attack's place. An
+  attack back the monster does not print as an attack, with Advantage or an approach, beside a bonus that lasts, or at a
+  targeting of more than one or writing anything else (`seen`) is told and the action left out.
+- **Played** (`Parrying.kt`, `AttackSteps.riposteOf`). Once the Parry turns the hit into a miss, after the miss's own
+  follow-ups, the parrier, if it is up, makes the attack at its place against the attacker, where the attacker is within
+  that attack's reach ("if within range"); the Reaction the Parry spent pays for it, and nothing more is spent.
+- **Weaker than printed, recorded here.** The attack back is not made where its place is an attack the rules leave out
+  (it is then none of the monster's known actions). Deflect Missile's throw-back (`deflect`), Pursuit's and Whirlwind's
+  `strike` with a teleport (`near`, `approach`), and `deflect`'s sight limit (#314) are not this slice: the throw-back is
+  a save the damage cut forces, and a teleport does not play yet.
+- **Tests.** `RiposteTest` (4: the Claw back once the Riposte turns a longsword hit, last; nothing when it does not
+  turn it; nothing at an attacker 10 feet off past the Claw's reach; the Claw back at one beside it). `RiposteReadTest`
+  (9, the shipped pirate captain's Rapier back among them); `MonsterParryReadTest`'s census of Parries that do not last
+  now holds the pirate captain's 3, and its test of a Riposte told is gone, since it plays.
+- **Mutants** (11, every one killed): no reach check, no attack back kept, none queued, queued first; read:
+  `advantage` and `approach` untold, an attack back beside a lasting bonus, a targeting writing more or of two, any
+  action taken as an attack, the attack's place off by one.
+
+### RX2 and RX3: the validator's findings
+
+- An attacker of the boss's own side is never the ally a Redirect hands the attack to (it was, where it stood first in
+  the Initiative order within 5 feet).
+- A Redirect no longer checks that the boss is up, and a Riposte that its parrier is: the attack's aim has turned from
+  a down target before either, and a Parry turns the hit so its parrier takes none of it.
+- Tests added: a Medium ally takes the attack over, an ally 10 feet off does not, a down ally is not picked, a down or
+  Incapacitated boss swaps with no one, the redirect comes before a Luck Point is asked about and never after it was,
+  an attacker of the boss's side is not picked, and a Riposte at an ally and a Redirect used `perDay` are told.
+- Mutants: 10 planted (the 5-foot edge, Medium left out, the down and Incapacitated boss, the down ally, the luck
+  guard, the luck ask first, the attacker picked, `perDay` and an ally's riposte not told): 9 killed; the down boss
+  survived, as no attack reaches the check, which is removed.
+
 ## #285: a stat block's Invisibility, ended by its bearer's own deeds
 
 Option A of the Coordinator question on #285, approved with its policy.

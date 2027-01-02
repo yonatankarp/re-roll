@@ -248,7 +248,9 @@ private fun DndState.afflictionOf(giver: Actor, source: ActiveEffect.Source, sav
     val round = checkNotNull(combat) { "A stat block forces a save in a fight" }.round
     val moment = untilAMoment(afflict.lasts, target)
     val (lasts, runsOut, lingers) = when (val lasting = afflict.lasts) {
-        Monster.Lasting.UntilItsNextTurnStarts, Monster.Lasting.UntilItsNextTurnEnds, Monster.Lasting.UntilTheTargetsNextTurnEnds ->
+        Monster.Lasting.UntilItsNextTurnStarts, Monster.Lasting.UntilItsNextTurnEnds, Monster.Lasting.UntilTheTargetsNextTurnEnds,
+        Monster.Lasting.UntilTheTurnEnds,
+        ->
             Triple(checkNotNull(moment).first, moment.second, null)
         is Monster.Lasting.Minutes -> Triple(
             if (lasting.concentration) ActiveEffect.Lasts.WhileConcentrating else ActiveEffect.Lasts.UntilEnded,
@@ -272,12 +274,14 @@ private fun DndState.afflictionOf(giver: Actor, source: ActiveEffect.Source, sav
 
 /**
  * How an effect a stat block gives on [target] lasts until the moment of the fight [lasting] names, and when it runs out:
- * until the start or the end of the giver's next turn, or the end of the target's own next turn; null for one kept for
+ * until the start or the end of the giver's next turn, the end of the target's own next turn, or the end of the turn it is
+ * given in; null for one kept for
  * minutes, which no moment ends.
  */
 internal fun DndState.untilAMoment(lasting: Monster.Lasting, target: ActorId): Pair<ActiveEffect.Lasts, ActiveEffect.RunsOut?>? = when (lasting) {
     Monster.Lasting.UntilItsNextTurnStarts -> ActiveEffect.Lasts.UntilCastersNextTurn to null
     Monster.Lasting.UntilItsNextTurnEnds -> ActiveEffect.Lasts.UntilCastersNextTurnEnds to null
     Monster.Lasting.UntilTheTargetsNextTurnEnds -> ActiveEffect.Lasts.UntilEnded to nextTurnOf(target)?.copy(atItsTurnEnd = true)
+    Monster.Lasting.UntilTheTurnEnds -> ActiveEffect.Lasts.UntilEnded to combat?.let { ActiveEffect.RunsOut(it.current, it.round, atItsTurnEnd = true) }
     is Monster.Lasting.Minutes -> null
 }

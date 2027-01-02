@@ -19,13 +19,14 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 
 /**
  * The offer [bearer] gets of striking back at [source] for the [amount] of damage it just took from it: none for no
- * damage, nor when [bearer] knows no spell cast with its Reaction on taking damage and has no feature that strikes back
- * ([Passive.StrikeBack]). Whether it may still take one is looked at once the damage has landed ([reactionOffered]).
+ * damage, nor when [bearer] knows no spell cast with its Reaction on taking damage, has no feature that strikes back
+ * ([Passive.StrikeBack]) and its stat block prints no save Reaction to damage ([savesBackOnDamage]). Whether it may still take one is looked at once the damage has landed ([reactionOffered]).
  */
 internal fun DndState.strikeBackOffer(bearer: ActorId, source: ActorId, amount: Int, rulebook: Rulebook): DndFrame.OfferReaction? {
     if (amount <= 0) return null
     val actor = actors[bearer] ?: return null
-    val knows = actor.spells(rulebook).any { it.trigger?.on == Spell.Trigger.On.Damaged } || actor.strikeBacks().any()
+    val knows = actor.spells(rulebook).any { it.trigger?.on == Spell.Trigger.On.Damaged } || actor.strikeBacks().any() ||
+        actor.savesBackOnDamage(rulebook)
     return if (knows) DndFrame.OfferReaction(Trigger.Damaged(bearer, source, amount)) else null
 }
 
@@ -102,20 +103,21 @@ internal fun DndState.strikeBackFor(bearer: Actor, source: ActorId, rulebook: Ru
 }
 
 /** [frame]'s offer made: of striking back at damage taken ([strikeBackOffered]), or of a ward against a spell ([wardOffered]). */
-internal fun reactionOffered(frame: DndFrame.OfferReaction, state: DndState, rulebook: Rulebook): Stepped = when (val trigger = frame.trigger) {
-    is Trigger.Damaged -> strikeBackOffered(trigger, state, rulebook)
+internal fun reactionOffered(frame: DndFrame.OfferReaction, state: DndState, rulebook: Rulebook, dice: Dice): Stepped = when (val trigger = frame.trigger) {
+    is Trigger.Damaged -> strikeBackOffered(trigger, state, rulebook, dice)
     is Trigger.Targeted -> state.wardOffered(trigger, rulebook)
 }
 
 /**
  * [trigger]'s offer made, if its bearer may still strike back now that the damage has landed ([strikeBackFor]): the
- * player is asked, anyone else takes it at once. None is made for no damage.
+ * player is asked, anyone else takes it at once. A creature with none that prints a save Reaction to damage takes that
+ * ([savedBackOnDamage]). None is made for no damage.
  */
-private fun strikeBackOffered(trigger: Trigger.Damaged, state: DndState, rulebook: Rulebook): Stepped {
+private fun strikeBackOffered(trigger: Trigger.Damaged, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     if (trigger.amount <= 0) return SystemResult()
     val bearer = state.actors[trigger.bearer] ?: return SystemResult()
     val strikes = state.strikeBacksFor(bearer, trigger.source, rulebook)
-    if (strikes.isEmpty()) return SystemResult()
+    if (strikes.isEmpty()) return state.savedBackOnDamage(bearer, trigger.source, rulebook, dice)
     if (bearer.id != ActorId.PLAYER) return SystemResult(next = listOf(Next.Run(DndFrame.React(bearer.id, strikes.first(), trigger))))
     val offer = ReactionOffer(bearer.id, trigger, strikes)
     val asked = Decision(
