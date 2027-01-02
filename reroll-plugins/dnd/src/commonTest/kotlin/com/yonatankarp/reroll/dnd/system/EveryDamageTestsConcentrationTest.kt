@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -15,6 +16,7 @@ import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
@@ -22,7 +24,7 @@ import kotlin.test.assertEquals
 
 // Damage that comes by no hit and no spell's save calls for a save to keep Concentration too: DC 10, or half the damage
 // when that is more (0970-concentration.md). The dart, the half of a missed cantrip, the graze, the acid at the end of a
-// turn, an object's burst and a fit of laughter each hurt a creature concentrating on a Hold.
+// turn, an object's burst, a fit of laughter and a monster's sure bolt each hurt a creature concentrating on a Hold.
 
 private val PLAYER = ActorId.PLAYER
 private val HOLD = ActiveEffect.Source.of("test:spell/hold")
@@ -48,6 +50,13 @@ private fun aBurstingCrate(dice: DiceExpression) = MapObject(
 /** The fighter on 5,5 beside a crate bursting for [dice], the goblin [goblin] on 7,4. */
 private fun besideTheCrate(fighter: Actor, goblin: Actor, dice: DiceExpression = DiceExpression(2, Die.D6)): DndState =
     anArenaWith(listOf(Combat.Thing(aBurstingCrate(dice), 1)), fighter to Square(5, 5), goblin to Square(7, 4))
+
+private val MENDER = ActorId("mender")
+private val BOLTING = DndFrame.TakeAction(MENDER, TurnChoice.Use(KnownAction.Id.Printed(1), PLAYER, thePlayer(SRD_FIGHTER).looks(ARENA_RULEBOOK)))
+
+/** The mender printed as [statBlock], its turn, 20 feet from the fighter concentrating at [hp] Hit Points. */
+private fun aMenderFacingAConcentratingFighter(statBlock: ContentId, hp: Int = 50): DndState =
+    anArena(fighter(MENDER, Actor.Side.Enemy, hp = 30, statBlock = statBlock) to Square(5, 1), thePlayer(SRD_FIGHTER, hp = hp).holding() to Square(5, 5))
 
 private val SMASHING = DndFrame.TakeAction(PLAYER, TurnChoice.Smash(WITH_THE_LONGSWORD, THE_CRATE))
 
@@ -201,6 +210,46 @@ class EveryDamageTestsConcentrationTest {
 
         // When
         val actual = fight.savesToKeepConcentration(burning, 1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a monster's one sure dart calls for the save before its turn goes on`() {
+        // Given
+        val fight = aMenderFacingAConcentratingFighter(A_ONE_DART_MENDER)
+        val expected = listOf(keeping(PLAYER)) + doneActing(MENDER).runs()
+
+        // When
+        val actual = ARENA_RULES.runFrame(BOLTING, fight, ScriptedDice(listOf(2))).next.runs()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `two sure darts at the same fighter call for a save each`() {
+        // Given
+        val fight = aMenderFacingAConcentratingFighter(A_TWO_DART_MENDER)
+        val expected = listOf<DndFrame>(keeping(PLAYER), keeping(PLAYER))
+
+        // When
+        val actual = fight.savesToKeepConcentration(BOLTING, 2, 3)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the first of two sure darts dropping a concentrating fighter ends its concentration with no roll`() {
+        // Given: 3 Force at a fighter of 3 Hit Points, and no die left for the second dart or a save
+        val fight = aMenderFacingAConcentratingFighter(A_TWO_DART_MENDER, hp = 3)
+        val expected = listOf(DndEvent.ConcentrationEnded(PLAYER))
+
+        // When
+        val actual = fight.played(DndFrame.SureDone(MENDER, KnownAction.Id.Printed(1), PLAYER), 2).events
+            .mapNotNull { (it as? Occurrence.Own)?.event as? DndEvent.ConcentrationEnded }
 
         // Then
         assertEquals(expected, actual)

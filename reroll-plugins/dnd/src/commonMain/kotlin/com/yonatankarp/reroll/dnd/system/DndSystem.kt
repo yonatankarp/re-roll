@@ -132,7 +132,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.UseFeatureOn -> state.actors.getValue(frame.actor).activationOf(frame.feature, frame.activation).second.cost.turnCost
             .paidAround(frame.actor, state, SystemResult(events = featureUsedOn(frame, state, rulebook, dice), next = doneActing(frame.actor)))
         is DndFrame.Dart -> state.dartStruck(frame, rulebook, dice).let { SystemResult(events = it, next = state.concentrationSaves(it)) }
-        is DndFrame.SureDone -> SystemResult(events = state.sureDone(frame, rulebook, dice))
+        is DndFrame.SureDone -> state.sureDone(frame, rulebook, dice)
         is DndFrame.AimingArea -> SystemResult(next = listOf(Next.Ask(state.aimToChoose(frame, rulebook))))
         is DndFrame.CastInArea -> state.actors.getValue(frame.actor).castingCost(frame.spell)
             .paidAround(frame.actor, state, state.castInArea(frame, rulebook, dice).thenDoneActing(frame.actor))
