@@ -44,10 +44,11 @@ class MonsterWhollyReadTest {
     }
 
     @Test
-    fun `of the stat blocks the srd ships, 119 play wholly`() {
+    fun `of the stat blocks the srd ships, 121 play wholly`() {
         // Given: 114 before five more were read whole: goblin-boss (Redirect Attack), zombie and ogre-zombie (Undead
-        // Fortitude), shield-guardian (Regeneration) and troll-limb (Regeneration that Acid or Fire stops)
-        val expected = 119
+        // Fortitude), shield-guardian (Regeneration) and troll-limb (Regeneration that Acid or Fire stops); then the
+        // rakshasa (its emanation) and the doppelganger (its emanation beside its Shape-Shifts)
+        val expected = 121
 
         // When
         val actual = shippedIds("monsters").count { shipped<MonsterEntry>(it.toString()).monster.wholly }
