@@ -16765,7 +16765,7 @@ as its first user; Deflect Attacks comes next on the same offer.
   by the rules and by a save's id); `DodgeChoicesTest` (a feature that neither halves nor cuts offered by its name);
   `FallenCueTest` (2: one fall, defeated, for a hero killed outright by a two-part hit; one, down, for a hero only
   downed); `OneInstanceTest`'s three kills now told defeated alone.
-- **Mutants**: 17 planted, 17 killed (Temporary Hit Points left out of what is left over; every part at 0 failing a
+- **Mutants**: 16 planted, 16 killed (Temporary Hit Points left out of what is left over; every part at 0 failing a
   death save; the exact edge of Temporary Hit Points used up; a killed hero judged again; a save on damage per part of
   a hit, and per type dealt at once; Concentration's DC from the largest part; a later part's over left out of the
   instance; the parts not folded as they stood; a part judged on the Hit Points the instance found, not those it met;
