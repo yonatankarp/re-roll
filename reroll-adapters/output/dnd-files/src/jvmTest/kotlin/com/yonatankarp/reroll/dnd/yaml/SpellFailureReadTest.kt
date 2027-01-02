@@ -132,6 +132,21 @@ class SpellFailureReadTest {
     }
 
     @Test
+    fun `damage later than the end of the target's next turn is told and the spell plays without it`() {
+        // Given
+        val onFail = "activation.resolution.onFail.0"
+        val later = "{ kind: modifier, modifier: { kind: lingeringDamage, when: turnEnd, damage: [{ amount: { dice: 5d4 }, type: acid }], once: true }, " +
+            "duration: { minutes: 1 } }"
+        val expected = Triple(listOf(NotPlayedYet("$onFail.duration", "duration")), true, null)
+
+        // When
+        val actual = aBlast(later).let { Triple(it.notPlayed, it.spell != null, ((it.spell?.resolves as? Spell.Resolution.Save)?.onFail as? OnFail.Damages)?.rider) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a charm nothing ends, or an area's save with advantage, does not play`() {
         // Given
         val rows = mapOf(
