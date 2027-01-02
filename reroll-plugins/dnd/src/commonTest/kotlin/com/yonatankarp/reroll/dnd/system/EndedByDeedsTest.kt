@@ -81,4 +81,23 @@ class EndedByDeedsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a stat block's spell attack ends what an attack roll ends on its monster too`() {
+        // Given: a monster casting Ice Knife at place 2, missing on a 2
+        val veiled = invisibleUntil(Deed.AttackRoll)
+        val monster = ActorId("m")
+        val fight = anArena(
+            aGoblin(monster, effects = listOf(veiled), hp = 200, statBlock = RENDS_OR_ICE_KNIFE) to Square(5, 4),
+            thePlayer(SRD_FIGHTER) to Square(5, 5),
+        )
+        val expected = true
+
+        // When
+        val attack = DndFrame.AttackRoll(monster, KnownAction.Id.Printed(2), ActorId.PLAYER)
+        val actual = Occurrence.Own(DndEvent.EffectRanOut(monster, veiled)) in ARENA_RULES.runFrame(attack, fight, ScriptedDice(listOf(2, 2))).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

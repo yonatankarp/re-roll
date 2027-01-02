@@ -1,13 +1,16 @@
 package com.yonatankarp.reroll.dnd.character
 
 import com.yonatankarp.reroll.dnd.ability.abilityScores
+import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.feature.featId
 import com.yonatankarp.reroll.dnd.feature.featureId
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.BLESS
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -57,6 +60,20 @@ class OriginSpellsTest {
 
         // When
         val actual = clericPregen(3, domain = LIFE_DOMAIN).built().originSpells
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell its background's feat keeps prepared is none of its origin's`() {
+        // Given: an invented background whose feat keeps Fire Bolt prepared
+        val kindling = Feat(featId("kindling"), Feature(featureId("kindling"), "Kindling", listOf(Passive.PreparedSpells(listOf(FIRE_BOLT))), null, emptyList()))
+        val stoker = Background(requireNotNull(ContentId.parse("test:background/stoker")), SOLDIER.abilities, SOLDIER.skills, kindling)
+        val expected = emptySet<Spell.Id>()
+
+        // When
+        val actual = buildOf(background = stoker).built().originSpells
 
         // Then
         assertEquals(expected, actual)

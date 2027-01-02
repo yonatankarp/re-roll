@@ -22,6 +22,8 @@ internal fun DndState.concentrationTested(target: ActorId, damage: Int): DndFram
 
 // shortcut: a hit that sets off a fit of laughter still asks one save for both instances, against the DC of their total,
 // as the hit works its own out (`hitApplied`), where each is printed to ask its own; upgrade by having it call this.
+// shortcut: a stat block's damage that is sure, with no roll and no save (`sureDone`), asks for no save to keep
+// Concentration, where it is printed to; upgrade by having what it deals call this.
 
 /**
  * The saves to keep Concentration that the damage these [events] tell of calls for, to run next: for each creature hurt

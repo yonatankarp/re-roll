@@ -9,8 +9,11 @@ import kotlin.test.assertEquals
 // lasts as long as the spell, or less, plays. The same holds for conditions its caster picks among.
 
 /** A level 1 spell lasting [lasts] minutes, whose Constitution save's failure gives the [onFail] conditions. */
-private fun aSpellLasting(lasts: Int, onFail: String): SpellEntry = aSpellWith(
-    "level: 1, duration: { minutes: $lasts }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 60, side: enemy }, " +
+private fun aSpellLasting(lasts: Int, onFail: String): SpellEntry = aSpellOfDuration("{ minutes: $lasts }", onFail)
+
+/** The same spell, its `duration` written as [duration]. */
+private fun aSpellOfDuration(duration: String, onFail: String): SpellEntry = aSpellWith(
+    "level: 1, duration: $duration, activation: { cost: [action, slot], targeting: { creatures: 1, range: 60, side: enemy }, " +
         "resolution: { kind: save, ability: con, dc: { add: [{ kind: spellSaveDc }] }, onFail: [$onFail] } }",
 )
 
@@ -47,6 +50,18 @@ class ConditionOutlastsSpellReadTest {
 
         // When
         val actual = expected.mapValues { (minutes, _) -> aSpellLasting(minutes, options).playsOrTellsItsDuration() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an instantaneous spell's condition lasts its own minutes`() {
+        // Given
+        val expected = PLAYS
+
+        // When
+        val actual = aSpellOfDuration("instantaneous", afflicted("blinded", 10)).playsOrTellsItsDuration()
 
         // Then
         assertEquals(expected, actual)

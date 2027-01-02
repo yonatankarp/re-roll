@@ -17700,22 +17700,27 @@ and fled only if it declined: stronger than printed, since the spell has it spen
 
 ### 2. Every damage asks for the Concentration save (#310)
 
-Six paths hurt a concentrating creature and asked nothing: a burst object, Magic Missile's dart, half the damage of a
+These six paths hurt a concentrating creature and asked nothing: a burst object, Magic Missile's dart, half the damage of a
 missed cantrip, a Graze, damage at the end of a turn, and the fit of laughter damage sets off. Weaker than printed,
 with no shortcut saying so (library `0970-concentration.md`).
 
 - **Rule as built.** `DndState.concentrationSaves(events)` (`Concentration.kt`) reads what an answer's events hurt and
   gives each concentrating creature a save for each instance of damage, in the order they were hurt. All six paths use
-  it, and the three that asked by themselves (a spell's save, Smash, a feature's strike-back) use it in their place. A
+  it, and so do a spell's save and a feature's strike-back, which asked by themselves. The damage types of one instance
+  ask one save together. A
   fit of laughter is an instance of its own, so it asks a save of its own beside the one for what set it off. Each dart
   is a frame of its own, so each asks its own save before the next strikes. A burst hurts everyone it catches at the
   same time, so their saves come after it, before the smasher's turn goes on. At 0 Hit Points Concentration ends with
   no roll, as it did.
-- **Tests.** `EveryDamageTestsConcentrationTest` (12), one at least for each path.
-- **Shortcuts.** A hit that sets off laughter still asks one save for both instances, against the DC of their total, as
+- **Tests.** `EveryDamageTestsConcentrationTest` (13), one at least for each path.
+- **Shortcuts.** A stat block's damage that is sure, with no roll and no save (`sureDone`, a monster's own Magic Missile
+  among it), still asks no save, as before: in the player's favour where a hero's foe loses no Concentration, and
+  against it where a hero would (library `0970-concentration.md`). It is another lane's file (MS), so it is noted in
+  `Concentration.kt`; the upgrade is `sureDone`'s events going through `concentrationSaves`. A hit that sets off
+  laughter still asks one save for both instances, against the DC of their total, as
   it did before (`hitApplied`, in a file another lane is changing; noted in `Concentration.kt`). That is weaker than
   the two printed saves until the total nears 30, from where the one save's DC is the harder; the upgrade is the one
-  line of `hitApplied` calling `concentrationSaves`, asked of the coordinator on #238.
+  line of `hitApplied` calling `concentrationSaves`, which lane RX makes once this lane is on main (#238).
 
 | Defect planted | Killed by |
 |---|---|
@@ -17727,6 +17732,7 @@ with no shortcut saying so (library `0970-concentration.md`).
 | Laughter's damage lumped with what set it off | `EveryDamageTestsConcentrationTest` (the fit of laughter) |
 | A creature hurt twice saves for both instances twice | `EveryDamageTestsConcentrationTest` (the fit of laughter) |
 | No save for a feature's strike-back | `FeatureStrikeBackTest` |
+| Each damage type of one instance saved for alone | `EveryDamageTestsConcentrationTest` (two types) |
 
 ### 3. `spell: true` on a spell attack keeps the attack (#285)
 
@@ -17740,7 +17746,7 @@ the same of it, so it now plays as unmarked (library `1070-spell-attack.md`).
   among it.
 - **Content.** No srd52 action carries the mark on an attack roll: 14 are `type: spell` alone, and now end an effect
   that a spell cast ends. Not-played counts are as they were; the books' 34 can be marked.
-- **Tests.** `MonsterSpellAttackReadTest` (+3), `EndedByDeedsTest` (+1); one of `MonsterSaveActionReadTest` renamed for
+- **Tests.** `MonsterSpellAttackReadTest` (+3), `EndedByDeedsTest` (+2); one of `MonsterSaveActionReadTest` renamed for
   the weapon attack it is about.
 - **Shortcuts.** None.
 
@@ -17752,6 +17758,7 @@ the same of it, so it now plays as unmarked (library `1070-spell-attack.md`).
 | A spell attack is no spell cast | `EndedByDeedsTest` |
 | Every attack is a spell cast | `EndedByDeedsTest` |
 | An attack roll ends nothing | `MonsterInvisibilityTest` |
+| A spell attack is no attack roll | `EndedByDeedsTest` |
 
 ### 4. An origin's spells are those of the traits it has at its level (#287)
 
@@ -17762,13 +17769,14 @@ character level included (library `0474-special-traits.md`).
   lineage's. So a class's spell a later trait also gives is the class's until that trait starts, for its ability, its
   materials and Innate Sorcery.
 - **Content.** No srd52 trait that starts later gives a spell, so nothing shipped plays differently.
-- **Tests.** `OriginSpellsTest` (3), on an invented species.
+- **Tests.** `OriginSpellsTest` (4), on an invented species and an invented feat.
 - **Shortcuts.** None.
 
 | Defect planted | Killed by |
 |---|---|
 | Traits read whatever the level | `OriginSpellsTest` |
 | Every feature's spells an origin's | `OriginSpellsTest` (a domain's) |
+| A feat's spells an origin's | `OriginSpellsTest` (the feat's) |
 | The lineage left out | `FreeMaterialComponentTest` (the tiefling) |
 | The species' traits left out | `OriginSpellsTest` |
 | Only traits that start later | `FreeMaterialComponentTest`, `InnateSorceryOriginSpellsTest` |
@@ -17783,8 +17791,9 @@ being used at the place asked, and the game crashed.
   choices come from the features the creature has.
 - **Tests.** `FeaturePickedBeforeItStartsTest` (4), on an invented trait of two ways starting at level 3, the level it
   starts at included.
-- **Shortcuts.** None. `FeatureUse.kt` holds the same check for a feature used with no pick, in another lane's file:
-  left as it is, and told in the pull request.
+- **Shortcuts.** None. `FeatureUse.kt`, another lane's file, holds the same check in `activationOf` and in
+  `UseFeatureOn`, the step after a pick; only a damaged save reaches it with a feature not had. It is left as it is,
+  and told in the pull request.
 
 | Defect planted | Killed by |
 |---|---|
@@ -17804,7 +17813,7 @@ printed (library `0592-duration.md`).
   one condition or one of several picked among, are more than the spell's. As many as the spell's, or fewer, play. A
   spell that is Instantaneous is as before: what it leaves for minutes is its own text's.
 - **Content.** No srd52 spell has the combination; the not-played count is as it was.
-- **Tests.** `ConditionOutlastsSpellReadTest` (2), on invented spells, equal minutes included.
+- **Tests.** `ConditionOutlastsSpellReadTest` (3), on invented spells, equal minutes and an Instantaneous one included.
 - **Shortcuts.** None.
 
 | Defect planted | Killed by |
@@ -17815,28 +17824,36 @@ printed (library `0592-duration.md`).
 | A single condition passed over | `ConditionOutlastsSpellReadTest` |
 | Shorter conditions told | `ConditionOutlastsSpellReadTest` |
 | Left out and not told | `ConditionOutlastsSpellReadTest` |
+| An Instantaneous spell's condition told | `ConditionOutlastsSpellReadTest` |
 
-### 7. A class's focus serves for the spells its features keep prepared (#238)
+### 7. A class's focus serves for every spell that is the class's (#238)
 
-A spell off a class's list that its subclass or a feature of it keeps prepared counts as the class's, so the class's
-Spellcasting Focus serves for it, where the game wanted a Component Pouch (library `0591-components.md`,
-`1071-spellcasting-focus.md`, and each class's spellcasting page). The shortcut is gone.
+A spell off a class's list that a feature of it or of its subclass keeps prepared, or has the character learn from
+another class's list, counts as the class's, so the class's Spellcasting Focus serves for it, where the game wanted a
+Component Pouch (library `0591-components.md`, `1071-spellcasting-focus.md`, each class's spellcasting page, and
+`0293`, `0322` and `0425` for the picks). The shortcut is gone.
 
-- **Rule as built.** `hasFreeMaterialFor` (`Materials.kt`) takes the focus of a class whose list holds the spell or
-  whose own features keep it prepared (`CharacterBuild.spellsKeptBy`). Another class's focus does not serve, nor does
-  any for a spell a species, a lineage or a feat gives. A component with a cost is still bought.
+- **Rule as built.** `hasFreeMaterialFor` (`Materials.kt`) takes the focus of each class that has the spell among its own
+  (`CharacterBuild.spellsOf`): learned at its levels, or kept prepared by what its levels grant. The class's list is no
+  longer asked, so a wizard's spell that is on the cleric's list too no longer takes a holy symbol, which was stronger
+  than printed. Another class's focus does not serve, nor does any for a spell a species, a lineage or a feat keeps
+  prepared. A component with a cost is still bought.
 - **Content.** Spells of `srd52:feature/fiend-spells` (Fireball, Stinking Cloud and others),
   `circle-of-the-land-spells`, `oath-of-devotion-spells`, `draconic-spells` and `life-domain-spells` that are off their
-  class's list.
-- **Tests.** `FreeMaterialComponentTest` (+3), on an invented domain.
-- **Shortcuts.** None.
+  class's list; the cantrips of the Paladin's Blessed Warrior and the Ranger's Druidic Warrior, and the spells of
+  `srd52:feature/warlock-pact-of-the-tome`.
+- **Tests.** `FreeMaterialComponentTest` (+5, and one turned round: an off-list spell learned at a Cleric level takes the
+  holy symbol), on invented classes and domains.
+- **Shortcuts.** A spell the species gives that the character learned in a class too is cast as the species', with that
+  ability, so it is still fetched from a pouch alone (weaker, as before, now with its `shortcut:`).
 
 | Defect planted | Killed by |
 |---|---|
-| The class's list alone | `FreeMaterialComponentTest` |
-| Any class's focus for a spell another keeps | `FreeMaterialComponentTest` |
-| The class's list left out | `FreeMaterialComponentTest` |
+| The class's list asked in place of its spells | `FreeMaterialComponentTest` |
+| The class's list asked beside its spells | `FreeMaterialComponentTest` (learned as a wizard) |
+| Only spells learned at the class's levels | `FreeMaterialComponentTest` (the domain's, the class feature's) |
+| Only spells its features keep prepared | `FreeMaterialComponentTest` |
+| Any class's focus for a spell of another | `FreeMaterialComponentTest` |
 | A focus for an origin's spell | `FreeMaterialComponentTest` (the tiefling) |
-| Every feature's spells kept by every class | `FreeMaterialComponentTest` |
+| A class's own features left out, its subclass's kept | `FreeMaterialComponentTest` (the class feature's) |
 | A pouch no longer serves | `FreeMaterialComponentTest` |
-| A class's spells without those it keeps prepared | `InnateSorceryDraconicSpellsTest` |

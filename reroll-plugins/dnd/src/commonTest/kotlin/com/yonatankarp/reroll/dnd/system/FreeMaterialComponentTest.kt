@@ -7,8 +7,10 @@ import com.yonatankarp.reroll.dnd.character.TIEFLING
 import com.yonatankarp.reroll.dnd.character.WIZARD
 import com.yonatankarp.reroll.dnd.character.buildOf
 import com.yonatankarp.reroll.dnd.character.built
+import com.yonatankarp.reroll.dnd.character.characterClass
 import com.yonatankarp.reroll.dnd.character.level
 import com.yonatankarp.reroll.dnd.character.levels
+import com.yonatankarp.reroll.dnd.character.spells
 import com.yonatankarp.reroll.dnd.character.subclass
 import com.yonatankarp.reroll.dnd.character.wizardPregen
 import com.yonatankarp.reroll.dnd.equipment.Item
@@ -34,10 +36,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A spell's Material components that have no cost: a character fetches them from a Component Pouch at hand, or casts
-// the spell with a Spellcasting Focus at hand of the kind its class casts with, the class's list holding the spell; the
-// Cleric with a Holy Symbol, the Wizard with an Arcane Focus. A spell a subclass keeps prepared counts as its class's
-// though it is off the class's list (0191, 0394), so the class's focus serves for it. A spell its species gives is
-// fetched from a pouch alone.
+// the spell with a Spellcasting Focus at hand of the kind its class casts with, the spell being the class's; the Cleric
+// with a Holy Symbol, the Wizard with an Arcane Focus. A spell a class's or its subclass's feature keeps prepared or has
+// the character learn is the class's though it is off the class's list (0191, 0293, 0394, 0425). A spell its species
+// gives is fetched from a pouch alone.
 // Cure Wounds, Magic Missile, Shield and Hellish Rebuke stand in, given a Material component with no cost. The cleric
 // stands on 5,5, its ally of 4 Hit Points on 6,5, a goblin warrior on 5,4.
 
@@ -99,6 +101,13 @@ private fun theClericBetweenFights(spell: Spell, carried: List<ContentId>): DndS
 private fun aDomainKeeping(spell: Spell) = Subclass(
     Subclass.Id(requireNotNull(ContentId.parse("test:subclass/spark-domain"))), "Spark Domain",
     mapOf(Level.of(3) to listOf(Feature(featureId("spark-domain-spells"), "Spark Domain Spells", listOf(Passive.PreparedSpells(listOf(spell))), null, emptyList()))),
+)
+
+/** An invented class casting with a holy symbol, whose own feature at its first level keeps [spell] prepared. */
+private fun aClassKeeping(spell: Spell) = characterClass(
+    "test:class/sparkler",
+    grants = mapOf(Level.of(1) to listOf(Feature(featureId("spark"), "Spark", listOf(Passive.PreparedSpells(listOf(spell))), null, emptyList()))),
+    focus = Item.Focus.Holy,
 )
 
 /** Whether the cleric knowing [spell] and carrying [carried] has what its Material components ask. */
@@ -176,13 +185,41 @@ class FreeMaterialComponentTest {
     }
 
     @Test
-    fun `a spell off the cleric's list is not cast with its holy symbol, though it is fetched from a pouch`() {
-        // Given
+    fun `a spell off the cleric's list learned at a cleric level is the cleric's, cast with its holy symbol`() {
+        // Given: Magic Missile, a wizard's spell, learned as a feature's pick from another class's list teaches one
         val missile = MAGIC_MISSILE.withAMaterialComponent()
-        val expected = listOf(false, true)
+        val expected = mapOf(SYMBOL to true, ORB to false, POUCH to true)
 
         // When
-        val actual = listOf(SYMBOL, POUCH).map { theClericHasMaterialFor(missile, it) }
+        val actual = expected.mapValues { (item, _) -> theClericHasMaterialFor(missile, item) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell learned as a wizard is not cast with a holy symbol, though it is on the cleric's list too`() {
+        // Given: a cleric and wizard of a level each, Cure Wounds learned at the Wizard one
+        val build = buildOf(abilityScores(13, 10, 14, 15, 15, 8), levels = listOf(level(CLERIC), level(WIZARD, spells(CURING)))).built()
+        val hero = thePlayer(SRD_CLERIC).copy(build = build)
+        val expected = mapOf(SYMBOL to false, ORB to true)
+
+        // When
+        val actual = expected.mapValues { (item, _) -> hero.carrying(listOf(item)).hasFreeMaterialFor(CURING, RULEBOOK) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell a class's own feature keeps prepared is cast with the class's focus`() {
+        // Given
+        val missile = MAGIC_MISSILE.withAMaterialComponent()
+        val hero = thePlayer(SRD_CLERIC).copy(build = buildOf(levels = levels(aClassKeeping(missile), 1)).built())
+        val expected = mapOf(SYMBOL to true, ORB to false)
+
+        // When
+        val actual = expected.mapValues { (item, _) -> hero.carrying(listOf(item)).hasFreeMaterialFor(missile, RULEBOOK) }
 
         // Then
         assertEquals(expected, actual)
@@ -301,7 +338,7 @@ class FreeMaterialComponentTest {
 
     @Test
     fun `a tiefling wizard casts its class's spell with its arcane focus but fetches its legacy's from a pouch alone`() {
-        // Given: Fire Bolt its infernal legacy gives, Ray of Frost the wizard's own, both on the wizard's list
+        // Given: Fire Bolt its infernal legacy gives, learned as a wizard too, and Ray of Frost the wizard's alone
         val hero = theHeroMadeBy(
             readyHero(WIZARD),
             "species:${TIEFLING.id}",

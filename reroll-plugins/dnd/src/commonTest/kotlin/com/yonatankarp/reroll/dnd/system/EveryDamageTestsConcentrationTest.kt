@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
+import com.yonatankarp.reroll.dnd.spellcasting.FIREBALL
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
@@ -184,6 +185,22 @@ class EveryDamageTestsConcentrationTest {
 
         // When
         val actual = fight.savesToKeepConcentration(SMASHING, 15, 2, 6, 6, 6, 5, 1, 1, rules = TACTIC_RULES)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `damage of two types from one failed save calls for one save, against half of them together`() {
+        // Given: 20 Fire and 10 Radiant in one instance, the goblin's save against them failed on 1
+        val fight = anArena(aWizardOnlyKnowing(FIREBALL, 5, 30) to Square(5, 5), aGoblin(hp = 200).holding() to Square(5, 2))
+        val burning = DndFrame.SavesAgainst(
+            PLAYER, FIREBALL.id, mapOf(DamageType.Fire to 20, DamageType.Radiant to 10), listOf(GOBLIN), emptyList(),
+        )
+        val expected = listOf<DndFrame>(keeping(GOBLIN, dc = 15))
+
+        // When
+        val actual = fight.savesToKeepConcentration(burning, 1)
 
         // Then
         assertEquals(expected, actual)
