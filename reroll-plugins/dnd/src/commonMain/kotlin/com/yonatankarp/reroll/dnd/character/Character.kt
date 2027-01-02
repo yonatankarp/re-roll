@@ -226,10 +226,10 @@ class Character(
 
     /**
      * A weapon's attack as an action: the proficiency bonus when proficient and the ability's modifier to hit, out to
-     * the weapon's reach or range.
+     * the weapon's reach or range, with a magic weapon's bonus.
      */
     private fun attackOf(attack: Weapon.Attack) = Attack(
-        (if (attack.proficient) proficiency else 0) + build.abilities[attack.ability].modifier,
+        (if (attack.proficient) proficiency else 0) + build.abilities[attack.ability].modifier + attack.plus,
         listOf(attack.damage),
         Attack.Range(attack.range, attack.normalRange),
     )

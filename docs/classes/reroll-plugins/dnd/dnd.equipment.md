@@ -148,23 +148,24 @@ classDiagram
         +ability: Ability
         +damage: Damage
         +normalRange: Int?
+        +plus: Int
         +proficient: Boolean
         +range: Int
     }
     class `Weapon.BaseDamage` {
         <<sealed interface>>
         +average: Double
-        +dealt(ability: Ability, larger: Boolean, atLeast: Die?)* Damage
+        +dealt(ability: Ability, larger: Boolean, atLeast: Die?, plus: Int)* Damage
     }
     class `Weapon.BaseDamage.Flat` {
         +average: Double
-        +dealt(ability: Ability, larger: Boolean, atLeast: Die?) Damage
+        +dealt(ability: Ability, larger: Boolean, atLeast: Die?, plus: Int) Damage
         +points: Int
         +type: DamageType
     }
     class `Weapon.BaseDamage.Rolled` {
         +average: Double
-        +dealt(ability: Ability, larger: Boolean, atLeast: Die?) Damage
+        +dealt(ability: Ability, larger: Boolean, atLeast: Die?, plus: Int) Damage
         +dice: DiceExpression
         +type: DamageType
     }
@@ -183,6 +184,12 @@ classDiagram
         Slow
         Topple
         Vex
+    }
+    class `Weapon.Plus` {
+        <<data>>
+        +NONE: Weapon.Plus$
+        +attack: Int
+        +damage: Int
     }
     class `Weapon.Property` {
         <<enum>>
@@ -224,6 +231,7 @@ classDiagram
     `Weapon` *-- `Weapon.BaseDamage` : baseDamage
     `Weapon` *-- `Weapon.Category` : category
     `Weapon` *-- `Weapon.Mastery` : mastery
+    `Weapon` *-- `Weapon.Plus` : plus
     `Weapon` *-- `Weapon.Property` : properties
     `Weapon` *-- `Weapon.Range` : range
 ```

@@ -209,13 +209,18 @@ class DerivedItemsTest {
     @Test
     fun `what the rules do not play of a version is told after its item's own, at the item's place`() {
         // Given
+        // A version's bonus to spell attacks, which a weapon does not play, is its own to tell.
+        val spellBlade = "{ id: 'a:item/spell-blade', name: 'Spell Blade, +1', type: magicItem, category: weapon, rarity: varies, text: T, " +
+            "variants: [{ rarity: rare, bonuses: [{ to: attack, amount: 1 }, { to: spellAttack, amount: 1 }] }] }"
+        val place = "equipment/m.yaml ${MAGIC_ITEMS.size}."
         val expected = listOf(
-            "equipment/m.yaml 1.variants: variants",
-            "equipment/m.yaml 1.bonuses: bonuses",
+            "${place}variants: variants",
+            "${place}bonuses.1.to: spellAttack",
         )
 
         // When
-        val actual = aShelfNaming("a:item/blade-plus--2--longsword").toldNotPlayed().filter { it.startsWith("equipment/m.yaml 1.") }
+        val actual = aShelfNaming("a:item/spell-blade--1--longsword", more = listOf(spellBlade)).toldNotPlayed()
+            .filter { it.startsWith(place) }
 
         // Then
         assertEquals(expected, actual)

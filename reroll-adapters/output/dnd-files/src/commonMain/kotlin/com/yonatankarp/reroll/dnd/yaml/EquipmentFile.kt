@@ -36,7 +36,9 @@ private val WEAPON_RIDERS = arrayOf("hitSave", "hitEffects", "natural20", "break
  * check with it uses. Gear or a tool may be a Spellcasting Focus of a kind (`focus`), and gear a Component Pouch
  * (`componentPouch`), either standing in for a spell's Material components that have no cost. A
  * magic item's attunement, who may attune to it as `attuneBy` names them, and its bonuses to Armor Class and saving
- * throws, play, and a weapon made from a plain one or giving bonuses is a magic weapon; its other bonuses, curses, charges and activations, and all of these on magic gear, are not played yet.
+ * throws, play, and a weapon made from a plain one or giving bonuses is a magic weapon; a magic weapon's bonuses to
+ * attack and damage rolls and magic armour's or a shield's to Armor Class play where the item needs no attunement and
+ * carries no curse; its other bonuses, curses, charges and activations, and all of these on magic gear, are not played yet.
  */
 internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(item) {
     val (id, replaces, library) = base()
@@ -118,14 +120,15 @@ private fun Keys.weapon(): Weapon? {
     val range = optional("range", RANGE)
     // A magic weapon is made from a plain one (`baseWeapon`), or gives bonuses; its attacks are magical.
     val magical = optional("baseWeapon", Values.contentId) != null || has("bonuses")
-    notPlayed("bonuses", "attunement", "curse", "attuneBy", "returning", "forms", "altTypes", "passives")
+    val plus = if (bound()) Weapon.Plus.NONE.also { notPlayed("bonuses") } else optional("bonuses", WEAPON_PLUS) ?: Weapon.Plus.NONE
+    notPlayed("attunement", "curse", "attuneBy", "returning", "forms", "altTypes", "passives")
     notPlayed("hitDamage", "abilities", *CHARGED, *WEAPON_RIDERS)
     val reachesFar = Weapon.Property.Ammunition in properties || Weapon.Property.Thrown in properties
     val unprinted = !has("range") && Weapon.Property.Ammunition in properties && Weapon.Property.Thrown !in properties
     if (has("range") != reachesFar && !unprinted) return refuse("range", Problem.InvalidInput)
     val reach = range ?: UNPRINTED_RANGE.takeIf { unprinted }
     return if (category != null && damage != null && mastery != null && (reach != null || !reachesFar)) {
-        Weapon(category, damage, properties, reach, mastery, magical)
+        Weapon(category, damage, properties, reach, mastery, magical, plus)
     } else {
         null
     }
@@ -189,21 +192,61 @@ private fun Keys.armor(): Armor? {
     val maxDex = optional("maxDex", Values.whole(least = 0))
     val strength = optional("strength", Values.whole(least = 1, most = HIGHEST_SCORE))?.let(Ability.Score::of)
     val stealth = optional("stealthDisadvantage", Values.trueOrFalse) ?: false
-    notPlayed("bonuses", "anyTraining", "attunement", "passives", "curse", "attuneBy", *CHARGED)
+    val plus = armorPlus()
+    notPlayed("anyTraining", "attunement", "passives", "curse", "attuneBy", *CHARGED)
     val dexterity = when (addDex) {
         null -> null
         false -> Armor.Dexterity.Ignored
         true -> maxDex?.let(Armor.Dexterity::AddedUpTo) ?: Armor.Dexterity.Added
     }
     val wrongStrength = has("strength") && strength == null
-    return if (type != null && base != null && dexterity != null && !wrongStrength) Armor(type, base, dexterity, stealth, strength) else null
+    return if (type != null && base != null && dexterity != null && !wrongStrength) Armor(type, base + plus, dexterity, stealth, strength) else null
 }
 
 private fun Keys.shield(): Shield? {
     val bonus = required("bonus", PLUS_N)
-    notPlayed("bonuses", "attunement", "curse", "attuneBy", "passives", *CHARGED)
-    return bonus?.let(::Shield)
+    val plus = armorPlus()
+    notPlayed("attunement", "curse", "attuneBy", "passives", *CHARGED)
+    return bonus?.let { Shield(it + plus) }
 }
+
+// Magic armour's or a magic shield's bonus to Armor Class, as +1 Armor's, is part of the Armor Class it gives. Where it
+// needs attunement or carries a curse, neither of which plays on armour yet, the bonus is told and left off, so it is
+// never worn stronger than printed.
+private fun Keys.armorPlus(): Int =
+    if (bound()) 0.also { notPlayed("bonuses") } else optional("bonuses", Values.list(AC_BONUS, atLeastOne = true)).orEmpty().sum()
+
+// Whether a magic weapon, armour or shield is bound to its wearer by attunement or a curse, which play on none of them
+// yet.
+private fun Keys.bound(): Boolean = optional("attunement", Values.trueOrFalse) == true || has("curse")
+
+// A magic weapon's bonuses: to its attack rolls and to its damage rolls play, added up; one to anything else is told.
+private val WEAPON_PLUS: Reads<Weapon.Plus> = Values.list(
+    Keys.map {
+        val to = required("to", Values.oneOf(WEAPON_BONUS_TO, UNPLAYED_WEAPON_BONUS_TO))
+        val amount = required("amount", PLUS_N)
+        notPlayed("unarmored", "class", "weapons")
+        if (to != null && amount != null && allPlayed) to(amount) else null
+    },
+    atLeastOne = true,
+).let { bonuses ->
+    { value, at, found -> bonuses(value, at, found)?.fold(Weapon.Plus.NONE) { sum, it -> Weapon.Plus(sum.attack + it.attack, sum.damage + it.damage) } }
+}
+
+private val WEAPON_BONUS_TO: Map<String, (Int) -> Weapon.Plus> =
+    mapOf("attack" to { Weapon.Plus(it, 0) }, "damage" to { Weapon.Plus(0, it) })
+
+private val UNPLAYED_WEAPON_BONUS_TO = setOf("ac", "savingThrows", "spellAttack", "spellDc", "checks", "proficiency")
+
+// Armour's bonus: to Armor Class plays; one to anything else is told.
+private val AC_BONUS: Reads<Int> = Keys.map {
+    val to = required("to", Values.oneOf(mapOf("ac" to Unit), UNPLAYED_AC_BONUS_TO))
+    val amount = required("amount", PLUS_N)
+    notPlayed("unarmored", "class", "weapons")
+    amount.takeIf { to != null && allPlayed }
+}
+
+private val UNPLAYED_AC_BONUS_TO = setOf("attack", "damage", "savingThrows", "spellAttack", "spellDc", "checks", "proficiency")
 
 // Gear's text, if it has any (an empty one says nothing), and its sort, if written.
 private fun Keys.gear(): Described {

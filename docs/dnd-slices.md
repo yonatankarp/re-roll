@@ -17744,3 +17744,57 @@ line); no engine, kernel, story, port, save or view change.
   | A plain Intelligence check in place of Arcana | the same three |
   | Use Magic Device asked before the reader's own slots | a level 3 wizard reads the level 2 scroll of its own list with no check |
   | The reader makes no passive of `anyScroll` | `UseMagicDeviceReadTest`, its scrolls play |
+
+#### Lane IT slice 4: +N weapons, armour and shields (#238, as built 2027-01-02)
+
+`equipment/Weapon.kt` (`Weapon.Plus`, the `plus` a weapon's attack carries, added to its damage's bonus),
+`character/Character.kt` (one line: a weapon's attack bonus adds its `plus`; lane CL-c's file), dnd-files'
+`EquipmentFile.kt`. No engine, kernel, story, port, save or view change.
+
+- **Plays now.** A magic weapon's `bonuses` to `attack` and `damage`, as a +1, +2 or +3 Weapon's
+  (`plugins/rules/srd52/library/1441-weapon-1-2-or-3.md`), add to its attack rolls and its damage rolls, thrown or
+  swung, a flat damage as a Blowgun's too. Magic armour's or a magic shield's bonus to `ac`, as +1 Armor's
+  (`1197-armor-1-2-or-3.md`) or a +2 Shield's, is part of the Armor Class it gives. Bonuses written twice to one roll are added up.
+- **Told, never stronger than printed.** Where the weapon, armour or shield needs attunement (`attunement: true`) or
+  carries a `curse`, the whole `bonuses` stays told and the item plays as its plain one: attunement to gear and curses
+  don't play yet, so the bonus would otherwise hold unattuned. A weapon's bonus to anything but attack and damage, and
+  armour's to anything but Armor Class, is told at its place and the rest plays.
+- The versions made of a magic item (`DerivedItem.kt`, a `+2 Longsword` of "Weapon, +1, +2, or +3") are read through
+  the same reader, so they play now. srd52 ships no +N item, so the not-played count doesn't move.
+- Tests: `WeaponMagicTest` (a plus one longsword deals one more than a plain one on a hit and on a critical hit; a plus
+  one longsword adds one to its attack roll; a bonus to the attack roll alone leaves the damage a plain longswords; a
+  bonus to damage alone adds nothing to the attack roll; a plus two javelin thrown adds two to its attack and to its
+  damage; a plus one blowgun adds one to its flat damage), `CharacterMagicWeaponTest` (the fighter swings a plus one
+  longsword at plus six), `MagicGearBonusReadTest` (a plus two weapons bonuses to attack and damage play and nothing
+  is told; a weapons bonus to armor class is told at its place and its bonus to attack still plays; a weapon that
+  needs attunement keeps its bonuses told and left off; a cursed weapon keeps its bonuses told and left off; plus one
+  chain mail gives an armor class of 17 and tells nothing; chain mail that needs attunement gives its plain 16 and
+  keeps its bonus told; armours bonus to saving throws is told and its bonus to armor class still plays; a plus one
+  shield adds 3 to armor class; a cursed shield adds its plain 2 and keeps its bonus told). `EquipmentReadTest`'s
+  weapon giving bonuses tells nothing now, and `DerivedItemsTest`'s version tells its own unplayed bonus after its
+  item's.
+- Defects planted, each killed:
+
+  | Defect | Killed by |
+  |---|---|
+  | A character's weapon attack leaves out the weapon's `plus` | the fighter swings a plus one longsword at plus six |
+  | A flat damage leaves out the bonus | a plus one blowgun adds one to its flat damage |
+  | A thrown attack leaves out the bonus to the attack roll | a plus two javelin thrown adds two to its attack and to its damage |
+  | A curse doesn't bind the item | a cursed weapon keeps its bonuses told; a cursed shield adds its plain 2 |
+  | Armour's bonus left out of its Armor Class | plus one chain mail gives 17; armours bonus to saving throws is told |
+  | Attunement doesn't bind the item | a weapon that needs attunement keeps its bonuses told; chain mail that needs attunement gives its plain 16 |
+  | A bonus to damage read as one to the attack roll | a plus two weapons bonuses to attack and damage play |
+  | A swung attack's damage takes the bonus to the attack roll | a bonus to the attack roll alone leaves the damage a plain longswords |
+
+#### Lane IT slices 5 and 6: attunement, curses, and worn passives (#238, skipped 2027-01-02)
+
+- **Attunement slots** (Use Magic Device's `attunementSlots`, four items in place of three). The limit is one
+  constant, `ATTUNEMENT_LIMIT`, read by the rest (`ChangingGear.kt`) and by dnd-view's `EquipmentRows.kt`, which
+  words the sheet's "attuned" row by it. An actor's own limit needs that view file changed. It stays told.
+- **Attunement to a weapon, armour or a shield** (slice 4's bound items). The rest attunes only items of the
+  `magicItem` type. Attuning gear means the rest's choice lists gear too. It stays told with its bonuses.
+- **Curses.** srd52 prints no cursed item, and removing one (Remove Curse, Greater Restoration) is lane SP's spell
+  work. Stays told.
+- **A worn or attuned item's `passives`.** They would join the wearer's passives where the build's are read, in
+  `character/` (lane CL-c). Stays told. Question: may lane IT add the items' passives beside the build's in
+  `Character`, or does CL-c take that seam?
