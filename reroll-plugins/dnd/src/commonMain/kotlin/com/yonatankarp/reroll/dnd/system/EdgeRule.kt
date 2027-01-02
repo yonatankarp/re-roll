@@ -90,7 +90,7 @@ internal enum class EdgeRule(val gives: Edge) {
 
     /** The attacker attacks recklessly, with the ability its attack uses. */
     Reckless(Edge.Advantage) {
-        override fun exact(roll: Roll): Boolean = roll.attacker.attacksRecklessly(roll)
+        override fun exact(roll: Roll): Boolean = roll.attacker.attacksRecklessly(roll.action.id, roll.state, roll.rulebook)
     },
 
     /** The target attacked recklessly, and its next turn has not started since. */

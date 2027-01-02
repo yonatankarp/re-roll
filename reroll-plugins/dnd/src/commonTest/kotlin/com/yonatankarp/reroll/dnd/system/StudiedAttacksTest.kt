@@ -1,6 +1,10 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.character.HUMAN
+import com.yonatankarp.reroll.dnd.character.Species
+import com.yonatankarp.reroll.dnd.character.built
+import com.yonatankarp.reroll.dnd.character.fighterPregenMastering
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -8,6 +12,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.dnd.state.effectsOf
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -56,7 +61,7 @@ class StudiedAttacksTest {
 
     @Test
     fun `the next attack at the goblin studied rolls two d20s and spends what the miss taught`() {
-        // Given: 3 and 12 on the two d20s, and the 12 misses too
+        // Given: 3 and 9 on the two d20s, and the 9 misses too
         val studied = theStudiousFighterBeside(aGoblin(effects = listOf(STUDIED)))
         val expected = listOf(3, 9) to true
 
@@ -87,6 +92,21 @@ class StudiedAttacksTest {
 
         // When
         val actual = theStudiousFighterBeside(aGoblin(hp = 0)).running(THE_MISS, rules = ARENA_RULES).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin the same miss drops with its graze is not studied`() {
+        // Given: 2 Hit Points left, and the greatsword grazes for 3
+        val studiousHuman = Species(HUMAN.id, 30, HUMAN.traits + STUDIED_ATTACKS, HUMAN.choices)
+        val studious = fighterPregenMastering("greatsword", species = studiousHuman).built()
+        val fight = anArena(theFighterMastering("greatsword").copy(build = studious) to Square(5, 5), aGoblin(hp = 2) to Square(5, 4))
+        val expected = emptyList<ActiveEffect>()
+
+        // When
+        val actual = fight.after(fight.masteryOfTheMiss(swinging("greatsword")).first).effectsOf(GOBLIN)
 
         // Then
         assertEquals(expected, actual)

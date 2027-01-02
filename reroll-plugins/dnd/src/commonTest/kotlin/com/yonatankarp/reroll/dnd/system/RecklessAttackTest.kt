@@ -47,6 +47,18 @@ class RecklessAttackTest {
     }
 
     @Test
+    fun `a barbarian with its bonus action alone left may still decide to attack recklessly`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = RECKLESS_OPTION in featuresOffered(aGoblinBesideTheRecklessBarbarian(aRecklessBarbarian(budget = ACTION_SPENT)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a barbarian with nothing left to attack with is not asked`() {
         // Given
         val expected = emptyList<String>()

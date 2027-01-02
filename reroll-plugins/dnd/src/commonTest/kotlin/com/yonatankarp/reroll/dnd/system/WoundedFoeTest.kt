@@ -107,6 +107,7 @@ class WoundedFoeTest {
     fun `the tactics reckon a wounded goblin takes 12 where a whole one takes 7 and a half`() {
         // Given: 4.5 and 3 from the rapier, and 4.5 more from the extra die
         val expected = 12 / 7.5
+        val aRoundingError = 1e-9
 
         // When
         val (wounded, whole) = listOf(9, 10).map { hp ->
@@ -118,6 +119,6 @@ class WoundedFoeTest {
         val actual = wounded / whole
 
         // Then
-        assertEquals(expected, actual, absoluteTolerance = 1e-9)
+        assertEquals(expected, actual, absoluteTolerance = aRoundingError)
     }
 }

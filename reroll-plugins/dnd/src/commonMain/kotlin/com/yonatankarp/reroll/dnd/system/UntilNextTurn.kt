@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -30,12 +31,12 @@ internal fun Actor.firstAttackRollMark(state: DndState): DndEvent.OncePerTurnUse
 }
 
 /**
- * Whether [this] creature's attack rolls with the ability its [action][EdgeRule.Roll.action] uses have Advantage from
+ * Whether [this] creature's attack rolls with the ability its [action] uses in [state] have Advantage from
  * such a feature: from the attack roll that decides it on, so on another's turn only once one was made on its own.
  */
-internal fun Actor.attacksRecklessly(roll: EdgeRule.Roll): Boolean {
-    if (roll.state.combat?.current != id && ATTACK_ROLLED !in usedThisTurn) return false
-    val ability = attackAbility(roll.action.id, roll.rulebook) ?: return false
+internal fun Actor.attacksRecklessly(action: KnownAction.Id, state: DndState, rulebook: Rulebook): Boolean {
+    if (state.combat?.current != id && ATTACK_ROLLED !in usedThisTurn) return false
+    val ability = attackAbility(action, rulebook) ?: return false
     return Feature.Activation.Effect.Lasting.Change.AdvantageOnAttacks(ability) in changedUntilNextTurn()
 }
 

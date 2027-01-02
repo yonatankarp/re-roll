@@ -17684,8 +17684,11 @@ spell's level or higher per casting).
 - **No Strength attack made after deciding:** the decision counts once an attack roll is made with any ability, so a
   barbarian that decides and never attacks neither gains the Advantage nor gives it.
 - **The tactics** weigh the damage Advantage adds over the turn against a quarter of what the foes' threat is worth.
+- **Objects.** An attack on an object is an attack roll of the turn too: it leaves the mark, has the Advantage with
+  Strength, and opens a barbarian that decided to attacks against it.
 - **Told still:** a cost, another target, or another change until the next turn leaves the activation unplayed.
-- Tests: `RecklessAttackTest`, `RecklessPolicyTest`, `RecklessLineTest`, `FeaturesTest`, `UntilNextTurnReadTest`.
+- Tests: `RecklessAttackTest`, `RecklessPolicyTest`, `RecklessLineTest`, `RecklessAtObjectsTest`,
+  `FeaturesTest`, `UntilNextTurnReadTest`.
 
 ## #238 CL-a 6: speed out of armour
 
@@ -17725,7 +17728,8 @@ spell's level or higher per casting).
 - **Colossus Slayer** (the option of `srd52:feature/hunter-s-prey`): once a turn, a hit with a weapon, wielded or
   thrown, on a creature missing Hit Points before the hit rolls 1d8 more of the weapon's damage, twice over on a
   Critical Hit. The die is rolled after Sneak Attack's and before the weapon's own. It is taken on the first hit that
-  can have it, never held back. The tactics reckon with it. Horde Breaker has no mechanics in the data, and changing
+  can have it, never held back. **Weaker, `shortcut:`:** its mark goes as the ranger's own turn starts, as Sneak Attack's
+  does, so a ranger that dealt it on its turn deals none on another creature's turn until then. The tactics reckon with it. Horde Breaker has no mechanics in the data, and changing
   the option at a rest (`variantSwap`) is told.
 - **Foe Slayer** (`srd52:feature/foe-slayer`): `redice` is read as `Passive.MarkDice`, the die its bearer's mark of that
   spell deals, cast with a slot or without one. The mark itself is stored as it was, so a save holds nothing new.
@@ -17735,10 +17739,11 @@ spell's level or higher per casting).
   `Effect.TempHp` is read only on its user alone and with dice. A flat number is told whole, as
   `srd52:feature/warlock-fiendish-vigor`'s: that feature casts a spell, and read this way nothing that stops a spell would stop it.
   Temporary Hit Points given together with something else (Heightened Focus' Patient Defense, Adrenaline Rush) are told.
+  As every feature that is activated, it can be used only in a fight, weaker than printed.
   The tactics weigh what goes past the Temporary Hit Points held, as they weigh healing. New words: "1d8+2 temporary HP".
 - **Slippery Mind** (`srd52:feature/slippery-mind`), whole, and the proficiencies of
   `srd52:feature/disciplined-survivor`: `Passive.SaveProficiency`, never counted twice with the class's own. Disciplined
-  Survivor's reroll is told. The sheet marks them proficient as it does the class's
+  Survivor's reroll is told, and its proficiency adds nothing to Death Saving Throws (`shortcut:`). The sheet marks them proficient as it does the class's
   (`isProficientInSavesOf`).
 - **Told:** Stroke of Luck, which needs a question after a failed roll; Superior Hunter's Prey, a choice on a hit,
   which waits for `hitOffer`.

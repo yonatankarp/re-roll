@@ -7,6 +7,9 @@ import com.yonatankarp.reroll.dnd.state.Actor
 
 // The extra dice of a hit on a creature already wounded, once a turn, as Colossus Slayer's.
 
+// shortcut: the mark of the dice dealt goes as the attacker's own turn starts, not as each turn does, so a ranger that
+// dealt them on its turn deals none on another creature's turn until then, weaker than printed. Upgrade with Sneak
+// Attack's, when a turn mark can be cleared as every turn starts.
 /**
  * The dice [attacker]'s hit with [action] deals more on [target] as it stands before the hit: none once dealt since the
  * attacker's turn began, none but with a weapon, wielded or thrown, and none at a creature missing no Hit Points.

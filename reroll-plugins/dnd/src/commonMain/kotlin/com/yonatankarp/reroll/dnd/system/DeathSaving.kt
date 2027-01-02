@@ -13,6 +13,8 @@ import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
+// shortcut: proficiency in the saves of every ability, as Disciplined Survivor's, adds nothing here, weaker than its text
+// read at its widest. Upgrade when the data tells a proficiency in Death Saving Throws apart.
 /**
  * This dying creature's Death Saving Throw: a d20 (two, the higher kept and the lower set aside, with [advantage] or a
  * feature that gives it), which counts as a 20 from the face a feature of its turns into one ([countsAs]), what the magic items it has

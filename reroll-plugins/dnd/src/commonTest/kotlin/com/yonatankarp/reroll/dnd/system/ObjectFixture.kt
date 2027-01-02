@@ -74,7 +74,7 @@ fun DndState.smashing(vararg faces: Int, thing: MapObject.Id = THE_CRATE, action
         .events.mapNotNull { (it as? Occurrence.Own)?.event }
         .filter { it is DndEvent.RollReported || it is DndEvent.ObjectDamaged || it is DndEvent.ObjectDestroyed }
 
-/** The player's roll against [thing] with the longsword: rolled [natural], total [total], at [ac], the d20 [setAside] where two were. */
+/** The player's roll against [thing] [with] the longsword unless the test says: rolled [natural], total [total], at [ac], the d20 [setAside] where two were. */
 fun rolledAgainst(
     natural: Int,
     total: Int,
@@ -83,12 +83,13 @@ fun rolledAgainst(
     critical: Boolean = false,
     thing: MapObject.Id = THE_CRATE,
     setAside: Int? = null,
+    with: KnownAction.Id = WITH_THE_LONGSWORD,
 ) =
     DndEvent.RollReported(
         ActorId.PLAYER, face(natural), total,
         DndEvent.RollReported.Against.Object(
             thing, ac, if (hit) AttackOutcome.Hit(critical) else AttackOutcome.Miss,
-            WITH_THE_LONGSWORD,
+            with,
         ),
         setAside?.let(::face),
     )
