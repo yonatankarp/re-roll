@@ -26,19 +26,20 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 
 /**
  * The saving throws [this] monster can force on its turn: each of its stat block's save actions it can afford with the
- * action it still has (and of one of limited use, a use left; of a spell, while nothing bars it from spells), at each foe in the Initiative order it may harm
+ * part of the turn it takes, its action or its Bonus Action (and of one of limited use, a use left; of a spell, while nothing bars it from spells), at each foe in the Initiative order it may harm
  * ([foesOf]), within the action's feet, not behind Total Cover, one it sees where the action prints that or fills an
  * area, and of a save that deals no damage,
- * one not immune to every condition it gives, and not one a save it succeeded on spares from it ([sparedFrom]); action by
+ * one not immune to everything it leaves, and not one a save it succeeded on spares from it ([sparedFrom]); action by
  * action in the order printed, foe by foe.
  */
 internal fun Actor.saveActions(state: DndState, rulebook: Rulebook): List<TurnChoice.Use> {
     // shortcut: only a monster of the enemies forces a printed save, a party-side stat block plays its attacks alone,
     // upgrade when the party's judge weighs a save action.
-    if (!budget.action || build != null || side != Actor.Side.Enemy) return emptyList()
+    if (build != null || side != Actor.Side.Enemy) return emptyList()
     return statBlock(rulebook).saveActions.flatMap { (place, action) ->
         val id = KnownAction.Id.Printed(place)
-        if (!hasUseOf(id, rulebook) || barredFrom(id, rulebook)) return@flatMap emptyList()
+        val affords = if (action.bonusAction) budget.bonusAction else budget.action
+        if (!affords || !hasUseOf(id, rulebook) || barredFrom(id, rulebook)) return@flatMap emptyList()
         foesSaving(action, place, state, rulebook).map { TurnChoice.Use(id, it.id, it.looks(rulebook)) }
     }
 }
@@ -54,7 +55,10 @@ internal fun Actor.foesSaving(action: Monster.SaveAction, place: Int, state: Dnd
         .filter { (!action.seen && action.area == null) || state.seesCreature(this, it, rulebook) }
         // An area is aimed at a foe it would catch there.
         .filter { foe -> action.area == null || state.caughtAiming(this, action, place, foe).any { it.id == foe.id } }
-        .filter { action.save.damage.isNotEmpty() || action.save.afflicts.any { given -> it.takes(given, rulebook) } }
+        .filter { foe ->
+            val save = action.save
+            save.damage.isNotEmpty() || save.afflicts.any { foe.takes(it, rulebook) } || save.riders.any { foe.takes(it, rulebook) }
+        }
         .filterNot { it.sparedFrom(this, place) }
 
 /** [this] creature's save action that [action] names, where it is one; null for any other action. */
@@ -192,7 +196,7 @@ internal fun DndState.savesAgainstAction(frame: DndFrame.SavesAgainstAction, rul
 /**
  * What [giver]'s [save], printed at [place], leaves on [target]: on a failure each condition it gives that the target
  * takes ([takes]), unless it has the worse one a second failure left it already, grouped by the margin it needs (null
- * for any failure), its riders with those any failure gives ([riderOf]), and on a success the immunity it leaves, if any
+ * for any failure), its riders with those any failure gives ([ridersOf]), and on a success the immunity it leaves, if any
  * ([immunityOf]).
  */
 internal fun DndState.leftBy(giver: Actor, place: Int, save: Monster.Save, target: ActorId, rulebook: Rulebook): Pair<Map<Int?, List<DndEvent>>, List<DndEvent>> {
@@ -201,7 +205,7 @@ internal fun DndState.leftBy(giver: Actor, place: Int, save: Monster.Save, targe
     // A condition tied to another is not given to a creature immune to that other, which it would end with at once.
     val afflicts = save.afflicts.filter { saving.takes(it, rulebook) }.filterNot { saving.worseAlready(it, source, giver) }
     val conditions = afflicts.groupBy({ it.failedBy }, { DndEvent.EffectAdded(target, afflictionOf(giver, source, save, it, target)) })
-    val riders = save.riders.mapNotNull { riderOf(giver, source, it) }.map { DndEvent.EffectAdded(target, it) }
+    val riders = save.riders.filter { saving.takes(it, rulebook) }.flatMap { ridersOf(giver, source, it, target) }.map { DndEvent.EffectAdded(target, it) }
     val given = if (riders.isEmpty()) conditions else conditions + (null to conditions[null].orEmpty() + riders)
     val spared = listOfNotNull(save.immunity?.let { DndEvent.EffectAdded(target, immunityOf(giver, place, it)) })
     return given to spared
@@ -215,6 +219,12 @@ private fun Actor.takes(given: Monster.Afflict, rulebook: Rulebook): Boolean = !
     given.endsWith?.let { root -> immuneTo(root, rulebook) } != true &&
     (given.largest == null || noLargerThan(given.largest, rulebook))
 
+// Whether what [rider] leaves takes hold of [this] creature: always, but what ends with a condition not on one immune to it.
+private fun Actor.takes(rider: Monster.Save.Rider, rulebook: Rulebook): Boolean = when (rider) {
+    is Monster.Save.Rider.DamageAtItsTurnEnd, Monster.Save.Rider.LowersItsMaxHp -> true
+    is Monster.Save.Rider.Hampers -> rider.endsWith?.let { immuneTo(it, rulebook) } != true
+}
+
 // Whether [this] creature has what a second failure of the same save of [giver]'s left it, so a new first failure adds
 // nothing: a save against the lesser condition made again would end the worse one with it.
 private fun Actor.worseAlready(given: Monster.Afflict, source: ActiveEffect.Source, giver: Actor): Boolean = given.worse?.let { worse ->
@@ -225,14 +235,28 @@ private fun Actor.worseAlready(given: Monster.Afflict, source: ActiveEffect.Sour
 internal fun Monster.Save.drainFrom(place: Int): ActiveEffect.Source? =
     ActiveEffect.Source.ofPrinted(place).takeIf { Monster.Save.Rider.LowersItsMaxHp in riders }
 
-// What [rider] of [giver]'s save, [source], leaves on a target that failed it: damage at the end of the target's turn
-// until the end of the giver's next one. A maximum lowered is the damage's own ([maxHpLowered]).
-private fun riderOf(giver: Actor, source: ActiveEffect.Source, rider: Monster.Save.Rider): ActiveEffect? = when (rider) {
-    is Monster.Save.Rider.DamageAtItsTurnEnd -> ActiveEffect(
-        source, giver.id, ActiveEffect.What.Changes(Modifier.DamageAtTurnEnd(rider.dice, rider.type)), ActiveEffect.Lasts.UntilCastersNextTurnEnds,
+// What [rider] of [giver]'s save, [source], leaves on [target] that failed it: damage at the end of the target's turn
+// until the end of the giver's next one, or what hampers its turns until the end of its next one. A maximum lowered is
+// the damage's own ([maxHpLowered]).
+private fun DndState.ridersOf(giver: Actor, source: ActiveEffect.Source, rider: Monster.Save.Rider, target: ActorId): List<ActiveEffect> = when (rider) {
+    is Monster.Save.Rider.DamageAtItsTurnEnd -> listOf(
+        ActiveEffect(
+            source, giver.id, ActiveEffect.What.Changes(Modifier.DamageAtTurnEnd(rider.dice, rider.type)), ActiveEffect.Lasts.UntilCastersNextTurnEnds,
+        ),
     )
-    Monster.Save.Rider.LowersItsMaxHp -> null
+    Monster.Save.Rider.LowersItsMaxHp -> emptyList()
+    is Monster.Save.Rider.Hampers -> {
+        val (lasts, runsOut) = checkNotNull(untilAMoment(Monster.Lasting.UntilTheTargetsNextTurnEnds, target))
+        rider.by.map { ActiveEffect(source, giver.id, ActiveEffect.What.Changes(it.modifier), lasts, runsOut, endsWith = rider.endsWith) }
+    }
 }
+
+private val Monster.Save.Rider.Hampers.Hindrance.modifier: Modifier
+    get() = when (this) {
+        Monster.Save.Rider.Hampers.Hindrance.NoReactions -> Modifier.NoReactions
+        Monster.Save.Rider.Hampers.Hindrance.OneActionOrBonusAction -> Modifier.OneActionOrBonusAction
+        Monster.Save.Rider.Hampers.Hindrance.HalfSpeed -> Modifier.HalfSpeed
+    }
 
 /** The conditions [leftBy] gives only on a failure by a margin, by that margin. */
 internal fun Map<Int?, List<DndEvent>>.byMargin(): Map<Int, List<DndEvent>> = mapNotNull { (by, events) -> by?.let { it to events } }.toMap()

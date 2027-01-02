@@ -107,6 +107,18 @@ class ParryTest {
     }
 
     @Test
+    fun `a goblin kept from taking reactions does not parry`() {
+        // Given
+        val expected = listOf(reported(PLAYER, LONGSWORD, 11, 16, GOBLIN, 15, A_HIT))
+
+        // When
+        val actual = aFight(aParryingGoblin().takingNoReactions()).swing(11).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an incapacitated goblin does not parry`() {
         // Given
         val stunned = aParryingGoblin().copy(effects = listOf(conditioned(Condition.Incapacitated)))

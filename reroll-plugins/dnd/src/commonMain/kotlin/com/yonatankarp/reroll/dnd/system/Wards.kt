@@ -45,7 +45,7 @@ internal const val MINUTES_AN_HOUR = 60
  * its own turn doesn't stop it.
  */
 internal fun Actor.wardFor(total: Int, armorClass: Int, critical: Boolean, rulebook: Rulebook): Reaction.Cast? {
-    if (critical || !budget.reaction || isIncapacitated) return null
+    if (critical || !mayReact || isIncapacitated) return null
     return spells(rulebook).firstNotNullOfOrNull { spell ->
         raisedBy(spell)?.takeIf { total < armorClass + it.bonus && !handsTooFullFor(spell, rulebook) }
             ?.takeIf { hasFreeMaterialFor(spell, rulebook) }

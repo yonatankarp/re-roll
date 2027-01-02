@@ -163,7 +163,7 @@ internal fun DndState.fledFrom(frame: DndFrame.FleeFrom, rulebook: Rulebook): St
     val fleeing = actors.getValue(frame.actor)
     val from = squareOf(actors.getValue(frame.from))
     val start = combat?.placement?.positions?.get(fleeing.id)
-    if (from == null || start == null || !fleeing.budget.reaction || fleeing.isDown || fleeing.isHeldInPlace) {
+    if (from == null || start == null || !fleeing.mayReact || fleeing.isDown || fleeing.isHeldInPlace) {
         return SystemResult()
     }
     val farther = fleeing.squaresToMove(this, rulebook, fleeing.fullStride(rulebook))

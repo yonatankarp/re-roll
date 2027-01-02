@@ -20,7 +20,7 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * used up, a hiding given away), which rolled again would lose; upgrade when a roll again keeps them.
  */
 internal fun Actor.rollAgainFor(attacker: Actor, critical: Boolean, spentAnything: Boolean, state: DndState, rulebook: Rulebook): Reaction.Feature? {
-    if (critical || spentAnything || attacker.side == side || !budget.reaction || isIncapacitated) return null
+    if (critical || spentAnything || attacker.side == side || !mayReact || isIncapacitated) return null
     return build?.features.orEmpty().firstNotNullOfOrNull { feature ->
         val rolls = feature.passives.filterIsInstance<Passive.RollAgain>().firstOrNull() ?: return@firstNotNullOfOrNull null
         val sees = !rolls.seen || state.seesCreature(this, attacker, rulebook)

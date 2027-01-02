@@ -247,6 +247,19 @@ class RollAgainTest {
     }
 
     @Test
+    fun `a wizard kept from taking reactions is not asked`() {
+        // Given
+        val fight = theGoblinBeside(aWizardWithASecondChance().takingNoReactions())
+        val expected: List<Next<DndFrame, DndResume>> = listOf(Next.Run(THE_HIT))
+
+        // When
+        val actual = fight.scimitarRolling(10).next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an incapacitated wizard is not asked`() {
         // Given
         val fight = theGoblinBeside(aWizardWithASecondChance().copy(effects = listOf(given(Condition.Incapacitated, GOBLIN))))

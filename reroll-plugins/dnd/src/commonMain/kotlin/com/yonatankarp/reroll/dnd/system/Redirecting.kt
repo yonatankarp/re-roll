@@ -26,7 +26,7 @@ private val REDIRECT_SIZES = setOf(Size.Small, Size.Medium)
 internal fun DndState.redirected(frame: DndFrame.AttackRoll, target: Actor, rulebook: Rulebook): Stepped? {
     if (frame.opportunity || frame.again || frame.luck != null) return null
     // A down target is never here: the attack's aim has turned from it already.
-    if (target.build != null || target.isIncapacitated || !target.budget.reaction) return null
+    if (target.build != null || target.isIncapacitated || !target.mayReact) return null
     val place = target.statBlock(rulebook).redirects.keys.firstOrNull() ?: return null
     val attacker = actors[frame.attacker] ?: return null
     if (!seesCreature(target, attacker, rulebook)) return null

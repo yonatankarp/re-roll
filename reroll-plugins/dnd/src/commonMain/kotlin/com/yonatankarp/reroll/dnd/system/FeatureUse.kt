@@ -343,7 +343,7 @@ private fun Actor.canUse(activation: Feature.Activation, state: DndState, rulebo
         -> true
         is Feature.Activation.Effect.PoolHeal -> hasUseLeft(activation.effect.pool, rulebook)
         is Feature.Activation.Effect.Lasting -> !activation.effect.extended || !wearsHeavyArmour(rulebook)
-        Feature.Activation.Effect.ExtraAction -> !budget.action && SURGED !in usedThisTurn
+        Feature.Activation.Effect.ExtraAction -> !budget.action && SURGED !in usedThisTurn && !takesOneOfTheTwo
         Feature.Activation.Effect.SteadyAim -> state.combat?.moved(id) == 0
         Feature.Activation.Effect.UnarmedStrike ->
             activation.cost == Feature.Activation.Cost.BonusAction && unarmoredWithMonkWeapons(rulebook)

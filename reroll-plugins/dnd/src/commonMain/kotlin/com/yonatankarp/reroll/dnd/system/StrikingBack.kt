@@ -49,7 +49,7 @@ private fun Actor.strikeBacks(): List<Pair<Feature, Passive.StrikeBack>> =
  */
 private fun DndState.featureStrikesFor(bearer: Actor, source: ActorId, rulebook: Rulebook): List<Reaction.Feature> {
     val striker = actors[source] ?: return emptyList()
-    if (bearer.isDown || bearer.isIncapacitated || !bearer.budget.reaction || striker.side == bearer.side) return emptyList()
+    if (bearer.isDown || bearer.isIncapacitated || !bearer.mayReact || striker.side == bearer.side) return emptyList()
     val feet = distance(bearer.id, source) ?: return emptyList()
     return bearer.strikeBacks().filter { (_, strikes) ->
         val used = strikes.spends?.let { bearer.hasUseLeft(it, rulebook) } ?: true
@@ -89,7 +89,7 @@ private fun retaliationOf(attacker: Actor, feet: Int, rulebook: Rulebook) =
 internal fun DndState.strikeBackFor(bearer: Actor, source: ActorId, rulebook: Rulebook): Reaction.Cast? {
     val striker = actors[source] ?: return null
     val ownTurn = combat?.current == bearer.id
-    if (bearer.isDown || bearer.isIncapacitated || !bearer.budget.reaction) return null
+    if (bearer.isDown || bearer.isIncapacitated || !bearer.mayReact) return null
     if (bearer.barredFromSpells || (ownTurn && bearer.spentASlotThisTurn)) return null
     return bearer.spells(rulebook)
         .filter { it.trigger?.on == Spell.Trigger.On.Damaged && it.resolves !is Spell.Resolution.Attack }

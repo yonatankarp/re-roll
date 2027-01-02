@@ -20,7 +20,7 @@ internal fun Actor.damageCutAgainst(attack: Attack, parts: List<Map<DamageType, 
     // shortcut: an attack is taken as ranged only where it prints a long range (`Attack.Range.normal`), never by its reach
     // alone, so a ranged-only cut answers no long-reach melee attack and no ranged attack printed with one range only, as
     // most ranged spell attacks are: the weaker side of the doubt. Upgrade: give attacks a melee or ranged kind (#285).
-    if (!budget.reaction || isIncapacitated) return null
+    if (!mayReact || isIncapacitated) return null
     val statBlock = monster?.let(rulebook::monster) ?: return null
     val dealt = parts.flatMap { hits -> hits.filterValues { it > 0 }.keys }.toSet()
     return statBlock.damageCuts.entries.firstOrNull { (place, cut) ->

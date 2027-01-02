@@ -131,7 +131,7 @@ internal fun printedAction(shapes: Shapes, attacks: Map<String, Int> = emptyMap(
         val plays = save?.takeIf { told == toldBefore }
         return@map name?.let {
             PrintedRead(
-                plays?.let { Monster.SaveAction(name, it.feet, it.save, uses, spell = spell == true, count = it.count, within = it.within, area = it.area, seen = it.seen) } ?: Monster.Told(name, attackWithTheAction = false),
+                plays?.let { Monster.SaveAction(name, it.feet, it.save, uses, spell = spell == true, count = it.count, within = it.within, area = it.area, seen = it.seen, bonusAction = it.bonusAction) } ?: Monster.Told(name, attackWithTheAction = false),
                 rampage = null,
                 unmarked = plays != null && spell == null,
             )

@@ -250,6 +250,19 @@ class StrikeBackTest {
     }
 
     @Test
+    fun `a wizard kept from taking reactions is not asked`() {
+        // Given
+        val fight = theGoblinBeside(aRebukingWizard().takingNoReactions())
+        val expected = emptyList<Next<DndFrame, DndResume>>()
+
+        // When
+        val actual = offeredIn(fight).next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an incapacitated wizard is not asked`() {
         // Given
         val fight = theGoblinBeside(aRebukingWizard().copy(effects = listOf(given(Condition.Incapacitated, GOBLIN))))

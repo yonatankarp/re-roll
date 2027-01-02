@@ -159,6 +159,18 @@ class OpportunityAttackTest {
     }
 
     @Test
+    fun `a goblin kept from taking reactions makes no opportunity attack`() {
+        // Given
+        val expected = provoking(PLAYER, Square(5, 7), 10, path = through("5,5 4,6 5,7"))
+
+        // When
+        val actual = theFighterBeside(aGoblin().takingNoReactions()).walking(PLAYER, Square(5, 7))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a stunned goblin makes no opportunity attack`() {
         // Given
         val stunned = aGoblin(effects = listOf(given(Condition.Stunned, by = PLAYER)))

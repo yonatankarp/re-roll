@@ -10,7 +10,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The shapes #238 approved for an effect's end: one only a Long Rest ends, and one only its caster's side's damage ends,
-// written only where it is so, as an effect from before it reads as it was.
+// written only where it is so, as an effect from before it reads as it was; and what hampers a creature's turns.
 
 private const val THE_EVENT = "save.log.0.events.1"
 
@@ -64,6 +64,22 @@ class ApprovedEffectShapesTest {
 
         // When
         val actual = dndJsonSaves.read(aSaveTextWith(theCharmWritten(""","endsOnCasterSideDamage":true""", endsOnDamage = true)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `what hampers a creature's turns is written as a tag each and reads back as saved`() {
+        // Given
+        val hampers = listOf(Modifier.NoReactions, Modifier.OneActionOrBonusAction, Modifier.HalfSpeed)
+        val save = aSaveHolding(events = hampers.map { DndEvent.EffectAdded(THE_GOBLIN, CHARMED.copy(what = ActiveEffect.What.Changes(it))) })
+        val expected = listOf("noReactions", "oneActionOrBonusAction", "halfSpeed").map { tagged("changes", "modifier" to tagged(it)) } to
+            SaveFormat.Read.Saved(save)
+
+        // When
+        val written = hampers.map { CHARMED.copy(what = ActiveEffect.What.Changes(it)).stored.fields["what"] }
+        val actual = written to storedAndRead(save)
 
         // Then
         assertEquals(expected, actual)

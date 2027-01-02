@@ -26,7 +26,7 @@ import com.yonatankarp.reroll.yaml.system.Values
  * immunity a success leaves (`onSuccess`, an `areaImmunity` as [IMMUNITY] reads it). Whatever else a
  * failure or a success does (`onFail`, `onSuccess`) is told effect by effect, by its kind (a
  * modifier's by its modifier's kind), and leaves the action out, as does every other piece the rules do not play
- * (any other targeting, `advantage`, a damage type picked on each use, a cost but the action), each
+ * (any other targeting, `advantage`, a damage type picked on each use, a cost but the action or the Bonus Action), each
  * told: a save is never played with a piece missing, which could play stronger than printed.
  */
 internal val SAVE_ACTIVATION: Reads<ReadSave> = Keys.map {
@@ -39,9 +39,14 @@ internal val SAVE_ACTIVATION: Reads<ReadSave> = Keys.map {
     notPlayed(*KnownKeys.activation)
     val pools = cost?.mapNotNull { it.pool }.orEmpty()
     val turns = cost?.mapNotNull { it.turn }.orEmpty()
-    val action = cost?.takeIf { turns == listOf(Feature.Activation.Cost.Action) && pools.size <= 1 && turns.size + pools.size == it.size }
-    // A cost of parts each read, other than the action alone, is told as a whole; a part told already says enough.
-    if (cost != null && action == null && cost.size == partsOf(written("cost"))) tellAt("cost", "cost")
+    val whole = cost?.takeIf { turns.size == 1 && pools.size <= 1 && turns.size + pools.size == it.size }
+    val bonusAction = turns.singleOrNull() == Feature.Activation.Cost.BonusAction
+    // shortcut: a Bonus Action's save deals no damage and gives only conditions that end with a turn, upgrade when the
+    // stone a gaze leaves, a nimbus' fright and a vampire's charm are written to last as the SRD prints them.
+    val brief = save == null || (save.damage.isEmpty() && save.afflicts.all { it.endsWithATurn })
+    val part = whole?.takeIf { turns.single() == Feature.Activation.Cost.Action || (bonusAction && brief) }
+    // A cost of parts each read, other than the ones that play, is told as a whole; a part told already says enough.
+    if (cost != null && part == null && cost.size == partsOf(written("cost"))) tellAt("cost", "cost")
     val feet = when (val first = reach?.reach) {
         is Feature.Activation.Reach.Foe -> first.feet
         null -> area?.feet
@@ -51,15 +56,37 @@ internal val SAVE_ACTIVATION: Reads<ReadSave> = Keys.map {
     // An area plays on every creature it catches, so it reaches no count of foes.
     // Only a foe the user sees where the targeting says `seen`; an area is aimed only at one it sees, whatever it says.
     val seen = (reach?.reach as? Feature.Activation.Reach.Foe)?.seen == true
-    if (action != null && feet != null && save != null) ReadSave(feet, save, pools.singleOrNull(), reach?.count ?: 1, reach?.within, area?.area, seen) else null
+    if (part != null && feet != null && save != null) {
+        ReadSave(feet, save, pools.singleOrNull(), reach?.count ?: 1, reach?.within, area?.area, seen, bonusAction)
+    } else {
+        null
+    }
 }
+
+// Whether the condition ends by itself as a turn starts or ends, with no worse one after it.
+private val Monster.Afflict.endsWithATurn: Boolean
+    get() = worse == null && !endsOnDamage && when (lasts) {
+        Monster.Lasting.UntilItsNextTurnStarts, Monster.Lasting.UntilItsNextTurnEnds, Monster.Lasting.UntilTheTargetsNextTurnEnds,
+        Monster.Lasting.UntilTheTurnEnds,
+        -> true
+        is Monster.Lasting.Minutes -> false
+    }
 
 /**
  * A save action as read: how far it reaches, the save it forces, the pool a use of it spends, if any, how many foes it
- * reaches, how near to the first the others are kept, if it says, the area it fills, if any, and whether it reaches
- * only foes its user sees.
+ * reaches, how near to the first the others are kept, if it says, the area it fills, if any, whether it reaches only
+ * foes its user sees, and whether it costs the Bonus Action in place of the action.
  */
-internal class ReadSave(val feet: Int, val save: Monster.Save, val pool: Pool?, val count: Int, val within: Int?, val area: Monster.SaveAction.Area?, val seen: Boolean)
+internal class ReadSave(
+    val feet: Int,
+    val save: Monster.Save,
+    val pool: Pool?,
+    val count: Int,
+    val within: Int?,
+    val area: Monster.SaveAction.Area?,
+    val seen: Boolean,
+    val bonusAction: Boolean = false,
+)
 
 /** Whether an activation as written resolves by a saving throw (`resolution.kind: save`). */
 internal fun resolvesBySave(activation: Yaml?): Boolean {
@@ -85,11 +112,10 @@ internal val MONSTER_SAVE: Reads<Monster.Save> = kinded(
             notPlayedWhenTrue("advantage", "willing", "heard")
             // A save that deals no damage, gives no condition and does nothing else told is told by its damage, so it is
             // never left out unsaid.
-            if (damage.isEmpty() && afflicts.isEmpty() && allPlayed) tellAt("damage", "damage")
+            if (damage.isEmpty() && afflicts.isEmpty() && riders.none { it is Rider.Hampers } && allPlayed) tellAt("damage", "damage")
             if (afflicts.map { it.condition }.distinct().size != afflicts.size || !tiedWithin(afflicts)) tellAt("onFail", "onFail")
             if (!leftWith(riders, afflicts, damage)) tellAt("onFail", "onFail")
-            val plays = ability != null && dc != null && (damage.isNotEmpty() || afflicts.isNotEmpty()) && allPlayed
-            if (plays) Monster.Save(ability, dc, damage, halved, afflicts, immunities.singleOrNull(), riders, edges) else null
+            if (ability != null && dc != null && allPlayed) Monster.Save(ability, dc, damage, halved, afflicts, immunities.singleOrNull(), riders, edges) else null
         },
     ),
     KnownKinds.resolutions,
@@ -109,6 +135,8 @@ private fun leftWith(riders: List<Rider>, afflicts: List<Monster.Afflict>, damag
         when (rider) {
             is Rider.DamageAtItsTurnEnd -> riders.size == 1 && afflicts.isEmpty()
             Rider.LowersItsMaxHp -> damage.isNotEmpty()
+            // What hampers a creature ends only with a condition every failure gives.
+            is Rider.Hampers -> rider.endsWith == null || afflicts.any { it.condition == rider.endsWith && it.failedBy == null }
         }
     }
 
@@ -161,8 +189,8 @@ private fun kindOf(effect: Yaml): String? {
 private class Left(val afflict: Monster.Afflict? = null, val rider: Rider? = null)
 
 // What a failure does besides the damage: each condition it gives read as [AFFLICTED] reads it, a Hit Point maximum
-// lowered by the damage (`drainMaxHp`), damage dealt later as [LATER_DAMAGE] reads it, and every other effect told at
-// its place by its kind, a modifier by its modifier's kind.
+// lowered by the damage (`drainMaxHp`), damage dealt later as [LATER_DAMAGE] reads it, what hampers its next turn as
+// [HAMPERED] reads it, and every other effect told at its place by its kind, a modifier by its modifier's kind.
 // shortcut: a Speed of 0 while Charmed is told, and the incubus's Hypnotic Pattern with it, upgrade when the data writes
 // that only a creature that can see the pattern saves against it.
 private val FAILURES: Reads<List<Left>> = effects(
@@ -170,6 +198,7 @@ private val FAILURES: Reads<List<Left>> = effects(
         "applyCondition" to { effect, at, found -> AFFLICTED(effect, at, found)?.let { Left(afflict = it) } },
         "drainMaxHp" to Keys.map { required("kind", Values.text)?.let { Left(rider = Rider.LowersItsMaxHp) }?.takeIf { allPlayed } },
         "lingeringDamage" to { effect, at, found -> LATER_DAMAGE(effect, at, found)?.let { Left(rider = it) } },
+        "actionLimit" to { effect, at, found -> HAMPERED(effect, at, found)?.let { Left(rider = it) } },
     ),
 )
 

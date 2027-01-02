@@ -334,7 +334,7 @@ class Monster(
      * foe it sees within [feet]: what it is called, the [save] it forces, how often it can be used where that is limited
      * ([uses]; null for every turn), and whether it is a spell its Spellcasting casts ([spell]), so nothing barred from
      * spells makes it. One that is a [reaction] is taken with the Reaction alone when it is set off, on the one creature
-     * that set it off, never on its turn.
+     * that set it off, never on its turn; a [bonusAction] costs its Bonus Action, and any other its action.
      */
     class SaveAction(
         override val name: String,
@@ -347,9 +347,11 @@ class Monster(
         val area: Area? = null,
         val seen: Boolean = false,
         val reaction: Reaction? = null,
+        val bonusAction: Boolean = false,
     ) : Printed {
         init {
             require(name.isNotEmpty()) { "An action has a name" }
+            require(reaction == null || !bonusAction) { "A save action costs one part of the turn" }
             require(feet >= 1) { "A save action reaches at least 1 foot, not $feet" }
             require(count >= 1) { "A save action reaches at least one foe, not $count" }
             require(within == null || within >= 1) { "Foes kept within some feet of the first are within 1 foot or more, not $within" }
@@ -561,7 +563,11 @@ class Monster(
         val edges: List<SaveEdge> = edges.toList()
 
         init {
-            require(this.damage.isNotEmpty() || this.afflicts.isNotEmpty()) { "A save action deals damage or gives a condition" }
+            val hampers = this.riders.filterIsInstance<Rider.Hampers>()
+            require(this.damage.isNotEmpty() || this.afflicts.isNotEmpty() || hampers.isNotEmpty()) { "A save action deals damage, gives a condition or hampers" }
+            require(hampers.all { tied -> tied.endsWith == null || this.afflicts.any { it.condition == tied.endsWith && it.failedBy == null } }) {
+                "What hampers a creature ends only with a condition every failure gives"
+            }
             require(this.afflicts.map { it.condition }.distinct().size == this.afflicts.size) { "A failed save gives each condition once" }
             require(
                 this.afflicts.all { tied ->
@@ -584,6 +590,28 @@ class Monster(
 
             /** Its Hit Point maximum is lower by the damage the save dealt it until it finishes a Long Rest, as a wight's Life Drain leaves. */
             data object LowersItsMaxHp : Rider
+
+            /**
+             * Its turns are hampered [by] each of these until the end of its next one, as a copper dragon's Slowing
+             * Breath leaves, or only while it has the condition the same save gives that they [endsWith], as a dretch's
+             * Fetid Cloud does.
+             */
+            class Hampers(by: Set<Hindrance>, val endsWith: Condition? = null) : Rider {
+                val by: Set<Hindrance> = by.toSet()
+
+                init {
+                    require(this.by.isNotEmpty()) { "What hampers a creature does so by something" }
+                }
+
+                /** Each way a creature is hampered: no Reactions, an action or a Bonus Action but not both, half its speed. */
+                enum class Hindrance { NoReactions, OneActionOrBonusAction, HalfSpeed }
+
+                override fun equals(other: Any?): Boolean = other is Hampers && other.by == by && other.endsWith == endsWith
+
+                override fun hashCode(): Int = listOf(by, endsWith).hashCode()
+
+                override fun toString(): String = "Hampers(by=$by, endsWith=$endsWith)"
+            }
         }
     }
 

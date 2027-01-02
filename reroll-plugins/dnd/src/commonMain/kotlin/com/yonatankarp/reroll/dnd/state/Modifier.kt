@@ -59,6 +59,21 @@ sealed interface Modifier {
         override val summary: ModifierSummary get() = ModifierSummary.NOTHING
     }
 
+    /** It can take no Reactions while the effect lasts, whatever Reaction it has left. */
+    data object NoReactions : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
+    /** On its turn it can take either an action or a Bonus Action, not both, and no second action. */
+    data object OneActionOrBonusAction : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
+    /** Its speed is half what it would be, rounded down, however many such effects are on it. */
+    data object HalfSpeed : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
     /** It can't move: its speed is 0 while the effect lasts. */
     data object CannotMove : Modifier {
         override val summary: ModifierSummary get() = ModifierSummary.NOTHING

@@ -567,7 +567,7 @@ class DndState(
             is DndEvent.Revived -> actor.copy(hp = event.hp, deathSaves = Actor.DeathSaves.None)
             is DndEvent.ExhaustedToDeath ->
                 actor.copy(hp = 0, tempHp = 0, deathSaves = Actor.DeathSaves(0, MOST))
-            is DndEvent.BudgetSpent -> actor.copy(budget = actor.budget.without(event.part))
+            is DndEvent.BudgetSpent -> actor.copy(budget = actor.leftAfter(event.part))
             is DndEvent.ActionRegained -> actor.copy(budget = actor.budget.copy(action = true))
             is DndEvent.ReactionRegained -> actor.copy(budget = actor.budget.copy(reaction = true))
             is DndEvent.OncePerTurnUsed -> actor.copy(usedThisTurn = actor.usedThisTurn + event.mark)

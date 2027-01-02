@@ -43,7 +43,11 @@ internal fun DndState.monsterTurn(turn: TurnOf, rulebook: Rulebook): TurnChoice 
     // shortcut: an attack of limited use still ranks by its routine, below a Multiattack, though the same SRD rule puts it
     // first. Upgrade with a policy slice that measures the change.
     val limitedSaves = uses.filter { (actor.saveActionOf(it.action, rulebook)?.uses ?: actor.sureActionOf(it.action, rulebook)?.uses) != null }
-    val attack = limitedSaves.ifEmpty { uses }
+    // A save its Bonus Action forces comes before what its action does, as its action is still its to use after it, but
+    // after it where it can take only one of the two.
+    val bonusSaves = uses.filter { actor.saveActionOf(it.action, rulebook)?.bonusAction == true }
+    val withTheAction = (limitedSaves - bonusSaves.toSet()).ifEmpty { uses - bonusSaves.toSet() }
+    val attack = (if (actor.takesOneOfTheTwo) withTheAction.ifEmpty { bonusSaves } else bonusSaves.ifEmpty { withTheAction })
         .sortedWith(
             compareBy<TurnChoice.Use> { coverAgainst(actor, actors.getValue(it.target)) == Cover.ThreeQuarters }
                 .thenBy { actors.getValue(it.target).hp }

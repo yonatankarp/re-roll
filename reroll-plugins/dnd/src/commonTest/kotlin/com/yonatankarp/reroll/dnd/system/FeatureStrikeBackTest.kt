@@ -249,6 +249,18 @@ class FeatureStrikeBackTest {
     }
 
     @Test
+    fun `striking back while kept from taking reactions lets the damage pass`() {
+        // Given
+        val fight = theGoblinAt(wizard = aWizardStriking().takingNoReactions())
+
+        // When
+        val actual = fight.struckBack(5).events
+
+        // Then
+        assertEquals(emptyList(), actual)
+    }
+
+    @Test
     fun `retaliation makes one melee attack at the goblin, as a reaction`() {
         // Given
         val wizard = aWizardStriking(RETALIATION)

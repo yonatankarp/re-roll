@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.monster.Monster.Save.Rider.Hampers.Hindrance
 import com.yonatankarp.reroll.dnd.monster.printed
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -39,6 +40,18 @@ val A_BREATHER_OF_STONE: ContentId = requireNotNull(ContentId.parse("test:monste
  * maximum), and the same Life Drain in a 10-foot Sphere.
  */
 val A_RUINER: ContentId = requireNotNull(ContentId.parse("test:monster/ruiner"))
+
+/**
+ * The id of the stat block whose failures hamper: a Slowing Breath (Constitution, no Reactions, an action or a Bonus
+ * Action but not both and half the speed until the end of the target's next turn, as the SRD copper dragons'), a Fetid
+ * Cloud (Constitution, Poisoned until the end of its next turn, and no Reactions and one of the two while it is, as the SRD
+ * dretch's) and, with its Bonus Action, a Moan (Wisdom, Frightened until the end of the monster's next turn, as the SRD
+ * cloaker's).
+ */
+val A_HAMPERER: ContentId = requireNotNull(ContentId.parse("test:monster/hamperer"))
+
+/** A creature immune to the Poisoned condition. */
+val THE_UNPOISONED: ContentId = requireNotNull(ContentId.parse("test:monster/unpoisoned"))
 
 /** The id of a Large Construct. */
 val A_LARGE_CONSTRUCT: ContentId = requireNotNull(ContentId.parse("test:monster/large-construct"))
@@ -82,6 +95,15 @@ val FAILURE_MAKERS: Map<Monster.Id, Monster> = mapOf(
         aLifeDrain(area = null),
         aLifeDrain(area = Monster.SaveAction.Area.Sphere(10)),
     ),
+    Monster.Id(A_HAMPERER) to aFailureMaker(
+        aSaveAt("Slowing Breath", Ability.Constitution, riders = listOf(Monster.Save.Rider.Hampers(Hindrance.entries.toSet()))),
+        aSaveAt(
+            "Fetid Cloud", Ability.Constitution, Monster.Afflict(Condition.Poisoned, Monster.Lasting.UntilTheTargetsNextTurnEnds),
+            riders = listOf(Monster.Save.Rider.Hampers(setOf(Hindrance.NoReactions, Hindrance.OneActionOrBonusAction), endsWith = Condition.Poisoned)),
+        ),
+        aSaveAt("Moan", Ability.Wisdom, Monster.Afflict(Condition.Frightened, Monster.Lasting.UntilItsNextTurnEnds), bonusAction = true),
+    ),
+    Monster.Id(THE_UNPOISONED) to aFailureMaker(immuneTo = setOf(Condition.Poisoned)),
     Monster.Id(A_LARGE_CONSTRUCT) to aFailureMaker(type = CreatureType.Construct, size = Size.Large),
     Monster.Id(A_SHRUB) to aFailureMaker(type = CreatureType.Plant),
     Monster.Id(THE_UNCHARMED) to aFailureMaker(immuneTo = setOf(Condition.Charmed)),
@@ -111,8 +133,10 @@ private fun aSaveAt(
     riders: List<Monster.Save.Rider> = emptyList(),
     edges: List<SaveEdge> = emptyList(),
     area: Monster.SaveAction.Area? = null,
+    bonusAction: Boolean = false,
 ) = Monster.SaveAction(
     name, 60, Monster.Save(ability, Dc.of(13), damage, halved, afflicts.toList(), riders = riders, edges = edges), area = area,
+    bonusAction = bonusAction,
 )
 
 private fun aFailureMaker(

@@ -23,7 +23,7 @@ import com.yonatankarp.reroll.dnd.state.Modifier
 internal fun Actor.parryAgainst(attack: Attack, total: Int, armorClass: Int, critical: Boolean, rulebook: Rulebook): Map.Entry<Int, Monster.Parry>? {
     // shortcut: a Parry's "while holding a weapon" is taken as always met, since nothing in play takes a monster's weapon
     // from it (`disarm` is told, and the data writes no `holding`). Upgrade: check the weapon held once `disarm` plays.
-    if (critical || !budget.reaction || isIncapacitated) return null
+    if (critical || !mayReact || isIncapacitated) return null
     val statBlock = monster?.let(rulebook::monster) ?: return null
     return statBlock.parries.entries.firstOrNull { (place, it) ->
         (!it.melee || attack.range.isMelee) && total < armorClass + it.bonus && hasUseOf(KnownAction.Id.Printed(place), rulebook)

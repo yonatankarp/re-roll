@@ -82,7 +82,7 @@ private fun DndState.threats(mover: Actor, rulebook: Rulebook): List<Pair<Actor,
         val unseen = blindedTo(foe, mover, rulebook) || unseenInvisible(mover, foe, rulebook) ||
             !sees(foe, squareOf(mover), rulebook)
         val barred = foe.effects.any { it.modifier == Modifier.NoOpportunityAttacks }
-        if (at == null || !foe.budget.reaction || foe.isDown || foe.isIncapacitated || unseen || barred ||
+        if (at == null || !foe.mayReact || foe.isDown || foe.isIncapacitated || unseen || barred ||
             foe.charmedBy(mover)
         ) {
             null

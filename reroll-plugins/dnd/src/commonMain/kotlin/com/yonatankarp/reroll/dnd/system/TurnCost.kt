@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -67,9 +68,9 @@ internal fun TurnChoice.cost(taker: Actor, rulebook: Rulebook): TurnCost = when 
     TurnChoice.Search, TurnChoice.Douse, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree,
     is TurnChoice.Stabilise, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.Smash,
     -> TurnCost.Part(Actor.Budget.Part.Action)
-    // A stat block's sure action printed with the Bonus Action takes it; every other action used takes the action.
+    // A stat block's sure action or save printed with the Bonus Action takes it; every other action used takes the action.
     is TurnChoice.Use ->
-        TurnCost.Part(if (taker.sureActionOf(action, rulebook)?.bonusAction == true) Actor.Budget.Part.BonusAction else Actor.Budget.Part.Action)
+        TurnCost.Part(if (taker.takesTheBonusAction(action, rulebook)) Actor.Budget.Part.BonusAction else Actor.Budget.Part.Action)
     // Nick makes the off-hand attack part of the Attack action; its once-a-turn use is the attack's own mark.
     is TurnChoice.OffHand -> if (nick) TurnCost.Free else TurnCost.Part(Actor.Budget.Part.BonusAction)
     is TurnChoice.Drink, is TurnChoice.Extend, is TurnChoice.MoveMark, is TurnChoice.LightUp -> TurnCost.Part(Actor.Budget.Part.BonusAction)
@@ -86,6 +87,10 @@ internal fun TurnChoice.cost(taker: Actor, rulebook: Rulebook): TurnCost = when 
         is TurnChoice.Cast.Aim.At, TurnChoice.Cast.Aim.LowestHitPoints -> rulebook.readingCost(scroll)
     }
 }
+
+/** Whether [this] creature's stat block prints [action] with a Bonus Action. */
+private fun Actor.takesTheBonusAction(action: KnownAction.Id, rulebook: Rulebook): Boolean =
+    sureActionOf(action, rulebook)?.bonusAction == true || saveActionOf(action, rulebook)?.bonusAction == true
 
 /** What [caster] pays of its turn to cast [spell]: the part its casting time spends. */
 internal fun Actor.castingCost(spell: Spell.Id): TurnCost =
