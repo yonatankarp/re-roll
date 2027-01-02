@@ -18261,3 +18261,55 @@ told, and True Polymorph, like Polymorph, offers a character no form (`formsFor`
 Polymorph turns into a form printing it plays the form's: it resists a failed save with the form's uses
 (`legendaryResistanceLeft` reads the stat block played), a use is named "Legendary Resistance", and a Long Rest gives
 them back.
+
+## Gap fix: an item replaced plays as the item replacing it
+
+- **The crash.** Loot, a merchant's stock, a pregen's gear or anything else that names an item another entry
+  `replaces` threw `No item … in the content` when play looked it up: the content's library plays the replacing entry
+  for the replaced id, but the rulebook was built from the playing entries alone, each under its own id. A pregen whose
+  gear was replaced was refused as not played.
+- **The fix, at assembly.** `assembled` is handed the entry that plays for an id (the run's `Library.entry`). Each id
+  the adventure or an entry names that no entry read is declared under is mapped onto the id of the entry playing for
+  it (`standingFor`), and the shelf holds that entry under the replaced id too, after the rest (`Shelf`). The rulebook's
+  items, armour, weapons and shields are keyed by the shelf's ids, so they find it by either; no lookup in play knows
+  anything was replaced. An item found by the replaced id plays as the replacing one (its name, healing, weapon, armour
+  or shield); the id held stays the one named, so a log and a save keep what the story wrote. On a tie (starting gear,
+  the first focus) the replacing entry's own id wins, as it comes first.
+- **The other kinds play looks up by id.** A stat block an encounter names, an environmental effect and a disease a story
+  names are shelved the same way (the rulebook's stat blocks keyed by the shelf's ids), so a fight, an hour in an effect
+  and a contagion play the one replacing it. A replaced id whose replacing entry is of a kind the rules do not play (an
+  older edition's reprint) is not played either, so the run is refused with a typed `NotPlayed` rather than playing it
+  as nothing. Mapping, not refusing, was chosen as the smaller change: refusing would newly refuse every book adventure
+  that names an SRD stat block its own rules replace, which the same few lines let play.
+- **Left as it was.** A replaced spell, feature or feat is not shelved under its own id: those are listed by value (a
+  class's spells, its invocations, a category's feats), so the replacing entry would be listed twice. None throws in
+  play: assembly finds a feature or feat not played (a typed refusal), and leaves out a spell a pregen or feature
+  names (`shortcut:` in `Shelf`). A replaced stat block the content names is a second form a polymorph offers, the same
+  as the one replacing it (`shortcut:`). A scene's check against a dungeon feature names no reference the story counts,
+  so a replaced feature is not mapped and its check throws in play, as a check against any feature the content lacks
+  already did; closing it needs the story to count its checks' features (`shortcut:`). The same item held under both ids
+  counts as two items.
+- Tests: `ReplacedItemsAssembledTest` (the pregens' replaced gear, an item, armour, a weapon and a shield by the replaced
+  id, and a new character's focus by the replacing entry's own id), `ReplacedContentAssembledTest` (a stat block, an
+  environmental effect, a disease, and a disease replaced by an unplayed reprint refused), `ReplacedLootPlayedTest`
+  (a treasure, a run holding a replaced id saved, taken up and played again the same, and a merchant's stock).
+
+## Gap fix: Incapacitated ends Concentration
+
+- **The rule.** The Rules Glossary's Concentration entry ends it when the creature has the Incapacitated condition, and
+  the Incapacitated condition says Concentration is broken. The rules kept a creature concentrating through it, which
+  played stronger than printed.
+- **The fix.** Every step a fight runs, and the start of a fight, is walked event by event as it lands
+  (`concentrationBroken`, as `formsSettled` walks forms): a creature concentrating that its events leave Incapacitated,
+  by the condition itself or by Paralyzed, Petrified, Stunned or Unconscious, has its Concentration ended right after the
+  event, through the one way Concentration ends (`ConcentrationEnded`), so what it kept up ends with it. The step of a
+  fight covers a spell's failed save, a monster's affliction, a hit's rider, a worse condition at a repeated save and
+  the rest; the fight's start covers a condition the story left taking hold.
+- **0 Hit Points.** A creature at 0 Hit Points dies or falls Unconscious, so the same walk ends the Concentration of one
+  its events leave at 0 Hit Points, whatever the damage: a stat block's sure action, a spell's darts, an object's burst
+  or a fit of laughter, which ask no Concentration save, as well as the damage that does. Before this a creature downed
+  by damage that asks no save kept concentrating, which played stronger than printed. A scene's damage outside a fight
+  always leaves a Hit Point, so a story's effects need no walk.
+- Tests: `IncapacitatedConcentrationTest` (each condition that incapacitates, a poison that does not, a condition the
+  story left, and the frames a step runs next kept), `DownedConcentrationTest` (a fighter downed by a bolt's darts, and a
+  goblin killed by Magic Missile letting the wizard out of its hold while the fight goes on).
