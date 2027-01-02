@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
@@ -31,7 +32,7 @@ internal class RolledCheck(val spent: DndEvent.ResourceSpent?, val report: DndEv
  * tool and the skill, and the lower when it is Poisoned or Frightened of something it can see in [state], when it stands in the light that harms it, when an effect
  * gives its checks of the check's ability Disadvantage, as Hex does, when
  * it makes a Strength or Dexterity check in armour it isn't trained with, when it makes a Stealth check in armour
- * that hampers stealth, and when the caller finds it [obscured], as a Search into Dim Light. A failed check may then be rescued by a feature, as Tactical Mind.
+ * that hampers stealth, and when the caller finds it [obscured], as a Search into Dim Light. The d20 that counts may be raised by a feature ([checkFloor]), and a failed check may then be rescued by one, as Tactical Mind.
  */
 internal fun Actor.rollCheck(
     check: DndCheck.Rolled,
@@ -46,25 +47,36 @@ internal fun Actor.rollCheck(
     val terms = termsOf(check, rulebook, tool)
     val edge = checkEdge(terms, state, rulebook, favoured = lucky, hindered = obscured)
     val test = rollD20Test(edge, checkBonus(terms.ability, terms.skill, rulebook, terms.toolProficient), null, dice)
-    val rescue = rescued(test.total, check.dc.value, rulebook, dice)
+    val counted = checkFloor(terms)?.takeIf { it > test.natural }
+    val total = test.total + (counted?.let { it.value - test.natural.value } ?: 0)
+    val rescue = rescued(total, check.dc.value, rulebook, dice)
     val against = DndEvent.RollReported.Against.Check(check.dc, made)
-    val report = DndEvent.RollReported(id, test.natural, test.total + rescue.bonus, against, test.setAside)
+    val report = DndEvent.RollReported(id, test.natural, total + rescue.bonus, against, test.setAside, counted)
     return RolledCheck(rescue.spent, report)
 }
 
 /**
  * The chance [this] creature's [check] succeeds, made as [rollCheck] makes it with no tool: a d20 plus its bonus for
- * the check reaching the DC, rolled with the edge the check would have. A feature's rescue of a failed check is not
- * counted.
+ * the check reaching the DC, rolled with the edge the check would have, and certain where the face its d20 counts as at
+ * the least ([checkFloor]) reaches it. A feature's rescue of a failed check is not counted.
  */
 internal fun Actor.checkChance(check: DndCheck.Rolled, state: DndState, rulebook: Rulebook): Double {
     val terms = termsOf(check, rulebook, null)
-    val once = d20Chance(checkBonus(terms.ability, terms.skill, rulebook, terms.toolProficient), check.dc.value)
+    val bonus = checkBonus(terms.ability, terms.skill, rulebook, terms.toolProficient)
+    val once = d20Chance(bonus, check.dc.value)
+    if (checkFloor(terms).let { it != null && it.value + bonus >= check.dc.value }) return 1.0
     return checkEdge(terms, state, rulebook).chance(once)
 }
 
 /** What a check is made with: the [ability] it adds, its [skill], if any, and whether the creature is proficient with its tool. */
 private class CheckTerms(val ability: Ability, val skill: Skill?, val toolProficient: Boolean, val skilled: Boolean)
+
+/**
+ * The face the d20 of [this] creature's check made with [terms] counts as at the least, where a feature raises it
+ * ([Passive.CheckFloor]): for a check made with a skill or a tool it is proficient with, and null for any other.
+ */
+private fun Actor.checkFloor(terms: CheckTerms): D20Face? =
+    if (terms.skilled || terms.toolProficient) build?.passives.orEmpty().filterIsInstance<Passive.CheckFloor>().maxOfOrNull { it.least } else null
 
 /** The terms of [check] made by [this] creature with the [tool] it names, if any, with the tool's ability where the tool has one. */
 private fun Actor.termsOf(check: DndCheck.Rolled, rulebook: Rulebook, tool: ContentId?): CheckTerms {

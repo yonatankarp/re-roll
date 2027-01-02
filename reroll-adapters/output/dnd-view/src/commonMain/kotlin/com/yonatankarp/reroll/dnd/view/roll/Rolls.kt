@@ -63,11 +63,11 @@ internal class Rolls(private val names: Names) {
         val outcome = event.success.outcome
         val kept = Roll.Kept(Die.D20.sides, event.natural.value)
         val foe = foe(event.actor, before)
-        val bonus = event.total - event.natural.value
+        val bonus = event.total - (event.counted ?: event.natural).value
         return when (val against = event.against) {
             is DndEvent.RollReported.Against.Check -> Roll(
                 actor, against.made?.let { "${madeWith(it)} check" } ?: "Check",
-                sum(event.natural.value, event.total), outcome, kept, foe, bonus = bonus,
+                sum(event.natural.value, event.total, event.counted?.value), outcome, kept, foe, bonus = bonus,
             ).told(names.shortOf(event.actor, before))
             is DndEvent.RollReported.Against.Save -> Roll(
                 actor, "${against.ability.words} save", sum(event.natural.value, event.total),
@@ -135,9 +135,16 @@ internal val DndEvent.DeathSaveRolled.saved: Boolean
         else -> total >= DEATH_SAVE_DC
     }
 
-/** "5 + 2 = 7": the die and what was added to it, unless nothing was. */
-private fun sum(face: Int, total: Int): String = when {
-    total == face -> "$face"
-    total > face -> "$face + ${total - face} = $total"
-    else -> "$face − ${face - total} = $total"
+/**
+ * "5 + 2 = 7": the die and what was added to it, unless nothing was; where the die [counted] as more than it shows,
+ * "4 (counts as 10) + 7 = 17".
+ */
+private fun sum(face: Int, total: Int, counted: Int? = null): String {
+    val counts = counted ?: face
+    val die = if (counted == null) "$face" else "$face (counts as $counted)"
+    return when {
+        total == counts -> die
+        total > counts -> "$die + ${total - counts} = $total"
+        else -> "$die − ${counts - total} = $total"
+    }
 }

@@ -17722,3 +17722,27 @@ a tool check, an escape from a grapple and the sheet's skills all have it.
   hold, unchanged. No recorded case moved.
 - **Not built: Heat Metal's and Phantasmal Killer's Disadvantage on every ability check.** No saved modifier names every
   check (`DisadvantageOnChecksWith` names one ability). The coordinator ruled it a slice of its own, after lane M3.
+
+## #308 R9e: Reliable Talent
+
+Rules text: `srd52:feature/reliable-talent` and `sources/srd52/text/01-playing-the-game.txt` (Proficiency). `checkFloor`
+with `proficient: true` plays as `Passive.CheckFloor`, the least face a d20 counts as, read by `Actor.rollCheck` and
+`Actor.checkChance`.
+
+- **Rule.** On a check that has the proficiency bonus, from a skill or a tool, a d20 showing 9 or lower counts as 10.
+  A check of an ability alone, Initiative among them, and one with a skill the character lacks count as they show.
+  Under Advantage or Disadvantage the die that counts is raised, after both are rolled. It is always taken, since it
+  never makes a check worse. It draws no die. A check's odds are certain where the raised face reaches the DC.
+- **Saved.** `RollReported` keeps `counted`, the face the d20 counts as, written only where the feature raised it. A
+  save holding one no higher than the die shown is refused (`SaveFlaw`). Approved as A9.
+- **Shown.** The story says "rolled 4 (counts as 10), total 17" and the journal "4 (counts as 10) + 7 = 17". The die
+  thrown on the table keeps the 4 it shows.
+- **Told.** A `checkFloor` on every check, as Glibness's (`srd52:spell/glibness`) is, or on one ability's stays
+  `NotPlayedYet`: Glibness is cast in a scene, which waits on B2.
+- **Weaker than printed.** A creature picking the skill it escapes a grapple with weighs its bonuses alone, not this
+  floor. The roll itself has it.
+- **Tests.** `ReliableTalentTest` (8), `ToolBonusTest` (+1), `CheckPassivesReadTest` (+3), `CountedSavedTest` (5),
+  `CountedRollsTest` (5), `RolledLinesTest` (+1), `PlayedKindsTest` (16 of 104 modifier kinds).
+- **Mutation pass.** 17 defects and a control: all 17 killed, the control survived.
+- **Checks.** checkPack over the shipped plugins: 0 issues, 2215 not played yet (2216 before). The six defeat bands
+  hold, unchanged. No recorded case moved.

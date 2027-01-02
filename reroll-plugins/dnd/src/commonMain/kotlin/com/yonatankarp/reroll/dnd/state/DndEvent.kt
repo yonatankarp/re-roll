@@ -645,7 +645,9 @@ sealed interface DndEvent : SystemEvent {
     /**
      * The [actor] rolled a d20 for the log: [natural] is the die that counted, [total] that with its bonus, [against]
      * what it was rolled against, and [setAside] the other d20 of a roll with Advantage or Disadvantage, null for one die
-     * and in a save from before rolls kept it. It changes nothing.
+     * and in a save from before rolls kept it. Where a feature made the die count as more than it shows, as Reliable
+     * Talent a 4 as a 10, [counted] is that face and the [total] is made with it; null for a die that counts as it
+     * shows. It changes nothing.
      */
     data class RollReported(
         val actor: ActorId,
@@ -653,7 +655,12 @@ sealed interface DndEvent : SystemEvent {
         val total: Int,
         val against: Against,
         val setAside: D20Face? = null,
+        val counted: D20Face? = null,
     ) : DndEvent {
+        init {
+            require(counted == null || counted > natural) { "A $natural counts as more than it shows, not as $counted" }
+        }
+
         /** A check or a saving throw reaches its DC; an attack roll succeeds when it hits. */
         val success: Boolean get() = when (against) {
             is Against.Check -> total >= against.dc.value

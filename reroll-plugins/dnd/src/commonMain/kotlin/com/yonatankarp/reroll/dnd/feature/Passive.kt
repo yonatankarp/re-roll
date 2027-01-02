@@ -252,6 +252,14 @@ sealed interface Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 
+    /**
+     * The d20 of a check its character adds its proficiency bonus to, by the skill or by the tool it makes the check
+     * with, counts as [least] where it shows less, as Reliable Talent's 10.
+     */
+    data class CheckFloor(val least: D20Face) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
     /** The first d20 of a D20 Test that shows a 1 is rolled again, and its new face stands, as a halfling's Luck. */
     data object RerollsAOne : Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING

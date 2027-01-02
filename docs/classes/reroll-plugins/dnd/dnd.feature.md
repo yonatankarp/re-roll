@@ -242,6 +242,11 @@ classDiagram
         +skill: Skill
         +summary: PassiveSummary
     }
+    class `Passive.CheckFloor` {
+        <<data>>
+        +least: D20Face
+        +summary: PassiveSummary
+    }
     class `Passive.ClimbSpeed` {
         <<data object>>
         +summary: PassiveSummary
@@ -505,6 +510,7 @@ classDiagram
     `Passive` <|.. `Passive.BonusTactics`
     `Passive` <|.. `Passive.CantripRider`
     `Passive` <|.. `Passive.CheckBonus`
+    `Passive` <|.. `Passive.CheckFloor`
     `Passive` <|.. `Passive.ClimbSpeed`
     `Passive` <|.. `Passive.CriticalRange`
     `Passive` <|.. `Passive.Darkvision`
@@ -571,6 +577,7 @@ classDiagram
     `Passive.BonusTactics` --> `PassiveSummary` : summary
     `Passive.CantripRider` --> `PassiveSummary` : summary
     `Passive.CheckBonus` --> `PassiveSummary` : summary
+    `Passive.CheckFloor` --> `PassiveSummary` : summary
     `Passive.ClimbSpeed` --> `PassiveSummary` : summary
     `Passive.CriticalRange` --> `PassiveSummary` : summary
     `Passive.Darkvision` --> `PassiveSummary` : summary

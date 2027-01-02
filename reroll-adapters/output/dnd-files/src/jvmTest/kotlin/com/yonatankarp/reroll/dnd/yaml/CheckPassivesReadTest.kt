@@ -1,9 +1,16 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
+
+private const val THE_MODIFIER = "passives.0.modifier"
+
+/** What a feature with the [modifier] all the time gives, and where its file is told as not played. */
+private fun aFeatureWithTheModifier(modifier: String): Pair<List<Passive>, List<String>> =
+    aFeatureWithPassives("{ kind: modifier, modifier: $modifier }").let { read -> read.passives to read.notPlayed.map { it.at } }
 
 // What the SRD's features that change a D20 Test or an ability check read as, each as it ships.
 class CheckPassivesReadTest {
@@ -28,6 +35,43 @@ class CheckPassivesReadTest {
         // When
         val read = shipped<FeatureEntry>("srd52:feature/jack-of-all-trades")
         val actual = read.passives to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `reliable talent as the srd ships it counts a d20 as 10 and tells nothing`() {
+        // Given
+        val expected = listOf<Passive>(Passive.CheckFloor(D20Face.of(10))) to emptyList<NotPlayedYet>()
+
+        // When
+        val read = shipped<FeatureEntry>("srd52:feature/reliable-talent")
+        val actual = read.passives to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a least d20 on every check is told and gives nothing`() {
+        // Given
+        val expected = emptyList<Passive>() to listOf(THE_MODIFIER)
+
+        // When
+        val actual = aFeatureWithTheModifier("{ kind: checkFloor, value: 10 }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a least d20 on one ability's checks is told and gives nothing`() {
+        // Given
+        val expected = emptyList<Passive>() to listOf("$THE_MODIFIER.ability")
+
+        // When
+        val actual = aFeatureWithTheModifier("{ kind: checkFloor, value: 15, ability: cha, proficient: true }")
 
         // Then
         assertEquals(expected, actual)

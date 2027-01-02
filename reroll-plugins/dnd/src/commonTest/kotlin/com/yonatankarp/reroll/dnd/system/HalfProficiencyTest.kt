@@ -2,16 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
-import com.yonatankarp.reroll.dnd.ability.abilityScores
-import com.yonatankarp.reroll.dnd.character.FIGHTER
-import com.yonatankarp.reroll.dnd.character.SOLDIER
-import com.yonatankarp.reroll.dnd.character.Species
-import com.yonatankarp.reroll.dnd.character.buildOf
-import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.level
-import com.yonatankarp.reroll.dnd.character.levels
-import com.yonatankarp.reroll.dnd.character.skills
-import com.yonatankarp.reroll.dnd.character.srdSpecies
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
@@ -29,19 +20,8 @@ import kotlin.test.assertEquals
 private val JACK_OF_ALL_TRADES =
     Feature(featureId("jack-of-all-trades"), "Jack of All Trades", listOf(Passive.HalfProficiency), null, emptyList())
 
-/** A folk made up with Jack of All Trades as its one trait, so a fighter has it. */
-private val HANDY_FOLK = Species(srdSpecies("handy-folk"), 30, listOf(JACK_OF_ALL_TRADES))
-
 /** A run as the handy fighter at [level]. */
-private fun aHandyFighter(level: Int) = aRunAs(SRD_FIGHTER).withPlayer { fighter ->
-    fighter.copy(
-        build = buildOf(
-            abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Ability.Strength to 2, Ability.Constitution to 1),
-            listOf(level(FIGHTER, skills(Skill.Perception, Skill.Survival))) + levels(FIGHTER, level - 1),
-            species = HANDY_FOLK,
-        ).built(),
-    )
-}
+private fun aHandyFighter(level: Int) = aFighterWith(JACK_OF_ALL_TRADES, level)
 
 private val ARCANA = DndCheck.OfSkill(Skill.Arcana, Dc.of(10))
 

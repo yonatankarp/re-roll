@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.face
 import com.yonatankarp.reroll.dnd.equipment.Armor
@@ -45,6 +46,7 @@ private val ADDING_NOTHING = listOf(
     Passive.FreeCasts(A_POOL, setOf(BLESS.id)),
     Passive.RerollsAOne,
     Passive.HalfProficiency,
+    Passive.CheckFloor(D20Face.of(10)),
 )
 
 class PassiveSummaryTest {
