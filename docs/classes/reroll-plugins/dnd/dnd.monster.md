@@ -222,7 +222,6 @@ classDiagram
         +name: String
     }
     class `Monster.Regeneration` {
-        <<data>>
         +hp: Int
         +stoppedBy: Set#lt;DamageType#gt;
     }

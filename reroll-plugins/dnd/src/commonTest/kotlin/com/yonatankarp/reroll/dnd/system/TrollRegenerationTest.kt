@@ -1,10 +1,13 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.Edge
+import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.Actor.TurnMark.Companion.REGENERATION_STOPPED
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
@@ -22,8 +25,11 @@ import kotlin.test.assertEquals
 private val TROLL = ActorId("troll")
 private val PLAYER = ActorId.PLAYER
 
-private fun aTroll(hp: Int = 50, effects: List<ActiveEffect> = emptyList()) =
-    aStatBlockCreature(TROLL, SRD_TROLL, hp = hp, effects = effects)
+private fun aTroll(hp: Int = 50, tempHp: Int = 0, side: Actor.Side = Actor.Side.Enemy, effects: List<ActiveEffect> = emptyList()) =
+    aStatBlockCreature(TROLL, SRD_TROLL, side, hp = hp, tempHp = tempHp, effects = effects)
+
+/** The troll bearing the mark of a Sneak Attack made, a mark that is not its Regeneration's. */
+private fun aTrollBearingAnotherMark() = aTroll().copy(usedThisTurn = listOf(SNEAK_ATTACK))
 
 private fun theFighterFacing(troll: Actor = aTroll()): DndState =
     anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), troll to Square(5, 3))
@@ -108,15 +114,15 @@ class TrollRegenerationTest {
 
     @Test
     fun `fire on the troll's own turn stops its next regeneration, not the one its turn began with`() {
-        // Given: the fighter's turn ends, so the troll's starts, and the troll is burnt on it
+        // Given
         val fight = theFighterFacing()
+        val expected = listOf(listOf(THE_TURN_PASSES, THE_TROLL_REGAINS_15), listOf(THE_TURN_PASSES), listOf(THE_TURN_PASSES, THE_TROLL_REGAINS_15))
+
+        // When: the fighter's turn ends, so the troll's starts, the troll is burnt on it, and its next two turns start
         val given = fight.theTurnEnds()
         val burnt = fight.after(given).afterTheTrollTakes(DamageType.Fire, 5)
         val stopped = burnt.afterTheTurnEnds().theTurnEnds()
         val again = burnt.afterTheTurnEnds().afterTheTurnEnds().afterTheTurnEnds().theTurnEnds()
-        val expected = listOf(listOf(THE_TURN_PASSES, THE_TROLL_REGAINS_15), listOf(THE_TURN_PASSES), listOf(THE_TURN_PASSES, THE_TROLL_REGAINS_15))
-
-        // When
         val actual = listOf(given, stopped, again)
 
         // Then
@@ -160,6 +166,84 @@ class TrollRegenerationTest {
 
         // When
         val actual = burnt.after(burnt.hurtingTheTroll(DamageType.Fire, 1, whom = GOBLIN)).theTurnEnds()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the sorcerer's fire bolt hitting the troll marks it`() {
+        // Given: the bolt's d10 rolls 7
+        val fight = anArena(thePlayer(SRD_SORCERER) to Square(5, 5), aTroll() to Square(5, 3))
+        val expected = listOf(theTrollHurt(7, DamageType.Fire), THE_TROLL_MARKED)
+
+        // When
+        val actual = ARENA_RULES.runFrame(DndFrame.ApplyHit(PLAYER, CAST_FIRE_BOLT, TROLL, critical = false, edge = Edge.None, slot = null), fight, ScriptedDice(listOf(7))).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `fire its temporary hit points take all of still marks the troll`() {
+        // Given
+        val expected = listOf(theTrollHurt(5, DamageType.Fire), THE_TROLL_MARKED)
+
+        // When
+        val actual = theFighterFacing(aTroll(tempHp = 10)).hurtingTheTroll(DamageType.Fire, 5)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a party-side troll burnt on the fighter's turn is marked and regains nothing as its next turn starts`() {
+        // Given
+        val fight = theFighterFacing(aTroll(side = Actor.Side.Party))
+        val expected = THE_TROLL_MARKED to listOf(THE_TURN_PASSES)
+
+        // When
+        val burnt = fight.hurtingTheTroll(DamageType.Fire, 5)
+        val actual = burnt.last() to fight.after(burnt).theTurnEnds()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a party-side troll dropped by fire and healed before its turn is still marked and regains nothing`() {
+        // Given: 20 Fire damage drops it from 5 Hit Points, and it is healed back to 10
+        val fight = theFighterFacing(aTroll(hp = 5, side = Actor.Side.Party))
+        val expected = THE_TROLL_MARKED to listOf(THE_TURN_PASSES)
+
+        // When
+        val dropped = fight.hurtingTheTroll(DamageType.Fire, 20)
+        val healed = fight.after(dropped).after(listOf(Occurrence.Own(DndEvent.Healed(TROLL, 10))))
+        val actual = dropped.last() to healed.theTurnEnds()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the troll bearing another mark as its turn comes regains 15`() {
+        // Given
+        val expected = listOf(THE_TURN_PASSES, THE_TROLL_REGAINS_15)
+
+        // When
+        val actual = theFighterFacing(aTrollBearingAnotherMark()).theTurnEnds()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the troll bearing another mark is still marked by fire`() {
+        // Given
+        val expected = listOf(theTrollHurt(5, DamageType.Fire), THE_TROLL_MARKED)
+
+        // When
+        val actual = theFighterFacing(aTrollBearingAnotherMark()).hurtingTheTroll(DamageType.Fire, 5)
 
         // Then
         assertEquals(expected, actual)

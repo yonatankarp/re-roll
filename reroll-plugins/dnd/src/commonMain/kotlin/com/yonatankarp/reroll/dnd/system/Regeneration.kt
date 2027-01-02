@@ -2,10 +2,8 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.Actor.TurnMark.Companion.REGENERATION_STOPPED
 import com.yonatankarp.reroll.dnd.state.DndEvent
-
-/** The mark a creature bears from damage that stops its Regeneration until its next turn has started. */
-internal val REGENERATION_STOPPED: Actor.TurnMark = Actor.TurnMark.of("regenerationStopped")
 
 /**
  * Regeneration as [this] creature's turn starts: the Hit Points its stat block (its form's, if it has taken one) regains

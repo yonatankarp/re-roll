@@ -81,6 +81,19 @@ class MonsterRecoveryReadTest {
     }
 
     @Test
+    fun `regeneration with what stops it left out is read as stopped by nothing`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>() to Monster.Regeneration(5, emptySet())
+
+        // When
+        val read = aMonsterWith("passives: [{ kind: regeneration, hp: 5 }]")
+        val actual = read.notPlayed to read.monster.regeneration
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `regeneration stopped by a type of damage the rules do not know is refused`() {
         // Given
         val expected = listOf("0.passives.0.stoppedBy.0")

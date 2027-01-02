@@ -249,10 +249,18 @@ class Monster(
      * Regeneration: [hp] Hit Points regained as each of its turns starts, except the turn after it takes damage of a type
      * it is [stoppedBy], as a troll's after Acid or Fire.
      */
-    data class Regeneration(val hp: Int, val stoppedBy: Set<DamageType>) {
+    class Regeneration(val hp: Int, stoppedBy: Set<DamageType>) {
         init {
             require(hp >= 1) { "Regeneration regains at least 1 Hit Point, not $hp" }
         }
+
+        val stoppedBy: Set<DamageType> = stoppedBy.toSet()
+
+        override fun equals(other: Any?): Boolean = other is Regeneration && other.hp == hp && other.stoppedBy == stoppedBy
+
+        override fun hashCode(): Int = 31 * hp + stoppedBy.hashCode()
+
+        override fun toString(): String = "Regeneration(hp=$hp, stoppedBy=$stoppedBy)"
     }
 
     /**
