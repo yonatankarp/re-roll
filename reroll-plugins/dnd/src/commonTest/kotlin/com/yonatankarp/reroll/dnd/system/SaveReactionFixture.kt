@@ -26,7 +26,10 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 //   start of its next turn;
 // - the dodging boss's Redirect Attack, as the SRD goblin boss prints it, Small: when a creature it sees makes an attack
 //   roll against it, it swaps places with a Small or Medium ally within 5 feet, who becomes the target;
-// - beside it, a Small guard with a Redirect Attack too, and a Large brute, each with nothing but its Claw otherwise.
+// - beside it, a Small guard with a Redirect Attack too, and a Large brute, each with nothing but its Claw otherwise;
+// - the riposting duelist's Riposte, as the SRD pirate captain prints it: +3 to its Armor Class against a melee attack
+//   roll that hits it, and on the miss its Claw at the attacker;
+// - the lunging hunter, whose Claw reaches 10 feet, with nothing else.
 // Nothing here reads the other fixture files.
 
 /** The id of the devil made up with Unnerving Gaze. */
@@ -47,6 +50,12 @@ val A_SMALL_GUARD: ContentId = requireNotNull(ContentId.parse("test:monster/smal
 /** The id of a Large brute with no Reaction. */
 val A_LARGE_BRUTE: ContentId = requireNotNull(ContentId.parse("test:monster/large-brute"))
 
+/** The id of the duelist made up with Riposte. */
+val A_RIPOSTING_DUELIST: ContentId = requireNotNull(ContentId.parse("test:monster/riposting-duelist"))
+
+/** The id of the hunter whose Claw reaches 10 feet. */
+val A_LUNGING_HUNTER: ContentId = requireNotNull(ContentId.parse("test:monster/lunging-hunter"))
+
 /** The pool Spite's use is counted in. */
 val THE_SPITE_USE: Pool = Pool.of("day:spite")
 
@@ -56,9 +65,9 @@ val THE_SHIELDS_USES: Pool = Pool.of("day:protective-magic")
 /** Where each prints its Reaction, after its Claw. */
 const val REACTION_PLACE = 1
 
-private fun aReactor(reaction: Monster.Printed, size: Size? = null) = Monster(
+private fun aReactor(reaction: Monster.Printed, size: Size? = null, reach: Int = 5) = Monster(
     12, 30, abilityScores(10, 12, 12, 10, 12, 10), 2, 1,
-    listOf(action("Claw", 4, 5, printed("1d6", 2, DamageType.Slashing)), reaction),
+    listOf(action("Claw", 4, reach, printed("1d6", 2, DamageType.Slashing)), reaction),
     null,
     initiative = 1,
     speed = 30,
@@ -94,5 +103,7 @@ val TRIGGERED_REACTORS: Map<Monster.Id, Monster> = mapOf(
     Monster.Id(A_SHIELDING_MAGE) to aReactor(SHIELD),
     Monster.Id(A_DODGING_BOSS) to aReactor(Monster.Redirect("Redirect Attack"), Size.Small),
     Monster.Id(A_SMALL_GUARD) to aReactor(Monster.Redirect("Redirect Attack"), Size.Small),
+    Monster.Id(A_RIPOSTING_DUELIST) to aReactor(Monster.Parry("Riposte", 3, melee = true, strikesWith = 0)),
+    Monster.Id(A_LUNGING_HUNTER) to aReactor(Monster.Told("Watch", attackWithTheAction = false), reach = 10),
     Monster.Id(A_LARGE_BRUTE) to aReactor(Monster.Told("Roar", attackWithTheAction = false), Size.Large),
 )

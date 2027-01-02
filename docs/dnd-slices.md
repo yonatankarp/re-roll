@@ -16507,6 +16507,32 @@ wait on a save shape or already play elsewhere (below).
   Opportunity Attack redirected, the ally not moved, the attack left at the boss; read: `charmed`, two effects, a pool
   and a recharge untold.
 
+## RX3 (#238 lane 8): a Reaction's attack back, a pirate captain's Riposte
+
+The third slice of lane RX: a Parry that strikes back (`strike` beside `acAgainstHit`), as the SRD pirate captain's
+Riposte prints it.
+
+- **Read** (`MonsterParryFile`, `MonsterFile`). A Parry may make one of its monster's own attacks back, named among the
+  stat block's actions written as attacks (`kind: strike`, `action: Rapier`), with no Advantage (`advantage: false`) and
+  no approach (`approach: false`), targeting the one foe that set it off (`creatures: 1`, `side: enemy`; the `range` is
+  the importer's and not read as the attack's). It is a `Monster.Parry` with `strikesWith`, the attack's place. An
+  attack back the monster does not print as an attack, with Advantage or an approach, beside a bonus that lasts, or at a
+  targeting of more than one or writing anything else (`seen`) is told and the action left out.
+- **Played** (`Parrying.kt`, `AttackSteps.riposteOf`). Once the Parry turns the hit into a miss, after the miss's own
+  follow-ups, the parrier, if it is up, makes the attack at its place against the attacker, where the attacker is within
+  that attack's reach ("if within range"); the Reaction the Parry spent pays for it, and nothing more is spent.
+- **Weaker than printed, recorded here.** The attack back is not made where its place is an attack the rules leave out
+  (it is then none of the monster's known actions). Deflect Missile's throw-back (`deflect`), Pursuit's and Whirlwind's
+  `strike` with a teleport (`near`, `approach`), and `deflect`'s sight limit (#314) are not this slice: the throw-back is
+  a save the damage cut forces, and a teleport does not play yet.
+- **Tests.** `RiposteTest` (4: the Claw back once the Riposte turns a longsword hit, last; nothing when it does not
+  turn it; nothing at an attacker 10 feet off past the Claw's reach; the Claw back at one beside it). `RiposteReadTest`
+  (9, the shipped pirate captain's Rapier back among them); `MonsterParryReadTest`'s census of Parries that do not last
+  now holds the pirate captain's 3, and its test of a Riposte told is gone, since it plays.
+- **Mutants** (11, every one killed): no reach check, no attack back kept, none queued, queued first; read:
+  `advantage` and `approach` untold, an attack back beside a lasting bonus, a targeting writing more or of two, any
+  action taken as an attack, the attack's place off by one.
+
 ## #285: a stat block's Invisibility, ended by its bearer's own deeds
 
 Option A of the Coordinator question on #285, approved with its policy.

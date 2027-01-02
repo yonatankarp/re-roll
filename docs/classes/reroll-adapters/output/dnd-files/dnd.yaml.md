@@ -561,12 +561,16 @@ classDiagram
         +lasts: Boolean
         +melee: Boolean
         +pool: Pool?
+        +strikesWith: Int?
     }
     class `ParryPart.Noted` {
         <<data object>>
     }
     class `ParryPart.Raised` {
         +raise: Raise
+    }
+    class `ParryPart.Struck` {
+        +place: Int
     }
     class `Part` {
         <<sealed interface>>
@@ -1019,6 +1023,7 @@ classDiagram
     `OriginQuestion` <|.. `OriginQuestion.OriginFeat`
     `ParryPart` <|.. `ParryPart.Noted`
     `ParryPart` <|.. `ParryPart.Raised`
+    `ParryPart` <|.. `ParryPart.Struck`
     `Part` <|.. `Part.Cure`
     `Part` <|.. `Part.FlatHeal`
     `Part` <|.. `Part.Glows`

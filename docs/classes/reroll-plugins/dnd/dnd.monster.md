@@ -220,6 +220,7 @@ classDiagram
         +lasts: Boolean
         +melee: Boolean
         +name: String
+        +strikesWith: Int?
         +uses: Monster.Action.Uses?
     }
     class `Monster.Printed` {

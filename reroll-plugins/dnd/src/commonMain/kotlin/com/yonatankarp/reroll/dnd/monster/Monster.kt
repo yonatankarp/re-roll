@@ -480,8 +480,10 @@ class Monster(
     /**
      * One of its printed Reactions that plays, as a Parry: when an attack roll hits it, it adds [bonus] to its Armor
      * Class against that attack, possibly causing it to miss; only against a melee attack where it is [melee]. Where it
-     * [lasts], as a mage's Shield, the bonus holds until the start of its next turn, against every attack. It is used as
-     * often as its [uses] allow, where they are limited. What it is called is [name].
+     * [lasts], as a mage's Shield, the bonus holds until the start of its next turn, against every attack. Where it
+     * [strikesWith] an attack, as a pirate captain's Riposte, it makes that attack printed at its place against the
+     * attacker once the bonus turns the hit into a miss, if the attacker is within its reach. It is used as often as its
+     * [uses] allow, where they are limited. What it is called is [name].
      */
     data class Parry(
         override val name: String,
@@ -489,10 +491,12 @@ class Monster(
         val melee: Boolean,
         val lasts: Boolean = false,
         val uses: Action.Uses? = null,
+        val strikesWith: Int? = null,
     ) : Printed {
         init {
             require(name.isNotEmpty()) { "A Reaction has a name" }
             require(bonus >= 1) { "A Parry adds 1 or more to Armor Class, not $bonus" }
+            require(strikesWith == null || strikesWith >= 0) { "A Parry strikes with an attack at a place, not $strikesWith" }
         }
     }
 

@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.sight.squareOf
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -27,7 +28,8 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * attacker roll again ([rollAgainFor]). The player is asked whether to ([ReactionOffer]), anyone else takes the first
  * unasked. The player missing with Heroic Inspiration is asked whether to spend it on a reroll. A roll made [again],
  * the reroll itself, is asked nothing. An attack its target's stat block redirects ([redirected]) is made at the ally
- * it swaps with instead, before anything is rolled. A hit its target's stat block parries ([parried]) is a miss before any of this. A thrown weapon lands by whoever the attack went to once the hit or the miss is
+ * it swaps with instead, before anything is rolled. A hit its target's stat block parries, and strikes back at with an
+ * attack once missed ([riposteOf]), is a miss before any of this, then that attack is made. A hit its target's stat block parries ([parried]) is a miss before any of this. A thrown weapon lands by whoever the attack went to once the hit or the miss is
  * dealt, after any Reaction to it; a roll again throws it from the roll made again.
  *
  * Before the d20 is drawn, at whoever the attack goes to, a Luck Point may be asked about ([luckBefore]): the answer
@@ -124,7 +126,8 @@ internal fun attackRolled(
     // Class the Parry no longer raises; weaker than printed for the player. Upgrade with the Parry kept for the reroll.
     if (attacker.id != ActorId.PLAYER || !attacker.heroicInspiration || again != null || parry != null) {
         val burst = state.afterOwn(spent).burstAfter(frame.attacker, frame.action, rolled.target, rulebook, dice)
-        return SystemResult(events = spent, next = missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook) + burst + thrown)
+        val riposte = state.afterOwn(spent).riposteOf(parry, rolled.target, frame.attacker, rulebook)
+        return SystemResult(events = spent, next = missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook) + burst + thrown + riposte)
     }
     // Asked whether to reroll, nothing the roll would spend is spent yet, and a thrown weapon is still in hand.
     // The reroll is at whoever the attack went to, which may not be the creature first aimed at.
@@ -365,4 +368,17 @@ internal fun weaponThrown(frame: DndFrame.ThrowWeapon, state: DndState): Stepped
     } else {
         SystemResult(events = state.thrown(thrower, frame.weapon, frame.target).map { Occurrence.Own(it) })
     }
+}
+
+/**
+ * The attack [parry] strikes back with, made by [parrier] at [attacker], as a Riposte's: where the Parry prints one, the
+ * attack at its place plays, [parrier] is up and [attacker] is within its reach; none otherwise.
+ */
+private fun DndState.riposteOf(parry: Parried?, parrier: ActorId, attacker: ActorId, rulebook: Rulebook): List<Next.Run<DndFrame>> {
+    val strike = parry?.strikesBack ?: return emptyList()
+    val striker = actors[parrier]?.takeUnless { it.isDown } ?: return emptyList()
+    val struck = actors[attacker] ?: return emptyList()
+    val action = striker.knownActions(rulebook).firstOrNull { it.id == strike } ?: return emptyList()
+    if (feetBetween(striker, struck) > reachOf(striker, action, rulebook)) return emptyList()
+    return listOf(Next.Run(DndFrame.AttackRoll(parrier, strike, attacker)))
 }

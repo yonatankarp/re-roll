@@ -48,11 +48,11 @@ internal fun parried(report: DndEvent.RollReported, attack: Attack, target: Acto
     val lasting = listOfNotNull(DndEvent.EffectAdded(target.id, kept).takeIf { parry.lasts })
     val spent = listOf(DndEvent.BudgetSpent(target.id, Actor.Budget.Part.Reaction, place = place)) +
         target.useSpentOn(KnownAction.Id.Printed(place), rulebook) + lasting
-    return Parried(spent, missed)
+    return Parried(spent, missed, parry.strikesWith?.let(KnownAction.Id::Printed))
 }
 
 /**
- * A hit parried: what the target [spent] on it (its Reaction, a use, and the bonus kept where the Parry lasts), and the
- * attack roll [report]ed as the miss it now is.
+ * A hit parried: what the target [spent] on it (its Reaction, a use, and the bonus kept where the Parry lasts), the
+ * attack roll [report]ed as the miss it now is, and the attack it [strikesBack] with at the attacker, if any.
  */
-internal class Parried(val spent: List<DndEvent>, val report: DndEvent.RollReported)
+internal class Parried(val spent: List<DndEvent>, val report: DndEvent.RollReported, val strikesBack: KnownAction.Id.Printed?)
