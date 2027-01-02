@@ -70,14 +70,14 @@ class RecordedMomentsTest {
     }
 
     @Test
-    fun `the spells set aside as learned for the story only are the five the recording shows otherwise, the companions' again at the camp`() {
+    fun `the spells set aside as learned for the story only are the four the recording shows otherwise, the companions' again at the camp`() {
         // Given
         val fight = recordedView("sheet-in-a-fight").at("party")
         val camp = recordedView("camp").at("party").items().take(1)
         val companions = recordedView("camp").at("party").items().drop(1)
         val expected = listOf(
             "Tobin: Spells: Divine Smite (1)", "Oren: Spells: Jump (1)", "Oren: Spells: Longstrider (1)",
-            "Oren: Spells: Hunter\u2019s Mark (1)", "Corin Vale: Spells: Burning Hands (1)",
+            "Oren: Spells: Hunter\u2019s Mark (1)",
             // The companions at the camp: the same four as in the fight.
             "Tobin: Spells: Divine Smite (1)", "Oren: Spells: Jump (1)", "Oren: Spells: Longstrider (1)",
             "Oren: Spells: Hunter\u2019s Mark (1)",
@@ -303,6 +303,8 @@ class RecordedMomentsTest {
         /** What the hero's recorded sheet at the camp shows that the rules here do not play yet. */
         val UNPLAYED_AT_THE_CAMP = listOf(
             Unplayed(null, "Attacks and actions", "Alert"),
+            // The sheet does not say yet that a save halves a spell's damage, nor what a higher slot adds to it.
+            Unplayed("Corin Vale", "Spells", "Burning Hands (1)"),
             Unplayed(null, "Spells", "Read Spell Scroll (Magic Missile) (1)"),
             // The companions' spells cast between a scene's choices (D43).
             Unplayed(null, "Companions' help", "Bram: Guidance"),

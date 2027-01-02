@@ -17699,6 +17699,10 @@ area, and a monster's emanation.
   `srd52:spell/gust-of-wind`, `srd52:spell/prismatic-spray` and `srd52:spell/dragon-s-breath`.
 - **Recorded afresh.** Three random runs of the black box change, as a wizard made in them is offered the spells that now
   play: `random-normal-bot-2` and `random-normal-bot-21` of the goblin ambush, `random-hard-bot-2` of the haunted house.
+  This game's own views (`kotlin-after-359`: camp, gear and camp after the rest) hold Burning Hands' save and damage in
+  the wizard's row, written in by hand, that row alone. `RecordedMomentsTest` sets the row aside at the camp: the
+  earlier recording also says that a success halves the damage and what a higher slot adds, which the sheet's words
+  (`SmallPrint`) say of no spell that deals damage on a save yet, Fireball's included.
 
 ### Slice 2: an area aimed at another foe
 
